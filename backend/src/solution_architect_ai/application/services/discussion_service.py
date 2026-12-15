@@ -8,6 +8,10 @@ from solution_architect_ai.application.internal.context.discussion.discussion_bi
     get_discussion_binding,
     get_discussion_clarifications,
 )
+from solution_architect_ai.application.internal.context.discussion.question_scope import (
+    question_scope,
+    question_sources,
+)
 from solution_architect_ai.application.models.inbound.chat_dto import ChatView
 from solution_architect_ai.application.models.inbound.clarification_models import ClarificationView
 from solution_architect_ai.application.models.inbound.data_models import ModelDataDiscussion
@@ -21,6 +25,7 @@ from solution_architect_ai.application.models.inbound.discussion_models import (
     DiscussionSubject,
     DiscussionView,
     ModelDataSubject,
+    QuestionSubject,
     RequirementSubject,
     SourceSubject,
 )
@@ -70,7 +75,9 @@ class DiscussionService:
         if replay is not None:
             return replay
         binding: DiscussionBinding
-        if isinstance(command.subject, RequirementSubject):
+        if isinstance(command.subject, QuestionSubject):
+            binding = await self._question_binding(command.subject)
+        elif isinstance(command.subject, RequirementSubject):
             binding = await self._requirement_binding(command.subject)
         elif isinstance(command.subject, ModelDataSubject):
             binding = await self._model_binding(command.subject)
@@ -195,6 +202,49 @@ class DiscussionService:
             quote=fragment.text,
             status=EvidenceStatus.VERIFIED,
             reason=None,
+        )
+
+    async def _question_binding(self, subject: QuestionSubject) -> DiscussionBinding:
+        state: ClarificationView = question_scope(
+            subject, await self.clarification_service.get(subject.run_id)
+        )
+        store: DiscussionStore
+        async with self.discussion_store_context.open() as store:
+            analysis: ExtractionView = await store.analysis(subject.run_id)
+        candidates: list[SourceRef] = question_sources(state)
+        sources: list[SourceRef] = []
+        source: SourceRef
+        for source in candidates:
+            if source.version_id is None or source.version_id not in analysis.version_ids:
+                raise Missing("question_source")
+            exact: SourceRef = await self.source_reference(
+                source.version_id, UUID(source.fragment_id)
+            )
+            if (source.file_id, source.sha256, source.locator) != (
+                exact.file_id,
+                exact.sha256,
+                exact.locator,
+            ):
+                raise Missing("question_source")
+            if exact not in sources:
+                sources.append(exact)
+        return DiscussionBinding(
+            view=DiscussionView(
+                chat_id=uuid4(),
+                kind="question",
+                question=subject,
+                title=state.questions[0].text,
+                analysis_id=subject.run_id,
+                requirement_id=None,
+                version_id=None,
+                fragment_id=None,
+                version_ids=tuple(dict.fromkeys(s.version_id for s in sources if s.version_id)),
+                history_id=state.history_id,
+                backlink=f"/questions?run={subject.run_id}&question={subject.question_id}",
+            ),
+            sources=sources,
+            candidate_sources=candidates,
+            pinned=state,
         )
 
     async def _requirement_binding(self, subject: RequirementSubject) -> DiscussionBinding:

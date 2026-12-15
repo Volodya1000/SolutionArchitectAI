@@ -1,3 +1,4 @@
+import { QuestionContext } from './question-context';
 import type { ReactNode } from 'react';
 import { discussionOptions } from '../../../shared/api/queries/discussion-queries';
 import { sameSourceAddress, sourceAddress } from './discussion-source-address';
@@ -33,6 +34,7 @@ export function DiscussionHeader({ chatId, ...summary }: { chatId: string } & Su
     );
   const subject = query.data;
   if (!subject) return null;
+  if (subject.question) return <QuestionContext subject={subject} question={subject.question} />;
   if (subject.kind === 'decision') return <DecisionDiscussion subject={subject} />;
   if (subject.kind === 'model_data') return <ModelDataDiscussion subject={subject} />;
   const singleSource = duplicatedSourceBacklink(subject, href);

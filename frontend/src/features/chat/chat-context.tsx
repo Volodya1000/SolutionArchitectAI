@@ -23,6 +23,7 @@ export function ChatContext({
   const binding = useQuery(discussionOptions(scope, chatId));
   const runId = binding.data?.analysis_id;
   const kind = binding.data?.kind;
+  if (kind === 'question') return <DiscussionHeader chatId={chatId} />;
   if (kind === 'source' || kind === 'requirement') {
     return (
       <DiscussionHeader
@@ -124,7 +125,7 @@ function CurrentTask() {
   const { task, architecture, selected_analysis: analysis } = overview.data;
   return (
     <>
-      <strong>{task.title}</strong>
+      <strong className="compact-task-title">{task.title}</strong>
       {architecture && <p>Текущий черновик №{architecture.draft_version}</p>}
       {analysis ? (
         <AnalysisQuestions runId={analysis.id} />

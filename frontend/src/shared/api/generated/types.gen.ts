@@ -442,6 +442,101 @@ export type AnswerClarification = {
 };
 
 /**
+ * AnswerContent
+ */
+export type AnswerContent = {
+  basis: Text;
+  text: Text;
+};
+
+export type AnswerEvent =
+  | ({
+      kind: 'answer';
+    } & AnswerProposal)
+  | ({
+      kind: 'clarify';
+    } & MoreInformation)
+  | ({
+      kind: 'rejected';
+    } & RejectedAnswer)
+  | ({
+      kind: 'applied';
+    } & AppliedAnswer);
+
+/**
+ * AnswerProposal
+ */
+export type AnswerProposal = {
+  answer: AnswerContent;
+  /**
+   * Author
+   */
+  author: string;
+  /**
+   * Author Id
+   */
+  author_id: string;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Kind
+   */
+  kind: 'answer';
+  /**
+   * Message Ids
+   */
+  message_ids: Array<string>;
+  /**
+   * Model
+   */
+  model: string | null;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Origin
+   */
+  origin: 'model' | 'architect';
+  /**
+   * Previous Id
+   */
+  previous_id: string | null;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+  /**
+   * Version
+   */
+  version: number;
+};
+
+/**
+ * AnswerReview
+ */
+export type AnswerReview = {
+  /**
+   * Chat Id
+   */
+  chat_id: string;
+  /**
+   * Current Basis
+   */
+  current_basis: boolean;
+  /**
+   * Events
+   */
+  events: Array<AnswerEvent>;
+  /**
+   * Last Message Id
+   */
+  last_message_id: string | null;
+};
+
+/**
  * ApiFailure
  */
 export type ApiFailure = {
@@ -623,6 +718,63 @@ export type ApplicabilityView = {
    * Target
    */
   target: string;
+};
+
+/**
+ * AppliedAnswer
+ */
+export type AppliedAnswer = {
+  /**
+   * Author
+   */
+  author: string;
+  /**
+   * Author Id
+   */
+  author_id: string;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Kind
+   */
+  kind: 'applied';
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+  receipt: DecisionResult;
+  /**
+   * Version
+   */
+  version: number;
+};
+
+/**
+ * ApplyAnswer
+ */
+export type ApplyAnswer = {
+  /**
+   * Action
+   */
+  action: 'apply';
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
 };
 
 /**
@@ -2539,6 +2691,9 @@ export type DiscussionStateView = {
 
 export type DiscussionSubject =
   | ({
+      kind: 'question';
+    } & QuestionSubject)
+  | ({
       kind: 'requirement';
     } & RequirementSubject)
   | ({
@@ -2586,7 +2741,7 @@ export type DiscussionView = {
   /**
    * Kind
    */
-  kind: 'requirement' | 'source' | 'decision' | 'model_data';
+  kind: 'question' | 'requirement' | 'source' | 'decision' | 'model_data';
   /**
    * Model Design Scope
    */
@@ -2600,6 +2755,7 @@ export type DiscussionView = {
    * Model View Id
    */
   model_view_id: string | null;
+  question: QuestionSubject | null;
   /**
    * Requirement Id
    */
@@ -4220,6 +4376,41 @@ export type ModelViewReference = {
 };
 
 /**
+ * MoreInformation
+ */
+export type MoreInformation = {
+  /**
+   * Author
+   */
+  author: string;
+  /**
+   * Author Id
+   */
+  author_id: string;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Kind
+   */
+  kind: 'clarify';
+  /**
+   * Message Ids
+   */
+  message_ids: Array<string>;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  question: Text;
+  /**
+   * Version
+   */
+  version: number;
+};
+
+/**
  * MoveNodeCommand
  */
 export type MoveNodeCommand = {
@@ -4707,6 +4898,28 @@ export type PreferencesInput = {
  */
 export type PreferencesOutput = {
   theme: Theme;
+};
+
+/**
+ * PrepareAnswer
+ */
+export type PrepareAnswer = {
+  /**
+   * Action
+   */
+  action: 'prepare';
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  /**
+   * Last Message Id
+   */
+  last_message_id: string;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
 };
 
 /**
@@ -5550,6 +5763,28 @@ export type QualityStatus = 'confirmed' | 'needs_review' | 'violation' | 'insuff
 export type QuestionStatus = 'open' | 'answered' | 'assumed';
 
 /**
+ * QuestionSubject
+ */
+export type QuestionSubject = {
+  /**
+   * Kind
+   */
+  kind: 'question';
+  /**
+   * Question Id
+   */
+  question_id: string;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Run Id
+   */
+  run_id: string;
+};
+
+/**
  * ReadConfirmation
  */
 export type ReadConfirmation = {
@@ -5581,6 +5816,87 @@ export type ReadConfirmation = {
  * RecoveryStatus
  */
 export type RecoveryStatus = 'ready' | 'retryable' | 'reconciliation_required';
+
+/**
+ * RefineAnswer
+ */
+export type RefineAnswer = {
+  /**
+   * Action
+   */
+  action: 'refine';
+  answer: AnswerContent;
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+};
+
+/**
+ * RejectAnswer
+ */
+export type RejectAnswer = {
+  /**
+   * Action
+   */
+  action: 'reject';
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+  reason: Text;
+};
+
+/**
+ * RejectedAnswer
+ */
+export type RejectedAnswer = {
+  /**
+   * Author
+   */
+  author: string;
+  /**
+   * Author Id
+   */
+  author_id: string;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Kind
+   */
+  kind: 'rejected';
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+  reason: Text;
+  /**
+   * Version
+   */
+  version: number;
+};
 
 /**
  * Relationship
@@ -8133,6 +8449,193 @@ export type UpdateChatApiChatsChatIdPatchResponses = {
 
 export type UpdateChatApiChatsChatIdPatchResponse =
   UpdateChatApiChatsChatIdPatchResponses[keyof UpdateChatApiChatsChatIdPatchResponses];
+
+export type ReviewApiChatsChatIdAnswerReviewGetData = {
+  body?: never;
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+  };
+  query?: never;
+  url: '/api/chats/{chat_id}/answer-review';
+};
+
+export type ReviewApiChatsChatIdAnswerReviewGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Review Api Chats  Chat Id  Answer Review Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ReviewApiChatsChatIdAnswerReviewGetError =
+  ReviewApiChatsChatIdAnswerReviewGetErrors[keyof ReviewApiChatsChatIdAnswerReviewGetErrors];
+
+export type ReviewApiChatsChatIdAnswerReviewGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: AnswerReview;
+};
+
+export type ReviewApiChatsChatIdAnswerReviewGetResponse =
+  ReviewApiChatsChatIdAnswerReviewGetResponses[keyof ReviewApiChatsChatIdAnswerReviewGetResponses];
+
+export type ReviewActionApiChatsChatIdAnswerReviewPostData = {
+  /**
+   * Body
+   */
+  body:
+    | ({
+        action: 'prepare';
+      } & PrepareAnswer)
+    | ({
+        action: 'refine';
+      } & RefineAnswer)
+    | ({
+        action: 'reject';
+      } & RejectAnswer)
+    | ({
+        action: 'apply';
+      } & ApplyAnswer);
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+  };
+  query?: never;
+  url: '/api/chats/{chat_id}/answer-review';
+};
+
+export type ReviewActionApiChatsChatIdAnswerReviewPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Review Action Api Chats  Chat Id  Answer Review Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ReviewActionApiChatsChatIdAnswerReviewPostError =
+  ReviewActionApiChatsChatIdAnswerReviewPostErrors[keyof ReviewActionApiChatsChatIdAnswerReviewPostErrors];
+
+export type ReviewActionApiChatsChatIdAnswerReviewPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: AnswerEvent;
+};
+
+export type ReviewActionApiChatsChatIdAnswerReviewPostResponse =
+  ReviewActionApiChatsChatIdAnswerReviewPostResponses[keyof ReviewActionApiChatsChatIdAnswerReviewPostResponses];
 
 export type SubjectApiChatsChatIdDiscussionGetData = {
   body?: never;
@@ -15030,6 +15533,201 @@ export type UpdateChatApiTasksTaskIdChatsChatIdPatchResponses = {
 
 export type UpdateChatApiTasksTaskIdChatsChatIdPatchResponse =
   UpdateChatApiTasksTaskIdChatsChatIdPatchResponses[keyof UpdateChatApiTasksTaskIdChatsChatIdPatchResponses];
+
+export type ReviewApiTasksTaskIdChatsChatIdAnswerReviewGetData = {
+  body?: never;
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/chats/{chat_id}/answer-review';
+};
+
+export type ReviewApiTasksTaskIdChatsChatIdAnswerReviewGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Review Api Tasks  Task Id  Chats  Chat Id  Answer Review Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ReviewApiTasksTaskIdChatsChatIdAnswerReviewGetError =
+  ReviewApiTasksTaskIdChatsChatIdAnswerReviewGetErrors[keyof ReviewApiTasksTaskIdChatsChatIdAnswerReviewGetErrors];
+
+export type ReviewApiTasksTaskIdChatsChatIdAnswerReviewGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: AnswerReview;
+};
+
+export type ReviewApiTasksTaskIdChatsChatIdAnswerReviewGetResponse =
+  ReviewApiTasksTaskIdChatsChatIdAnswerReviewGetResponses[keyof ReviewApiTasksTaskIdChatsChatIdAnswerReviewGetResponses];
+
+export type ReviewActionApiTasksTaskIdChatsChatIdAnswerReviewPostData = {
+  /**
+   * Body
+   */
+  body:
+    | ({
+        action: 'prepare';
+      } & PrepareAnswer)
+    | ({
+        action: 'refine';
+      } & RefineAnswer)
+    | ({
+        action: 'reject';
+      } & RejectAnswer)
+    | ({
+        action: 'apply';
+      } & ApplyAnswer);
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/chats/{chat_id}/answer-review';
+};
+
+export type ReviewActionApiTasksTaskIdChatsChatIdAnswerReviewPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Review Action Api Tasks  Task Id  Chats  Chat Id  Answer Review Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ReviewActionApiTasksTaskIdChatsChatIdAnswerReviewPostError =
+  ReviewActionApiTasksTaskIdChatsChatIdAnswerReviewPostErrors[keyof ReviewActionApiTasksTaskIdChatsChatIdAnswerReviewPostErrors];
+
+export type ReviewActionApiTasksTaskIdChatsChatIdAnswerReviewPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: AnswerEvent;
+};
+
+export type ReviewActionApiTasksTaskIdChatsChatIdAnswerReviewPostResponse =
+  ReviewActionApiTasksTaskIdChatsChatIdAnswerReviewPostResponses[keyof ReviewActionApiTasksTaskIdChatsChatIdAnswerReviewPostResponses];
 
 export type MessagesApiTasksTaskIdChatsChatIdDiagramsGetData = {
   body?: never;

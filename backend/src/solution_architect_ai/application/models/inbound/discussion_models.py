@@ -8,6 +8,13 @@ from solution_architect_ai.application.models.inbound.diagram_models import Diag
 from solution_architect_ai.application.models.inbound.immutable_dto import ImmutableDTO
 
 
+class QuestionSubject(DTO):
+    kind: Literal["question"]
+    run_id: UUID
+    question_id: UUID
+    revision: Annotated[int, Field(ge=1)]
+
+
 class RequirementSubject(DTO):
     kind: Literal["requirement"]
     run_id: UUID
@@ -36,7 +43,7 @@ class ModelDataSubject(DTO):
 
 
 type DiscussionSubject = Annotated[
-    RequirementSubject | SourceSubject | DecisionSubject | ModelDataSubject,
+    QuestionSubject | RequirementSubject | SourceSubject | DecisionSubject | ModelDataSubject,
     Field(discriminator="kind"),
 ]
 
@@ -48,7 +55,7 @@ class CreateDiscussion(DTO):
 
 class DiscussionView(ImmutableDTO):
     chat_id: UUID
-    kind: Literal["requirement", "source", "decision", "model_data"]
+    kind: Literal["question", "requirement", "source", "decision", "model_data"]
     title: str
     analysis_id: UUID | None
     requirement_id: UUID | None
@@ -58,6 +65,7 @@ class DiscussionView(ImmutableDTO):
     history_id: UUID | None
     backlink: str
 
+    question: QuestionSubject | None = None
     decision_id: UUID | None = None
     draft_version: int | None = None
     model_source: DiagramSource | None = None
@@ -68,6 +76,14 @@ class DiscussionView(ImmutableDTO):
     @property
     def subject(self) -> DiscussionSubject:
         match self.kind:
+            case "question":
+                if (
+                    self.question is None
+                    or self.analysis_id != self.question.run_id
+                    or self.history_id is None
+                ):
+                    raise ValueError("Missing pinned question")
+                return self.question
             case "requirement":
                 return self._requirement_subject()
             case "source":
@@ -120,7 +136,9 @@ class DiscussionView(ImmutableDTO):
     @model_validator(mode="after")
     def validate_subject(self) -> Self:
         _subject: DiscussionSubject = self.subject
-        if self.kind not in {"requirement", "source"} and any(
+        if self.kind != "question" and self.question is not None:
+            raise ValueError("Unexpected question")
+        if self.kind not in {"question", "requirement", "source"} and any(
             value is not None
             for value in (
                 self.analysis_id,

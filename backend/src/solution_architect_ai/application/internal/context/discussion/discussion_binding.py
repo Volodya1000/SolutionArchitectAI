@@ -25,6 +25,8 @@ async def get_discussion_binding(
 async def get_discussion_clarifications(
     clarifications: ClarificationService, binding: DiscussionBinding
 ) -> ClarificationView | None:
+    if binding.pinned is not None:
+        return binding.pinned
     if binding.view.analysis_id is None:
         return None
     state: ClarificationView = await clarifications.get(binding.view.analysis_id)

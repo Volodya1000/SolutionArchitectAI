@@ -1,3 +1,4 @@
+import { DiscussButton } from '../discussion/discuss-button';
 import { SourceGroupLabel } from '../../../shared/ui/labels/source-group-label';
 import { groupSources } from '../../../shared/ui/labels/group-sources';
 import { displayTitle, sourceLabel } from '../../../shared/ui/content/display-text';
@@ -59,6 +60,16 @@ export function QuestionDetails({
             </p>
           </section>
         </div>
+      )}
+      {question.status === 'open' && (
+        <DiscussButton
+          subject={{
+            kind: 'question',
+            run_id: runId,
+            question_id: question.id,
+            revision: question.revision,
+          }}
+        />
       )}
       <QuestionBasisHistory question={question} />
       <details>

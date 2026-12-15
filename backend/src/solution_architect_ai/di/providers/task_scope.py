@@ -34,6 +34,7 @@ from solution_architect_ai.application.protocols.outbound.extraction_protocols i
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
 )
+from solution_architect_ai.application.services.answer_review_service import AnswerReviewService
 from solution_architect_ai.application.services.brd_addendum_service import BrdAddendumService
 from solution_architect_ai.application.services.chat_service import ChatService
 from solution_architect_ai.application.services.clarification_service import ClarificationService
@@ -211,6 +212,7 @@ class ScopedConversationFactory:
             await container.get(DiscussionService),
             await container.get(BrdAddendumService),
             await container.get(ExtractionRetryService),
+            await container.get(AnswerReviewService),
         )
 
     async def workers_for_task(self, task_id: UUID) -> TaskWorkers:
