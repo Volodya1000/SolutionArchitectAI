@@ -601,3 +601,58 @@ def test_receipt_is_not_an_answer_to_the_unknown_receipt_case() -> None:
     result.pending_rule_ids = ["absent"]
     with pytest.raises(EvidenceValidationFailure, match="supplied rule IDs"):
         check_pending_result(result, row, rules)
+
+
+def outcome_response(number: int) -> str:
+    return TypeAdapter(str).validate_python(
+        next(
+            event["text"]
+            for event in json.loads(gzip.decompress((ROOT / "outcomes.json.gz").read_bytes()))[
+                "events"
+            ]
+            if event["event"] == "receive" and event["id"] == number
+        )
+    )
+
+
+async def test_generated_row_issue_and_dispute_survive_the_recorded_reviews() -> None:
+    model: Replay = Replay(*(outcome_response(i) for i in range(8, 13)))
+    budget: ExecutionBudget = conflict_budget()
+    budget.correction_retries = 2
+    result: ClarificationReviewResult = await ClarificationReview(
+        ClarificationAgent(conflict_generator(model))
+    ).run(replace(saved_conflict_context(), profile=PROFILE), budget)
+    assert not model.answers
+    assert (budget.requests, budget.corrections) == (5, 1)
+    issue, conflict = result.questions
+    assert issue.gap_key.endswith(":issue_registration_confirmation")
+    assert issue.blocks_completion
+    assert not issue.mandatory_conflict
+    assert conflict.blocks_completion
+    assert conflict.mandatory_conflict
+    assert {source.quote.strip() for source in conflict.sources} == {
+        "Резерв действует 24 часа \u0441 момента подтверждения.",
+        "Если ноутбук не получен в течение 48 часов после подтверждения, склад автоматически снимает резерв.",
+    }
+
+
+def test_generated_route_keeps_actors_and_distinct_payloads() -> None:
+    response: RoutedResponse = RoutedResponse.model_validate_json(outcome_response(7))
+    validate_response(response, design_context(acceptance_event("send", 31)))
+    design: FirstDesign | FirstDesignQuestion = response.unpack()
+    assert isinstance(design, FirstDesign)
+    assert [(f.source, f.target, f.data, f.access) for f in design.flows] == [
+        ("bridge", "controller", ("test_result",), "read"),
+        ("lab", "bridge", ("test_result",), "read"),
+        ("controller", "bridge", ("release_act",), "write"),
+        ("bridge", "journal", ("release_act",), "write"),
+    ]
+
+
+def test_wrapped_fields_do_not_authorize_an_unrelated_external_relay() -> None:
+    response: RoutedResponse = RoutedResponse.model_validate_json(outcome_response(20))
+    basis: FirstDesignContext = design_context(acceptance_event("send", 23))
+    with pytest.raises(EvidenceValidationFailure) as failure:
+        validate_response(response, basis)
+    assert failure.value.field_path == "auth_system"
+    assert "intermediary" in failure.value.feedback

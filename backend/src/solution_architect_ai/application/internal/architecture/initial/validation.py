@@ -1,3 +1,5 @@
+from itertools import groupby
+
 from pydantic import ValidationError
 
 from solution_architect_ai.application.errors.proposal_errors import (
@@ -6,6 +8,8 @@ from solution_architect_ai.application.errors.proposal_errors import (
 )
 from solution_architect_ai.application.internal.architecture.initial.context import (
     FirstDesignContext,
+    active_requirements,
+    ordered_pins,
 )
 from solution_architect_ai.application.internal.models.design_routes import (
     RoutedPacket,
@@ -220,16 +224,21 @@ def validate_response(
         _validate_requested_data(design)
         if isinstance(response.result, RoutedPacket):
             _check_fields(response.result, context)
+            _check_external_transit(response.result)
 
 
 def _check_fields(packet: RoutedPacket, context: FirstDesignContext) -> None:
-    for dataset in packet.datasets:
-        quotes: list[str] = [
-            source.quote or ""
-            for ref in dataset.refs
-            if ref.startswith("R")
-            for source in context.grounds[ref].evidence.sources
+    # A field name can wrap at a line break. Keep evidence boundaries between
+    # requirements and versions and leave the original source pins untouched.
+    texts: dict[str, list[str]] = {
+        f"R{index}": [
+            " ".join((pin.quote or "").strip() for pin in pins)
+            for _, pins in groupby(ordered_pins(requirement), key=lambda p: p.version_id)
         ]
+        for index, requirement in enumerate(active_requirements(context.model), 1)
+    }
+    for dataset in packet.datasets:
+        quotes: list[str] = [text for ref in dataset.refs for text in texts.get(ref, [])]
         unique(dataset.specified_fields, dataset.key)
         require(
             all(any(field in quote for quote in quotes) for field in dataset.specified_fields),
@@ -237,6 +246,26 @@ def _check_fields(packet: RoutedPacket, context: FirstDesignContext) -> None:
             "Поле данных отсутствует в источнике",
             feedback="Copy specified_fields verbatim from cited requirement quotes. If fields are unspecified use [].",
         )
+
+
+def _check_external_transit(packet: RoutedPacket) -> None:
+    """A broad route reference alone cannot justify exposing data to a third party."""
+    external: dict[str, Participant] = {
+        p.key: p for p in packet.participants if p.kind == "external"
+    }
+    data: dict[str, tuple[str, ...]] = {d.key: d.refs for d in packet.datasets}
+    for route in packet.routes:
+        if not route.invocation:
+            continue
+        for key in sorted(external.keys() & set(route.call_path[1:-1])):
+            grounds: set[str] = set(external[key].refs)
+            require(
+                not grounds.isdisjoint(route.invocation.refs)
+                or all(not grounds.isdisjoint(data[ref]) for ref in route.data),
+                key,
+                "Не подтверждена роль внешнего посредника в передаче данных",
+                feedback="External intermediary must share grounds with the invocation or its payload. Separate independent operations and their results.",
+            )
 
 
 def _retained_assumptions(
