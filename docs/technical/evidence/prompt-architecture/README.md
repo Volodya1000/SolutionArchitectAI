@@ -128,3 +128,9 @@ clarify, clarification, review, conflict. Для всех structured-4 и adapti
   остановка при ограничении квоты. Отдельно проверяются язык, длина, сценарий,
   специализация предмета, коррекция и источник. Одна пара не доказывает
   статистическую неуступаемость.
+
+Ещё один диагностический путь расположен в application/services/model_connection_service.py:81–105.
+CheckModel проверяет конфигурацию, затем посылает две фиксированные U на английском
+(5 и 9 токенов). Для первой работает базовая S и verify_chat_probe, для второй
+structured renderer и DiagnosticAnswer(count=7). Общая capacity, timeout 60 секунд,
+без истории, журналирования, кэша, retry или версии текста. Проверки model_connection.
