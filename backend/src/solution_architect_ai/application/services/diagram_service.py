@@ -24,6 +24,9 @@ from solution_architect_ai.application.internal.architecture.workspace.model_wor
     view_objects,
     view_references,
 )
+from solution_architect_ai.application.internal.architecture.workspace.svg_manifest import (
+    svg_matches_manifest,
+)
 from solution_architect_ai.application.internal.context.actor_context import ensure_can_write
 from solution_architect_ai.application.internal.context.architecture_task_context import (
     ArchitectureTaskContext,
@@ -162,8 +165,8 @@ class DiagramService:
         async with self.diagram_store_context.open() as store:
             replay: DiagramView | None = await store.replay(chat_id, command)
         if replay is not None:
-            await self._snapshot(replay.source)
-            return replay
+            result, _ = await self.get(replay.message_id)
+            return result
         model: ArchitectureModel
         digest: str
         label: str
@@ -223,9 +226,32 @@ class DiagramService:
             preview: DiagramArtifact
             result, preview = await store.get(message_id)
         digest: str
-        _, digest, _ = await self._snapshot(result.source)
+        model: ArchitectureModel
+        label: str
+        model, digest, label = await self._snapshot(result.source)
         if result.model_digest != digest or preview.digest != result.svg_digest:
             raise ArchitectureFailure(
                 "diagram_digest_mismatch", "Сохранённая проекция не соответствует снимку"
             )
-        return result, preview.data
+        if svg_matches_manifest(preview.data, result.projection):
+            return result, preview.data
+        # Old cached pictures have visible markers and no stable SVG identities.
+        # Rebuild only the authorized historical snapshot; never rewrite its row.
+        generated: GeneratedDiagram = await self.diagram_generator.generate(
+            model,
+            result.projection.view_id,
+            DiagramSourceIdentity(self.task_id, result.source, label, digest),
+            result.projection.profile,
+        )
+        return (
+            result.model_copy(
+                update={
+                    "projection": PlantUMLProjection(
+                        **generated.manifest.model_dump(),
+                        puml=generated.source_document.data.decode("utf-8"),
+                    ),
+                    "svg_digest": generated.preview.digest,
+                }
+            ),
+            generated.preview.data,
+        )

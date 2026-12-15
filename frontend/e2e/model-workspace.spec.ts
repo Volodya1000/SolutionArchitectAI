@@ -35,6 +35,8 @@ test('model workspace keeps snapshot identity, readable local canvas and keyboar
       await page.request.post(root + '/model-view', { data: { source, view_id: firstView.id } })
     ).json(),
   );
+  expect(current.svg).not.toMatch(/>[NE][0-9]+:/);
+  expect(current.projection.puml).not.toMatch(/(?:"|: )[NE][0-9]+:/);
   const before = (await (await page.request.get(root + '/architecture')).json()) as unknown;
   const beforeDraft = (await (
     await page.request.get(root + '/architecture-draft')

@@ -1,9 +1,40 @@
+import xml.etree.ElementTree as ET  # nosec B405: sanitized application SVG
+
 import httpx
 import pytest
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.infrastructure.rendering.plantuml import PlantUMLRenderer
 from solution_architect_ai.infrastructure.rendering.svg_sanitization import sanitize_svg
+
+
+def test_svg_binds_parallel_edges_and_namesake_nodes_to_uuid_then_removes_links() -> None:
+    svg: str = sanitize_svg(
+        b'<svg xmlns="http://www.w3.org/2000/svg">'
+        b'<g class="entity" id="ent1" data-qualified-name="n_00000000000000000000000000000001"><rect/><text>API 2</text></g>'
+        b'<g class="entity" id="ent2" data-qualified-name="n_00000000000000000000000000000002"><rect/><text>API 2</text></g>'
+        b'<g class="link" id="lnk3" data-entity-1="ent1" data-entity-2="ent2"><path/>'
+        b'<a href="saa:edge:00000000000000000000000000000003"><text>E5: Data 2026</text></a>'
+        b'<a href="saa:edge:00000000000000000000000000000003"><text>wrapped</text></a></g>'
+        b'<g class="link" id="lnk4" data-entity-1="ent1" data-entity-2="ent2"><path/>'
+        b'<a href="saa:edge:00000000000000000000000000000004"><text>E5: Data 2026</text></a></g>'
+        b'<g data-entity-1="javascript:evil()" data-arbitrary="evil"/></svg>'
+    )
+    root: ET.Element = ET.fromstring(svg)  # nosec B314: sanitized application SVG
+    assert [element.get("id") for element in root.iter() if "id" in element.attrib] == [
+        "n_00000000000000000000000000000001",
+        "n_00000000000000000000000000000002",
+        "e_00000000000000000000000000000003",
+        "e_00000000000000000000000000000004",
+    ]
+    assert [
+        element.get("data-entity-1") for element in root.iter() if "data-entity-1" in element.attrib
+    ] == ["n_00000000000000000000000000000001"] * 2
+    assert [
+        element.get("data-entity-2") for element in root.iter() if "data-entity-2" in element.attrib
+    ] == ["n_00000000000000000000000000000002"] * 2
+    assert "E5: Data 2026" in svg  # Numbers supplied by the subject are preserved.
+    assert all(value not in svg for value in ("href", "saa:", "evil", "data-arbitrary", "<a "))
 
 
 def test_svg_removes_active_content_links_and_external_resources() -> None:

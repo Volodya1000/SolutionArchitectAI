@@ -188,6 +188,9 @@ it('renders model names literally and describes associations without claiming a 
   expect(await screen.findByRole('heading', { name: title })).toBeVisible();
   expect(screen.queryByRole('link', { name: 'Модель' })).not.toBeInTheDocument();
   await userEvent.click(screen.getByText('Объекты и отношения (1 / 1)'));
+  expect(screen.getByText('Компонент', { exact: true })).toBeVisible();
+  expect(screen.getByText('Общее отношение', { exact: true })).toBeVisible();
+  expect(screen.queryByText(/^[NE]\d+:/)).not.toBeInTheDocument();
   expect(screen.getByText(/Связь объектов/)).toBeVisible();
   expect(screen.getByText(/Локальная подпись/)).toBeVisible();
   expect(screen.queryByText(/Инициатор/)).not.toBeInTheDocument();

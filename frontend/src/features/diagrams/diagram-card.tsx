@@ -94,9 +94,7 @@ function Manifest({ diagram }: { diagram: DiagramView }) {
       <ul>
         {nodes.filter(matches).map((node) => (
           <li key={node.instance_id}>
-            <strong>
-              {node.marker}: {node.name}
-            </strong>
+            <strong>{node.name}</strong>
             {node.label !== node.name && <span> · Локальная подпись: {node.label}</span>}
             <div>
               Объект: <code>{node.entity_id}</code>
@@ -110,9 +108,7 @@ function Manifest({ diagram }: { diagram: DiagramView }) {
       <ul>
         {edges.filter(matches).map((edge) => (
           <li key={edge.instance_id}>
-            <strong>
-              {edge.marker}: {edge.name}
-            </strong>
+            <strong>{edge.name}</strong>
             {edge.label !== edge.name && <span> · Локальная подпись: {edge.label}</span>}
             <div>
               {relationshipLabel(edge.kind)}:{' '}

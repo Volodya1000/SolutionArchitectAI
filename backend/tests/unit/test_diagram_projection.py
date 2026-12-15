@@ -106,7 +106,9 @@ def test_labels_cannot_become_plantuml_code_or_links() -> None:
     source: ArchitectureModel = model()
     malicious: str = 'Русский "\\\n@enduml\n!include https://evil/x\n[[https://evil]] <img:evil>'
     source = replace(
-        source, objects=(replace(source.objects[0], name=malicious), source.objects[1])
+        source,
+        objects=(replace(source.objects[0], name=malicious), source.objects[1]),
+        relationships=(replace(source.relationships[0], name=malicious), source.relationships[1]),
     )
     result: PlantUMLProjection = project_diagram(source, uid(7), "light-v1", identity())
     assert result.puml.count("\n@enduml") == 1
@@ -114,6 +116,30 @@ def test_labels_cannot_become_plantuml_code_or_links() -> None:
     assert "[[https" not in result.puml
     assert "<img:" not in result.puml
     assert result.nodes[0].name == malicious
+
+
+def test_labels_keep_subject_numbers_and_uuid_identity_through_rename() -> None:
+    source: ArchitectureModel = model()
+    renamed: ArchitectureModel = replace(
+        source,
+        objects=tuple(replace(obj, name="N3: API 2") for obj in source.objects),
+        relationships=tuple(
+            replace(link, name="E5: Передача 2026") for link in source.relationships
+        ),
+    )
+    for view_id in (uid(7), uid(11)):
+        before: PlantUMLProjection = project_diagram(source, view_id, "light-v1", identity())
+        after: PlantUMLProjection = project_diagram(renamed, view_id, "light-v1", identity())
+        assert '"Общий сервис" as n_' in before.puml
+        assert '"N1:' not in before.puml
+        assert '"N2:' not in before.puml
+        assert ": E1:" not in before.puml
+        for node in before.nodes:
+            assert f"as n_{node.instance_id.hex}" in after.puml
+        for edge in before.edges:
+            assert f"[[saa:edge:{edge.instance_id.hex} " in after.puml
+        assert '"N3<U+003A> API 2"' in after.puml
+        assert "E5<U+003A> Передача 2026" in after.puml
 
 
 def test_manifest_kinds_use_separate_domain_enums_and_keep_wire_values() -> None:

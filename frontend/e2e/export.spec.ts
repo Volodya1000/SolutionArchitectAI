@@ -76,6 +76,12 @@ function unpack(archive: string, directory: string) {
         .digest('hex'),
     ).toBe(file.sha256);
   }
+  for (const artifact of ['A-03', 'A-05']) {
+    expect(readFileSync(resolve(directory, artifact + '.svg'), 'utf8')).not.toMatch(/>[NE][0-9]+:/);
+    expect(readFileSync(resolve(directory, artifact + '.puml'), 'utf8')).not.toMatch(
+      /(?:"|: )[NE][0-9]+:/,
+    );
+  }
   return manifest;
 }
 

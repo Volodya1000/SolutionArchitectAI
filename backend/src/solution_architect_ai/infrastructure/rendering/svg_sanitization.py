@@ -29,6 +29,8 @@ _ATTRIBUTES: Final[frozenset[str]] = frozenset(
     {
         "id",
         "class",
+        "data-entity-1",
+        "data-entity-2",
         "width",
         "height",
         "viewBox",
@@ -90,10 +92,49 @@ def sanitize_svg(data: bytes, *, provenance: str = "") -> str:
         raise ArchitectureFailure(
             "diagram_renderer_invalid", "Renderer не вернул SVG", status_code=503
         )
+    _bind_identities(root)
     _sanitize_element(root, 0)
     if provenance:
         ET.SubElement(root, "{http://www.w3.org/2000/svg}desc").text = provenance
     return ET.tostring(root, encoding="unicode")
+
+
+def _bind_identities(root: ET.Element) -> None:
+    # PlantUML's ent/lnk counters change with layout/source order. Node aliases and
+    # closed-profile edge URLs carry the existing view-instance UUID instead.
+    aliases: dict[str, str] = _bind_nodes(root)
+    group: ET.Element
+    for group in root.iter("{http://www.w3.org/2000/svg}g"):
+        if group.get("class") == "link":
+            _bind_edge(group, aliases)
+
+
+def _bind_nodes(root: ET.Element) -> dict[str, str]:
+    aliases: dict[str, str] = {}
+    group: ET.Element
+    for group in root.iter("{http://www.w3.org/2000/svg}g"):
+        alias: str = group.get("data-qualified-name", group.get("data-entity", ""))
+        if group.get("class") == "entity" and re.fullmatch(r"n_[0-9a-f]{32}", alias):
+            renderer_id: str = group.get("id", "")
+            if renderer_id:
+                aliases[renderer_id] = alias
+            group.set("id", alias)
+    return aliases
+
+
+def _bind_edge(group: ET.Element, aliases: dict[str, str]) -> None:
+    # Wrapped/Creole labels produce one anchor per text fragment.
+    urls: set[str] = {
+        link.get("href", link.get("{http://www.w3.org/1999/xlink}href", ""))
+        for link in group.iter("{http://www.w3.org/2000/svg}a")
+    }
+    url: str = next(iter(urls), "")
+    if len(urls) == 1 and re.fullmatch(r"saa:edge:[0-9a-f]{32}", url):
+        group.set("id", "e_" + url.removeprefix("saa:edge:"))
+    key: str
+    for key in ("data-entity-1", "data-entity-2"):
+        endpoint: str = group.get(key, "")
+        group.set(key, aliases.get(endpoint, endpoint))
 
 
 def _sanitize_element(element: ET.Element, depth: int) -> None:
@@ -138,6 +179,8 @@ def _attribute_value(key: str, value: str) -> str | None:
         return None
     if key == "style":
         return _safe_style(value)
+    if key in {"data-entity-1", "data-entity-2"} and not re.fullmatch(r"n_[0-9a-f]{32}", value):
+        return None
     if key in {"fill", "stroke"} and not re.fullmatch(_COLOR, value):
         return None
     return value

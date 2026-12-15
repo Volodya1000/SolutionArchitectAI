@@ -7,11 +7,12 @@ export function selectedFlowImage(
   const edge = view.projection.edges.find((item) => item.entity_id === relationshipId);
   if (!edge) return { svg: view.svg, highlighted: false };
   const document = new DOMParser().parseFromString(view.svg, 'image/svg+xml');
-  const label = [...document.querySelectorAll('text')].find((item) =>
-    item.textContent?.startsWith(`${edge.marker}:`),
+  const groups = [...document.querySelectorAll('g.link')].filter(
+    (item) => item.id === `e_${edge.instance_id.replaceAll('-', '')}`,
   );
-  const group = label?.closest('g.link');
+  const group = groups.length === 1 ? groups[0] : undefined;
   if (!group || !matchingEndpoints(group, edge)) return { svg: view.svg, highlighted: false };
+  const label = group.querySelector('text') ?? undefined;
   group.setAttribute('data-selected-flow', edge.entity_id);
   group.querySelectorAll('path, line, polygon').forEach((item) => {
     item.setAttribute('stroke', '#6842c2');
@@ -47,7 +48,6 @@ function matchingEndpoints(
 ): boolean {
   const source = group.getAttribute('data-entity-1');
   const target = group.getAttribute('data-entity-2');
-  if (source === null && target === null) return true;
   return (
     source === `n_${edge.source_node_id.replaceAll('-', '')}` &&
     target === `n_${edge.target_node_id.replaceAll('-', '')}`

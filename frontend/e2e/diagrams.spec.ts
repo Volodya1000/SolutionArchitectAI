@@ -227,16 +227,14 @@ test('real model diagrams retain old and newly published names across reload', a
     .getByText(/Объекты и отношения/)
     .click();
   await cards.first().getByRole('searchbox').fill('N1');
-  await expect(cards.first().getByText('N1: Сервис отчётности', { exact: true })).toBeVisible();
+  await expect(cards.first().getByText('Сервис отчётности', { exact: true })).toBeVisible();
   await expect(cards.first().getByText(component, { exact: true })).toBeVisible();
   await cards
     .last()
     .getByText(/Объекты и отношения/)
     .click();
   await cards.last().getByRole('searchbox').fill('N1');
-  await expect(
-    cards.last().getByText('N1: Сервис новой отчётности', { exact: true }),
-  ).toBeVisible();
+  await expect(cards.last().getByText('Сервис новой отчётности', { exact: true })).toBeVisible();
   await expect(cards.last().getByText(component, { exact: true })).toBeVisible();
   await checkThemes(page, cards);
   const old = zDiagramView.parse(
