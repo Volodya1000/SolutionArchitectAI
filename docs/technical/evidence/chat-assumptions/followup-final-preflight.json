@@ -1,5 +1,5 @@
 {
-  "application_code_sha": "9da15fcd87d8060efdc51ca9cb51d4f3d95fb3f8",
+  "application_code_sha": "1fbc45e2322e56bed6d2380c885a7216f2b4a68f",
   "real_http_calls": 0,
   "profile_input_budget": 32256,
   "records": [
@@ -7,7 +7,7 @@
       "purpose": "replace",
       "chat_id": "b9634787-2d2e-4517-8dff-26eaef3e34ca",
       "available": 32256,
-      "estimated": 7374,
+      "estimated": 7373,
       "related_question_ids": [
         "310ebae0-d3de-409a-8b6b-5bfeb0b492b5",
         "3fbe0b3f-ebd1-4650-8782-1cd513b4d9d7"
@@ -23,7 +23,7 @@
       "purpose": "confirm",
       "chat_id": "f4b5594b-3f0e-4080-a859-a26d88c840bb",
       "available": 32256,
-      "estimated": 8608,
+      "estimated": 8607,
       "related_question_ids": [
         "2c1703f2-2e15-47d9-ac79-dcc3ea8fbdd6",
         "310ebae0-d3de-409a-8b6b-5bfeb0b492b5",
@@ -40,7 +40,7 @@
       "purpose": "refute",
       "chat_id": "382c24aa-aee0-4476-994d-0f31838cc017",
       "available": 32256,
-      "estimated": 8768,
+      "estimated": 8767,
       "related_question_ids": [
         "2c1703f2-2e15-47d9-ac79-dcc3ea8fbdd6",
         "3fbe0b3f-ebd1-4650-8782-1cd513b4d9d7",
