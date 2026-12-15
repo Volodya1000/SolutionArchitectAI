@@ -962,3 +962,44 @@ async def test_separate_operations_after_both_recorded_repairs() -> None:
         "auth_result": None,
         "booking_record": "booking_db",
     }
+
+
+async def test_free_paraphrase_cannot_redefine_the_bound_result_before_review() -> None:
+    context: ClarificationContext = operation_context(
+        "Архив регистрирует акт.", "Шлюз принимает сообщения для архива."
+    )
+    model: Replay = Replay(narrow_answer(16))
+    questions: list[ClarificationQuestion] = await ClarificationAgent(
+        conflict_generator(model)
+    ).clarify(context, conflict_budget())
+    (question,) = questions
+    assert question.basis == "Архив регистрирует акт."
+    assert "Архив регистрирует акт" in question.text
+    assert [s.quote for s in question.sources] == [
+        "Передача",
+        "Акт готов",
+        "Архив регистрирует акт.",
+    ]
+
+
+def test_bound_result_does_not_hide_independent_choices_on_the_same_row() -> None:
+    context: ClarificationContext = operation_context(
+        "Архив регистрирует акт.", "Шлюз принимает сообщения для архива."
+    )
+    selection: BoundOperationSelection = BoundOperationSelection.model_validate_json(
+        narrow_answer(16)
+    )
+    selection.questions.append(
+        QuestionSelection(
+            gap_key="permitted_sender",
+            text="Кто вправе передать акт?",
+            basis="Акт готов",
+            dependent_decision="Ограничить круг отправителей",
+            blocking=True,
+            subject_fragment_ids=["f0", "f1", "f2"],
+        )
+    )
+    assert [q.gap_key for q in bind_clarification_selection(selection, context).questions] == [
+        "archive_registration_gap",
+        "permitted_sender",
+    ]

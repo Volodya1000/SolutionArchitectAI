@@ -20,6 +20,7 @@ from solution_architect_ai.application.internal.models.clarification_context_mod
     ClarificationContext,
 )
 from solution_architect_ai.application.internal.prompts.revisions import (
+    prioritizes_bound_result,
     questions_contract,
 )
 from solution_architect_ai.application.internal.validation.evidence import verify_evidence
@@ -120,9 +121,36 @@ def bind_clarification_selection(
             raise EvidenceValidationFailure(
                 "questions", "At most 100 questions including conflicts."
             )
-    return ClarificationSet(
-        questions=[bind_question_selection(candidate, context) for candidate in candidates]
-    )
+    questions: list[QuestionCandidate] = [
+        bind_question_selection(candidate, context) for candidate in candidates
+    ]
+    if isinstance(selection, BoundOperationSelection) and prioritizes_bound_result(
+        context.pipeline_versions
+    ):
+        questions = prefer_bound_choices(selection, questions)
+    return ClarificationSet(questions=questions)
+
+
+def prefer_bound_choices(
+    selection: BoundOperationSelection, questions: list[QuestionCandidate]
+) -> list[QuestionCandidate]:
+    # All candidates, including paraphrases, must pass source binding and limits.
+    # Only the final (free-form) list can duplicate a server-rendered choice.
+    bound: list[ExternalResult] = [
+        row.external
+        for row in selection.outcomes
+        if row.external and not row.external.pending_rule_ids
+    ]
+    start: int = len(questions) - len(selection.questions)
+    retained: list[QuestionCandidate] = questions[:start]
+    for free, candidate in zip(selection.questions, questions[start:], strict=True):
+        if not any(
+            item.gap_key == free.gap_key
+            and {item.event_fragment_id, item.result_fragment_id} <= set(free.subject_fragment_ids)
+            for item in bound
+        ):
+            retained.append(candidate)
+    return retained
 
 
 def operation_questions(

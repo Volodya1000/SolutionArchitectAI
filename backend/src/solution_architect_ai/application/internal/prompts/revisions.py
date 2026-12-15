@@ -372,7 +372,14 @@ def questions_contract(versions: ExtractionPipelineVersions | None) -> QuestionR
 
 
 def preserves_table_quotes(versions: ExtractionPipelineVersions | None) -> bool:
-    return versions is not None and versions.clarification_contract_version == "clarification-7"
+    return versions is not None and versions.clarification_contract_version in {
+        "clarification-7",
+        "clarification-8",
+    }
+
+
+def prioritizes_bound_result(versions: ExtractionPipelineVersions | None) -> bool:
+    return versions is not None and versions.clarification_contract_version == "clarification-8"
 
 
 def review_contract(versions: ExtractionPipelineVersions | None) -> ReviewRevision:
