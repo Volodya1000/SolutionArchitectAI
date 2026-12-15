@@ -35,7 +35,7 @@ export function HumanDecision({
       />
       <AssumptionHistory decision={decision} displayRunId={displayRunId} />
       <dl className="metadata-grid">
-        <dt>Автор</dt>
+        <dt>Первоначальный автор</dt>
         <dd>{decision.author}</dd>
         <dt>Сохранено</dt>
         <dd>

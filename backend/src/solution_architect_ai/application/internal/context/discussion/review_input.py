@@ -12,6 +12,7 @@ from solution_architect_ai.application.models.inbound.answer_review import (
 from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
     DecisionResult,
+    RiskView,
 )
 from solution_architect_ai.application.models.inbound.extraction_models import (
     RequirementView,
@@ -30,6 +31,9 @@ class ReviewMessage(DTO):
 class ReviewInput(DTO):
     target_question: ClarificationQuestion
     considered_assumption: DecisionResult | None
+    related_questions: list[ClarificationQuestion]
+    related_decisions: list[DecisionResult]
+    risks: list[RiskView]
     requirements: list[RequirementView]
     source_fragments: list[SourceRef]
     conversation: list[ReviewMessage]
@@ -53,6 +57,9 @@ def review_input(
     return ReviewInput(
         target_question=question.model_copy(update={"sources": []}),
         considered_assumption=decision,
+        related_questions=[q for q in context.pinned.questions if q.id != question.id],
+        related_decisions=[d for d in context.pinned.decisions if d != decision],
+        risks=context.pinned.risks,
         requirements=context.pinned.requirements,
         source_fragments=context.sources,
         conversation=[

@@ -22,6 +22,10 @@ from solution_architect_ai.application.internal.architecture.serialization impor
 from solution_architect_ai.application.internal.context.clarifications.clarification_context_builder import (
     ClarificationContextBuilder,
 )
+from solution_architect_ai.application.internal.context.discussion.review_input import (
+    ReviewInput,
+    review_input,
+)
 from solution_architect_ai.application.internal.context.source_fingerprints import (
     fragment_fingerprints,
     requirement_fingerprint,
@@ -428,3 +432,32 @@ def test_revision_audit_survives_snapshot_codec_and_export_without_changing_the_
     assert "Локально и облако" in html
     assert original.model_dump_json() == receipt
     assert "Автор B" not in answer_record(original.to_analysis_answer())
+
+
+def test_review_projection_preserves_related_open_questions_and_pinned_state() -> None:
+    followup: ClarificationContext
+    residual: ClarificationQuestion
+    followup, residual = residual_context()
+    parent: ClarificationQuestion = ClarificationQuestion.model_validate(
+        {
+            **residual.model_dump(),
+            "id": residual.parent_question_id,
+            "parent_question_id": None,
+            "text": "Как входить?",
+        }
+    )
+    pinned: ClarificationView = ClarificationView(
+        run_id=uuid4(),
+        history_id=uuid4(),
+        questions=[parent, residual],
+        requirements=list(followup.requirements),
+    )
+    original: str = pinned.model_dump_json()
+    review: ReviewContext = ReviewContext(uuid4(), pinned, parent.sources, True, [], ())
+    payload: ReviewInput = review_input(review, "replace")
+    assert payload.target_question.id == parent.id
+    assert payload.related_questions == [residual]
+    assert payload.related_questions[0].blocks_completion
+    assert payload.requirements == list(followup.requirements)
+    assert payload.source_fragments == parent.sources
+    assert pinned.model_dump_json() == original
