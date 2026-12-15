@@ -72,6 +72,7 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     ClarificationQuestion,
     ClarificationView,
     DecisionResult,
+    NewRemainder,
     RetainedRemainder,
 )
 from solution_architect_ai.application.models.inbound.extraction_models import (
@@ -614,6 +615,11 @@ def test_replacement_can_retain_only_an_offered_open_child_revision() -> None:
     assert validate_assumption(proposal, review, command) == proposal
     proposal.assumption = proposal.assumption.model_copy(
         update={"remainder": retained.model_copy(update={"expected_revision": child.revision + 1})}
+    )
+    with pytest.raises(Conflict, match="assumption_support_missing"):
+        validate_assumption(proposal, review, command)
+    proposal.assumption = proposal.assumption.model_copy(
+        update={"remainder": NewRemainder(kind="new", text=child.text)}
     )
     with pytest.raises(Conflict, match="assumption_support_missing"):
         validate_assumption(proposal, review, command)

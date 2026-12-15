@@ -163,6 +163,7 @@ QUESTIONS: Final = (
     QuestionRevision("clarify-14", p04_revisions.CLARIFICATION_14, QuestionFormat.VERBATIM),
     QuestionRevision("clarify-15", release_revisions.CLARIFICATION_15, QuestionFormat.VERBATIM),
     QuestionRevision("clarify-16", release_revisions.CLARIFICATION_16, QuestionFormat.VERBATIM),
+    QuestionRevision("clarify-17", release_revisions.CLARIFICATION_17, QuestionFormat.VERBATIM),
     QuestionRevision(
         clarification_prompt.PROMPT_VERSION,
         clarification_prompt.SYSTEM_PROMPT,
@@ -261,6 +262,9 @@ CONFLICTS: Final = (
     ),
     ConflictRevision(
         "conflict-assessment-4", release_revisions.CONFLICT_ASSESSMENT_4, ConflictFormat.DECISIONS
+    ),
+    ConflictRevision(
+        "conflict-assessment-5", release_revisions.CONFLICT_ASSESSMENT_5, ConflictFormat.DECISIONS
     ),
     ConflictRevision(
         conflict_assessment_prompt.CONFLICT_ASSESSMENT_PROMPT_VERSION,

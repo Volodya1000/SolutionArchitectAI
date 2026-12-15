@@ -20,7 +20,7 @@ from solution_architect_ai.domain.architecture.requirements import Requirement, 
 from solution_architect_ai.domain.documents import SourceLocator
 from solution_architect_ai.domain.messages import MessageRole
 
-FIRST_PROMPT_VERSION: Final = "initial-design/8"
+FIRST_PROMPT_VERSION: Final = "initial-design/9"
 INSTRUCTIONS: Final = " ".join(
     (
         "Design a first logical draft from the accepted analysis. Return one result. "
@@ -76,6 +76,18 @@ INSTRUCTIONS: Final = " ".join(
         "alternative differing in a substantive decision, with tradeoffs and conditions for choosing it. "
         "Check it against every hard constraint too. If none is justified, say why in alternative. "
         "On correction preserve valid parts and recheck ALL conditions, paths and data independently.",
+        "REQUIRED CONTENT of constraints: walk R1, R2, ... in order. For EACH obligation write a "
+        "separate complete rule with its R number, exact applicability, trigger, enforcing element "
+        "and observable result. Multiple sentences in a requirement can need multiple entries. "
+        "Do not summarize. Example: 'Weekdays, local 08-12, multiples of 5, adjacent runs allowed' "
+        "requires all four checks, including explicit permission for adjacency. A rejection must "
+        "state what the other user sees. Distinguish who can undo their own action. Keep every "
+        "quantifier of each performance target. Include surviving state as well as suspended actions. "
+        "REQUIRED CONTENT of alternative: compare two COMPLIANT mechanisms for the same obligation "
+        "(e.g. serialize by key vs atomic conditional update). Explain how both meet the rule and "
+        "when to switch. Never list a forbidden or unworkable design even to reject it. If no "
+        "second compliant option is justified, write that explicitly. Never suggest writes to "
+        "a read-only system. Perform this check again when repairing an unrelated field.",
     )
 )
 

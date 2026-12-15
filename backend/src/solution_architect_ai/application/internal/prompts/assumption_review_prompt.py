@@ -5,7 +5,7 @@ from solution_architect_ai.application.internal.prompts.review_evidence_prompt i
 )
 from solution_architect_ai.application.models.inbound.answer_review import AssumptionPurpose
 
-PROMPT_VERSION: Final = "assumption-review-2"
+PROMPT_VERSION: Final = "assumption-review-3"
 INSTRUCTIONS: Final = (
     (
         "Draft only the selected purpose. Set question and unused outcomes to null. Acceptance is "

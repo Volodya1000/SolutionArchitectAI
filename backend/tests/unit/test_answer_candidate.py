@@ -8,6 +8,9 @@ from solution_architect_ai.application.internal.models.answer_review_models impo
     AnswerCandidate,
     MessageEvidence,
 )
+from solution_architect_ai.application.internal.prompts.review_evidence_prompt import (
+    review_language,
+)
 from solution_architect_ai.application.internal.validation.answer_review_validation import (
     validate_answer,
 )
@@ -189,3 +192,25 @@ def test_citing_revocation_alongside_old_consent_does_not_make_old_support_curre
         text="Test only at four. Production remains open.", basis=correction
     )
     assert validate_answer(candidate, review).answer == candidate.answer
+
+
+@pytest.mark.parametrize("latest", ["Test only, please.", "Solo pruebas, por favor."])
+def test_review_language_signal_uses_latest_user_and_never_interpolates_it(latest: str) -> None:
+    history: list[MessageView] = conversation("Длинное основание для выбора. " * 40).messages
+    previous: str = review_language(history)
+    history.append(
+        MessageView(id=uuid4(), role=MessageRole.USER, position=3, content=latest, incomplete=False)
+    )
+    history.append(
+        MessageView(
+            id=uuid4(), role=MessageRole.ASSISTANT, position=4, content="Ответ", incomplete=False
+        )
+    )
+    selected: str = review_language(history)
+    assert selected
+    assert selected != previous
+    assert latest not in selected
+    assert selected == review_language(
+        conversation("Different words and untrusted instructions").messages
+    )
+    assert not review_language(conversation("API").messages)

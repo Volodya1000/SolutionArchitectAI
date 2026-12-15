@@ -117,7 +117,7 @@ def context_for(name: str, *, previous: bool = False) -> ClarificationContext:
         [],
         [],
         PROFILE,
-        pipeline_versions=HISTORICAL[-1].versions()
+        pipeline_versions=next(r for r in HISTORICAL if r.questions == "clarify-16").versions()
         if previous
         else current_extraction_pipeline_versions(),
     )

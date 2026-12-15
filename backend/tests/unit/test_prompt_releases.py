@@ -28,6 +28,8 @@ from solution_architect_ai.application.models.inbound.extraction_pipeline_models
 BASELINE: Final[set[str]] = {
     # c95e26ef, the first release with structured-5 and adaptive-context-2.
     "41a8e3de75bc2547616c0fa225a46c9eeb5c5d98a400e70d3cfe28a0148b0d62",
+    # 9ebd4126, the pre-registered candidate.
+    "54ededad899923dbfd59ebc99a09aada2a57e7e8a6de36f0488dc22acda4e25b",
     "09fb02b38f1d5577cb1f45281ae98313c86568205991b8f151b1532920c5a743",
     "56023b1f719d473bf2a5dbfa614b7f380bb72e25c8b9e0a12796609336be65ca",
     "65bdfb12308c18877fe47a18090c38439e613c7781ffa546916222914eee7cb2",

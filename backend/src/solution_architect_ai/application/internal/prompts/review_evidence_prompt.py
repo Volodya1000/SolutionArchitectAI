@@ -4,6 +4,9 @@ from solution_architect_ai.application.internal.prompts.policies import (
     UNTRUSTED_DATA,
     USER_LANGUAGE,
 )
+from solution_architect_ai.application.internal.validation.source_language import script_counts
+from solution_architect_ai.application.models.inbound.chat_dto import MessageView
+from solution_architect_ai.domain.messages import MessageRole
 
 REVIEW_EVIDENCE_INSTRUCTIONS: Final = " ".join(
     (
@@ -30,3 +33,27 @@ REVIEW_EVIDENCE_INSTRUCTIONS: Final = " ".join(
         "references=[], support=null and ask a specific question. Leave other outcomes null.",
     )
 )
+
+
+def review_language(messages: list[MessageView]) -> str:
+    """Only fixed guidance crosses into the system role. Script does not identify a language."""
+    latest: str = next((m.content for m in reversed(messages) if m.role == MessageRole.USER), "")
+    cyrillic: int
+    latin: int
+    cyrillic, latin = script_counts(latest)
+    if len(latest.split()) < 2:
+        return ""
+    if latin >= 6 and cyrillic == 0:
+        return (
+            " OUTPUT LANGUAGE: The last user wrote in Latin script. Identify the language of "
+            "that turn alone. If English, write in English. If Spanish, write in Spanish. "
+            "Do not answer in Russian or copy Russian field values. Translate all generated "
+            "prose including remainder text, even on retain. Only verbatim evidence, names "
+            "and IDs stay unchanged."
+        )
+    if cyrillic >= 6 and latin == 0:
+        return (
+            " OUTPUT LANGUAGE: The last user wrote in Cyrillic. Match that turn's language "
+            "in all generated prose, keeping evidence, names and IDs unchanged."
+        )
+    return ""

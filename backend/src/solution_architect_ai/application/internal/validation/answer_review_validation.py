@@ -7,9 +7,15 @@ from solution_architect_ai.application.internal.models.answer_review_models impo
     CandidateEvidence,
     MessageEvidence,
 )
-from solution_architect_ai.application.models.inbound.answer_review import PrepareAssumption
+from solution_architect_ai.application.models.inbound.answer_review import (
+    AssumptionContent,
+    PrepareAssumption,
+)
 from solution_architect_ai.application.models.inbound.chat_dto import MessageView
-from solution_architect_ai.application.models.inbound.clarification_models import RetainedRemainder
+from solution_architect_ai.application.models.inbound.clarification_models import (
+    NewRemainder,
+    RetainedRemainder,
+)
 from solution_architect_ai.application.models.outbound.answer_review import ReviewContext
 from solution_architect_ai.domain.messages import MessageRole
 
@@ -43,16 +49,17 @@ def validate_assumption(
         return candidate
     validate_references(candidate, candidate.support, context, "assumption_support_missing")
     quotes: list[str] = [ref.quote for ref in candidate.references]
-    if candidate.assumption is not None and (
-        candidate.intent == "objection"
-        or command.purpose not in {"accept", "replace"}
-        or not any(candidate.assumption.assumption.responsible in quote for quote in quotes)
-    ):
-        raise DiscussionStateConflict("assumption_support_missing")
-    if candidate.assumption is not None and isinstance(
-        candidate.assumption.remainder, RetainedRemainder
-    ):
-        validate_retained_question(candidate.assumption.remainder, context, command)
+    if candidate.assumption is not None:
+        if candidate.intent == "objection" or command.purpose not in {"accept", "replace"}:
+            raise DiscussionStateConflict("assumption_support_missing")
+        validate_content(candidate.assumption, quotes, context, command)
+    validate_verification(candidate, quotes, command)
+    return candidate
+
+
+def validate_verification(
+    candidate: AssumptionCandidate, quotes: list[str], command: PrepareAssumption
+) -> None:
     contradicts_purpose: bool = candidate.intent == "objection" and command.purpose != "refute"
     if candidate.verification is not None and (
         contradicts_purpose
@@ -62,7 +69,6 @@ def validate_assumption(
         or not any(candidate.verification.evidence in quote for quote in quotes)
     ):
         raise DiscussionStateConflict("verification_evidence_missing")
-    return candidate
 
 
 def exact_user_quote(reference: MessageEvidence, messages: dict[UUID, MessageView]) -> bool:
@@ -100,5 +106,24 @@ def validate_retained_question(
         and question.parent_question_id == target
         and question.status == "open"
         for question in context.pinned.questions[1:]
+    ):
+        raise DiscussionStateConflict("assumption_support_missing")
+
+
+def validate_content(
+    content: AssumptionContent,
+    quotes: list[str],
+    context: ReviewContext,
+    command: PrepareAssumption,
+) -> None:
+    if not any(content.assumption.responsible in quote for quote in quotes):
+        raise DiscussionStateConflict("assumption_support_missing")
+    remainder: NewRemainder | RetainedRemainder | None = content.remainder
+    if isinstance(remainder, RetainedRemainder):
+        validate_retained_question(remainder, context, command)
+        return
+    new_text: str | None = remainder.text if remainder else content.open_remainder
+    if new_text and any(
+        item.status == "open" and item.text == new_text for item in context.pinned.questions[1:]
     ):
         raise DiscussionStateConflict("assumption_support_missing")

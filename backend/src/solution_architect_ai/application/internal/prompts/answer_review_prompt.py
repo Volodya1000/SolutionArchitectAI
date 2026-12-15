@@ -4,7 +4,7 @@ from solution_architect_ai.application.internal.prompts.review_evidence_prompt i
     REVIEW_EVIDENCE_INSTRUCTIONS,
 )
 
-PROMPT_VERSION: Final = "answer-review-2"
+PROMPT_VERSION: Final = "answer-review-3"
 INSTRUCTIONS: Final = (
     (
         "Draft an answer only to target_question. When users explicitly settle all or PART of it, "
