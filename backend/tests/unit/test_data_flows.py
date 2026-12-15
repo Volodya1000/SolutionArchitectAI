@@ -705,6 +705,7 @@ def test_compact_data_input_preserves_nonselected_answers_risks_and_pin_identity
     assert expected_questions[0].pop("parent_question_id") is None
     assert expected_answers[0].pop("scope") is None
     assert expected_answers[0].pop("residual_question_id") is None
+    assert expected_answers[0].pop("revision_audit") is None
     assert analysis_payload["questions"] == expected_questions
     assert analysis_payload["answers"] == expected_answers
     assert analysis_payload["risks"] == JSON_ADAPTER.validate_json(

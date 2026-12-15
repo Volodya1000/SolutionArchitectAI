@@ -53,11 +53,19 @@ def test_register_separates_historical_answer_from_current_question() -> None:
     history: str
     active, history = register.split("Ответы на предыдущие редакции вопросов")
     assert current.text in active
-    assert "После подтверждения · Архитектор · вопрос v2" in active
+    assert (
+        "После подтверждения · Первоначальный автор: Архитектор · 2026-12-15T00:00:00+00:00 · вопрос v2"
+        in active
+    )
     assert old.text not in active
     assert answer.text not in active
     assert history.count(old.text) == 1
-    assert history.count("24 часа · Архитектор · вопрос v1") == 1
+    assert (
+        history.count(
+            "24 часа · Первоначальный автор: Архитектор · 2026-12-15T00:00:00+00:00 · вопрос v1"
+        )
+        == 1
+    )
     assert answer.basis in history
     assert current.text not in history
     assert update.text not in history

@@ -1,0 +1,26 @@
+[
+  {
+    "number": 1,
+    "at": "2026-12-15T14:35:08.964552+00:00",
+    "host": "generativelanguage.googleapis.com",
+    "path": "/v1beta/openai/chat/completions",
+    "status": 200,
+    "usage": null
+  }
+][
+  {
+    "number": 1,
+    "at": "2026-12-15T14:35:08.964552+00:00",
+    "host": "generativelanguage.googleapis.com",
+    "path": "/v1beta/openai/chat/completions",
+    "status": 200,
+    "usage": null
+  },
+  {
+    "number": 2,
+    "at": "2026-12-15T14:35:11.244760+00:00",
+    "host": "generativelanguage.googleapis.com",
+    "path": "/v1beta/openai/chat/completions",
+    "status": "sending"
+  }
+]
