@@ -1,3 +1,4 @@
+import { DiscussButton } from './discussion/discuss-button';
 import {
   questionBlocksCompletion,
   type ClarificationView,
@@ -94,6 +95,16 @@ export function ClarificationQuestions({
             runId={view.run_id}
             headingLevel={tabbed ? 2 : 3}
           />
+          {question.status === 'open' && (
+            <DiscussButton
+              subject={{
+                kind: 'question',
+                run_id: view.run_id,
+                question_id: question.id,
+                revision: question.revision,
+              }}
+            />
+          )}
           {view.decisions
             .filter((decision) => decision.question_id === question.id)
             .map((decision) => (

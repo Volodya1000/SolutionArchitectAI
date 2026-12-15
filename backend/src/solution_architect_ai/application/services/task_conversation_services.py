@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from typing import Protocol
 from uuid import UUID
 
+from solution_architect_ai.application.services.answer_review_service import AnswerReviewService
 from solution_architect_ai.application.services.brd_addendum_service import BrdAddendumService
 from solution_architect_ai.application.services.chat_service import ChatService
 from solution_architect_ai.application.services.clarification_service import ClarificationService
@@ -24,6 +25,7 @@ class TaskConversationServices:
     discussions: DiscussionService
     addendums: BrdAddendumService
     extraction_retries: ExtractionRetryService
+    answer_reviews: AnswerReviewService
 
 
 class TaskConversationFactory(Protocol):

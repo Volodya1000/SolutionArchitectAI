@@ -1,0 +1,91 @@
+{
+  "reviewed_base_sha": "c3ec63c0729d4d8011192d8d0bf89a934d9517fd",
+  "main_sha_at_start": "6ea8ec0e007bb7f5db9324bac1eac8cf12ae3647",
+  "code_sha": "96ac3d9c78be840d9f961fa74a280ee8ee9fa0b7",
+  "source_note": "Subsequent evidence/test-readiness commits do not change product source. GitHub Actions verify on the final PR HEAD is authoritative.",
+  "before": {
+    "frontend": {
+      "tests": 6,
+      "failed": 6,
+      "scope": "New proposal-editor component tests on reviewer source plus tests only; not the existing manual-form E2E."
+    },
+    "postgres": {
+      "version": "17",
+      "tests": 4,
+      "failed": 3,
+      "passed": 1,
+      "sqlstate": "40P01",
+      "deadlocks": [
+        "upload holds task; apply holds document",
+        "apply holds document; upload holds task",
+        "manual analysis B holds shared revision; chat analysis A holds identity"
+      ],
+      "already_passed": "chat first, manual answer from another analysis second",
+      "synchronization": "Real production service/store SQL; barriers after locks, independent sessions, observed pg_blocking_pids before release, no long sleeps."
+    }
+  },
+  "after": {
+    "postgres": {
+      "command": "uv run --locked --project backend python -m tools.quality backend-integration --workers 0 -- backend/tests/integration/test_answer_review.py backend/tests/integration/test_clarification_commands.py backend/tests/integration/test_documents.py",
+      "passed": 33,
+      "review_tests": 18,
+      "manual_command_tests": 5,
+      "document_tests": 10,
+      "cases": {
+        "upload_first": "Upload completes; apply raises stale_question_revision, no decision or operation/review receipt, resume_version=0.",
+        "apply_first": "One answer and receipt on the original pinned version, resume_version=1, upload completes; replay from a fresh service returns identical receipt after source changes.",
+        "manual_first_different_run": "One manual decision visible from both analyses; chat conflicts; sum(resume_version)=1; manual replay identical; no failed operation receipt.",
+        "chat_first_different_run": "One chat decision visible from both analyses; form conflicts; sum(resume_version)=1; chat replay from fresh service identical; no failed form receipt.",
+        "identity_revision_writer": "Writer is observed waiting on chat identity protection; apply commits before revision advancement; immutable receipt still replays."
+      },
+      "existing_guards": [
+        "Atomic rollback after answer-review insertion failure",
+        "Sources and author on receipt",
+        "Authorization on replay",
+        "Stale source and history revision rejection"
+      ]
+    },
+    "components": {
+      "passed": 6,
+      "scenarios": [
+        "Refine text/basis survive 409 and remount",
+        "Rejection reason survives final error",
+        "New message and generation preserve inaccessible old draft",
+        "Remote revision conflict before and after explicit selection",
+        "Stale basis and separate chats",
+        "Unknown-outcome retry keeps original ID/payload after further draft edit and remount"
+      ]
+    },
+    "model": "prompt-label-check.json (2 calls, separate narrow prompt evaluation)",
+    "browser": {
+      "new_two_tab_scenario_passed": true,
+      "existing_receipt_scenario_passed": true,
+      "execution": "Chromium with real host FastAPI and Vite; PostgreSQL 17 and fake LLM in isolated Compose. Existing receipt scenario passed separately; only the new scenario reran after adding API-readiness synchronization for reload.",
+      "checks": [
+        "True peer refine then original POST returns 409",
+        "Text and basis remain before and after explicit revision selection and reload",
+        "Exactly two server revisions; rejected command did not append an event",
+        "No domain decision or resume_version increment"
+      ],
+      "restart_scope": "Local host run excludes Compose backend restart; mandatory CI uses the existing restartWithVolumes scenario."
+    },
+    "static_checks": [
+      "backend-static passed",
+      "frontend-static passed; final changed files also checked with ESLint/Prettier and final typecheck",
+      "frontend-build passed",
+      "repository-static includes evidence links and formatting"
+    ],
+    "frontend_area": {
+      "command": "corepack pnpm exec vitest run src/features/clarifications src/features/chat --maxWorkers=1",
+      "passed": 92,
+      "files": 13,
+      "note": "Unchanged source passed serially after a concurrent local run timed out in five existing tests; assertions and timeouts were not changed."
+    }
+  },
+  "limits": [
+    "Session storage follows the existing per-tab/session lifetime; fallback memory cannot survive a browser reload when storage is unavailable.",
+    "Fresh service/session replay is not a process restart. Existing Compose E2E verifies actual API/PostgreSQL restart in CI.",
+    "SQL races exercise services on real PostgreSQL; the new two-tab E2E exercises actual HTTP 409 and durable API state.",
+    "Independent human P10 acceptance remains open. PR-B and merge not performed."
+  ]
+}
