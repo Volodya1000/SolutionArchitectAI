@@ -23,12 +23,14 @@ from solution_architect_ai.application.internal.context.clarifications.clarifica
     ClarificationContextBuilder,
 )
 from solution_architect_ai.application.internal.context.discussion.review_input import (
-    ReviewInput,
     review_input,
 )
 from solution_architect_ai.application.internal.context.source_fingerprints import (
     fragment_fingerprints,
     requirement_fingerprint,
+)
+from solution_architect_ai.application.internal.models.answer_review_context_models import (
+    ReviewInput,
 )
 from solution_architect_ai.application.internal.models.answer_review_models import (
     AssumptionCandidate,
