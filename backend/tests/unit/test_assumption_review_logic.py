@@ -483,7 +483,7 @@ def test_review_projection_keeps_the_latest_manual_rejection_reason() -> None:
         questions=[residual],
         requirements=list(followup.requirements),
     )
-    context: ReviewContext = ReviewContext(uuid4(), pinned, [], True, [], (rejection,))
-    payload: ReviewInput = review_input(context, "answer")
+    review_context: ReviewContext = ReviewContext(uuid4(), pinned, [], True, [], (rejection,))
+    payload: ReviewInput = review_input(review_context, "answer")
     assert payload.latest_review == rejection
     assert "Исключите удалённый доступ, оставьте только офис" in payload.model_dump_json()
