@@ -11,7 +11,11 @@ from solution_architect_ai.application.internal.architecture.export.pages import
 )
 from solution_architect_ai.application.internal.architecture.export.snapshot import ExportSnapshot
 from solution_architect_ai.application.models.inbound.export_models import ExportFile
-from solution_architect_ai.domain.architecture.analysis import AnalysisAnswer, AnalysisSnapshot
+from solution_architect_ai.domain.architecture.analysis import (
+    AnalysisAnswer,
+    AnalysisSnapshot,
+    RevisionAudit,
+)
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,
     EntityRevision,
@@ -40,7 +44,7 @@ def answer_record(answer: AnalysisAnswer) -> str:
         )
     audit: str = ""
     if answer.revision_audit is not None:
-        revision = answer.revision_audit
+        revision: RevisionAudit = answer.revision_audit
         audit = (
             f"<p>Пересмотр · {text(revision.author)} · {text(revision.at.isoformat())} · {text(revision.reason)}</p>"
             + "<details><summary>История редакций</summary>"
