@@ -10,6 +10,7 @@ from solution_architect_ai.application.errors.proposal_errors import (
     ProposalBaseChanged,
     ProposalFailure,
 )
+from solution_architect_ai.application.errors.structured_errors import StructuredGenerationFailure
 from solution_architect_ai.application.internal.architecture.initial.context import (
     FirstDesignContext,
     first_context,
@@ -17,6 +18,7 @@ from solution_architect_ai.application.internal.architecture.initial.context imp
 from solution_architect_ai.application.internal.architecture.initial.validation import (
     selected_design,
     validate_design,
+    validate_response,
 )
 from solution_architect_ai.application.internal.models.first_design_models import (
     DesignPacket,
@@ -26,6 +28,9 @@ from solution_architect_ai.application.internal.models.first_design_models impor
     Initiation,
 )
 from solution_architect_ai.application.internal.prompts.first_design_prompt import first_messages
+from solution_architect_ai.application.internal.validation.structured_response_validator import (
+    validate_value,
+)
 from solution_architect_ai.application.internal.validation.validation_errors import (
     EvidenceValidationFailure,
 )
@@ -330,3 +335,26 @@ def test_selection_names_both_ends_of_broken_dependency() -> None:
     )
     with pytest.raises(ProposalFailure, match=r"Передача поручения.*Архив поручений"):
         selected_design(design, selection, context())
+
+
+def test_only_historical_reviews_allow_normalized_existence_quotes() -> None:
+    request: FirstDesignResponse = FirstDesignResponse.model_validate(initial_answer(), strict=True)
+    packet: DesignPacket | FirstDesignQuestion = request.result
+    assert isinstance(packet, DesignPacket)
+    packet = packet.model_copy(
+        update={
+            "participants": (
+                *packet.participants[:2],
+                packet.participants[2].model_copy(
+                    update={"origin": "documented_existing", "existence_quote": "Retain  sales"}
+                ),
+            )
+        }
+    )
+    response: FirstDesignResponse = FirstDesignResponse(result=packet)
+    basis: FirstDesignContext = context()
+    validate_design(packet.design(), basis)
+    with pytest.raises(StructuredGenerationFailure) as failed:
+        validate_value(response, lambda value: validate_response(value, basis))
+    assert failed.value.diagnostic is not None
+    assert failed.value.diagnostic.isascii()

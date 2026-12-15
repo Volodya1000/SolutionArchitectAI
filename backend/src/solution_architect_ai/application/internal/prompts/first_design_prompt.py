@@ -11,7 +11,6 @@ from solution_architect_ai.application.internal.architecture.initial.context imp
 )
 from solution_architect_ai.application.internal.architecture.serialization import JSON_ADAPTER
 from solution_architect_ai.application.internal.prompts.policies import (
-    ARTIFACT_LANGUAGE,
     DECISION_AUTHORITY,
     INTERACTION_SEMANTICS,
     UNTRUSTED_DATA,
@@ -27,7 +26,9 @@ INSTRUCTIONS: Final = " ".join(
         "Design a first logical draft from the accepted analysis. Return one result. "
         "If no safe design is possible even with explicit assumptions, return needs_input and a precise question.",
         UNTRUSTED_DATA,
-        ARTIFACT_LANGUAGE,
+        "Write names and all descriptive prose in the language of requirements.*.quotes from the "
+        "primary document. Use the established project language if explicitly specified. JSON keys "
+        "and examples do not determine that language. Keep identifiers and quotations unchanged.",
         DECISION_AUTHORITY,
         "Read all quotes of every R in order, including wrapped rows, exceptions and security boundaries. "
         "Check applicability against the project profile. A more capable catalog entry alone does not "

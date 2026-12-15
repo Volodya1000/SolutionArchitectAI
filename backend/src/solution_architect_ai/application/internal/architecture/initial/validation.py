@@ -23,38 +23,54 @@ from solution_architect_ai.application.models.inbound.first_design import (
 )
 
 
-def require(condition: bool, field: str, message: str) -> None:
+def require(condition: bool, field: str, message: str, *, feedback: str | None = None) -> None:
     if not condition:
-        raise EvidenceValidationFailure(field, message)
+        raise EvidenceValidationFailure(field, message, feedback=feedback)
 
 
 def unique(values: tuple[str, ...], field: str) -> None:
-    require(len(values) == len(set(values)), field, "Повтор элемента или ссылки")
+    require(
+        len(values) == len(set(values)),
+        field,
+        "Повтор элемента или ссылки",
+        feedback="Remove duplicate items or references.",
+    )
 
 
-def _participant(item: Participant, context: FirstDesignContext) -> None:
+def _participant(item: Participant, context: FirstDesignContext, *, exact_quotes: bool) -> None:
     if item.kind == "component":
         require(
-            item.origin == "proposed_new", item.key, "Внутренний компонент — проектное предложение"
+            item.origin == "proposed_new",
+            item.key,
+            "Внутренний компонент — проектное предложение",
+            feedback="Use proposed_new for internal components.",
         )
     if item.origin != "documented_existing":
         require(
             item.existence_quote is None,
             item.key,
             "Подтверждающая цитата допустима только для существующей системы",
+            feedback="Only documented_existing participants can have an existence_quote.",
         )
         return
-    quote: str = " ".join((item.existence_quote or "").split())
+
+    # Existing proposals predate strict whitespace matching. Do not invalidate
+    # a saved selection while validating a new model response more strictly.
+    def comparable(text: str) -> str:
+        return text if exact_quotes else " ".join(text.split())
+
+    quote: str = comparable(item.existence_quote or "")
     require(
-        len(quote) >= 3
+        len(quote.strip()) >= 3
         and any(
-            quote in " ".join(source.quote.split())
+            quote in comparable(source.quote)
             for ref in item.refs
             if ref.startswith("R")
             for source in context.grounds[ref].evidence.sources
         ),
         item.key,
         "Нужна точная цитата из указанного источника, подтверждающая наличие системы",
+        feedback="Use an exact contiguous existence quote from one cited requirement.",
     )
 
 
@@ -73,6 +89,7 @@ def _check_participation(design: FirstDesign) -> None:
         "participants",
         "Обнаружены системы без связей. Покажите путь через всех посредников и получателей: "
         + ", ".join(missing),
+        feedback="Connect all intermediaries and recipients. Missing: " + ", ".join(missing),
     )
 
 
@@ -85,18 +102,21 @@ def _links(design: FirstDesign) -> None:
         any(p.kind == "component" for p in design.participants),
         "participants",
         "Добавьте внутренние компоненты kind=component. Для связей, owner и storage используйте участников, не ключ system.",
+        feedback="Add a component. Use participant keys for endpoints, owner and storage.",
     )
     for dataset in design.datasets:
         require(
             dataset.owner in endpoints and (dataset.storage is None or dataset.storage in stores),
             dataset.key,
             "Проверьте владельца данных и хранилище",
+            feedback="Use a participant for owner and a non-actor participant or null for storage.",
         )
     for call in design.calls:
         require(
             len(calls[call.key]) == 2 and calls[call.key] <= endpoints,
             call.key,
             "Нужны два разных участника вызова",
+            feedback="Use two distinct participants in the call.",
         )
     for flow in design.flows:
         pair: set[str] = {flow.source, flow.target}
@@ -104,39 +124,55 @@ def _links(design: FirstDesign) -> None:
             len(pair) == 2 and pair <= endpoints,
             flow.key,
             "Проверьте отправителя и получателя потока",
+            feedback="Use two distinct participants as flow endpoints.",
         )
         unique(flow.data, flow.key)
-        require(set(flow.data) <= data, flow.key, "Нет данных потока")
+        require(
+            set(flow.data) <= data,
+            flow.key,
+            "Нет данных потока",
+            feedback="Use existing dataset keys for flow data.",
+        )
         require(
             flow.call is None or calls.get(flow.call) == pair,
             flow.key,
             "Связанный вызов должен соединять тех же участников",
+            feedback="Use a call connecting the same participants.",
         )
     connected: set[str] = {key for flow in design.flows for key in (flow.source, flow.target)}
     require(
         any(p.kind == "component" and p.key in connected for p in design.participants),
         "participants",
         "Нужен внутренний компонент, участвующий в обмене данными",
+        feedback="Connect an internal component to a data flow.",
     )
 
 
-def validate_design(design: FirstDesign, context: FirstDesignContext) -> None:
+def validate_design(
+    design: FirstDesign, context: FirstDesignContext, *, exact_quotes: bool = False
+) -> None:
     keys: tuple[str, ...] = tuple(item.key for item in design.items())
     unique(keys, "keys")
     for group in (design.participants, design.datasets, design.calls, design.flows):
         unique(tuple(" ".join(item.name.casefold().split()) for item in group), "names")
     for item in design.items():
         unique(item.refs, item.key)
-        require(set(item.refs) <= context.grounds.keys(), item.key, "Ссылка вне принятого анализа")
+        require(
+            set(item.refs) <= context.grounds.keys(),
+            item.key,
+            "Ссылка вне принятого анализа",
+            feedback="Use only active requirement or decision references.",
+        )
     used: set[str] = {ref for item in design.items() for ref in item.refs}
     missing: set[str] = {alias for alias in context.grounds if alias.startswith("A")} - used
     require(
         not missing,
         "refs",
         "Добавьте ссылки на решения в refs зависимых объектов: " + ", ".join(sorted(missing)),
+        feedback="Reference these decisions on dependent objects: " + ", ".join(sorted(missing)),
     )
     for participant in design.participants:
-        _participant(participant, context)
+        _participant(participant, context, exact_quotes=exact_quotes)
     unique(tuple(a.text.casefold() for a in design.assumptions), "assumptions")
     for assumption in design.assumptions:
         unique(assumption.depends_on, "depends_on")
@@ -144,6 +180,7 @@ def validate_design(design: FirstDesign, context: FirstDesignContext) -> None:
             set(assumption.depends_on) <= set(keys),
             "depends_on",
             "Неизвестная зависимость допущения",
+            feedback="Use only design keys in depends_on.",
         )
     _links(design)
     _check_participation(design)
@@ -151,7 +188,7 @@ def validate_design(design: FirstDesign, context: FirstDesignContext) -> None:
 
 def validate_response(response: FirstDesignResponse, context: FirstDesignContext) -> None:
     if isinstance(design := response.unpack(), FirstDesign):
-        validate_design(design, context)
+        validate_design(design, context, exact_quotes=True)
 
 
 def _retained_assumptions(
