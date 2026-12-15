@@ -113,7 +113,7 @@ test('keeps an editor draft through a real two-tab revision conflict without ext
   const text = 'Мой резерв: 24 часа, от создания, без продления';
   const basis = 'Моё основание и исключения';
   await panel.getByLabel('Ответ со всеми условиями').fill(text);
-  await panel.getByLabel('Основание', { exact: true }).fill(basis);
+  await panel.getByRole('textbox', { name: 'Основание', exact: true }).fill(basis);
   let release = () => {};
   const held = new Promise<void>((resolve) => {
     release = resolve;
@@ -139,7 +139,7 @@ test('keeps an editor draft through a real two-tab revision conflict without ext
   await expect(panel.getByText(/Команда не выполнена/)).toBeVisible();
   await expect(panel.getByText(/Появилась новая редакция/)).toBeVisible();
   await expect(panel.getByLabel('Ответ со всеми условиями')).toHaveValue(text);
-  await expect(panel.getByLabel('Основание', { exact: true })).toHaveValue(basis);
+  await expect(panel.getByRole('textbox', { name: 'Основание', exact: true })).toHaveValue(basis);
   await expect(panel.getByRole('button', { name: 'Создать новую редакцию' })).toBeDisabled();
   await panel.getByRole('button', { name: 'Показать новую редакцию' }).click();
   await expect(panel.getByText('Редакция другой вкладки', { exact: true })).toBeVisible();
@@ -153,7 +153,7 @@ test('keeps an editor draft through a real two-tab revision conflict without ext
   });
   await page.reload();
   await expect(panel.getByLabel('Ответ со всеми условиями')).toHaveValue(text);
-  await expect(panel.getByLabel('Основание', { exact: true })).toHaveValue(basis);
+  await expect(panel.getByRole('textbox', { name: 'Основание', exact: true })).toHaveValue(basis);
   expect(await review(page, chat)).toEqual(updated);
   const after = await readClarifications(page, run);
   expect(after.decisions).toEqual(before.decisions);

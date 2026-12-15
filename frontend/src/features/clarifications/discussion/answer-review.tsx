@@ -110,8 +110,9 @@ function ReviewBody({
 }) {
   const last = review.events.at(-1);
   const [visible, setVisible] = useState(last?.operation_id);
-  const remote = isRemoteProposal(last, visible, ownOperation);
-  const shown = remote ? review.events.find((event) => event.operation_id === visible) : last;
+  const selected = selectedEvent(review.events, visible, ownOperation);
+  const remote = isRemoteProposal(last, selected?.operation_id);
+  const shown = remote ? selected : last;
   const previous = review.events.slice(0, -1);
   return (
     <>
@@ -163,16 +164,21 @@ function ReviewBody({
   );
 }
 
+function selectedEvent(
+  events: ReviewEvent[],
+  visible: string | undefined,
+  ownOperation: string | undefined,
+) {
+  const selected = events.find((event) => event.operation_id === visible);
+  const own = events.find((event) => event.operation_id === ownOperation);
+  return own && own.version > (selected?.version ?? 0) ? own : selected;
+}
+
 function isRemoteProposal(
   event: ReviewEvent | undefined,
   visible: string | undefined,
-  ownOperation: string | undefined,
 ): event is Variant {
-  return (
-    event?.kind === 'answer' &&
-    event.operation_id !== visible &&
-    event.operation_id !== ownOperation
-  );
+  return event?.kind === 'answer' && event.operation_id !== visible;
 }
 
 function EventDetails({ event }: { event: ReviewEvent }) {

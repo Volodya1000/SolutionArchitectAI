@@ -555,6 +555,7 @@ async def test_form_and_chat_in_different_analyses_share_revision(
         (lambda: case.execute(chat_command)) if manual_first else manual_answer,
     )
     assert isinstance(outcomes[1], Conflict), outcomes
+    assert str(outcomes[1]) == "stale_question_revision"
     decision: DecisionResult
     if manual_first:
         assert isinstance(outcomes[0], DecisionResult), outcomes
