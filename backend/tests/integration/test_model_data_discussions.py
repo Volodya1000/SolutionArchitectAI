@@ -169,7 +169,12 @@ async def record_model_request(
             concurrency=1, deadline=30, retries=0, requests=1, backoff=0, input_budget=50000
         ),
         LangChainTokenCounter(2),
-        DiscussionContextBuilder(services.discussions),
+        DiscussionContextBuilder(
+            services.discussions,
+            services.discussions.discussion_store_context,
+            services.discussions.clarification_service,
+            services.discussions.decision_memory,
+        ),
     )
     store: ChatStore
     async with stores.open() as store:

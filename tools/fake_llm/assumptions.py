@@ -26,6 +26,14 @@ def assumption_candidate(payload: dict[str, object], conversation: list[object])
         question = "Кто отвечает за проверку допущения и каковы её условия?"
     return json.dumps(
         {
+            "intent": "clarification" if question else "substantive",
+            "references": []
+            if question
+            else [
+                {"message_id": item["id"], "quote": item["content"]}
+                for item in conversation
+                if isinstance(item, dict) and item.get("role") == "user"
+            ],
             "kind": kind,
             "assumption": assumption,
             "verification": verification,

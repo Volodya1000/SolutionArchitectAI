@@ -4,11 +4,9 @@ from uuid import UUID, uuid4
 from solution_architect_ai.application.errors.chat_errors import Conflict
 from solution_architect_ai.application.internal.agents.answer_agent import (
     AnswerAgent,
-    AnswerCandidate,
 )
 from solution_architect_ai.application.internal.agents.assumption_agent import (
-    AssumptionCandidate,
-    prepare_assumption,
+    AssumptionAgent,
 )
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.internal.context.clarifications.answer_validation import (
@@ -20,6 +18,10 @@ from solution_architect_ai.application.internal.context.discussion.assumption_re
 )
 from solution_architect_ai.application.internal.context.discussion.question_scope import (
     source_versions,
+)
+from solution_architect_ai.application.internal.models.answer_review_models import (
+    AnswerCandidate,
+    AssumptionCandidate,
 )
 from solution_architect_ai.application.models.inbound.answer_review import (
     AnswerAction,
@@ -37,6 +39,7 @@ from solution_architect_ai.application.models.inbound.answer_review import (
     RejectAnswer,
     RejectedAnswer,
     ReviewEvent,
+    ReviewProposal,
     VerificationProposal,
 )
 from solution_architect_ai.application.models.inbound.clarification_models import (
@@ -66,16 +69,12 @@ def check_conversation(context: ReviewContext, last: AnswerEvent | None, message
         raise Conflict("discussion_changed")
 
 
-def check_messages(
-    context: ReviewContext, proposal: AnswerProposal | AssumptionProposal | VerificationProposal
-) -> None:
+def check_messages(context: ReviewContext, proposal: ReviewProposal) -> None:
     if tuple(m.id for m in context.messages) != proposal.message_ids:
         raise Conflict("discussion_changed")
 
 
-def selected_proposal(
-    last: AnswerEvent | None, proposal_id: UUID
-) -> AnswerProposal | AssumptionProposal | VerificationProposal:
+def selected_proposal(last: AnswerEvent | None, proposal_id: UUID) -> ReviewProposal:
     if (
         not isinstance(last, (AnswerProposal, AssumptionProposal, VerificationProposal))
         or last.proposal_id != proposal_id
@@ -84,9 +83,7 @@ def selected_proposal(
     return last
 
 
-def check_variant(
-    command: AnswerAction, proposal: AnswerProposal | AssumptionProposal | VerificationProposal
-) -> None:
+def check_variant(command: AnswerAction, proposal: ReviewProposal) -> None:
     valid: bool = (
         not isinstance(command, (RefineAnswer, RefineAssumption, RefineVerification))
         or (isinstance(command, RefineAnswer) and isinstance(proposal, AnswerProposal))
@@ -104,9 +101,7 @@ def check_review(context: ReviewContext, command: AnswerAction) -> None:
     if isinstance(command, (PrepareAnswer, PrepareAssumption)):
         check_preparation(context, last, command)
     else:
-        proposal: AnswerProposal | AssumptionProposal | VerificationProposal = selected_proposal(
-            last, command.proposal_id
-        )
+        proposal: ReviewProposal = selected_proposal(last, command.proposal_id)
         if isinstance(command, RejectAnswer):
             return
         check_variant(command, proposal)
@@ -133,11 +128,13 @@ class AnswerReviewService:
         clarifications: ClarificationService,
         actor: ActorContext,
         agent: AnswerAgent,
+        assumption_agent: AssumptionAgent,
     ) -> None:
         self.reviews: StoreContext[AnswerReviewStore] = reviews
         self.clarifications: ClarificationService = clarifications
         self.actor: ActorContext = actor
         self.agent: AnswerAgent = agent
+        self.assumption_agent: AssumptionAgent = assumption_agent
 
     async def get(self, chat_id: UUID) -> AnswerReview:
         store: AnswerReviewStore
@@ -159,9 +156,7 @@ class AnswerReviewService:
         if isinstance(command, PrepareAnswer):
             candidate = await self.agent.prepare(initial)
         elif isinstance(command, PrepareAssumption):
-            candidate = await prepare_assumption(
-                self.agent.generator, self.agent.policy, self.agent.capacity, initial, command
-            )
+            candidate = await self.assumption_agent.prepare(initial, command)
         async with self.reviews.open() as store:
             previous = await store.replay(chat_id, command)
             if previous is not None:
@@ -198,7 +193,7 @@ class AnswerReviewService:
                 command,
                 audit,
                 candidate if isinstance(candidate, AssumptionCandidate) else None,
-                self.agent.policy.profile.name,
+                self.assumption_agent.model_name,
             )
         if isinstance(command, (PrepareAnswer, RefineAnswer)):
             return self._propose(
@@ -207,9 +202,7 @@ class AnswerReviewService:
                 audit,
                 candidate if isinstance(candidate, AnswerCandidate) else None,
             )
-        proposal: AnswerProposal | AssumptionProposal | VerificationProposal = selected_proposal(
-            context.events[-1], command.proposal_id
-        )
+        proposal: ReviewProposal = selected_proposal(context.events[-1], command.proposal_id)
         if isinstance(proposal, (AssumptionProposal, VerificationProposal)):
             receipt: DecisionResult = await apply_assumption(
                 store, context, proposal, command.operation_id
@@ -269,6 +262,6 @@ class AnswerReviewService:
             previous_id=previous,
             message_ids=ids,
             origin="model",
-            model=self.agent.policy.profile.name,
+            model=self.agent.model_name,
             answer=candidate.answer,
         )

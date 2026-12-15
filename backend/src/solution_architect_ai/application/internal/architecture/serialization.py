@@ -59,7 +59,7 @@ def preserve_legacy_analysis_shape(payload: JsonValue) -> JsonValue:
     for collection, fields in (
         ("questions", ("parent_question_id",)),
         ("question_history", ("parent_question_id",)),
-        ("answers", ("scope", "residual_question_id")),
+        ("answers", ("scope", "residual_question_id", "revision_audit")),
     ):
         omit_null_fields(analysis.get(collection), fields)
     return payload

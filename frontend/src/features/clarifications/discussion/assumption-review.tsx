@@ -16,21 +16,28 @@ const fields = {
   mitigation: 'Меры снижения риска',
   open_remainder: 'Что останется открытым',
   reason: 'Причина пересмотра или отказа',
+  rejectionReason: 'Причина пересмотра или отказа',
   evidence: 'Основание и доказательство проверки',
 } as const;
-const draftSchema = z.object({
-  mode: z.enum(['view', 'edit', 'reject']),
-  text: z.string(),
-  basis: z.string(),
-  scope: z.string(),
-  responsible: z.string(),
-  verification_condition: z.string(),
-  consequences: z.string(),
-  mitigation: z.string(),
-  open_remainder: z.string(),
-  reason: z.string(),
-  evidence: z.string(),
-});
+const draftSchema = z
+  .object({
+    mode: z.enum(['view', 'edit', 'reject']),
+    text: z.string(),
+    basis: z.string(),
+    scope: z.string(),
+    responsible: z.string(),
+    verification_condition: z.string(),
+    consequences: z.string(),
+    mitigation: z.string(),
+    open_remainder: z.string(),
+    reason: z.string(),
+    rejectionReason: z.string().optional(),
+    evidence: z.string(),
+  })
+  .transform((draft) => ({
+    ...draft,
+    rejectionReason: draft.rejectionReason ?? (draft.mode === 'reject' ? draft.reason : ''),
+  }));
 type Draft = z.infer<typeof draftSchema>;
 
 export function AssumptionDetails({ proposal }: { proposal: Proposal }) {
@@ -127,7 +134,7 @@ export function AssumptionActions({
         <Button variant="outline" onClick={() => update({ ...draft, mode: 'edit' })}>
           Исправить
         </Button>
-        <Button variant="ghost" onClick={() => update({ ...draft, mode: 'reject', reason: '' })}>
+        <Button variant="ghost" onClick={() => update({ ...draft, mode: 'reject' })}>
           {proposal.kind === 'verification'
             ? 'Отменить предложение о проверке'
             : 'Отклонить предложение'}
@@ -162,7 +169,7 @@ export function AssumptionActions({
         }
         onClick={() => {
           if (draft.mode === 'reject')
-            submit({ ...target(), action: 'reject', reason: draft.reason });
+            submit({ ...target(), action: 'reject', reason: draft.rejectionReason });
           else if (proposal.kind === 'verification')
             submit({
               ...target(),
@@ -219,6 +226,7 @@ function initialDraft(proposal: Proposal): Draft {
     mitigation: '',
     open_remainder: '',
     reason: '',
+    rejectionReason: '',
     evidence: '',
     ...(proposal.kind === 'assumption'
       ? {
@@ -232,7 +240,7 @@ function initialDraft(proposal: Proposal): Draft {
 }
 function editorFields(draft: Draft, proposal: Proposal): (keyof typeof fields)[] {
   return draft.mode === 'reject'
-    ? ['reason']
+    ? ['rejectionReason']
     : proposal.kind === 'verification'
       ? ['evidence']
       : [

@@ -5,10 +5,12 @@ from dishka.dependency_source import CompositeDependencySource
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from solution_architect_ai.application.internal.agents.answer_agent import AnswerAgent
+from solution_architect_ai.application.internal.agents.assumption_agent import AssumptionAgent
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.internal.context.discussion.discussion_context_builder import (
     DiscussionContextBuilder,
 )
+from solution_architect_ai.application.internal.workflows.review_generation import ReviewGeneration
 from solution_architect_ai.application.protocols.outbound.answer_review_protocols import (
     AnswerReviewStore,
 )
@@ -79,5 +81,7 @@ class DiscussionProvider(Provider):
     ) -> StoreContext[AnswerReviewStore]:
         return SqlAlchemyStoreContext(database_sessions, partial(SqlAnswerReviewStore, actor=actor))
 
+    review_generation: CompositeDependencySource = provide(ReviewGeneration, scope=Scope.APP)
+    assumption_agent: CompositeDependencySource = provide(AssumptionAgent, scope=Scope.APP)
     answer_agent: CompositeDependencySource = provide(AnswerAgent, scope=Scope.APP)
     answer_review_service: CompositeDependencySource = provide(AnswerReviewService, scope=Scope.APP)

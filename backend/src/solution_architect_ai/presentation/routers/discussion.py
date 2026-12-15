@@ -17,6 +17,7 @@ from solution_architect_ai.application.models.inbound.discussion_models import (
 )
 from solution_architect_ai.application.services.answer_review_service import AnswerReviewService
 from solution_architect_ai.application.services.discussion_service import DiscussionService
+from solution_architect_ai.presentation.api_models import ReviewFailure
 from solution_architect_ai.presentation.dependencies.conversations import (
     answer_reviews,
     discussion_service,
@@ -61,7 +62,7 @@ async def review(
     return await service.get(chat_id)
 
 
-@routes.post("/chats/{chat_id}/answer-review")
+@routes.post("/chats/{chat_id}/answer-review", responses={409: {"model": ReviewFailure}})
 async def review_action(
     chat_id: UUID,
     body: AnswerAction,

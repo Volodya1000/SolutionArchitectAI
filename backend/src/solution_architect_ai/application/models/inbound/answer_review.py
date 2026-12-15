@@ -1,8 +1,8 @@
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.application.models.inbound.chat_dto import Text
@@ -57,10 +57,13 @@ class VerificationContent(ImmutableDTO):
     evidence: Text
 
 
+type AssumptionPurpose = Literal["accept", "replace", "confirm", "refute"]
+
+
 class PrepareAssumption(ReviewCommand):
     action: Literal["prepare_assumption"]
     last_message_id: UUID
-    purpose: Literal["accept", "replace", "confirm", "refute"]
+    purpose: AssumptionPurpose
 
 
 class RefineAssumption(ReviewVariant):
@@ -135,6 +138,19 @@ class AssumptionProposal(ReviewEvent):
     decision_id: UUID | None = None
     expected_revision: int | None = None
 
+    @model_validator(mode="after")
+    def consistent_target(self) -> Self:
+        if self.purpose == "replace":
+            if (
+                self.decision_id is None
+                or self.expected_revision is None
+                or self.expected_revision < 1
+            ):
+                raise ValueError("Replacement requires a decision and positive revision")
+        elif self.decision_id is not None or self.expected_revision is not None:
+            raise ValueError("Acceptance cannot target an existing decision")
+        return self
+
 
 class VerificationProposal(ReviewEvent):
     kind: Literal["verification"] = "verification"
@@ -146,6 +162,9 @@ class VerificationProposal(ReviewEvent):
     content: VerificationContent
     decision_id: UUID
     expected_revision: int
+
+
+type ReviewProposal = AnswerProposal | AssumptionProposal | VerificationProposal
 
 
 type AnswerEvent = Annotated[

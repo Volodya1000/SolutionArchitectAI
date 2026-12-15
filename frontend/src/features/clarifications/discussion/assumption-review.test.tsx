@@ -147,3 +147,25 @@ it('cancels a verification proposal separately from recording a refutation', asy
     expect.objectContaining({ action: 'reject', reason: 'Проверим повторно' }),
   );
 });
+
+it('preserves separate rejection and revision reasons through cancel, reopen and remount', async () => {
+  const view = render(content());
+  await userEvent.click(screen.getByRole('button', { name: 'Отклонить предложение' }));
+  await userEvent.type(screen.getByLabelText('Причина пересмотра или отказа'), 'Нужны замеры');
+  await userEvent.click(screen.getByRole('button', { name: 'Отмена' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Исправить' }));
+  const reason = screen.getByLabelText('Причина пересмотра или отказа');
+  expect(reason).toHaveValue('Выбрана область');
+  await userEvent.clear(reason);
+  await userEvent.type(reason, 'Сужена область');
+  await userEvent.click(screen.getByRole('button', { name: 'Отмена' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Отклонить предложение' }));
+  expect(screen.getByLabelText('Причина пересмотра или отказа')).toHaveValue('Нужны замеры');
+  view.unmount();
+  render(content());
+  expect(screen.getByLabelText('Причина пересмотра или отказа')).toHaveValue('Нужны замеры');
+  await userEvent.click(screen.getByRole('button', { name: 'Отмена' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Исправить' }));
+  expect(screen.getByLabelText('Причина пересмотра или отказа')).toHaveValue('Сужена область');
+  expect(submit).not.toHaveBeenCalled();
+});

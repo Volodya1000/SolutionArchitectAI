@@ -10,11 +10,11 @@ import pytest
 from backend.test_helpers.clarification_models import ClarificationModel, referenced_requirement
 from backend.test_helpers.document_builders import document
 from solution_architect_ai.application.errors.chat_errors import Conflict
-from solution_architect_ai.application.internal.agents.assumption_agent import AssumptionCandidate
 from solution_architect_ai.application.internal.agents.clarification_agent import (
     ClarificationAgent,
     map_clarification_questions,
 )
+from solution_architect_ai.application.internal.architecture.export.register import answer_record
 from solution_architect_ai.application.internal.architecture.initial.context import (
     first_context,
 )
@@ -25,6 +25,10 @@ from solution_architect_ai.application.internal.context.clarifications.clarifica
 from solution_architect_ai.application.internal.context.source_fingerprints import (
     fragment_fingerprints,
     requirement_fingerprint,
+)
+from solution_architect_ai.application.internal.models.answer_review_models import (
+    AssumptionCandidate,
+    MessageEvidence,
 )
 from solution_architect_ai.application.internal.models.clarification_agent_models import (
     ClarificationSet,
@@ -40,6 +44,9 @@ from solution_architect_ai.application.internal.policies.generation_policy impor
 from solution_architect_ai.application.internal.prompts.extraction_pipeline import (
     current_extraction_pipeline_versions,
 )
+from solution_architect_ai.application.internal.validation.answer_review_validation import (
+    validate_assumption,
+)
 from solution_architect_ai.application.internal.workflows.clarifications.clarification_review import (
     ClarificationReview,
 )
@@ -54,6 +61,7 @@ from solution_architect_ai.application.models.inbound.answer_review import (
 from solution_architect_ai.application.models.inbound.chat_dto import MessageView
 from solution_architect_ai.application.models.inbound.clarification_models import (
     AssumptionDetails,
+    AssumptionRevision,
     ClarificationQuestion,
     ClarificationView,
     DecisionResult,
@@ -65,6 +73,8 @@ from solution_architect_ai.application.models.inbound.model_profile import (
 )
 from solution_architect_ai.application.models.outbound.answer_review import ReviewContext
 from solution_architect_ai.application.models.outbound.architecture_models import DecodedModel
+from solution_architect_ai.domain.architecture.analysis import AnalysisAnswer
+from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
@@ -82,7 +92,11 @@ def context(statement: str) -> ReviewContext:
         True,
         [
             MessageView(
-                id=uuid4(), role=MessageRole.USER, content=statement, position=0, incomplete=False
+                id=UUID(int=1),
+                role=MessageRole.USER,
+                content=statement,
+                position=0,
+                incomplete=False,
             )
         ],
         (),
@@ -107,6 +121,8 @@ def candidate() -> AssumptionCandidate:
         question=None,
         reason="Выбрана область",
         support="Иван проверит локальный пилот",
+        intent="substantive",
+        references=[MessageEvidence(message_id=UUID(int=1), quote="Иван проверит локальный пилот")],
     )
 
 
@@ -115,7 +131,8 @@ def candidate() -> AssumptionCandidate:
 )
 def test_model_cannot_supply_an_unquoted_owner_or_consent(statement: str) -> None:
     with pytest.raises(Conflict, match="assumption_support_missing"):
-        candidate().grounded(
+        validate_assumption(
+            candidate(),
             context(statement),
             PrepareAssumption(
                 action="prepare_assumption",
@@ -130,7 +147,8 @@ def test_model_cannot_supply_an_unquoted_owner_or_consent(statement: str) -> Non
 def test_exact_user_quote_and_named_owner_allow_a_proposal_not_a_decision() -> None:
     proposal: AssumptionCandidate = candidate()
     assert (
-        proposal.grounded(
+        validate_assumption(
+            proposal,
             context("Иван проверит локальный пилот"),
             PrepareAssumption(
                 action="prepare_assumption",
@@ -152,6 +170,11 @@ def test_verification_requires_literal_user_evidence_and_requested_outcome() -> 
         question=None,
         reason="Проверка",
         support="Иван проверил локальный пилот",
+        intent="substantive",
+        references=[
+            MessageEvidence(message_id=UUID(int=1), quote="Иван проверил локальный пилот"),
+            MessageEvidence(message_id=UUID(int=1), quote="Пилот успешен"),
+        ],
     )
     command: PrepareAssumption = PrepareAssumption(
         action="prepare_assumption",
@@ -160,14 +183,17 @@ def test_verification_requires_literal_user_evidence_and_requested_outcome() -> 
         last_message_id=uuid4(),
         purpose="confirm",
     )
-    with pytest.raises(Conflict, match="verification_evidence_missing"):
-        proposal.grounded(context("Иван проверил локальный пилот"), command)
+    with pytest.raises(Conflict, match="assumption_support_missing"):
+        validate_assumption(proposal, context("Иван проверил локальный пилот"), command)
     assert (
-        proposal.grounded(context("Иван проверил локальный пилот. Пилот успешен"), command)
+        validate_assumption(
+            proposal, context("Иван проверил локальный пилот. Пилот успешен"), command
+        )
         == proposal
     )
     with pytest.raises(Conflict, match="verification_evidence_missing"):
-        proposal.grounded(
+        validate_assumption(
+            proposal,
             context("Иван проверил локальный пилот. Пилот успешен"),
             command.model_copy(update={"purpose": "refute"}),
         )
@@ -328,3 +354,77 @@ def test_explicit_remainder_is_not_rebound_to_unrelated_document() -> None:
         (unrelated,), [foreign], [residual], [], original.profile
     )
     assert map_clarification_questions(ClarificationSet(questions=[]), current) == []
+
+
+def test_revision_audit_survives_snapshot_codec_and_export_without_changing_the_original_receipt() -> (
+    None
+):
+    original: DecisionResult = DecisionResult(
+        operation_id=uuid4(),
+        run_id=uuid4(),
+        question_id=uuid4(),
+        question_revision=1,
+        decision_id=uuid4(),
+        kind="assumption",
+        text="Локально и облако",
+        basis="Исходное условие",
+        author_id=uuid4(),
+        author="Автор A",
+        created_at=datetime(2026, 12, 1, tzinfo=UTC),
+        requirement_ids=(uuid4(),),
+        assumption=AssumptionDetails(
+            responsible="Иван",
+            verification_condition="Пилот",
+            consequences="Задержка",
+            mitigation="Резерв",
+        ),
+        risk_id=uuid4(),
+    )
+    receipt: str = original.model_dump_json()
+    assert original.assumption is not None
+    revised: DecisionResult = DecisionResult.model_validate(
+        {
+            **original.model_dump(),
+            "text": "Только локально",
+            "revision": 2,
+            "revision_author_id": uuid4(),
+            "revision_author": "Автор B",
+            "revised_at": datetime(2026, 12, 2, tzinfo=UTC),
+            "revision_reason": "Облако не согласовано",
+            "previous_revisions": (
+                AssumptionRevision(
+                    revision=1,
+                    text=original.text,
+                    basis=original.basis,
+                    assumption=original.assumption,
+                    scope=None,
+                    author_id=original.author_id,
+                    author=original.author,
+                    created_at=original.created_at,
+                ),
+            ),
+        }
+    )
+    frozen: AnalysisAnswer = revised.to_analysis_answer()
+    assert frozen.revision_audit is not None
+    assert frozen.author == "Автор A"
+    assert frozen.revision_audit.author == "Автор B"
+    assert frozen.revision_audit.previous_revisions[0].text == "Локально и облако"
+    root: Path = Path(__file__).parents[1] / "fixtures/chat_assumptions"
+    model: ArchitectureModel | None = decode_model((root / "pr-a-model.json").read_text()).model
+    assert model is not None
+    assert model.analysis is not None
+    snapshot: ArchitectureModel = replace(
+        model, analysis=replace(model.analysis, answers=(frozen,))
+    )
+    restored: ArchitectureModel | None = decode_model(encode_model(snapshot)).model
+    assert restored is not None
+    assert restored.analysis is not None
+    assert restored.analysis.answers[0] == frozen
+    html: str = answer_record(restored.analysis.answers[0])
+    assert "Первоначальный автор: Автор A" in html
+    assert "Пересмотр · Автор B · 2026-12-02" in html
+    assert "Облако не согласовано" in html
+    assert "Локально и облако" in html
+    assert original.model_dump_json() == receipt
+    assert "Автор B" not in answer_record(original.to_analysis_answer())

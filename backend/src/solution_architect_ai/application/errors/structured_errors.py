@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from enum import StrEnum
 
 from solution_architect_ai.application.errors.chat_errors import GenerationFailure
@@ -25,6 +26,12 @@ class StructuredErrorCode(StrEnum):
     CANCELLED = "cancelled"
 
 
+@dataclass(frozen=True)
+class ContextSize:
+    available: int
+    estimated: int
+
+
 class StructuredGenerationFailure(GenerationFailure):
     def __init__(
         self,
@@ -43,4 +50,11 @@ class StructuredGenerationFailure(GenerationFailure):
         self.diagnostic: str | None = diagnostic
         self.source: SourceRef | None = source
         self.payload_json: str | None = payload_json
+        self.context_size: ContextSize | None = None
         self.args = (reason,)
+
+
+class StructuredContextTooLarge(StructuredGenerationFailure):
+    def __init__(self, size: ContextSize) -> None:
+        super().__init__(StructuredErrorCode.CONTEXT_TOO_LARGE)
+        self.context_size = size

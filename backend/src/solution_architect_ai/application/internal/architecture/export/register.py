@@ -25,7 +25,7 @@ def source_label(pin: SourcePin) -> str:
     return f"{pin.original_name or pin.document_id}{location}"
 
 
-def _answer(answer: AnalysisAnswer) -> str:
+def answer_record(answer: AnalysisAnswer) -> str:
     details: str = ""
     if answer.assumption and answer.risk_id:
         status: str = {
@@ -38,9 +38,21 @@ def _answer(answer: AnalysisAnswer) -> str:
             f"<p>Проверяет {text(answer.assumption.responsible)} · {text(answer.assumption.verification_condition)} · "
             f"{anchor(ExportFile.REPORT, answer.risk_id, 'Риск и меры')}</p>"
         )
+    audit: str = ""
+    if answer.revision_audit is not None:
+        revision = answer.revision_audit
+        audit = (
+            f"<p>Пересмотр · {text(revision.author)} · {text(revision.at.isoformat())} · {text(revision.reason)}</p>"
+            + "<details><summary>История редакций</summary>"
+            + "".join(
+                f"<p>Редакция {r.revision} · {text(r.author)} · {text(r.created_at.isoformat())} · {text(r.text)} · {text(r.basis)}</p>"
+                for r in revision.previous_revisions
+            )
+            + "</details>"
+        )
     return (
-        f"<p>{text(answer.text)} · {text(answer.author)} · вопрос v{answer.question_revision}</p>"
-        f"<p>Основание — {text(answer.basis)}</p>{details}"
+        f"<p>{text(answer.text)} · Первоначальный автор: {text(answer.author)} · {text(answer.created_at.isoformat())} · вопрос v{answer.question_revision}</p>"
+        f"<p>Основание — {text(answer.basis)}</p>{details}{audit}"
     )
 
 
@@ -54,7 +66,7 @@ def _questions(analysis: AnalysisSnapshot | None) -> str:
     previous: str = "".join(
         f"<article><b>{text(q.text)} · v{q.revision}</b>"
         + "".join(
-            _answer(a)
+            answer_record(a)
             for a in analysis.answers
             if (a.question_id, a.question_revision) == (q.id, q.revision)
         )
@@ -75,7 +87,7 @@ def _questions(analysis: AnalysisSnapshot | None) -> str:
                     )
                 ),
                 "".join(
-                    _answer(a)
+                    answer_record(a)
                     for a in analysis.answers
                     if (a.question_id, a.question_revision) == (q.id, q.revision)
                 )

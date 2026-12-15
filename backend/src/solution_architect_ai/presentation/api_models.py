@@ -10,6 +10,11 @@ class ApiFailure(DTO):
     code: str
 
 
+class ReviewFailure(ApiFailure):
+    available_tokens: int | None = None
+    estimated_tokens: int | None = None
+
+
 class ApiValidationIssue(BaseModel):
     loc: list[str | int]
     msg: str

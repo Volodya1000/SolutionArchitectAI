@@ -221,6 +221,16 @@
             "title": "Revision",
             "type": "integer"
           },
+          "revision_audit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RevisionAudit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "risk_id": {
             "anyOf": [
               {
@@ -285,7 +295,8 @@
           "resolved_author",
           "resolved_at",
           "scope",
-          "residual_question_id"
+          "residual_question_id",
+          "revision_audit"
         ],
         "title": "AnalysisAnswer",
         "type": "object"
@@ -624,6 +635,88 @@
           "sources"
         ],
         "title": "AnalysisQuestion",
+        "type": "object"
+      },
+      "AnalysisRevision": {
+        "additionalProperties": false,
+        "properties": {
+          "assumption": {
+            "$ref": "#/components/schemas/AnalysisAssumption"
+          },
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "author_id": {
+            "format": "uuid",
+            "title": "Author Id",
+            "type": "string"
+          },
+          "basis": {
+            "title": "Basis",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "residual_question_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Residual Question Id"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision",
+          "text",
+          "basis",
+          "assumption",
+          "scope",
+          "author_id",
+          "author",
+          "created_at",
+          "reason",
+          "residual_question_id"
+        ],
+        "title": "AnalysisRevision",
         "type": "object"
       },
       "AnalysisRisk": {
@@ -2113,6 +2206,10 @@
         ],
         "title": "AssumptionProposal",
         "type": "object"
+      },
+      "AssumptionPurpose": {
+        "enum": ["accept", "replace", "confirm", "refute"],
+        "type": "string"
       },
       "AssumptionRevision": {
         "additionalProperties": false,
@@ -9188,9 +9285,7 @@
             "type": "string"
           },
           "purpose": {
-            "enum": ["accept", "replace", "confirm", "refute"],
-            "title": "Purpose",
-            "type": "string"
+            "$ref": "#/components/schemas/AssumptionPurpose"
           }
         },
         "required": ["operation_id", "expected_version", "action", "last_message_id", "purpose"],
@@ -11770,6 +11865,73 @@
         },
         "required": ["operation_id", "question_revisions", "source_versions"],
         "title": "ResumeRun",
+        "type": "object"
+      },
+      "ReviewFailure": {
+        "additionalProperties": false,
+        "properties": {
+          "available_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available Tokens"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "estimated_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Tokens"
+          }
+        },
+        "required": ["code", "available_tokens", "estimated_tokens"],
+        "title": "ReviewFailure",
+        "type": "object"
+      },
+      "RevisionAudit": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_id": {
+            "format": "uuid",
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "previous_revisions": {
+            "items": {
+              "$ref": "#/components/schemas/AnalysisRevision"
+            },
+            "title": "Previous Revisions",
+            "type": "array"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": ["actor_id", "author", "at", "reason", "previous_revisions"],
+        "title": "RevisionAudit",
         "type": "object"
       },
       "RevisionEnvelope": {
@@ -17432,7 +17594,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiFailure"
+                  "$ref": "#/components/schemas/ReviewFailure"
                 }
               }
             },
@@ -49682,7 +49844,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiFailure"
+                  "$ref": "#/components/schemas/ReviewFailure"
                 }
               }
             },

@@ -1,9 +1,13 @@
-from uuid import UUID, uuid4
+from typing import Literal
+from uuid import UUID
 
 from solution_architect_ai.application.errors.chat_errors import Conflict
-from solution_architect_ai.application.internal.agents.assumption_agent import AssumptionCandidate
 from solution_architect_ai.application.internal.context.discussion.question_scope import (
     source_versions,
+)
+from solution_architect_ai.application.internal.models.answer_review_models import (
+    AssumptionCandidate,
+    ProposalMetadata,
 )
 from solution_architect_ai.application.models.inbound.answer_review import (
     AnswerEvent,
@@ -50,7 +54,7 @@ def proposal_metadata(
     command: PrepareAssumption | RefineAssumption | RefineVerification,
     audit: ReviewEvent,
     model: str,
-) -> dict[str, object]:
+) -> ProposalMetadata:
     previous: AssumptionProposal | VerificationProposal | None = next(
         (
             e
@@ -59,51 +63,51 @@ def proposal_metadata(
         ),
         None,
     )
-    return audit.model_dump() | {
-        "proposal_id": uuid4(),
-        "previous_id": previous.proposal_id if previous else None,
-        "message_ids": tuple(m.id for m in context.messages),
-        "origin": "model" if isinstance(command, PrepareAssumption) else "architect",
-        "model": model if isinstance(command, PrepareAssumption) else None,
-    }
+    return ProposalMetadata(
+        operation_id=audit.operation_id,
+        version=audit.version,
+        author_id=audit.author_id,
+        author=audit.author,
+        created_at=audit.created_at,
+        previous_id=previous.proposal_id if previous else None,
+        message_ids=tuple(m.id for m in context.messages),
+        origin="model" if isinstance(command, PrepareAssumption) else "architect",
+        model=model if isinstance(command, PrepareAssumption) else None,
+    )
 
 
 def assumption_proposal(
     context: ReviewContext,
-    common: dict[str, object],
+    common: ProposalMetadata,
     content: AssumptionContent,
-    purpose: str,
+    purpose: Literal["accept", "replace"],
     reason: str,
 ) -> AssumptionProposal:
     decision: DecisionResult | None = target_decision(context) if purpose == "replace" else None
-    return AssumptionProposal.model_validate(
-        common
-        | {
-            "purpose": purpose,
-            "content": content,
-            "reason": reason,
-            "decision_id": decision.decision_id if decision else None,
-            "expected_revision": decision.revision if decision else None,
-        }
+    return AssumptionProposal(
+        **common.model_dump(),
+        purpose=purpose,
+        content=content,
+        reason=reason,
+        decision_id=decision.decision_id if decision else None,
+        expected_revision=decision.revision if decision else None,
     )
 
 
 def verification_proposal(
-    context: ReviewContext, common: dict[str, object], content: VerificationContent
+    context: ReviewContext, common: ProposalMetadata, content: VerificationContent
 ) -> VerificationProposal:
     decision: DecisionResult = target_decision(context)
-    return VerificationProposal.model_validate(
-        common
-        | {
-            "content": content,
-            "decision_id": decision.decision_id,
-            "expected_revision": decision.revision,
-        }
+    return VerificationProposal(
+        **common.model_dump(),
+        content=content,
+        decision_id=decision.decision_id,
+        expected_revision=decision.revision,
     )
 
 
 def refined_assumption(
-    context: ReviewContext, common: dict[str, object], command: RefineAssumption
+    context: ReviewContext, common: ProposalMetadata, command: RefineAssumption
 ) -> AssumptionProposal:
     previous: AnswerEvent = context.events[-1]
     if not isinstance(previous, AssumptionProposal):
@@ -124,7 +128,7 @@ def propose_assumption(
             question=candidate.question,
             message_ids=tuple(m.id for m in context.messages),
         )
-    common: dict[str, object] = proposal_metadata(context, command, audit, model)
+    common: ProposalMetadata = proposal_metadata(context, command, audit, model)
     if isinstance(command, RefineAssumption):
         return refined_assumption(context, common, command)
     if isinstance(command, RefineVerification):
@@ -132,6 +136,8 @@ def propose_assumption(
     if candidate is None or candidate.reason is None:
         raise Conflict("assumption_generation_failed")
     if candidate.assumption is not None:
+        if command.purpose not in {"accept", "replace"}:
+            raise Conflict("assumption_operation_unavailable")
         return assumption_proposal(
             context, common, candidate.assumption, command.purpose, candidate.reason
         )

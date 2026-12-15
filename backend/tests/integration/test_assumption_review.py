@@ -1,6 +1,6 @@
 import asyncio
 from collections.abc import AsyncGenerator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import partial
 from typing import Final
 from uuid import UUID, uuid4
@@ -11,7 +11,11 @@ from fastapi import FastAPI
 from backend.test_helpers.discussion_resources import Resources, seed_analysis, upload
 from backend.test_helpers.sql_store_setup import chat_store_setup
 from solution_architect_ai.application.errors.chat_errors import Conflict
+from solution_architect_ai.application.errors.review_errors import ReviewGenerationFailure
+from solution_architect_ai.application.errors.structured_errors import StructuredErrorCode
 from solution_architect_ai.application.internal.agents.answer_agent import AnswerAgent
+from solution_architect_ai.application.internal.agents.assumption_agent import AssumptionAgent
+from solution_architect_ai.application.internal.workflows.review_generation import ReviewGeneration
 from solution_architect_ai.application.models.inbound.answer_review import (
     AnswerAction,
     AnswerEvent,
@@ -182,6 +186,7 @@ async def assumption_case(
             ClarificationService(resources.clarifications, resources.documents),
             resources.stores.actor,
             agent,
+            AssumptionAgent(agent.generation),
         )
         event: AnswerEvent = await review.execute(
             chat.id,
@@ -266,7 +271,11 @@ async def test_partial_acceptance_is_durable_and_replay_is_immutable(case: Case)
     assert event.receipt.scope == "Только локальное развёртывание"
     assert event.receipt.resolution == "pending"
     restarted: AnswerReviewService = AnswerReviewService(
-        case.service.reviews, case.service.clarifications, case.service.actor, case.service.agent
+        case.service.reviews,
+        case.service.clarifications,
+        case.service.actor,
+        case.service.agent,
+        case.service.assumption_agent,
     )
     assert await restarted.execute(case.chat_id, command) == event
     assert (await restarted.get(case.chat_id)).events[-1] == event
@@ -472,6 +481,7 @@ async def test_receipt_failure_rolls_back_decision_risk_residual_and_continuatio
         case.service.clarifications,
         case.service.actor,
         case.service.agent,
+        case.service.assumption_agent,
     )
     command: ApplyAnswer = apply_command(case.proposal)
     with pytest.raises(RuntimeError, match="simulated receipt write failure"):
@@ -536,3 +546,38 @@ async def test_initial_refusal_remains_available_after_analysis_failure(case: Ca
     assert await case.state() == before
     assert before.decisions == []
     assert before.risks == []
+
+
+async def test_context_overflow_keeps_input_and_all_subject_records_unchanged(case: Case) -> None:
+    last: UUID = await conversation(case.resources, case.chat_id, "Иван уточняет: только локально")
+    before: ClarificationView = await case.state()
+    reviews: AnswerReview = await case.service.get(case.chat_id)
+    generation: ReviewGeneration = case.service.assumption_agent.generation
+    constrained: ReviewGeneration = ReviewGeneration(
+        generation.generator,
+        replace(generation.policy, profile=replace(generation.policy.profile, input_limit=1024)),
+        generation.capacity,
+    )
+    review: AnswerReviewService = AnswerReviewService(
+        case.service.reviews,
+        case.service.clarifications,
+        case.service.actor,
+        case.service.agent,
+        AssumptionAgent(constrained),
+    )
+    with pytest.raises(ReviewGenerationFailure) as caught:
+        await review.execute(
+            case.chat_id,
+            PrepareAssumption(
+                action="prepare_assumption",
+                operation_id=uuid4(),
+                expected_version=len(reviews.events),
+                last_message_id=last,
+                purpose="accept",
+            ),
+        )
+    assert caught.value.reason == StructuredErrorCode.CONTEXT_TOO_LARGE
+    assert caught.value.context_size is not None
+    assert caught.value.context_size.estimated > caught.value.context_size.available
+    assert await case.state() == before
+    assert await review.get(case.chat_id) == reviews

@@ -20,8 +20,10 @@ from solution_architect_ai.application.models.inbound.model_profile import Model
 from solution_architect_ai.domain.architecture.analysis import (
     AnalysisAnswer,
     AnalysisAssumption,
+    AnalysisRevision,
     AnalysisSourceVersion,
     ResolutionAudit,
+    RevisionAudit,
 )
 
 type QuestionStatus = Literal["open", "answered", "assumed"]
@@ -205,6 +207,50 @@ class DecisionResult(ImmutableDTO):
             self.resolved_at,
             self.scope,
             self.residual_question_id,
+            self.to_revision_audit(),
+        )
+
+    def to_revision_audit(self) -> RevisionAudit | None:
+        values: tuple[UUID | str | datetime | None, ...] = (
+            self.revision_author_id,
+            self.revision_author,
+            self.revised_at,
+            self.revision_reason,
+        )
+        if all(value is None for value in values):
+            return None
+        if (
+            self.revision_author_id is None
+            or self.revision_author is None
+            or self.revised_at is None
+            or self.revision_reason is None
+        ):
+            raise ValueError("A revision requires a complete audit")
+        return RevisionAudit(
+            self.revision_author_id,
+            self.revision_author,
+            self.revised_at,
+            self.revision_reason,
+            tuple(
+                AnalysisRevision(
+                    r.revision,
+                    r.text,
+                    r.basis,
+                    AnalysisAssumption(
+                        r.assumption.responsible,
+                        r.assumption.verification_condition,
+                        r.assumption.consequences,
+                        r.assumption.mitigation,
+                    ),
+                    r.scope,
+                    r.author_id,
+                    r.author,
+                    r.created_at,
+                    r.reason,
+                    r.residual_question_id,
+                )
+                for r in self.previous_revisions
+            ),
         )
 
     @model_validator(mode="after")

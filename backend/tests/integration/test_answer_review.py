@@ -20,6 +20,7 @@ from backend.test_helpers.transaction_barrier import TransactionBarrier
 from solution_architect_ai.application.errors.chat_errors import Conflict, Missing
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
 from solution_architect_ai.application.internal.agents.answer_agent import AnswerAgent
+from solution_architect_ai.application.internal.agents.assumption_agent import AssumptionAgent
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.inbound.answer_review import (
     AnswerAction,
@@ -125,6 +126,7 @@ def service(resources: Resources, actor: ActorContext, agent: AnswerAgent) -> An
         ClarificationService(resources.clarifications, resources.documents),
         actor,
         agent,
+        AssumptionAgent(agent.generation),
     )
 
 

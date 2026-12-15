@@ -6,6 +6,8 @@ from typing import Final
 from pydantic import BaseModel
 
 from solution_architect_ai.application.errors.structured_errors import (
+    ContextSize,
+    StructuredContextTooLarge,
     StructuredErrorCode,
     StructuredGenerationFailure,
 )
@@ -78,7 +80,7 @@ class StructuredOutputGenerator:
         )
         available: int = request.profile.input_budget
         if estimate > available:
-            raise StructuredGenerationFailure(StructuredErrorCode.CONTEXT_TOO_LARGE)
+            raise StructuredContextTooLarge(ContextSize(available, estimate))
 
     async def generate[T: BaseModel](
         self,

@@ -134,6 +134,7 @@ export type AnalysisAnswer = {
    * Revision
    */
   revision: number;
+  revision_audit: RevisionAudit | null;
   /**
    * Risk Id
    */
@@ -320,6 +321,49 @@ export type AnalysisQuestion = {
    * Status
    */
   status?: string;
+  /**
+   * Text
+   */
+  text: string;
+};
+
+/**
+ * AnalysisRevision
+ */
+export type AnalysisRevision = {
+  assumption: AnalysisAssumption;
+  /**
+   * Author
+   */
+  author: string;
+  /**
+   * Author Id
+   */
+  author_id: string;
+  /**
+   * Basis
+   */
+  basis: string;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Reason
+   */
+  reason: string | null;
+  /**
+   * Residual Question Id
+   */
+  residual_question_id: string | null;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Scope
+   */
+  scope: string | null;
   /**
    * Text
    */
@@ -1108,6 +1152,8 @@ export type AssumptionProposal = {
    */
   version: number;
 };
+
+export type AssumptionPurpose = 'accept' | 'replace' | 'confirm' | 'refute';
 
 /**
  * AssumptionRevision
@@ -5149,10 +5195,7 @@ export type PrepareAssumption = {
    * Operation Id
    */
   operation_id: string;
-  /**
-   * Purpose
-   */
-  purpose: 'accept' | 'replace' | 'confirm' | 'refute';
+  purpose: AssumptionPurpose;
 };
 
 /**
@@ -6605,6 +6648,50 @@ export type ResumeRun = {
    * Source Versions
    */
   source_versions: Array<SourceVersion>;
+};
+
+/**
+ * ReviewFailure
+ */
+export type ReviewFailure = {
+  /**
+   * Available Tokens
+   */
+  available_tokens: number | null;
+  /**
+   * Code
+   */
+  code: string;
+  /**
+   * Estimated Tokens
+   */
+  estimated_tokens: number | null;
+};
+
+/**
+ * RevisionAudit
+ */
+export type RevisionAudit = {
+  /**
+   * Actor Id
+   */
+  actor_id: string;
+  /**
+   * At
+   */
+  at: string;
+  /**
+   * Author
+   */
+  author: string;
+  /**
+   * Previous Revisions
+   */
+  previous_revisions: Array<AnalysisRevision>;
+  /**
+   * Reason
+   */
+  reason: string;
 };
 
 /**
@@ -8942,7 +9029,7 @@ export type ReviewActionApiChatsChatIdAnswerReviewPostErrors = {
   /**
    * Conflict
    */
-  409: ApiFailure;
+  409: ReviewFailure;
   /**
    * Content Too Large
    */
@@ -16043,7 +16130,7 @@ export type ReviewActionApiTasksTaskIdChatsChatIdAnswerReviewPostErrors = {
   /**
    * Conflict
    */
-  409: ApiFailure;
+  409: ReviewFailure;
   /**
    * Content Too Large
    */

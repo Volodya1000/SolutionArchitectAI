@@ -1,3 +1,4 @@
+import { RevisionProvenance } from '../../shared/ui/content/revision-provenance';
 import { type ReactNode } from 'react';
 import { displayText, sameDisplayText } from '../../shared/ui/content/display-text';
 import { TaskLink as Link } from '../../shared/ui/navigation/task-link';
@@ -48,11 +49,16 @@ export function RequirementClarifications({
           <strong>Добавленное условие архитектора</strong>
           <p>{displayText(decision.text)}</p>
           <p>
-            Автор: {decision.author} ·{' '}
+            Первоначальный автор: {decision.author} ·{' '}
             <time dateTime={decision.created_at}>
               {new Date(decision.created_at).toLocaleString('ru-RU')}
             </time>
           </p>
+          <RevisionProvenance
+            author={decision.revision_author}
+            at={decision.revised_at}
+            reason={decision.revision_reason}
+          />
           {!sameDisplayText(decision.text, decision.basis) && (
             <p>Основание: {displayText(decision.basis)}</p>
           )}

@@ -84,6 +84,22 @@ export const zAnalysisQuestion = z.object({
 });
 
 /**
+ * AnalysisRevision
+ */
+export const zAnalysisRevision = z.object({
+  assumption: zAnalysisAssumption,
+  author: z.string(),
+  author_id: z.uuid(),
+  basis: z.string(),
+  created_at: z.iso.datetime({ offset: true }),
+  reason: z.string().nullable(),
+  residual_question_id: z.uuid().nullable(),
+  revision: z.int(),
+  scope: z.string().nullable(),
+  text: z.string(),
+});
+
+/**
  * AnalysisRisk
  */
 export const zAnalysisRisk = z.object({
@@ -101,35 +117,6 @@ export const zAnalysisRisk = z.object({
 export const zAnalysisSourceVersion = z.object({
   sha256: z.string(),
   version_id: z.uuid(),
-});
-
-/**
- * AnalysisAnswer
- */
-export const zAnalysisAnswer = z.object({
-  assumption: zAnalysisAssumption.nullable(),
-  author: z.string(),
-  author_id: z.uuid(),
-  basis: z.string(),
-  created_at: z.iso.datetime({ offset: true }),
-  decision_id: z.uuid(),
-  kind: z.string(),
-  operation_id: z.uuid(),
-  question_id: z.uuid(),
-  question_revision: z.int(),
-  requirement_ids: z.array(z.uuid()),
-  residual_question_id: z.uuid().nullable(),
-  resolution: z.string().default('pending'),
-  resolution_reason: z.string().nullable(),
-  resolved_at: z.iso.datetime({ offset: true }).nullable(),
-  resolved_author: z.string().nullable(),
-  resolved_by: z.uuid().nullable(),
-  revision: z.int().default(1),
-  risk_id: z.uuid().nullable(),
-  run_id: z.uuid(),
-  scope: z.string().nullable(),
-  source_versions: z.array(zAnalysisSourceVersion).default([]),
-  text: z.string(),
 });
 
 /**
@@ -201,6 +188,8 @@ export const zApproval = z.object({
 });
 
 export const zArtifactKind = z.enum(['A-01', 'A-06', 'A-07']);
+
+export const zAssumptionPurpose = z.enum(['accept', 'replace', 'confirm', 'refute']);
 
 /**
  * AssumptionSubject
@@ -1388,7 +1377,7 @@ export const zPrepareAssumption = z.object({
   expected_version: z.int().gte(0),
   last_message_id: z.uuid(),
   operation_id: z.uuid(),
-  purpose: z.enum(['accept', 'replace', 'confirm', 'refute']),
+  purpose: zAssumptionPurpose,
 });
 
 /**
@@ -1924,6 +1913,56 @@ export const zRequirementSubject = z.object({
   kind: z.literal('requirement'),
   requirement_id: z.uuid(),
   run_id: z.uuid(),
+});
+
+/**
+ * ReviewFailure
+ */
+export const zReviewFailure = z.object({
+  available_tokens: z.int().nullable(),
+  code: z.string(),
+  estimated_tokens: z.int().nullable(),
+});
+
+/**
+ * RevisionAudit
+ */
+export const zRevisionAudit = z.object({
+  actor_id: z.uuid(),
+  at: z.iso.datetime({ offset: true }),
+  author: z.string(),
+  previous_revisions: z.array(zAnalysisRevision),
+  reason: z.string(),
+});
+
+/**
+ * AnalysisAnswer
+ */
+export const zAnalysisAnswer = z.object({
+  assumption: zAnalysisAssumption.nullable(),
+  author: z.string(),
+  author_id: z.uuid(),
+  basis: z.string(),
+  created_at: z.iso.datetime({ offset: true }),
+  decision_id: z.uuid(),
+  kind: z.string(),
+  operation_id: z.uuid(),
+  question_id: z.uuid(),
+  question_revision: z.int(),
+  requirement_ids: z.array(z.uuid()),
+  residual_question_id: z.uuid().nullable(),
+  resolution: z.string().default('pending'),
+  resolution_reason: z.string().nullable(),
+  resolved_at: z.iso.datetime({ offset: true }).nullable(),
+  resolved_author: z.string().nullable(),
+  resolved_by: z.uuid().nullable(),
+  revision: z.int().default(1),
+  revision_audit: zRevisionAudit.nullable(),
+  risk_id: z.uuid().nullable(),
+  run_id: z.uuid(),
+  scope: z.string().nullable(),
+  source_versions: z.array(zAnalysisSourceVersion).default([]),
+  text: z.string(),
 });
 
 /**

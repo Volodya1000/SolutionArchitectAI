@@ -3,6 +3,20 @@ import { analysisErrors } from './analysis-errors';
 import { clarificationErrors } from './clarification-errors';
 
 const messages: Readonly<Record<string, string>> = {
+  review_context_too_large:
+    'Недостаточно входного контекста. Увеличьте input_limit облачного профиля и перезапустите приложение. Введённый текст сохранён.',
+  review_schema_invalid:
+    'Модель вернула неподходящую структуру предложения. Введённый текст сохранён.',
+  review_json_invalid:
+    'Модель вернула некорректный структурированный ответ. Введённый текст сохранён.',
+  review_evidence_invalid:
+    'Не удалось проверить основания предложения. Уточните основания; текст сохранён.',
+  answer_support_missing:
+    'Не удалось проверить цитаты и намерение для ответа. Уточните решение; текст сохранён.',
+  assumption_support_missing:
+    'Не удалось проверить основания допущения или ответственного. Уточните их; текст сохранён.',
+  verification_evidence_missing:
+    'Не удалось проверить доказательство и результат проверки. Уточните их; текст сохранён.',
   ...documentErrors,
   ...analysisErrors,
   ...clarificationErrors,
@@ -19,5 +33,7 @@ export function errorText(
   code: string,
   fallback = 'Не удалось завершить операцию. Попробуйте ещё раз.',
 ): string {
+  if (code.startsWith('review_') && !messages[code])
+    return 'Провайдер не подготовил предложение (' + code.slice(7) + '). Введённый текст сохранён.';
   return messages[code] ?? fallback;
 }

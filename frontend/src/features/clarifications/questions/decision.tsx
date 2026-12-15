@@ -1,3 +1,4 @@
+import { RevisionProvenance } from '../../../shared/ui/content/revision-provenance';
 import { DiscussButton } from '../discussion/discuss-button';
 import { displayText } from '../../../shared/ui/content/display-text';
 import { useTaskScope } from '../../../shared/api/scope/task-context';
@@ -27,6 +28,11 @@ export function HumanDecision({
       <DecisionHeading decision={decision} />
       <p className="notice">Решение архитектора не подтверждает замер или факт автоматически.</p>
       <p>{displayText(decision.text)}</p>
+      <RevisionProvenance
+        author={decision.revision_author}
+        at={decision.revised_at}
+        reason={decision.revision_reason}
+      />
       <AssumptionHistory decision={decision} displayRunId={displayRunId} />
       <dl className="metadata-grid">
         <dt>Автор</dt>

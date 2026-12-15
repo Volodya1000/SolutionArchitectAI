@@ -714,6 +714,8 @@ def answer_candidate(conversation: list[object]) -> str:
         return json.dumps(
             {
                 "kind": "clarify",
+                "intent": "clarification",
+                "references": [],
                 "answer": None,
                 "support": None,
                 "question": "Это решение или допущение?",
@@ -723,6 +725,12 @@ def answer_candidate(conversation: list[object]) -> str:
         {
             "kind": "answer",
             "support": statements[-1],
+            "intent": "substantive",
+            "references": [
+                {"message_id": item["id"], "quote": item["content"]}
+                for item in conversation
+                if isinstance(item, dict) and item.get("role") == "user"
+            ],
             "answer": {
                 "text": user_text,
                 "basis": "Условия архитектора из обсуждения",
@@ -739,8 +747,8 @@ def task_answer(body: dict[str, object], prompt: str) -> str:
         return json.dumps(title_answer(prompt), ensure_ascii=False)
     for payload in request_payloads(body):
         conversation: object = payload.get("conversation")
-        if "previous_reviews" in payload and isinstance(conversation, list):
-            if "purpose" in payload:
+        if "target_question" in payload and isinstance(conversation, list):
+            if payload.get("purpose") != "answer":
                 return assumption_candidate(payload, conversation)
             return answer_candidate(conversation)
         sketch: str | None = sketch_answer(payload)

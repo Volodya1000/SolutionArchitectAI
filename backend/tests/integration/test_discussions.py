@@ -97,7 +97,12 @@ async def test_same_source_keeps_analysis_a_b_and_direct_context_separate(
     analysis_b, requirement_b = await seed_analysis(resources, version, "B: publish monthly")
     assert requirement_a != requirement_b
     parsed: ParsedDocument = await resources.documents.get_parsed_document(version.version_id)
-    builder: DiscussionContextBuilder = DiscussionContextBuilder(resources.discussions)
+    builder: DiscussionContextBuilder = DiscussionContextBuilder(
+        resources.discussions,
+        resources.discussions.discussion_store_context,
+        resources.discussions.clarification_service,
+        resources.discussions.decision_memory,
+    )
     analysis_id: UUID | None
     for analysis_id in (analysis_a, analysis_b, None):
         chat: ChatView = await resources.discussions.create(
@@ -151,9 +156,12 @@ async def test_requirement_discussion_without_questions_is_pinned_after_upload(
     assert reopened.analysis_id == run_id
     assert reopened.requirement_id == requirement_id
     assert str(run_id) in reopened.backlink
-    context: list[MessageView] = await DiscussionContextBuilder(resources.discussions).messages(
-        chat.id
-    )
+    context: list[MessageView] = await DiscussionContextBuilder(
+        resources.discussions,
+        resources.discussions.discussion_store_context,
+        resources.discussions.clarification_service,
+        resources.discussions.decision_memory,
+    ).messages(chat.id)
     assert str(version.version_id) in context[1].content
     assert str(newer.version_id) not in context[1].content
 
@@ -267,7 +275,12 @@ async def test_missing_source_is_explicit_and_operation_replay_survives_it(
     assert await resources.discussions.create(command) == chat
     failure: pytest.ExceptionInfo[GenerationFailure]
     with pytest.raises(GenerationFailure) as failure:
-        await DiscussionContextBuilder(resources.discussions).messages(chat.id)
+        await DiscussionContextBuilder(
+            resources.discussions,
+            resources.discussions.discussion_store_context,
+            resources.discussions.clarification_service,
+            resources.discussions.decision_memory,
+        ).messages(chat.id)
     assert failure.value.code == RunErrorCode.DISCUSSION_SOURCE_UNAVAILABLE
 
 
@@ -279,7 +292,15 @@ async def test_ordinary_chats_have_no_discussion_context(resources: Resources) -
         await store.session.flush()
         chat_id: UUID = chat.id
     assert await resources.discussions.get(chat_id) is None
-    assert await DiscussionContextBuilder(resources.discussions).messages(chat_id) == []
+    assert (
+        await DiscussionContextBuilder(
+            resources.discussions,
+            resources.discussions.discussion_store_context,
+            resources.discussions.clarification_service,
+            resources.discussions.decision_memory,
+        ).messages(chat_id)
+        == []
+    )
 
 
 async def test_http_discussion_roundtrip_and_rejects_forged_author(resources: Resources) -> None:
@@ -396,7 +417,12 @@ async def test_worker_supplies_pinned_source_and_fails_visibly_if_it_disappears(
         llm,
         policy,
         tokens,
-        discussion_context=DiscussionContextBuilder(resources.discussions),
+        discussion_context=DiscussionContextBuilder(
+            resources.discussions,
+            resources.discussions.discussion_store_context,
+            resources.discussions.clarification_service,
+            resources.discussions.decision_memory,
+        ),
     )
     store: ChatStore
     async with stores.open() as store:
@@ -509,9 +535,12 @@ async def test_reporting_context_contains_r03_r04_without_unrelated_requirement_
             ),
         )
     )
-    messages: list[MessageView] = await DiscussionContextBuilder(resources.discussions).messages(
-        chat.id
-    )
+    messages: list[MessageView] = await DiscussionContextBuilder(
+        resources.discussions,
+        resources.discussions.discussion_store_context,
+        resources.discussions.clarification_service,
+        resources.discussions.decision_memory,
+    ).messages(chat.id)
     assert "| R-03 |" in messages[1].content
     assert "| R-04 |" in messages[1].content
     assert str(requirement_id) in messages[1].content
