@@ -1064,6 +1064,7 @@ export type AssumptionContentInput = {
   assumption: AssumptionDetails;
   basis: Text;
   open_remainder?: Text | null;
+  remainder?: RemainderAction | null;
   scope: Text;
   text: Text;
 };
@@ -1075,6 +1076,7 @@ export type AssumptionContentOutput = {
   assumption: AssumptionDetails;
   basis: Text;
   open_remainder: Text | null;
+  remainder?: RemainderAction | null;
   scope: Text;
   text: Text;
 };
@@ -4692,6 +4694,17 @@ export type MoveNodeCommand = {
 export type Name = string;
 
 /**
+ * NewRemainder
+ */
+export type NewRemainder = {
+  /**
+   * Kind
+   */
+  kind: 'new';
+  text: Text;
+};
+
+/**
  * ObjectKind
  */
 export type ObjectKind = 'system' | 'component' | 'platform' | 'actor' | 'data' | 'interface';
@@ -6342,6 +6355,14 @@ export type RelationshipSemanticsOutput = {
   interface_id: string | null;
 };
 
+export type RemainderAction =
+  | ({
+      kind: 'new';
+    } & NewRemainder)
+  | ({
+      kind: 'retain';
+    } & RetainedRemainder);
+
 /**
  * RemoveObjectCommand
  */
@@ -6648,6 +6669,25 @@ export type ResumeRun = {
    * Source Versions
    */
   source_versions: Array<SourceVersion>;
+};
+
+/**
+ * RetainedRemainder
+ */
+export type RetainedRemainder = {
+  /**
+   * Expected Revision
+   */
+  expected_revision: number;
+  /**
+   * Kind
+   */
+  kind: 'retain';
+  /**
+   * Question Id
+   */
+  question_id: string;
+  text: Text;
 };
 
 /**

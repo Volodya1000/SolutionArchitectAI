@@ -9,6 +9,8 @@ from solution_architect_ai.application.models.inbound.chat_dto import Text
 from solution_architect_ai.application.models.inbound.clarification_models import (
     AssumptionDetails,
     DecisionResult,
+    RemainderContent,
+    RetainedRemainder,
 )
 from solution_architect_ai.application.models.inbound.immutable_dto import ImmutableDTO
 
@@ -46,10 +48,9 @@ class ApplyAnswer(ReviewVariant):
     action: Literal["apply"]
 
 
-class AssumptionContent(AnswerContent):
+class AssumptionContent(AnswerContent, RemainderContent):
     assumption: AssumptionDetails
     scope: Text
-    open_remainder: Text | None = None
 
 
 class VerificationContent(ImmutableDTO):
@@ -145,6 +146,8 @@ class AssumptionProposal(ReviewEvent):
                 raise ValueError("Replacement requires a decision and positive revision")
         elif self.decision_id is not None or self.expected_revision is not None:
             raise ValueError("Acceptance cannot target an existing decision")
+        if self.purpose == "accept" and isinstance(self.content.remainder, RetainedRemainder):
+            raise ValueError("Acceptance cannot retain an existing remainder")
         return self
 
 

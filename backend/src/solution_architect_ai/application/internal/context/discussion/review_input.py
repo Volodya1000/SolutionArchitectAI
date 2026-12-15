@@ -27,9 +27,8 @@ def review_input(
         ),
         None,
     )
-    # Keep the pinned state intact; deduplicate only the model input projection.
     return ReviewInput(
-        target_question=question.model_copy(update={"sources": []}),
+        target_question=question,
         considered_assumption=decision,
         related_questions=[q for q in context.pinned.questions if q.id != question.id],
         related_decisions=[d for d in context.pinned.decisions if d != decision],

@@ -3327,50 +3327,6 @@ export const zAnswerClarification = z.object({
 });
 
 /**
- * AssumptionContent
- */
-export const zAssumptionContentInput = z.object({
-  assumption: zAssumptionDetails,
-  basis: zText,
-  open_remainder: zText.nullish(),
-  scope: zText,
-  text: zText,
-});
-
-/**
- * AssumptionContent
- */
-export const zAssumptionContentOutput = z.object({
-  assumption: zAssumptionDetails,
-  basis: zText,
-  open_remainder: zText.nullable(),
-  scope: zText,
-  text: zText,
-});
-
-/**
- * AssumptionProposal
- */
-export const zAssumptionProposal = z.object({
-  author: z.string(),
-  author_id: z.uuid(),
-  content: zAssumptionContentOutput,
-  created_at: z.iso.datetime({ offset: true }),
-  decision_id: z.uuid().nullable(),
-  expected_revision: z.int().nullable(),
-  kind: z.literal('assumption').default('assumption'),
-  message_ids: z.array(z.uuid()),
-  model: z.string().nullable(),
-  operation_id: z.uuid(),
-  origin: z.enum(['model', 'architect']),
-  previous_id: z.uuid().nullable(),
-  proposal_id: z.uuid(),
-  purpose: z.enum(['accept', 'replace']),
-  reason: zText,
-  version: z.int(),
-});
-
-/**
  * AssumptionRevision
  */
 export const zAssumptionRevision = z.object({
@@ -3537,6 +3493,14 @@ export const zMoreInformation = z.object({
 });
 
 /**
+ * NewRemainder
+ */
+export const zNewRemainder = z.object({
+  kind: z.literal('new'),
+  text: zText,
+});
+
+/**
  * PreparedBrdAddendum
  */
 export const zPreparedBrdAddendum = z.object({
@@ -3565,18 +3529,6 @@ export const zRefineAnswer = z.object({
   expected_version: z.int().gte(0),
   operation_id: z.uuid(),
   proposal_id: z.uuid(),
-});
-
-/**
- * RefineAssumption
- */
-export const zRefineAssumption = z.object({
-  action: z.literal('refine_assumption'),
-  content: zAssumptionContentInput,
-  expected_version: z.int().gte(0),
-  operation_id: z.uuid(),
-  proposal_id: z.uuid(),
-  reason: zText,
 });
 
 /**
@@ -3612,6 +3564,76 @@ export const zResolveAssumption = z.object({
   operation_id: z.uuid(),
   reason: zText,
   resolution: z.enum(['confirm', 'reject']),
+});
+
+/**
+ * RetainedRemainder
+ */
+export const zRetainedRemainder = z.object({
+  expected_revision: z.int().gte(1),
+  kind: z.literal('retain'),
+  question_id: z.uuid(),
+  text: zText,
+});
+
+export const zRemainderAction = z.discriminatedUnion('kind', [zNewRemainder, zRetainedRemainder]);
+
+/**
+ * AssumptionContent
+ */
+export const zAssumptionContentInput = z.object({
+  assumption: zAssumptionDetails,
+  basis: zText,
+  open_remainder: zText.nullish(),
+  remainder: zRemainderAction.nullish(),
+  scope: zText,
+  text: zText,
+});
+
+/**
+ * AssumptionContent
+ */
+export const zAssumptionContentOutput = z.object({
+  assumption: zAssumptionDetails,
+  basis: zText,
+  open_remainder: zText.nullable(),
+  remainder: zRemainderAction.nullish(),
+  scope: zText,
+  text: zText,
+});
+
+/**
+ * AssumptionProposal
+ */
+export const zAssumptionProposal = z.object({
+  author: z.string(),
+  author_id: z.uuid(),
+  content: zAssumptionContentOutput,
+  created_at: z.iso.datetime({ offset: true }),
+  decision_id: z.uuid().nullable(),
+  expected_revision: z.int().nullable(),
+  kind: z.literal('assumption').default('assumption'),
+  message_ids: z.array(z.uuid()),
+  model: z.string().nullable(),
+  operation_id: z.uuid(),
+  origin: z.enum(['model', 'architect']),
+  previous_id: z.uuid().nullable(),
+  proposal_id: z.uuid(),
+  purpose: z.enum(['accept', 'replace']),
+  reason: zText,
+  version: z.int(),
+});
+
+/**
+ * RefineAssumption
+ */
+export const zRefineAssumption = z.object({
+  action: z.literal('refine_assumption'),
+  content: zAssumptionContentInput,
+  expected_version: z.int().gte(0),
+  operation_id: z.uuid(),
+  proposal_id: z.uuid(),
+  reason: zText,
 });
 
 /**

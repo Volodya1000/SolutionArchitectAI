@@ -22,6 +22,7 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     ReplaceAssumption,
     ResolveAssumption,
     ResumeRun,
+    RetainedRemainder,
     RiskView,
 )
 from solution_architect_ai.application.models.inbound.extraction_models import (
@@ -368,25 +369,35 @@ class ClarificationCommands:
                 previous,
                 failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
             )
+        related: tuple[tuple[UUID, int], ...] = (
+            ((command.remainder.question_id, command.remainder.expected_revision),)
+            if isinstance(command.remainder, RetainedRemainder)
+            else ()
+        )
         extractions: list[ExtractionRow] = await self.lock_question_runs(
-            row.question_id, row.question_revision, row.run_id
+            row.question_id, row.question_revision, row.run_id, related_revisions=related
         )
         await self.clarification_queries.run(row.run_id, lock=True)
         residual_id: UUID | None = None
-        if command.open_remainder is not None:
+        remainder_text: str | None = (
+            command.remainder.text
+            if command.remainder is not None and command.remainder.kind == "new"
+            else command.open_remainder
+        )
+        if remainder_text is not None:
             question: ClarificationQuestion = await self.clarification_queries.bound_question(
                 row.run_id, row.question_id
             )
             residual_id = await save_remainder(
                 self.clarification_queries,
                 question,
-                command.open_remainder,
+                remainder_text,
                 row.run_id,
                 command.operation_id,
                 extractions,
             )
         result: DecisionResult = await replace_assumption(
-            self.clarification_queries, decision_id, command, residual_id
+            self.clarification_queries, decision_id, command, residual_id, extractions
         )
         for extraction in extractions:
             state: ClarificationRunRow = await self.clarification_queries.run(
@@ -397,11 +408,23 @@ class ClarificationCommands:
         return result
 
     async def lock_question_runs(
-        self, question_id: UUID, revision: int, run_id: UUID, *, require_resumable: bool = True
+        self,
+        question_id: UUID,
+        revision: int,
+        run_id: UUID,
+        *,
+        require_resumable: bool = True,
+        related_revisions: tuple[tuple[UUID, int], ...] = (),
     ) -> list[ExtractionRow]:
         linked: Select[UUID] = select(QuestionLinkRow.run_id).where(
-            QuestionLinkRow.question_id == question_id,
-            QuestionLinkRow.revision == revision,
+            or_(
+                *(
+                    and_(
+                        QuestionLinkRow.question_id == identity, QuestionLinkRow.revision == version
+                    )
+                    for identity, version in ((question_id, revision), *related_revisions)
+                )
+            )
         )
         # Lock every affected run before taking state/decision/question locks. An answer
         # can hold its own run while waiting for the shared question revision.

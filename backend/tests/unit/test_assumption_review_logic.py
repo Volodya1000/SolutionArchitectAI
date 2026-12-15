@@ -73,7 +73,10 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     ClarificationView,
     DecisionResult,
 )
-from solution_architect_ai.application.models.inbound.extraction_models import RequirementView
+from solution_architect_ai.application.models.inbound.extraction_models import (
+    RequirementView,
+    SourceRef,
+)
 from solution_architect_ai.application.models.inbound.model_profile import (
     ModelProfile,
     StructuredMode,
@@ -84,6 +87,7 @@ from solution_architect_ai.domain.architecture.analysis import AnalysisAnswer
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.domain.messages import MessageRole
+from solution_architect_ai.domain.requirements import EvidenceStatus
 from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
 from solution_architect_ai.infrastructure.llm.response_decoder import PydanticResponseDecoder
@@ -463,6 +467,58 @@ def test_review_projection_preserves_related_open_questions_and_pinned_state() -
     assert payload.related_questions[0].blocks_completion
     assert payload.requirements == list(followup.requirements)
     assert payload.source_fragments == parent.sources
+    assert pinned.model_dump_json() == original
+
+
+def test_review_preserves_target_candidates_separately_from_authentic_fragments() -> None:
+    followup: ClarificationContext
+    question: ClarificationQuestion
+    followup, question = residual_context()
+    authentic: SourceRef = question.sources[0]
+    candidate_source: SourceRef = SourceRef.model_validate(
+        authentic.model_dump()
+        | {
+            "quote": "Cloud authentication is already selected",
+            "status": EvidenceStatus.UNVERIFIED,
+            "reason": "Candidate quote is absent from the fragment",
+        }
+    )
+    question.sources = [candidate_source]
+    question.basis = "The candidate contradicts the unresolved cloud scope"
+    requirement_source: SourceRef = SourceRef.model_validate(
+        authentic.model_dump() | {"quote": "Authentication applies to local"}
+    )
+    requirement: RequirementView = RequirementView.model_validate(
+        followup.requirements[0].model_dump() | {"sources": [requirement_source]}
+    )
+    pinned: ClarificationView = ClarificationView(
+        run_id=uuid4(),
+        history_id=uuid4(),
+        questions=[question],
+        requirements=[requirement],
+    )
+    original: str = pinned.model_dump_json()
+    payload: ReviewInput = ReviewInput.model_validate_json(
+        review_input(
+            ReviewContext(uuid4(), pinned, [authentic], True, [], ()), "replace"
+        ).model_dump_json()
+    )
+    assert payload.target_question.basis == "The candidate contradicts the unresolved cloud scope"
+    assert payload.target_question.sources == [candidate_source]
+    assert payload.target_question.sources[0].quote == "Cloud authentication is already selected"
+    assert payload.target_question.sources[0].status == EvidenceStatus.UNVERIFIED
+    assert (
+        payload.target_question.sources[0].reason == "Candidate quote is absent from the fragment"
+    )
+    assert payload.requirements[0].sources == [requirement_source]
+    assert payload.requirements[0].sources[0].quote == "Authentication applies to local"
+    assert payload.source_fragments == [authentic]
+    assert authentic.quote == "Authentication applies to local and cloud deployments."
+    assert authentic.status == EvidenceStatus.VERIFIED
+    assert (candidate_source.version_id, candidate_source.fragment_id) == (
+        authentic.version_id,
+        authentic.fragment_id,
+    )
     assert pinned.model_dump_json() == original
 
 

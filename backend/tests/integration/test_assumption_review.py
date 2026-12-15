@@ -31,9 +31,13 @@ from solution_architect_ai.application.models.inbound.answer_review import (
 )
 from solution_architect_ai.application.models.inbound.chat_dto import ChatView, RunView, StartRun
 from solution_architect_ai.application.models.inbound.clarification_models import (
+    AnswerClarification,
     ClarificationQuestion,
     ClarificationView,
     DecisionResult,
+    NewRemainder,
+    ReplaceAssumption,
+    RetainedRemainder,
 )
 from solution_architect_ai.application.models.inbound.discussion_models import (
     AssumptionSubject,
@@ -46,6 +50,9 @@ from solution_architect_ai.application.services.answer_review_service import Ans
 from solution_architect_ai.application.services.clarification_service import ClarificationService
 from solution_architect_ai.di.main import create_app
 from solution_architect_ai.domain.runs import RunStatus
+from solution_architect_ai.persistence.clarifications.clarification_commands import (
+    ClarificationCommands,
+)
 from solution_architect_ai.persistence.clarifications.clarification_models import (
     ClarificationRunRow,
 )
@@ -324,6 +331,158 @@ async def test_revision_preserves_owner_history_receipt_and_open_risk(case: Case
     ] == original.model_dump()
 
 
+async def test_repeated_rephrasing_retains_one_question_and_can_create_a_new_remainder(
+    case: Case,
+) -> None:
+    original: DecisionResult = await case.accepted()
+    decision: DecisionResult = original
+    before: ClarificationView = await case.state()
+    residual: ClarificationQuestion = next(
+        q for q in before.questions if q.id == original.residual_question_id
+    )
+    historical: str = residual.model_dump_json()
+    for number, text in enumerate(
+        [
+            "Какой вход нужен для облака?",
+            "Как проверять облачный вход?",
+            "Как проверять облачный вход?",
+        ],
+        start=1,
+    ):
+        chat_id: UUID
+        proposal: AssumptionProposal | VerificationProposal
+        chat_id, proposal = await case.discuss(decision, "replace")
+        assert isinstance(proposal, AssumptionProposal)
+        refined: AnswerEvent = await case.service.execute(
+            chat_id,
+            RefineAssumption(
+                action="refine_assumption",
+                operation_id=uuid4(),
+                expected_version=proposal.version,
+                proposal_id=proposal.proposal_id,
+                reason="Тот же облачный остаток, уточнение формулировки",
+                content=proposal.content.model_copy(
+                    update={
+                        "open_remainder": None,
+                        "remainder": RetainedRemainder(
+                            kind="retain",
+                            question_id=residual.id,
+                            expected_revision=residual.revision,
+                            text=text,
+                        ),
+                    }
+                ),
+            ),
+        )
+        assert isinstance(refined, AssumptionProposal)
+        command: ApplyAnswer = apply_command(refined)
+        event: AnswerEvent = await case.service.execute(chat_id, command)
+        assert isinstance(event, AppliedAnswer)
+        decision = event.receipt
+        assert await case.service.execute(chat_id, command) == event
+        state: ClarificationView = await case.state()
+        assert len(state.questions) == 2
+        assert len(state.decisions) == len(state.risks) == 1
+        residual = next(q for q in state.questions if q.id == original.residual_question_id)
+        assert residual.text == text
+        assert residual.revision == min(number + 1, 3)
+        assert residual.status == "open"
+        assert residual.blocks_completion
+        assert residual.sources == before.questions[0].sources
+        assert decision.residual_question_id == original.residual_question_id
+        assert decision.revision == number + 1
+        assert decision.author_id == original.author_id
+        assert decision.risk_id == original.risk_id
+    store: SqlAlchemyClarificationStore
+    async with case.resources.clarifications.open() as store:
+        assert (await store.question_revision(residual.id, 1)).snapshot_json == historical
+    chat_id, proposal = await case.discuss(decision, "replace")
+    assert isinstance(proposal, AssumptionProposal)
+    refined = await case.service.execute(
+        chat_id,
+        RefineAssumption(
+            action="refine_assumption",
+            operation_id=uuid4(),
+            expected_version=proposal.version,
+            proposal_id=proposal.proposal_id,
+            reason="Появился новый несогласованный предмет",
+            content=proposal.content.model_copy(
+                update={
+                    "open_remainder": None,
+                    "remainder": NewRemainder(
+                        kind="new", text="Как аутентифицировать удалённых сотрудников офиса?"
+                    ),
+                }
+            ),
+        ),
+    )
+    assert isinstance(refined, AssumptionProposal)
+    decision = (await case.apply(chat_id, refined)).receipt
+    state = await case.state()
+    assert len(state.questions) == 3
+    assert next(q for q in state.questions if q.id == residual.id) == residual
+    residual = next(q for q in state.questions if q.id == decision.residual_question_id)
+    assert residual.id != original.residual_question_id
+    assert residual.text == "Как аутентифицировать удалённых сотрудников офиса?"
+    assert residual.status == "open"
+    assert residual.parent_question_id == original.question_id
+    assert decision.previous_revisions[-1].residual_question_id == original.residual_question_id
+    assert (await case.service.get(case.chat_id)).events[-1].model_dump()[
+        "receipt"
+    ] == original.model_dump()
+
+
+@pytest.mark.parametrize("target", ["unknown", "parent", "stale", "closed"])
+async def test_retain_rejects_invalid_question_without_changing_state(
+    case: Case, target: str
+) -> None:
+    original: DecisionResult = await case.accepted()
+    state: ClarificationView = await case.state()
+    residual: ClarificationQuestion = next(
+        q for q in state.questions if q.id == original.residual_question_id
+    )
+    store: SqlAlchemyClarificationStore
+    if target == "closed":
+        async with case.resources.clarifications.open() as store:
+            await store.answer(
+                original.run_id,
+                residual.id,
+                AnswerClarification(
+                    operation_id=uuid4(),
+                    expected_question_revision=1,
+                    source_versions=list(original.source_versions),
+                    kind="answer",
+                    text="Облачный вход согласован",
+                    basis="Ответ архитектора",
+                ),
+            )
+    state = await case.state()
+    assert original.assumption is not None
+    command: ReplaceAssumption = ReplaceAssumption(
+        operation_id=uuid4(),
+        expected_revision=original.revision,
+        reason="Уточнение остатка",
+        text=original.text,
+        basis=original.basis,
+        assumption=original.assumption,
+        scope="Локально",
+        remainder=RetainedRemainder(
+            kind="retain",
+            question_id=uuid4()
+            if target == "unknown"
+            else original.question_id
+            if target == "parent"
+            else residual.id,
+            expected_revision=2 if target == "stale" else 1,
+            text="Уточнённый облачный вопрос",
+        ),
+    )
+    with pytest.raises(Conflict, match="stale_question_revision"):
+        async with case.resources.clarifications.open() as store:
+            await ClarificationCommands(store).replace(original.decision_id, command)
+    assert await case.state() == state
+
+
 @pytest.mark.parametrize(
     ("purpose", "resolution", "risk"),
     [("confirm", "confirmed", "closed"), ("refute", "rejected", "realized")],
@@ -521,6 +680,36 @@ async def test_partial_acceptance_links_residual_to_each_analysis_with_its_own_r
     assert residual.sources == question.sources
     assert residual.blocks_completion
     assert second.resume_version == 1
+    assert accepted.assumption is not None
+    command: ReplaceAssumption = ReplaceAssumption(
+        operation_id=uuid4(),
+        expected_revision=accepted.revision,
+        reason="Уточнение облачного остатка",
+        text=accepted.text,
+        basis=accepted.basis,
+        assumption=accepted.assumption,
+        scope="Локально",
+        remainder=RetainedRemainder(
+            kind="retain",
+            question_id=residual.id,
+            expected_revision=1,
+            text="Как проверять вход в облаке?",
+        ),
+    )
+    async with case.resources.clarifications.open() as store:
+        revised: DecisionResult = await ClarificationCommands(store).replace(
+            accepted.decision_id, command
+        )
+    async with case.resources.clarifications.open() as store:
+        second = await store.get(run_id)
+    updated: ClarificationQuestion = next(q for q in second.questions if q.id == residual.id)
+    assert revised.residual_question_id == residual.id
+    assert updated.revision == 2
+    assert updated.requirement_ids == [requirement_id]
+    assert updated.sources == residual.sources
+    assert updated.text == "Как проверять вход в облаке?"
+    assert updated.blocks_completion
+    assert second.resume_version == 2
 
 
 async def test_initial_refusal_remains_available_after_analysis_failure(case: Case) -> None:

@@ -117,7 +117,34 @@ class ResolveAssumption(DTO):
     reason: Text
 
 
-class ReplaceAssumption(DTO):
+class NewRemainder(ImmutableDTO):
+    kind: Literal["new"]
+    text: Text
+
+
+class RetainedRemainder(ImmutableDTO):
+    kind: Literal["retain"]
+    question_id: UUID
+    expected_revision: Annotated[int, Field(ge=1)]
+    text: Text
+
+
+type RemainderAction = Annotated[NewRemainder | RetainedRemainder, Field(discriminator="kind")]
+
+
+class RemainderContent(ImmutableDTO):
+    # Historical proposals/commands keep their original serialization and create semantics.
+    open_remainder: Text | None = None
+    remainder: RemainderAction | None = Field(default=None, exclude_if=lambda value: value is None)
+
+    @model_validator(mode="after")
+    def consistent_remainder(self) -> RemainderContent:
+        if self.open_remainder is not None and self.remainder is not None:
+            raise ValueError("Choose one remainder action")
+        return self
+
+
+class ReplaceAssumption(RemainderContent):
     operation_id: UUID
     expected_revision: Annotated[int, Field(ge=1)]
     reason: Text
@@ -125,7 +152,6 @@ class ReplaceAssumption(DTO):
     basis: Text
     assumption: AssumptionDetails
     scope: Text
-    open_remainder: Text | None = None
 
 
 class AssumptionRevision(ImmutableDTO):

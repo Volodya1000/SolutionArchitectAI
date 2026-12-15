@@ -169,3 +169,75 @@ it('preserves separate rejection and revision reasons through cancel, reopen and
   expect(screen.getByLabelText('Причина пересмотра или отказа')).toHaveValue('Сужена область');
   expect(submit).not.toHaveBeenCalled();
 });
+
+it('shows retention and preserves its identity when editing, with an explicit choice to create a new question', async () => {
+  const retained: Extract<ReviewEvent, { kind: 'assumption' }> = {
+    ...proposal,
+    purpose: 'replace',
+    decision_id: fixtureId('decision'),
+    expected_revision: 2,
+    content: {
+      ...proposal.content,
+      open_remainder: null,
+      remainder: {
+        kind: 'retain',
+        question_id: fixtureId('cloud-question'),
+        expected_revision: 3,
+        text: 'Как проверять облачный вход?',
+      },
+    },
+  };
+  const view = render(
+    <>
+      <AssumptionDetails proposal={retained} />
+      <AssumptionActions
+        chatId={fixtureId('chat')}
+        proposal={retained}
+        current
+        selected
+        canSubmit
+        submit={submit}
+      />
+    </>,
+  );
+  expect(screen.getByText('Существующий открытый вопрос · редакция 3')).toBeVisible();
+  expect(screen.getByText('Как проверять облачный вход?', { exact: true })).toBeVisible();
+  await userEvent.click(screen.getByRole('button', { name: 'Исправить' }));
+  await userEvent.clear(screen.getByLabelText('Что останется открытым'));
+  await userEvent.type(
+    screen.getByLabelText('Что останется открытым'),
+    'Каким будет облачный вход?',
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Создать новую редакцию' }));
+  const kept = submit.mock.calls[0]![0];
+  if (kept.action !== 'refine_assumption') throw new Error('Expected an assumption revision');
+  expect(kept.content.open_remainder).toBeNull();
+  expect(kept.content.remainder).toEqual({
+    kind: 'retain',
+    question_id: fixtureId('cloud-question'),
+    expected_revision: 3,
+    text: 'Каким будет облачный вход?',
+  });
+  view.unmount();
+  render(
+    <AssumptionActions
+      chatId={fixtureId('chat')}
+      proposal={retained}
+      current
+      selected
+      canSubmit
+      submit={submit}
+    />,
+  );
+  expect(screen.getByLabelText('Что останется открытым')).toHaveValue('Каким будет облачный вход?');
+  await userEvent.click(
+    screen.getByRole('checkbox', {
+      name: 'Создать отдельный новый вопрос; прежний остаток останется открытым',
+    }),
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Создать новую редакцию' }));
+  const created = submit.mock.calls[1]![0];
+  if (created.action !== 'refine_assumption') throw new Error('Expected an assumption revision');
+  expect(created.content.open_remainder).toBeNull();
+  expect(created.content.remainder).toEqual({ kind: 'new', text: 'Каким будет облачный вход?' });
+});

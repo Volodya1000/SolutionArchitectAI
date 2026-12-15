@@ -142,7 +142,11 @@ class SqlAnswerReviewStore:
             )
             target: ClarificationQuestion = pinned.questions[0]
             await ClarificationCommands(self.clarifications).lock_question_runs(
-                target.id, target.revision, pinned.run_id, require_resumable=False
+                target.id,
+                target.revision,
+                pinned.run_id,
+                require_resumable=False,
+                related_revisions=tuple((q.id, q.revision) for q in pinned.questions[1:]),
             )
             await self.clarifications.run(pinned.run_id, lock=True)
 

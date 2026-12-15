@@ -26,6 +26,7 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     AnswerClarification,
     ClarificationQuestion,
     DecisionResult,
+    NewRemainder,
     ReplaceAssumption,
     ResolveAssumption,
 )
@@ -179,6 +180,7 @@ async def apply_assumption(
                 assumption=content.assumption,
                 scope=content.scope,
                 open_remainder=content.open_remainder,
+                remainder=content.remainder,
             ),
         )
     question: ClarificationQuestion = context.pinned.questions[0]
@@ -194,7 +196,9 @@ async def apply_assumption(
             basis=content.basis,
             assumption=content.assumption,
             scope=content.scope,
-            open_remainder=content.open_remainder,
+            open_remainder=content.remainder.text
+            if isinstance(content.remainder, NewRemainder)
+            else content.open_remainder,
         ),
     )
 

@@ -6,6 +6,7 @@ import { Button } from '../../../shared/ui/button';
 import { savedValue } from '../commands/saved-command';
 
 type Proposal = Extract<ReviewEvent, { kind: 'assumption' | 'verification' }>;
+type Content = Extract<Proposal, { kind: 'assumption' }>['content'];
 const fields = {
   text: 'Точный текст допущения',
   basis: 'Основание',
@@ -30,6 +31,7 @@ const draftSchema = z
     consequences: z.string(),
     mitigation: z.string(),
     open_remainder: z.string(),
+    newRemainder: z.boolean().default(false),
     reason: z.string(),
     rejectionReason: z.string().optional(),
     evidence: z.string(),
@@ -77,8 +79,7 @@ export function AssumptionDetails({ proposal }: { proposal: Proposal }) {
         ))}
         <dt>Что останется открытым</dt>
         <dd>
-          {content.open_remainder ??
-            'Остальные открытые вопросы и обязательные конфликты. Ранее сохранённый остаток сохраняется.'}
+          <RemainderDetails content={content} />
         </dd>
         <dt>Причина</dt>
         <dd>{proposal.reason}</dd>
@@ -163,6 +164,7 @@ export function AssumptionActions({
           />
         </label>
       ))}
+      <RemainderChoice draft={draft} proposal={proposal} current={current} update={update} />
       <Button
         disabled={
           !enabled || names.some((name) => name !== 'open_remainder' && !draft[name].trim())
@@ -185,7 +187,7 @@ export function AssumptionActions({
                 text: draft.text,
                 basis: draft.basis,
                 scope: draft.scope,
-                open_remainder: draft.open_remainder || null,
+                ...remainderContent(draft, proposal.content),
                 assumption: {
                   responsible: draft.responsible,
                   verification_condition: draft.verification_condition,
@@ -214,6 +216,50 @@ export function AssumptionActions({
   );
 }
 
+function RemainderDetails({ content }: { content: Content }) {
+  return (
+    <>
+      {content.remainder?.kind === 'retain' && (
+        <p>Существующий открытый вопрос · редакция {content.remainder.expected_revision}</p>
+      )}
+      {content.remainder?.kind === 'new' && <p>Новый открытый вопрос</p>}
+      {content.remainder?.text ??
+        content.open_remainder ??
+        'Остальные открытые вопросы и обязательные конфликты. Ранее сохранённый остаток сохраняется.'}
+    </>
+  );
+}
+
+function RemainderChoice({
+  draft,
+  proposal,
+  current,
+  update,
+}: {
+  draft: Draft;
+  proposal: Proposal;
+  current: boolean;
+  update: (draft: Draft) => void;
+}) {
+  if (
+    draft.mode !== 'edit' ||
+    proposal.kind !== 'assumption' ||
+    proposal.content.remainder?.kind !== 'retain'
+  )
+    return null;
+  return (
+    <label>
+      <input
+        type="checkbox"
+        disabled={!current}
+        checked={draft.newRemainder}
+        onChange={(e) => update({ ...draft, newRemainder: e.target.checked })}
+      />
+      Создать отдельный новый вопрос; прежний остаток останется открытым
+    </label>
+  );
+}
+
 function initialDraft(proposal: Proposal): Draft {
   return {
     mode: 'view',
@@ -225,6 +271,7 @@ function initialDraft(proposal: Proposal): Draft {
     consequences: '',
     mitigation: '',
     open_remainder: '',
+    newRemainder: false,
     reason: '',
     rejectionReason: '',
     evidence: '',
@@ -232,10 +279,25 @@ function initialDraft(proposal: Proposal): Draft {
       ? {
           ...proposal.content,
           ...proposal.content.assumption,
-          open_remainder: proposal.content.open_remainder ?? '',
+          open_remainder: proposal.content.remainder?.text ?? proposal.content.open_remainder ?? '',
           reason: proposal.reason,
         }
       : { evidence: proposal.content.evidence }),
+  };
+}
+
+function remainderContent(
+  draft: Draft,
+  content: Content,
+): Pick<Content, 'open_remainder' | 'remainder'> {
+  if (!content.remainder) return { open_remainder: draft.open_remainder || null };
+  if (!draft.open_remainder) return { open_remainder: null, remainder: null };
+  return {
+    open_remainder: null,
+    remainder:
+      content.remainder.kind === 'retain' && !draft.newRemainder
+        ? { ...content.remainder, text: draft.open_remainder }
+        : { kind: 'new', text: draft.open_remainder },
   };
 }
 function editorFields(draft: Draft, proposal: Proposal): (keyof typeof fields)[] {

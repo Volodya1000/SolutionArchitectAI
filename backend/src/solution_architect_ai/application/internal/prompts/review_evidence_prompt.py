@@ -1,6 +1,10 @@
 from typing import Final
 
 REVIEW_EVIDENCE_INSTRUCTIONS: Final[str] = (
+    " target_question.basis и target_question.sources — основания именно целевого вопроса. "
+    "sources содержат цитаты-кандидаты, их status и reason; они могут отличаться от источников требований. "
+    "source_fragments содержат подлинный текст документа; соответствие задают version_id/fragment_id. "
+    "Не подменяй неподтверждённую цитату проверенным текстом фрагмента и не считай её фактом. "
     " Классифицируй intent: substantive (содержательное решение), agreement (согласие на конкретный вариант), "
     "partial_agreement, ambiguous_agreement, objection, hypothesis, clarification. "
     "Договорились/Меня устраивает этот вариант могут относиться к точному единственному варианту; "

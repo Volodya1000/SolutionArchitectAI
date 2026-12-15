@@ -2017,6 +2017,16 @@
               }
             ]
           },
+          "remainder": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RemainderAction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "scope": {
             "$ref": "#/components/schemas/Text"
           },
@@ -2047,6 +2057,16 @@
               }
             ]
           },
+          "remainder": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RemainderAction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "scope": {
             "$ref": "#/components/schemas/Text"
           },
@@ -2054,7 +2074,7 @@
             "$ref": "#/components/schemas/Text"
           }
         },
-        "required": ["text", "basis", "assumption", "scope", "open_remainder"],
+        "required": ["open_remainder", "text", "basis", "assumption", "scope"],
         "title": "AssumptionContent",
         "type": "object"
       },
@@ -8500,6 +8520,22 @@
         "minLength": 1,
         "type": "string"
       },
+      "NewRemainder": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "new",
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "$ref": "#/components/schemas/Text"
+          }
+        },
+        "required": ["kind", "text"],
+        "title": "NewRemainder",
+        "type": "object"
+      },
       "ObjectKind": {
         "enum": ["system", "component", "platform", "actor", "data", "interface"],
         "title": "ObjectKind",
@@ -11354,6 +11390,23 @@
         "title": "RelationshipSemantics",
         "type": "object"
       },
+      "RemainderAction": {
+        "discriminator": {
+          "mapping": {
+            "new": "#/components/schemas/NewRemainder",
+            "retain": "#/components/schemas/RetainedRemainder"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/NewRemainder"
+          },
+          {
+            "$ref": "#/components/schemas/RetainedRemainder"
+          }
+        ]
+      },
       "RemoveObjectCommand": {
         "additionalProperties": false,
         "properties": {
@@ -11865,6 +11918,32 @@
         },
         "required": ["operation_id", "question_revisions", "source_versions"],
         "title": "ResumeRun",
+        "type": "object"
+      },
+      "RetainedRemainder": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_revision": {
+            "minimum": 1.0,
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "kind": {
+            "const": "retain",
+            "title": "Kind",
+            "type": "string"
+          },
+          "question_id": {
+            "format": "uuid",
+            "title": "Question Id",
+            "type": "string"
+          },
+          "text": {
+            "$ref": "#/components/schemas/Text"
+          }
+        },
+        "required": ["kind", "question_id", "expected_revision", "text"],
+        "title": "RetainedRemainder",
         "type": "object"
       },
       "ReviewFailure": {
