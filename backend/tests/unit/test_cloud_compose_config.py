@@ -55,6 +55,8 @@ def compose_config(project: str, *, cloud: bool) -> ComposeConfig:
     environment.update(
         {
             "COMPOSE_PROJECT_NAME": "lower-priority-project",
+            "SAA_LLM__INPUT_LIMIT": "32768",
+            "SAA_LLM__SHARED_CONTEXT": "false",
             "COMPOSE_BACKEND_PORT": "19000",
             "COMPOSE_FRONTEND_PORT": "19080",
             "COMPOSE_FAKE_LLM_PORT": "19001",
@@ -139,3 +141,11 @@ def test_cloud_overlay_replaces_source_mount_and_preserves_data_volumes() -> Non
                 read_only=True,
             ),
         ]
+
+
+@pytest.mark.parametrize("cloud", [False, True])
+def test_independent_input_limit_reaches_backend(cloud: bool) -> None:
+    config: ComposeConfig = compose_config("pilot-profile", cloud=cloud)
+    environment: dict[str, str | None] = config.services["backend"].environment
+    assert environment["SAA_LLM__INPUT_LIMIT"] == "32768"
+    assert environment["SAA_LLM__SHARED_CONTEXT"] == "false"
