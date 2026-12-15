@@ -55,6 +55,8 @@ def build_question(
     previous: ClarificationQuestion | None = existing.get(key)
     if previous is not None:
         previous = matcher.rebind(previous) or previous
+        if previous.parent_question_id is not None and previous.status == "open":
+            return previous
     identifiers: list[UUID] = [
         UUID(context.requirement_aliases.get(identifier, identifier))
         for identifier in candidate.requirement_ids

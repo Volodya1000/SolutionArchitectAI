@@ -41,6 +41,7 @@ def digest_text(value: str) -> str:
 
 def model_payload(model: ArchitectureModel) -> dict[str, JsonValue]:
     payload: JsonValue = JSON_ADAPTER.validate_json(MODEL_ADAPTER.dump_json(model))
+    payload = preserve_legacy_analysis_shape(payload)
     if not isinstance(payload, dict):
         raise ValueError("Architecture model must serialize to an object")
     collection: str
@@ -48,6 +49,27 @@ def model_payload(model: ArchitectureModel) -> dict[str, JsonValue]:
         records: JsonValue = payload[collection]
         if isinstance(records, list):
             payload[collection] = sorted(records, key=_record_key)
+    return payload
+
+
+def preserve_legacy_analysis_shape(payload: JsonValue) -> JsonValue:
+    """Absent B metadata must not invalidate already reviewed A model bytes/digests."""
+    if not isinstance(payload, dict) or not isinstance(analysis := payload.get("analysis"), dict):
+        return payload
+    for collection, fields in (
+        ("questions", ("parent_question_id",)),
+        ("question_history", ("parent_question_id",)),
+        ("answers", ("scope", "residual_question_id")),
+    ):
+        records: JsonValue = analysis.get(collection)
+        if not isinstance(records, list):
+            continue
+        for record in records:
+            if not isinstance(record, dict):
+                continue
+            for field in fields:
+                if record.get(field) is None:
+                    record.pop(field, None)
     return payload
 
 

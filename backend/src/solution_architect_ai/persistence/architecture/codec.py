@@ -4,6 +4,10 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
+from solution_architect_ai.application.internal.architecture.serialization import (
+    JSON_ADAPTER,
+    preserve_legacy_analysis_shape,
+)
 from solution_architect_ai.application.models.outbound.architecture_models import DecodedModel
 from solution_architect_ai.domain.architecture.checks import CheckReport, CheckResult
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue, ValidationResult
@@ -161,7 +165,9 @@ def encode_model(model: ArchitectureModel) -> str:
     )
     return (
         json.dumps(
-            document.model_dump(mode="json"),
+            preserve_legacy_analysis_shape(
+                JSON_ADAPTER.validate_python(document.model_dump(mode="json"))
+            ),
             ensure_ascii=False,
             allow_nan=False,
             indent=2,

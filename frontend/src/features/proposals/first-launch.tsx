@@ -54,6 +54,7 @@ export function FirstLaunch({ draft, chatId }: { draft: DraftView; chatId: strin
         .map((a) => (
           <p key={a.operation_id}>
             <strong>{a.assumption ? 'Допущение' : 'Ответ архитектора'}</strong> · {a.text}
+            {a.scope && <> · Область: {a.scope}</>}
           </p>
         ))}
       {analysis.risks

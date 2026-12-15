@@ -107,6 +107,10 @@ export type AnalysisAnswer = {
    */
   requirement_ids: Array<string>;
   /**
+   * Residual Question Id
+   */
+  residual_question_id: string | null;
+  /**
    * Resolution
    */
   resolution: string;
@@ -138,6 +142,10 @@ export type AnalysisAnswer = {
    * Run Id
    */
   run_id: string;
+  /**
+   * Scope
+   */
+  scope: string | null;
   /**
    * Source Versions
    */
@@ -1126,6 +1134,10 @@ export type AssumptionRevision = {
    * Reason
    */
   reason: string | null;
+  /**
+   * Residual Question Id
+   */
+  residual_question_id: string | null;
   /**
    * Revision
    */

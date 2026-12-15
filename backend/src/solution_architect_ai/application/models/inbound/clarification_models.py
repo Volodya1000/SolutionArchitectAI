@@ -123,6 +123,7 @@ class ReplaceAssumption(DTO):
     basis: Text
     assumption: AssumptionDetails
     scope: Text
+    open_remainder: Text | None = None
 
 
 class AssumptionRevision(ImmutableDTO):
@@ -135,6 +136,7 @@ class AssumptionRevision(ImmutableDTO):
     author: str
     created_at: datetime
     reason: str | None = None
+    residual_question_id: UUID | None = None
 
 
 class DecisionResult(ImmutableDTO):

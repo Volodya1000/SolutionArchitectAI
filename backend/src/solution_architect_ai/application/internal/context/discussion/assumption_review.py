@@ -89,8 +89,6 @@ def propose_assumption(
             else "accept"
         )
         decision: DecisionResult | None = target_decision(context) if purpose == "replace" else None
-        if purpose == "replace" and content.open_remainder is not None:
-            raise Conflict("replacement_remainder_requires_question")
         reason: str | None = (
             command.reason
             if isinstance(command, RefineAssumption)
@@ -152,6 +150,7 @@ async def apply_assumption(
                 basis=content.basis,
                 assumption=content.assumption,
                 scope=content.scope,
+                open_remainder=content.open_remainder,
             ),
         )
     question = context.pinned.questions[0]

@@ -588,10 +588,7 @@ def source_questions(fragments: list[dict[str, str]], payload: dict[str, object]
             if requirement_id is not None:
                 questions.append(
                     {
-                        "gap_key": f"query:outside-window:{index}",
-                        "text": "Как система реагирует на запрос даты вне окна?",
-                        "basis": "Срок хранения известен, но реакция на дату вне окна не задана.",
-                        "dependent_decision": "Проверка допустимости запроса сводки",
+                        **question_fields(source_text, index),
                         "blocking": "[clarification:nonblocking]" not in source_text,
                         "requirement_ids": [requirement_id],
                         "evidence": [
@@ -603,6 +600,22 @@ def source_questions(fragments: list[dict[str, str]], payload: dict[str, object]
                     }
                 )
     return json.dumps({"questions": questions}, ensure_ascii=False)
+
+
+def question_fields(source_text: str, index: int) -> dict[str, str]:
+    if "[clarification:authentication]" in source_text:
+        return {
+            "gap_key": f"authentication:{index}",
+            "text": "Как аутентифицировать пользователей локально и в облаке?",
+            "basis": "Способ аутентификации ещё не выбран.",
+            "dependent_decision": "Выбор способа входа",
+        }
+    return {
+        "gap_key": f"query:outside-window:{index}",
+        "text": "Как система реагирует на запрос даты вне окна?",
+        "basis": "Срок хранения известен, но реакция на дату вне окна не задана.",
+        "dependent_decision": "Проверка допустимости запроса сводки",
+    }
 
 
 def question_source_choices(fragments: list[dict[str, str]]) -> list[dict[str, str]]:

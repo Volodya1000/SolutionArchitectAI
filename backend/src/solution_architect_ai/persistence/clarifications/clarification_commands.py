@@ -144,6 +144,7 @@ class ClarificationCommands:
                 bound_question,
                 command.open_remainder,
                 run_id,
+                command.operation_id,
                 extractions,
             )
         decision: DecisionResult = DecisionResult(
@@ -180,6 +181,11 @@ class ClarificationCommands:
         revision.status, revision.snapshot_json = question.status, question.model_dump_json()
         state.resume_pending = True
         state.resume_version += 1
+        for related in extractions:
+            if related.id != run_id:
+                state = await self.clarification_queries.run(related.id, lock=True)
+                state.resume_pending = True
+                state.resume_version += 1
         self._operations.record(operation_kind, question_id, command, decision)
         return decision
 
@@ -366,8 +372,21 @@ class ClarificationCommands:
             row.question_id, row.question_revision, row.run_id
         )
         await self.clarification_queries.run(row.run_id, lock=True)
+        residual_id: UUID | None = None
+        if command.open_remainder is not None:
+            question: ClarificationQuestion = await self.clarification_queries.bound_question(
+                row.run_id, row.question_id
+            )
+            residual_id = await save_remainder(
+                self.clarification_queries,
+                question,
+                command.open_remainder,
+                row.run_id,
+                command.operation_id,
+                extractions,
+            )
         result: DecisionResult = await replace_assumption(
-            self.clarification_queries, decision_id, command
+            self.clarification_queries, decision_id, command, residual_id
         )
         for extraction in extractions:
             state: ClarificationRunRow = await self.clarification_queries.run(

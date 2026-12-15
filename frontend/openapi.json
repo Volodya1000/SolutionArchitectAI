@@ -153,6 +153,18 @@
             "title": "Requirement Ids",
             "type": "array"
           },
+          "residual_question_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Residual Question Id"
+          },
           "resolution": {
             "default": "pending",
             "title": "Resolution",
@@ -226,6 +238,17 @@
             "title": "Run Id",
             "type": "string"
           },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope"
+          },
           "source_versions": {
             "default": [],
             "items": {
@@ -260,7 +283,9 @@
           "revision",
           "resolved_by",
           "resolved_author",
-          "resolved_at"
+          "resolved_at",
+          "scope",
+          "residual_question_id"
         ],
         "title": "AnalysisAnswer",
         "type": "object"
@@ -2124,6 +2149,18 @@
             ],
             "title": "Reason"
           },
+          "residual_question_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Residual Question Id"
+          },
           "revision": {
             "title": "Revision",
             "type": "integer"
@@ -2153,7 +2190,8 @@
           "author_id",
           "author",
           "created_at",
-          "reason"
+          "reason",
+          "residual_question_id"
         ],
         "title": "AssumptionRevision",
         "type": "object"

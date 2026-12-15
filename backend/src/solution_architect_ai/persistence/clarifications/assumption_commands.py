@@ -34,13 +34,14 @@ async def save_remainder(
     question: ClarificationQuestion,
     text: str,
     origin_run: UUID,
+    operation_id: UUID,
     extractions: list[ExtractionRow],
 ) -> UUID:
     remainder: ClarificationQuestion = ClarificationQuestion.model_validate(
         question.model_dump()
         | {
             "id": uuid4(),
-            "gap_key": f"remainder:{question.id}:{question.revision}",
+            "gap_key": f"remainder:{question.id}:{operation_id}",
             "revision": 1,
             "text": text,
             "status": "open",
@@ -83,15 +84,14 @@ async def save_remainder(
                 sources_json=link.sources_json,
             )
         )
-        if extraction.id != origin_run:
-            state = await queries.run(extraction.id, lock=True)
-            state.resume_pending = True
-            state.resume_version += 1
     return remainder.id
 
 
 async def replace_assumption(
-    queries: ClarificationQueries, decision_id: UUID, command: ReplaceAssumption
+    queries: ClarificationQueries,
+    decision_id: UUID,
+    command: ReplaceAssumption,
+    residual_id: UUID | None = None,
 ) -> DecisionResult:
     operations: ClarificationOperationLog = ClarificationOperationLog(
         queries.session, queries.actor
@@ -148,6 +148,7 @@ async def replace_assumption(
         author=decision.revision_author or decision.author,
         created_at=decision.revised_at or decision.created_at,
         reason=decision.revision_reason,
+        residual_question_id=decision.residual_question_id,
     )
     decision = decision.model_copy(
         update={
@@ -161,6 +162,7 @@ async def replace_assumption(
             "revision_author": queries.actor.name,
             "revised_at": datetime.now(UTC),
             "revision_reason": command.reason,
+            "residual_question_id": residual_id or decision.residual_question_id,
         }
     )
     row.snapshot_json = decision.model_dump_json()

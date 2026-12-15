@@ -1,0 +1,241 @@
+{
+  "analysis": {
+    "answers": [
+      {
+        "assumption": null,
+        "author": "Architect",
+        "author_id": "00000000-0000-0000-0000-0000000002c0",
+        "basis": "Architect decision",
+        "created_at": "2026-12-15T00:00:00Z",
+        "decision_id": "00000000-0000-0000-0000-0000000002bf",
+        "kind": "answer",
+        "operation_id": "00000000-0000-0000-0000-0000000002be",
+        "question_id": "00000000-0000-0000-0000-0000000002bd",
+        "question_revision": 1,
+        "requirement_ids": [
+          "00000000-0000-0000-0000-000000000190"
+        ],
+        "resolution": "pending",
+        "resolution_reason": null,
+        "resolved_at": null,
+        "resolved_author": null,
+        "resolved_by": null,
+        "revision": 1,
+        "risk_id": null,
+        "run_id": "00000000-0000-0000-0000-000000000258",
+        "source_versions": [],
+        "text": "Use the approved service"
+      }
+    ],
+    "completed_at": "2026-12-15T00:00:00Z",
+    "cycle": 0,
+    "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "history_id": null,
+    "question_history": [
+      {
+        "basis": "Not selected",
+        "blocking": true,
+        "dependent_decision": "Login",
+        "gap_key": "auth",
+        "id": "00000000-0000-0000-0000-0000000002bd",
+        "mandatory_conflict": null,
+        "mandatory_conflict_resolved": false,
+        "previous_basis": null,
+        "previous_sources": [],
+        "requirement_basis_fingerprints": [],
+        "requirement_fingerprints": [],
+        "requirement_ids": [
+          "00000000-0000-0000-0000-000000000190"
+        ],
+        "revision": 1,
+        "source_fingerprints": [],
+        "sources": [],
+        "status": "answered",
+        "text": "How to authenticate?"
+      }
+    ],
+    "questions": [
+      {
+        "basis": "Not selected",
+        "blocking": true,
+        "dependent_decision": "Login",
+        "gap_key": "auth",
+        "id": "00000000-0000-0000-0000-0000000002bd",
+        "mandatory_conflict": null,
+        "mandatory_conflict_resolved": false,
+        "previous_basis": null,
+        "previous_sources": [],
+        "requirement_basis_fingerprints": [],
+        "requirement_fingerprints": [],
+        "requirement_ids": [
+          "00000000-0000-0000-0000-000000000190"
+        ],
+        "revision": 1,
+        "source_fingerprints": [],
+        "sources": [],
+        "status": "answered",
+        "text": "How to authenticate?"
+      }
+    ],
+    "requirement_refs": [
+      {
+        "id": "00000000-0000-0000-0000-000000000190",
+        "revision": 1
+      }
+    ],
+    "resume_version": 0,
+    "risks": [],
+    "run_id": "00000000-0000-0000-0000-000000000258",
+    "source_check_ids": [],
+    "sources": [
+      {
+        "alias": null,
+        "document_id": "00000000-0000-0000-0000-0000000000c8",
+        "evidence_reason": null,
+        "evidence_status": "unverified",
+        "external_document_id": null,
+        "external_version_id": null,
+        "fragment_id": null,
+        "id": "00000000-0000-0000-0000-000000000064",
+        "locator": null,
+        "media_type": null,
+        "original_name": null,
+        "parse_digest": null,
+        "parser_version": null,
+        "path": "",
+        "quote": null,
+        "section": "",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "size_bytes": null,
+        "version_id": "00000000-0000-0000-0000-00000000012c"
+      }
+    ]
+  },
+  "check_report": {
+    "approval": {
+      "input_digest": null,
+      "note": "Human approval has not been requested",
+      "status": "not_requested"
+    },
+    "check_ids": [],
+    "method": "not_run"
+  },
+  "checks": [],
+  "decisions": [],
+  "folders": [],
+  "format_id": "saa-runtime",
+  "name": "Pinned model",
+  "objects": [],
+  "relationships": [],
+  "requirements": [
+    {
+      "category": "functional",
+      "code": "R-01",
+      "coverage": {
+        "complete": false,
+        "processed_fragments": 0,
+        "subject_ids": [],
+        "total_fragments": 0,
+        "warnings": []
+      },
+      "evidence": [
+        {
+          "alias": null,
+          "document_id": "00000000-0000-0000-0000-0000000000c8",
+          "evidence_reason": null,
+          "evidence_status": "unverified",
+          "external_document_id": null,
+          "external_version_id": null,
+          "fragment_id": null,
+          "id": "00000000-0000-0000-0000-000000000064",
+          "locator": null,
+          "media_type": null,
+          "original_name": null,
+          "parse_digest": null,
+          "parser_version": null,
+          "path": "",
+          "quote": null,
+          "section": "",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "size_bytes": null,
+          "version_id": "00000000-0000-0000-0000-00000000012c"
+        }
+      ],
+      "id": "00000000-0000-0000-0000-000000000190",
+      "normalized_text": "Retain sales",
+      "original_text": "Retain sales",
+      "revision": 1,
+      "status": "needs_review"
+    }
+  ],
+  "rules": [
+    {
+      "code": "SEC-01",
+      "evidence": [
+        {
+          "alias": null,
+          "document_id": "00000000-0000-0000-0000-0000000000c8",
+          "evidence_reason": null,
+          "evidence_status": "unverified",
+          "external_document_id": null,
+          "external_version_id": null,
+          "fragment_id": null,
+          "id": "00000000-0000-0000-0000-000000000064",
+          "locator": null,
+          "media_type": null,
+          "original_name": null,
+          "parse_digest": null,
+          "parser_version": null,
+          "path": "",
+          "quote": null,
+          "section": "",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "size_bytes": null,
+          "version_id": "00000000-0000-0000-0000-00000000012c"
+        }
+      ],
+      "exceptions": [],
+      "formalization": {
+        "expression": null,
+        "language": null,
+        "status": "not_run",
+        "validator_id": null,
+        "validator_version": null
+      },
+      "id": "00000000-0000-0000-0000-0000000001f4",
+      "mandatory": true,
+      "revision": 1,
+      "summary": "Protect sales",
+      "text": "Protect sales"
+    }
+  ],
+  "schema_version": "1.1",
+  "scope": null,
+  "selected_object_ids": [],
+  "sources": [
+    {
+      "alias": null,
+      "document_id": "00000000-0000-0000-0000-0000000000c8",
+      "evidence_reason": null,
+      "evidence_status": "unverified",
+      "external_document_id": null,
+      "external_version_id": null,
+      "fragment_id": null,
+      "id": "00000000-0000-0000-0000-000000000064",
+      "locator": null,
+      "media_type": null,
+      "original_name": null,
+      "parse_digest": null,
+      "parser_version": null,
+      "path": "",
+      "quote": null,
+      "section": "",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size_bytes": null,
+      "version_id": "00000000-0000-0000-0000-00000000012c"
+    }
+  ],
+  "tree_order": [],
+  "views": [],
+  "workspace_id": "00000000-0000-0000-0000-000000000004"
+}

@@ -27,15 +27,7 @@ export function QuestionContext({
   const target = view?.questions[0];
   return (
     <aside className="chat-context discussion-context" aria-label="Контекст вопроса">
-      <header className="surface-card discussion-subject">
-        <strong>
-          {subject.assumption ? 'Допущение' : 'Вопрос'} · редакция {question.revision}
-        </strong>
-        <p>{subject.title}</p>
-        <TaskLink className="text-link" to={subject.backlink}>
-          Вернуться к вопросу
-        </TaskLink>
-      </header>
+      <SubjectHeading subject={subject} revision={question.revision} />
       <section className="surface-card chat-attention">
         <strong>На момент открытия обсуждения</strong>
         {query.isError && <p role="alert">Не удалось загрузить основания.</p>}
@@ -52,15 +44,30 @@ export function QuestionContext({
         {target?.sources.map((s, i) => (
           <PinnedSource key={i} source={s} runId={question.run_id} />
         ))}
-        {view && (
-          <Dependencies
-            view={view}
-            id={'question_id' in question ? question.question_id : (target?.id ?? '')}
-          />
-        )}{' '}
+        {view && <Dependencies view={view} id={contextQuestionId(question, target)} />}{' '}
       </section>
     </aside>
   );
+}
+
+function SubjectHeading({ subject, revision }: { subject: DiscussionBinding; revision: number }) {
+  return (
+    <header className="surface-card discussion-subject">
+      <strong>
+        {subject.assumption ? 'Допущение' : 'Вопрос'} · редакция {revision}
+      </strong>
+      <p>{subject.title}</p>
+      <TaskLink className="text-link" to={subject.backlink}>
+        Вернуться к вопросу
+      </TaskLink>
+    </header>
+  );
+}
+function contextQuestionId(
+  question: NonNullable<DiscussionBinding['question'] | DiscussionBinding['assumption']>,
+  target: ClarificationView['questions'][number] | undefined,
+) {
+  return 'question_id' in question ? question.question_id : (target?.id ?? '');
 }
 
 function Dependencies({ view, id }: { view: ClarificationView; id: string }) {

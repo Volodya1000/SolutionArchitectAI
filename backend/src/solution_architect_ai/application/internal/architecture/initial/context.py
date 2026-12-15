@@ -171,14 +171,18 @@ def first_context(model: ArchitectureModel) -> FirstDesignContext:
             "status": answer.resolution,
             "answer": answer.text,
             "basis": answer.basis,
-            "scope": answer.scope,
-            "open_remainder_question": str(answer.residual_question_id)
-            if answer.residual_question_id
-            else None,
             "question": grounds[alias].evidence.claim,
             "refs": [aliases[r.id] for r in grounds[alias].requirements],
             "verification": answer.assumption.verification_condition if answer.assumption else None,
         }
+        if answer.scope is not None:
+            decision_payload = decisions[alias]
+            if isinstance(decision_payload, dict):
+                decision_payload["scope"] = answer.scope
+        if answer.residual_question_id is not None:
+            decision_payload = decisions[alias]
+            if isinstance(decision_payload, dict):
+                decision_payload["open_remainder_question"] = str(answer.residual_question_id)
     warnings: tuple[str, ...] = tuple(
         dict.fromkeys(w for r in selected for w in r.coverage.warnings)
     )

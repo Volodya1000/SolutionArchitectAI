@@ -1,15 +1,24 @@
+import json
+from dataclasses import replace
 from datetime import UTC, datetime
+from pathlib import Path
+from time import monotonic
 from uuid import uuid4
 
 import pytest
 
-from backend.test_helpers.clarification_models import referenced_requirement
+from backend.test_helpers.clarification_models import ClarificationModel, referenced_requirement
 from backend.test_helpers.document_builders import document
 from solution_architect_ai.application.errors.chat_errors import Conflict
 from solution_architect_ai.application.internal.agents.assumption_agent import AssumptionCandidate
 from solution_architect_ai.application.internal.agents.clarification_agent import (
+    ClarificationAgent,
     map_clarification_questions,
 )
+from solution_architect_ai.application.internal.architecture.initial.context import (
+    first_context,
+)
+from solution_architect_ai.application.internal.architecture.serialization import model_payload
 from solution_architect_ai.application.internal.context.clarifications.clarification_context_builder import (
     ClarificationContextBuilder,
 )
@@ -22,6 +31,20 @@ from solution_architect_ai.application.internal.models.clarification_agent_model
 )
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
+)
+from solution_architect_ai.application.internal.models.clarification_review_models import (
+    ClarificationReviewResult,
+)
+from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
+from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.prompts.extraction_pipeline import (
+    current_extraction_pipeline_versions,
+)
+from solution_architect_ai.application.internal.workflows.clarifications.clarification_review import (
+    ClarificationReview,
+)
+from solution_architect_ai.application.internal.workflows.structured_output_generator import (
+    StructuredOutputGenerator,
 )
 from solution_architect_ai.application.models.inbound.answer_review import (
     AssumptionContent,
@@ -41,8 +64,14 @@ from solution_architect_ai.application.models.inbound.model_profile import (
     StructuredMode,
 )
 from solution_architect_ai.application.models.outbound.answer_review import ReviewContext
+from solution_architect_ai.application.models.outbound.architecture_models import DecodedModel
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.domain.messages import MessageRole
+from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
+from solution_architect_ai.infrastructure.context import LangChainTokenCounter
+from solution_architect_ai.infrastructure.llm.response_decoder import PydanticResponseDecoder
+from solution_architect_ai.infrastructure.resilience.retry import TenacityRetryExecutor
+from solution_architect_ai.persistence.architecture.codec import decode_model, encode_model
 
 
 def context(statement: str) -> ReviewContext:
@@ -144,7 +173,7 @@ def test_verification_requires_literal_user_evidence_and_requested_outcome() -> 
         )
 
 
-def test_open_residual_survives_a_new_analysis_when_model_omits_it() -> None:
+def residual_context() -> tuple[ClarificationContext, ClarificationQuestion]:
     source: ParsedDocument = document(
         uuid4(), "Authentication applies to local and cloud deployments."
     )
@@ -169,6 +198,13 @@ def test_open_residual_survives_a_new_analysis_when_model_omits_it() -> None:
     followup: ClarificationContext = ClarificationContextBuilder().build(
         (source,), [requirement], [residual], [], profile
     )
+    return followup, residual
+
+
+def test_open_residual_survives_a_new_analysis_when_model_omits_it() -> None:
+    followup: ClarificationContext
+    residual: ClarificationQuestion
+    followup, residual = residual_context()
     questions: list[ClarificationQuestion] = map_clarification_questions(
         ClarificationSet(questions=[]), followup
     )
@@ -199,3 +235,45 @@ def test_legacy_decision_round_trip_keeps_its_old_receipt_shape() -> None:
     assert "scope" not in snapshot
     assert "previous_revisions" not in snapshot
     assert DecisionResult.model_validate(snapshot).model_dump() == snapshot
+
+
+def test_pr_a_first_design_model_and_manifest_keep_exact_bytes() -> None:
+    root: Path = Path(__file__).parents[1] / "fixtures/chat_assumptions"
+    original: str = (root / "pr-a-model.json").read_text(encoding="utf-8")
+    decoded: DecodedModel = decode_model(original)
+    assert decoded.model is not None
+    assert encode_model(decoded.model) == original
+    assert model_payload(decoded.model) == json.loads(
+        (root / "pr-a-model-payload.json").read_text(encoding="utf-8")
+    )
+    assert first_context(decoded.model).manifest_json + "\n" == (
+        root / "pr-a-first-context.json"
+    ).read_text(encoding="utf-8")
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("modern", [False, True])
+async def test_explicit_residual_survives_complete_review_pipeline(modern: bool) -> None:
+    followup: ClarificationContext
+    residual: ClarificationQuestion
+    followup, residual = residual_context()
+    if modern:
+        followup = replace(followup, pipeline_versions=current_extraction_pipeline_versions())
+    model: ClarificationModel = ClarificationModel('{"questions": []}')
+    generator: StructuredOutputGenerator = StructuredOutputGenerator(
+        model,
+        GenerationPolicy(1, 10, 0, 1, 0, 12000),
+        LangChainTokenCounter(2, chat_prompt=False),
+        retry_executor=TenacityRetryExecutor(),
+        technical_execution=AsyncioTechnicalExecution(),
+        response_decoder=PydanticResponseDecoder(),
+    )
+    result: ClarificationReviewResult = await ClarificationReview(
+        ClarificationAgent(generator)
+    ).run(followup, ExecutionBudget(1, monotonic() + 10, 5, correction_retries=0))
+    assert len(result.questions) == 1
+    assert result.questions[0].id == residual.id
+    assert result.questions[0].parent_question_id == residual.parent_question_id
+    assert result.questions[0].blocks_completion
+    assert result.questions[0].status == "open"
+    assert len(model.requests) == 1

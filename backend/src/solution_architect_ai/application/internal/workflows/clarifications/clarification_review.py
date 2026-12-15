@@ -159,6 +159,7 @@ class ClarificationReview:
         for question in questions:
             if (
                 question.status != "open"
+                or question.parent_question_id is not None
                 or question.mandatory_conflict is not None
                 or not await self.has_resolving_evidence(
                     question,
@@ -232,11 +233,15 @@ class ClarificationReview:
     ) -> list[ClarificationQuestion]:
         retained: list[ClarificationQuestion] = []
         for question in questions:
-            if question.status != "open" or (
-                original.pipeline_versions is not None
-                and original.pipeline_versions.clarification_review_prompt_version
-                in {"clarify-review-15", "clarify-review-16"}
-                and question.mandatory_conflict is not None
+            if (
+                question.status != "open"
+                or question.parent_question_id is not None
+                or (
+                    original.pipeline_versions is not None
+                    and original.pipeline_versions.clarification_review_prompt_version
+                    in {"clarify-review-15", "clarify-review-16"}
+                    and question.mandatory_conflict is not None
+                )
             ):
                 retained.append(question)
                 continue

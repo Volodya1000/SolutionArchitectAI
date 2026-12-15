@@ -118,6 +118,7 @@ export const zAnalysisAnswer = z.object({
   question_id: z.uuid(),
   question_revision: z.int(),
   requirement_ids: z.array(z.uuid()),
+  residual_question_id: z.uuid().nullable(),
   resolution: z.string().default('pending'),
   resolution_reason: z.string().nullable(),
   resolved_at: z.iso.datetime({ offset: true }).nullable(),
@@ -126,6 +127,7 @@ export const zAnalysisAnswer = z.object({
   revision: z.int().default(1),
   risk_id: z.uuid().nullable(),
   run_id: z.uuid(),
+  scope: z.string().nullable(),
   source_versions: z.array(zAnalysisSourceVersion).default([]),
   text: z.string(),
 });
@@ -3339,6 +3341,7 @@ export const zAssumptionRevision = z.object({
   basis: z.string(),
   created_at: z.iso.datetime({ offset: true }),
   reason: z.string().nullable(),
+  residual_question_id: z.uuid().nullable(),
   revision: z.int(),
   scope: z.string().nullable(),
   text: z.string(),

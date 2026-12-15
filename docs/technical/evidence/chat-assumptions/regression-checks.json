@@ -1,0 +1,12 @@
+[
+  {
+    "regression": "legacy_first_design_shape",
+    "mutation_detected": true,
+    "result": "F                                                                        [100%]\n=========================== short test summary info ============================\nFAILED backend/tests/unit/test_assumption_review_logic.py::test_pr_a_first_design_model_and_manifest_keep_exact_bytes\n1 failed in 0.81s"
+  },
+  {
+    "regression": "explicit_remainder_review",
+    "mutation_detected": true,
+    "result": "FF                                                                       [100%]\n=========================== short test summary info ============================\nFAILED backend/tests/unit/test_assumption_review_logic.py::test_explicit_residual_survives_complete_review_pipeline[False]\nFAILED backend/tests/unit/test_assumption_review_logic.py::test_explicit_residual_survives_complete_review_pipeline[True]\n2 failed in 0.83s"
+  }
+]

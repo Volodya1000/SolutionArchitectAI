@@ -13,6 +13,7 @@ from backend.test_helpers.sql_store_setup import chat_store_setup
 from solution_architect_ai.application.errors.chat_errors import Conflict
 from solution_architect_ai.application.internal.agents.answer_agent import AnswerAgent
 from solution_architect_ai.application.models.inbound.answer_review import (
+    AnswerAction,
     AnswerEvent,
     AppliedAnswer,
     ApplyAnswer,
@@ -34,10 +35,14 @@ from solution_architect_ai.application.models.inbound.discussion_models import (
     CreateDiscussion,
     QuestionSubject,
 )
+from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
 from solution_architect_ai.application.services.answer_review_service import AnswerReviewService
 from solution_architect_ai.application.services.clarification_service import ClarificationService
 from solution_architect_ai.di.main import create_app
 from solution_architect_ai.domain.runs import RunStatus
+from solution_architect_ai.persistence.clarifications.clarification_models import (
+    ClarificationRunRow,
+)
 from solution_architect_ai.persistence.clarifications.clarification_store import (
     SqlAlchemyClarificationStore,
 )
@@ -382,3 +387,124 @@ async def test_concurrent_revision_and_verification_have_one_winner(case: Case) 
         case.service.get(revision_chat), case.service.get(verification_chat)
     )
     assert sorted(len(review.events) for review in histories) == [1, 2]
+
+
+async def test_stale_accepted_sources_prevent_verification_but_allow_cancellation(
+    case: Case,
+) -> None:
+    original: DecisionResult = await case.accepted()
+    chat_id: UUID
+    proposal: AssumptionProposal | VerificationProposal
+    chat_id, proposal = await case.discuss(original, "confirm")
+    before: ClarificationView = await case.state()
+    file_id: UUID | None = before.questions[0].sources[0].file_id
+    assert file_id is not None
+    await upload(case.resources, file_id)
+    with pytest.raises(Conflict, match="stale_question_revision"):
+        await case.service.execute(chat_id, apply_command(proposal))
+    assert await case.state() == before
+    await case.service.execute(
+        chat_id,
+        RejectAnswer(
+            action="reject",
+            operation_id=uuid4(),
+            expected_version=1,
+            proposal_id=proposal.proposal_id,
+            reason="Источники изменились, результат требует нового рассмотрения",
+        ),
+    )
+    assert await case.state() == before
+
+
+async def test_competing_acceptances_create_one_decision_risk_and_remainder(case: Case) -> None:
+    chat: ChatView = await case.resources.discussions.create(
+        CreateDiscussion(operation_id=uuid4(), subject=case.subject)
+    )
+    last: UUID = await conversation(case.resources, chat.id, STATEMENT)
+    other: AnswerEvent = await case.service.execute(
+        chat.id,
+        PrepareAssumption(
+            action="prepare_assumption",
+            purpose="accept",
+            operation_id=uuid4(),
+            expected_version=0,
+            last_message_id=last,
+        ),
+    )
+    assert isinstance(other, AssumptionProposal)
+    outcomes: list[AnswerEvent | BaseException] = list(
+        await asyncio.wait_for(
+            asyncio.gather(
+                case.service.execute(case.chat_id, apply_command(case.proposal)),
+                case.service.execute(chat.id, apply_command(other)),
+                return_exceptions=True,
+            ),
+            timeout=10,
+        )
+    )
+    assert sum(isinstance(event, AppliedAnswer) for event in outcomes) == 1
+    assert sum(isinstance(event, Conflict) for event in outcomes) == 1
+    state: ClarificationView = await case.state()
+    assert len(state.decisions) == 1
+    assert len(state.risks) == 1
+    assert len(state.questions) == 2
+    assert state.resume_version == 1
+
+
+class FailingReviewStore(SqlAnswerReviewStore):
+    def append(self, chat_id: UUID, command: AnswerAction, event: AnswerEvent) -> None:
+        if isinstance(event, AppliedAnswer):
+            raise RuntimeError("simulated receipt write failure")
+        super().append(chat_id, command, event)
+
+
+async def test_receipt_failure_rolls_back_decision_risk_residual_and_continuation(
+    case: Case,
+) -> None:
+    before: ClarificationView = await case.state()
+    faulty: AnswerReviewService = AnswerReviewService(
+        SqlAlchemyStoreContext(
+            case.resources.stores.sessions, partial(FailingReviewStore, actor=case.service.actor)
+        ),
+        case.service.clarifications,
+        case.service.actor,
+        case.service.agent,
+    )
+    command: ApplyAnswer = apply_command(case.proposal)
+    with pytest.raises(RuntimeError, match="simulated receipt write failure"):
+        await faulty.execute(case.chat_id, command)
+    assert await case.state() == before
+    assert len((await case.service.get(case.chat_id)).events) == 1
+    result: AnswerEvent = await case.service.execute(case.chat_id, command)
+    assert isinstance(result, AppliedAnswer)
+    assert len((await case.state()).risks) == 1
+
+
+async def test_partial_acceptance_links_residual_to_each_analysis_with_its_own_requirements(
+    case: Case,
+) -> None:
+    store: SqlAlchemyClarificationStore
+    before: ClarificationView = await case.state()
+    source_id: UUID | None = before.questions[0].sources[0].version_id
+    assert source_id is not None
+    version: DocumentVersionView = await case.resources.documents.get_version(source_id)
+    run_id: UUID
+    requirement_id: UUID
+    run_id, requirement_id = await seed_analysis(case.resources, version, None)
+    async with case.resources.clarifications.open() as store:
+        linked_state: ClarificationRunRow = await store.run(run_id, lock=True)
+        linked_state.history_id = before.history_id
+        question: ClarificationQuestion = before.questions[0].model_copy(
+            update={"requirement_ids": [requirement_id]}
+        )
+        await store.save_questions(run_id, [question])
+    accepted: DecisionResult = await case.accepted()
+    async with case.resources.clarifications.open() as store:
+        second: ClarificationView = await store.get(run_id)
+    residual: ClarificationQuestion = next(
+        q for q in second.questions if q.id == accepted.residual_question_id
+    )
+    assert residual.requirement_ids == [requirement_id]
+    assert residual.sources == question.sources
+    assert residual.blocks_completion
+    assert second.resume_version == 1
