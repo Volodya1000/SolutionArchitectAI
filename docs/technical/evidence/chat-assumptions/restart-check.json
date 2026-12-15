@@ -1,0 +1,252 @@
+{
+  "postgres_restart": true,
+  "backend_restart": true,
+  "review_unchanged": true,
+  "decisions_risks_questions_unchanged": true,
+  "after": {
+    "run_id": "b9e3e60e-e85d-40b0-9af8-73e28dc9d645",
+    "history_id": "b9e3e60e-e85d-40b0-9af8-73e28dc9d645",
+    "cycle": 0,
+    "initialized": true,
+    "resume_pending": true,
+    "resume_version": 2,
+    "metadata": {
+      "prompt_version": "clarify-15",
+      "review_prompt_version": "clarify-review-18",
+      "contract_version": "clarification-2",
+      "context_digest": "c3fa76f223904a1c2cd949f96a887b4cb6a3c850639d4e73b2aa422e16991338",
+      "model_profile": {
+        "name": "fake-chat",
+        "mode": "native_json_schema",
+        "context_window": 32768,
+        "output_limit": 6912,
+        "service_tokens": 256,
+        "input_limit": null,
+        "shared_context": true
+      },
+      "coverage": {
+        "total_fragments": 2,
+        "reviewed_fragments": 2,
+        "total_history": 0,
+        "reviewed_history": 0,
+        "model_requests": 2,
+        "complete": true,
+        "unreviewed_fragment_ids": [],
+        "unreviewed_question_ids": []
+      },
+      "review_start_requests": 1,
+      "conflict_assessment_prompt_version": "conflict-assessment-4"
+    },
+    "questions": [
+      {
+        "id": "b2e0771b-a33a-44f6-af29-e3efd96ef393",
+        "gap_key": "f7a8af71-e913-487e-9c58-71309c33467a:authentication:0",
+        "revision": 1,
+        "text": "Как аутентифицировать пользователей локально и в облаке?",
+        "basis": "Проверены выбранные источники\nСпособ аутентификации ещё не выбран.",
+        "dependent_decision": "Выбор способа входа",
+        "blocking": true,
+        "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
+        "sources": [
+          {
+            "file_id": "f7a8af71-e913-487e-9c58-71309c33467a",
+            "version_id": "f89f95c3-db07-4fe4-8e2f-e01c5739cdf1",
+            "sha256": "a4b6eb175afa65193f50f024d24054fc3c6f6617dba0d1528641783af564ff81",
+            "fragment_id": "66a4a0aa-dff4-5be7-b568-31170c80a6fc",
+            "locator": {
+              "kind": "lines",
+              "start": 3,
+              "end": 3,
+              "section": "Вход пользователей",
+              "path": ""
+            },
+            "quote": "R-AUTH Пользователи входят в локальное и облачное развёртывания. ",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "assumed",
+        "previous_basis": null,
+        "previous_sources": [],
+        "mandatory_conflict": null,
+        "mandatory_conflict_resolved": false,
+        "source_fingerprints": {
+          "66a4a0aa-dff4-5be7-b568-31170c80a6fc": "171fb5fe7526eebaa10e0a300588ec23406316049c71c2c1b614bac1c334e2f0"
+        },
+        "requirement_fingerprints": {
+          "4fb9457b-ff33-45c7-a289-663c9e92cb74": "6d020dba9bfea4ad8bc5c3341cd63b89654712292c5df4990a1b2d0e6d0dbcd6"
+        },
+        "requirement_basis_fingerprints": {
+          "4fb9457b-ff33-45c7-a289-663c9e92cb74": "b22ff0510472345e3594e54122e1ed5413af9dd3c2c2386ce267c69f0815da3d"
+        }
+      },
+      {
+        "id": "d863edbc-7488-45c9-818b-984156ca3410",
+        "gap_key": "remainder:b2e0771b-a33a-44f6-af29-e3efd96ef393:f34794f0-411f-4b78-8de4-32263bebf7ad",
+        "revision": 1,
+        "text": "Как аутентифицировать облачное развёртывание?",
+        "basis": "Проверены выбранные источники\nСпособ аутентификации ещё не выбран.",
+        "dependent_decision": "Выбор способа входа",
+        "blocking": true,
+        "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
+        "sources": [
+          {
+            "file_id": "f7a8af71-e913-487e-9c58-71309c33467a",
+            "version_id": "f89f95c3-db07-4fe4-8e2f-e01c5739cdf1",
+            "sha256": "a4b6eb175afa65193f50f024d24054fc3c6f6617dba0d1528641783af564ff81",
+            "fragment_id": "66a4a0aa-dff4-5be7-b568-31170c80a6fc",
+            "locator": {
+              "kind": "lines",
+              "start": 3,
+              "end": 3,
+              "section": "Вход пользователей",
+              "path": ""
+            },
+            "quote": "R-AUTH Пользователи входят в локальное и облачное развёртывания. ",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "open",
+        "previous_basis": null,
+        "previous_sources": [],
+        "mandatory_conflict": null,
+        "mandatory_conflict_resolved": false,
+        "source_fingerprints": {
+          "66a4a0aa-dff4-5be7-b568-31170c80a6fc": "171fb5fe7526eebaa10e0a300588ec23406316049c71c2c1b614bac1c334e2f0"
+        },
+        "requirement_fingerprints": {
+          "4fb9457b-ff33-45c7-a289-663c9e92cb74": "6d020dba9bfea4ad8bc5c3341cd63b89654712292c5df4990a1b2d0e6d0dbcd6"
+        },
+        "requirement_basis_fingerprints": {
+          "4fb9457b-ff33-45c7-a289-663c9e92cb74": "b22ff0510472345e3594e54122e1ed5413af9dd3c2c2386ce267c69f0815da3d"
+        },
+        "parent_question_id": "b2e0771b-a33a-44f6-af29-e3efd96ef393"
+      }
+    ],
+    "decisions": [
+      {
+        "operation_id": "f34794f0-411f-4b78-8de4-32263bebf7ad",
+        "run_id": "b9e3e60e-e85d-40b0-9af8-73e28dc9d645",
+        "question_id": "b2e0771b-a33a-44f6-af29-e3efd96ef393",
+        "question_revision": 1,
+        "decision_id": "8e98386a-169a-40ba-8fed-016186551897",
+        "kind": "assumption",
+        "text": "AD применяется только в офисной локальной сети.",
+        "basis": "Предложение архитектора",
+        "author_id": "10000000-0000-4000-8000-000000000003",
+        "author": "Локальный архитектор",
+        "created_at": "2026-12-15T10:43:25.900771Z",
+        "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
+        "source_versions": [
+          {
+            "version_id": "f89f95c3-db07-4fe4-8e2f-e01c5739cdf1",
+            "sha256": "a4b6eb175afa65193f50f024d24054fc3c6f6617dba0d1528641783af564ff81"
+          }
+        ],
+        "assumption": {
+          "responsible": "Иван",
+          "verification_condition": "Проверка пилота до запуска",
+          "consequences": "Задержка входа при несовместимости",
+          "mitigation": "Проверить пилот до запуска"
+        },
+        "risk_id": "affd6c83-8b91-47eb-89db-8e260606a3bc",
+        "resolution": "confirmed",
+        "resolution_reason": "Иван проверил пилот в офисной сети: 20 успешных входов через AD, ошибок нет. Проверка завершена.",
+        "revision": 3,
+        "resolved_by": "10000000-0000-4000-8000-000000000003",
+        "resolved_author": "Локальный архитектор",
+        "resolved_at": "2026-12-15T10:43:49.627866Z",
+        "scope": "Только офисная локальная сеть",
+        "residual_question_id": "d863edbc-7488-45c9-818b-984156ca3410",
+        "previous_revisions": [
+          {
+            "revision": 1,
+            "text": "AD подходит только для локального развёртывания.",
+            "basis": "Предложение архитектора",
+            "assumption": {
+              "responsible": "Иван",
+              "verification_condition": "Проверка пилота до запуска",
+              "consequences": "Задержка входа при несовместимости",
+              "mitigation": "Проверить пилот до запуска"
+            },
+            "scope": "Только локальное развёртывание",
+            "author_id": "10000000-0000-4000-8000-000000000003",
+            "author": "Локальный архитектор",
+            "created_at": "2026-12-15T10:43:25.900771Z",
+            "reason": null,
+            "residual_question_id": "d863edbc-7488-45c9-818b-984156ca3410"
+          }
+        ],
+        "revision_author_id": "10000000-0000-4000-8000-000000000003",
+        "revision_author": "Локальный архитектор",
+        "revised_at": "2026-12-15T10:43:38.831312Z",
+        "revision_reason": "Уточнение области применения"
+      }
+    ],
+    "risks": [
+      {
+        "id": "affd6c83-8b91-47eb-89db-8e260606a3bc",
+        "decision_id": "8e98386a-169a-40ba-8fed-016186551897",
+        "consequences": "Задержка входа при несовместимости",
+        "mitigation": "Проверить пилот до запуска",
+        "status": "closed",
+        "resolution_reason": "Иван проверил пилот в офисной сети: 20 успешных входов через AD, ошибок нет. Проверка завершена."
+      }
+    ],
+    "requirements": [
+      {
+        "id": "5d36b4a1-541c-4e26-9ff6-9a073c8bc795",
+        "category": "functional",
+        "original_text": "# Вход пользователей",
+        "normalized_text": "# Вход пользователей",
+        "sources": [
+          {
+            "file_id": "f7a8af71-e913-487e-9c58-71309c33467a",
+            "version_id": "f89f95c3-db07-4fe4-8e2f-e01c5739cdf1",
+            "sha256": "a4b6eb175afa65193f50f024d24054fc3c6f6617dba0d1528641783af564ff81",
+            "fragment_id": "ebb9895f-3ec8-557b-8460-b02efe7a0eb0",
+            "locator": {
+              "kind": "lines",
+              "start": 1,
+              "end": 1,
+              "section": "Вход пользователей",
+              "path": ""
+            },
+            "quote": "# Вход пользователей",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "id": "4fb9457b-ff33-45c7-a289-663c9e92cb74",
+        "category": "functional",
+        "original_text": "R-AUTH Пользователи входят в локальное и облачное развёртывания. Способ аутентификации ещё не выбран. [clarification:authentication]",
+        "normalized_text": "R-AUTH Пользователи входят в локальное и облачное развёртывания. Способ аутентификации ещё не выбран. [clarification:authentication]\nДопущение подтверждено: AD применяется только в офисной локальной сети.",
+        "sources": [
+          {
+            "file_id": "f7a8af71-e913-487e-9c58-71309c33467a",
+            "version_id": "f89f95c3-db07-4fe4-8e2f-e01c5739cdf1",
+            "sha256": "a4b6eb175afa65193f50f024d24054fc3c6f6617dba0d1528641783af564ff81",
+            "fragment_id": "66a4a0aa-dff4-5be7-b568-31170c80a6fc",
+            "locator": {
+              "kind": "lines",
+              "start": 3,
+              "end": 3,
+              "section": "Вход пользователей",
+              "path": ""
+            },
+            "quote": "R-AUTH Пользователи входят в локальное и облачное развёртывания. Способ аутентификации ещё не выбран. [clarification:authentication]",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "status": "needs_review"
+      }
+    ],
+    "completed_cycles": [],
+    "conflict_assessments": []
+  }
+}

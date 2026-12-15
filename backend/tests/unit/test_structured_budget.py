@@ -98,6 +98,9 @@ async def test_provider_input_cap_is_enforced_at_the_actual_request_boundary(
         with pytest.raises(StructuredGenerationFailure) as error:
             await generator.generate(request, Answer, execution)
         assert error.value.reason == StructuredErrorCode.CONTEXT_TOO_LARGE
+        assert error.value.context_size is not None
+        assert error.value.context_size.available == cap - 17
+        assert error.value.context_size.estimated == size
         assert execution.requests == 0
         assert not model.requests
     else:

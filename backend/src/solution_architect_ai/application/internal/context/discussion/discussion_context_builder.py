@@ -30,11 +30,25 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
 from solution_architect_ai.application.models.inbound.decision_memory_models import (
     DecisionMemoryView,
 )
+from solution_architect_ai.application.models.inbound.discussion_models import (
+    DecisionSubject,
+    DiscussionSubject,
+    RequirementSubject,
+    SourceSubject,
+)
 from solution_architect_ai.application.models.inbound.extraction_models import SourceRef
 from solution_architect_ai.application.models.outbound.discussion_context_models import (
     PreparedDiscussion,
 )
 from solution_architect_ai.application.models.outbound.discussion_models import DiscussionBinding
+from solution_architect_ai.application.protocols.outbound.discussion_protocols import (
+    DiscussionStore,
+)
+from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
+    StoreContext,
+)
+from solution_architect_ai.application.services.clarification_service import ClarificationService
+from solution_architect_ai.application.services.decision_memory_service import DecisionMemoryService
 from solution_architect_ai.application.services.discussion_service import DiscussionService
 from solution_architect_ai.domain.runs import RunErrorCode
 
@@ -65,19 +79,25 @@ def unavailable_memory(error: Missing | ArchitectureFailure) -> bool:
 
 
 class DiscussionContextBuilder:
-    def __init__(self, discussion_service: DiscussionService) -> None:
+    def __init__(
+        self,
+        discussion_service: DiscussionService,
+        discussion_store_context: StoreContext[DiscussionStore],
+        clarification_service: ClarificationService,
+        decision_memory: DecisionMemoryService | None,
+    ) -> None:
+        self.discussion_store_context: StoreContext[DiscussionStore] = discussion_store_context
+        self.clarification_service: ClarificationService = clarification_service
+        self.decision_memory: DecisionMemoryService | None = decision_memory
         self.discussion_service: DiscussionService = discussion_service
         self.source_context_builder: DiscussionSourceContextBuilder = (
             DiscussionSourceContextBuilder(discussion_service)
         )
 
     async def prepare(self, chat_id: UUID) -> PreparedDiscussion | None:
-        messages: list[MessageView] = await self.messages(chat_id)
+        context: DiscussionModelContext | None = await self.model_context(chat_id)
         prepared: PreparedDiscussion | None = None
-        if messages:
-            context: DiscussionModelContext = DiscussionModelContext.model_validate_json(
-                messages[-1].content
-            )
+        if context is not None:
             prepared = DiscussionInputBuilder(context).prepare()
         return await self._with_memory(chat_id, prepared)
 
@@ -85,10 +105,10 @@ class DiscussionContextBuilder:
         self, chat_id: UUID, prepared: PreparedDiscussion | None
     ) -> PreparedDiscussion | None:
         binding: DiscussionBinding | None = await get_discussion_binding(
-            self.discussion_service.discussion_store_context, chat_id
+            self.discussion_store_context, chat_id
         )
-        if self.discussion_service.decision_memory is None or (
-            binding is not None and binding.view.kind in {"model_data", "question"}
+        if self.decision_memory is None or (
+            binding is not None and not uses_decision_memory(binding.view.subject)
         ):
             return prepared
         memory: DecisionMemoryView | None = await self._read_memory(
@@ -104,21 +124,25 @@ class DiscussionContextBuilder:
     async def _read_memory(
         self, version: int | None, *, optional: bool
     ) -> DecisionMemoryView | None:
-        if self.discussion_service.decision_memory is None:
+        if self.decision_memory is None:
             return None
         try:
-            return await self.discussion_service.decision_memory.get(version)
+            return await self.decision_memory.get(version)
         except (Missing, ArchitectureFailure) as error:
             if optional and unavailable_memory(error):
                 return None
             raise
 
     async def messages(self, chat_id: UUID) -> list[MessageView]:
+        context: DiscussionModelContext | None = await self.model_context(chat_id)
+        return discussion_messages(context) if context is not None else []
+
+    async def model_context(self, chat_id: UUID) -> DiscussionModelContext | None:
         binding: DiscussionBinding | None = await get_discussion_binding(
-            self.discussion_service.discussion_store_context, chat_id
+            self.discussion_store_context, chat_id
         )
         if binding is None:
-            return []
+            return None
         sources: list[SourceRef]
         omitted_fragments: int
         try:
@@ -127,7 +151,7 @@ class DiscussionContextBuilder:
             raise GenerationFailure(RunErrorCode.DISCUSSION_SOURCE_UNAVAILABLE) from error
         try:
             state: ClarificationView | None = await get_discussion_clarifications(
-                self.discussion_service.clarification_service, binding
+                self.clarification_service, binding
             )
         except Missing as error:
             raise GenerationFailure(RunErrorCode.DISCUSSION_SUBJECT_UNAVAILABLE) from error
@@ -143,4 +167,8 @@ class DiscussionContextBuilder:
             analysis=analysis_context(state),
             model_data=await self.discussion_service.model_context(binding.view),
         )
-        return discussion_messages(context)
+        return context
+
+
+def uses_decision_memory(subject: DiscussionSubject) -> bool:
+    return isinstance(subject, (DecisionSubject, RequirementSubject, SourceSubject))

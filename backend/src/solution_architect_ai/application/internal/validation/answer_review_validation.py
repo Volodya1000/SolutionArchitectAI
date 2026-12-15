@@ -1,0 +1,80 @@
+from uuid import UUID
+
+from solution_architect_ai.application.errors.chat_errors import DiscussionStateConflict
+from solution_architect_ai.application.internal.models.answer_review_models import (
+    AnswerCandidate,
+    AssumptionCandidate,
+    CandidateEvidence,
+    MessageEvidence,
+)
+from solution_architect_ai.application.models.inbound.answer_review import PrepareAssumption
+from solution_architect_ai.application.models.inbound.chat_dto import MessageView
+from solution_architect_ai.application.models.outbound.answer_review import ReviewContext
+from solution_architect_ai.domain.messages import MessageRole
+
+
+def validate_references(
+    candidate: CandidateEvidence, support: str | None, context: ReviewContext, code: str
+) -> None:
+    if support is None or not candidate.references:
+        raise DiscussionStateConflict(code)
+    messages: dict[UUID, MessageView] = {m.id: m for m in context.messages}
+    if any(not exact_user_quote(ref, messages) for ref in candidate.references):
+        raise DiscussionStateConflict(code)
+    if not any(support in ref.quote for ref in candidate.references):
+        raise DiscussionStateConflict(code)
+    validate_latest_message(candidate, context, code)
+    # This proves provenance only. The model evaluates meaning against the full conversation.
+    if candidate.intent in {"ambiguous_agreement", "hypothesis", "clarification"}:
+        raise DiscussionStateConflict(code)
+
+
+def validate_answer(candidate: AnswerCandidate, context: ReviewContext) -> AnswerCandidate:
+    if candidate.kind != "clarify":
+        if candidate.intent == "objection":
+            raise DiscussionStateConflict("answer_support_missing")
+        validate_references(candidate, candidate.support, context, "answer_support_missing")
+    return candidate
+
+
+def validate_assumption(
+    candidate: AssumptionCandidate, context: ReviewContext, command: PrepareAssumption
+) -> AssumptionCandidate:
+    if candidate.kind == "clarify":
+        return candidate
+    validate_references(candidate, candidate.support, context, "assumption_support_missing")
+    quotes: list[str] = [ref.quote for ref in candidate.references]
+    if candidate.assumption is not None and (
+        command.purpose not in {"accept", "replace"}
+        or not any(candidate.assumption.assumption.responsible in quote for quote in quotes)
+    ):
+        raise DiscussionStateConflict("assumption_support_missing")
+    if candidate.verification is not None and (
+        command.purpose not in {"confirm", "refute"}
+        or candidate.verification.resolution
+        != ("confirm" if command.purpose == "confirm" else "reject")
+        or not any(candidate.verification.evidence in quote for quote in quotes)
+    ):
+        raise DiscussionStateConflict("verification_evidence_missing")
+    return candidate
+
+
+def exact_user_quote(reference: MessageEvidence, messages: dict[UUID, MessageView]) -> bool:
+    message: MessageView | None = messages.get(reference.message_id)
+    return (
+        message is not None
+        and message.role == MessageRole.USER
+        and reference.quote in message.content
+    )
+
+
+def validate_latest_message(
+    candidate: CandidateEvidence, context: ReviewContext, code: str
+) -> None:
+    latest_user: MessageView | None = next(
+        (m for m in reversed(context.messages) if m.role == MessageRole.USER), None
+    )
+    if latest_user is None or not any(
+        ref.message_id == latest_user.id for ref in candidate.references
+    ):
+        raise DiscussionStateConflict(code)

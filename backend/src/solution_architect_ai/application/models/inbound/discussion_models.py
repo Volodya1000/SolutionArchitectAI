@@ -15,6 +15,13 @@ class QuestionSubject(DTO):
     revision: Annotated[int, Field(ge=1)]
 
 
+class AssumptionSubject(DTO):
+    kind: Literal["assumption"]
+    run_id: UUID
+    decision_id: UUID
+    revision: Annotated[int, Field(ge=1)]
+
+
 class RequirementSubject(DTO):
     kind: Literal["requirement"]
     run_id: UUID
@@ -43,7 +50,12 @@ class ModelDataSubject(DTO):
 
 
 type DiscussionSubject = Annotated[
-    QuestionSubject | RequirementSubject | SourceSubject | DecisionSubject | ModelDataSubject,
+    QuestionSubject
+    | AssumptionSubject
+    | RequirementSubject
+    | SourceSubject
+    | DecisionSubject
+    | ModelDataSubject,
     Field(discriminator="kind"),
 ]
 
@@ -55,7 +67,7 @@ class CreateDiscussion(DTO):
 
 class DiscussionView(ImmutableDTO):
     chat_id: UUID
-    kind: Literal["question", "requirement", "source", "decision", "model_data"]
+    kind: Literal["question", "assumption", "requirement", "source", "decision", "model_data"]
     title: str
     analysis_id: UUID | None
     requirement_id: UUID | None
@@ -66,6 +78,9 @@ class DiscussionView(ImmutableDTO):
     backlink: str
 
     question: QuestionSubject | None = None
+    assumption: AssumptionSubject | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     decision_id: UUID | None = None
     draft_version: int | None = None
     model_source: DiagramSource | None = None
@@ -78,6 +93,8 @@ class DiscussionView(ImmutableDTO):
         if self.kind != "question" and self.question is not None:
             raise ValueError("Unexpected question")
         match self.kind:
+            case "assumption":
+                return self._assumption_subject()
             case "question":
                 return self._question_subject()
             case "requirement":
@@ -88,6 +105,11 @@ class DiscussionView(ImmutableDTO):
                 return self._decision_subject()
             case "model_data":
                 return self._model_subject()
+
+    def _assumption_subject(self) -> AssumptionSubject:
+        if self.assumption is None or self.analysis_id != self.assumption.run_id:
+            raise ValueError("Missing pinned assumption")
+        return self.assumption
 
     def _question_subject(self) -> QuestionSubject:
         if (
@@ -138,10 +160,8 @@ class DiscussionView(ImmutableDTO):
             design_scope=self.model_design_scope,
         )
 
-    @model_validator(mode="after")
-    def validate_subject(self) -> Self:
-        _subject: DiscussionSubject = self.subject
-        if self.kind not in {"question", "requirement", "source"} and any(
+    def _validate_analysis_identifiers(self) -> None:
+        if self.kind not in {"question", "assumption", "requirement", "source"} and any(
             value is not None
             for value in (
                 self.analysis_id,
@@ -152,6 +172,13 @@ class DiscussionView(ImmutableDTO):
             )
         ):
             raise ValueError("Discussion contains identifiers from another subject")
+
+    @model_validator(mode="after")
+    def validate_subject(self) -> Self:
+        _subject: DiscussionSubject = self.subject
+        if (self.kind == "assumption") != (self.assumption is not None):
+            raise ValueError("Unexpected assumption subject")
+        self._validate_analysis_identifiers()
         if self.kind != "decision" and self.decision_id is not None:
             raise ValueError("Only a decision discussion can identify a decision")
         if self.kind != "model_data" and any(

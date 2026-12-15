@@ -208,3 +208,63 @@ it('retries an unknown outcome with the original ID and payload despite further 
   );
   next.unmount();
 });
+
+it('attributes the verification receipt to the current operation author and shows its confirmed outcome', async () => {
+  const applied: Extract<ReviewEvent, { kind: 'applied' }> = {
+    kind: 'applied',
+    operation_id: fixtureId('verify'),
+    proposal_id: proposal.proposal_id,
+    version: 2,
+    author_id: fixtureId('verifier'),
+    author: 'Проверяющий',
+    created_at: '2026-12-16T12:00:00Z',
+    receipt: {
+      operation_id: fixtureId('verify'),
+      run_id: fixtureId('run'),
+      question_id: fixtureId('question'),
+      question_revision: 1,
+      decision_id: fixtureId('decision'),
+      kind: 'assumption',
+      text: 'AD только в офисе',
+      basis: 'Проверяемая гипотеза',
+      author_id: fixtureId('original-author'),
+      author: 'Первоначальный автор',
+      created_at: '2026-12-14T00:00:00Z',
+      requirement_ids: [],
+      source_versions: [],
+      assumption: {
+        responsible: 'Иван',
+        verification_condition: '20 входов',
+        consequences: 'Задержка',
+        mitigation: 'Пилот',
+      },
+      risk_id: fixtureId('risk'),
+      resolution: 'confirmed',
+      resolution_reason: 'Пилот: 20 успешных входов',
+      revision: 3,
+      resolved_by: fixtureId('verifier'),
+      resolved_author: 'Проверяющий',
+      resolved_at: '2026-12-16T12:00:00Z',
+      revision_author_id: fixtureId('editor'),
+      revision_author: 'Редактор',
+      previous_revisions: [],
+    },
+  };
+  server.use(
+    http.get('/api/extractions/:run/clarifications', () =>
+      HttpResponse.json({
+        run_id: fixtureId('run'),
+        history_id: fixtureId('run'),
+        decisions: [applied.receipt],
+      }),
+    ),
+  );
+  const view = show();
+  review = { ...review, events: [applied] };
+  await view.refresh();
+  expect(await screen.findByText('Допущение сохранено · Проверяющий')).toBeVisible();
+  expect(
+    screen.getByText('Статус в квитанции · Подтверждено результатом проверки · редакция решения 3'),
+  ).toBeVisible();
+  expect(screen.getByText('Основание проверки · Пилот: 20 успешных входов')).toBeVisible();
+});

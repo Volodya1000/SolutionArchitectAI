@@ -82,3 +82,37 @@ it('retains a JSON decoding error as the cause of an unreadable successful respo
   expect((error as Error).message).toBe('Приложению не удалось прочитать ответ сервера.');
   expect((error as Error).cause).toBeInstanceOf(SyntaxError);
 });
+
+it('shows safe context budget values and preserves the typed review failure', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          code: 'review_context_too_large',
+          available_tokens: 32256,
+          estimated_tokens: 40000,
+          diagnostic: 'private context must not be displayed',
+        }),
+        { status: 409 },
+      ),
+    ),
+  );
+  const result = resourceRequest('/review', z.unknown());
+  await expect(result).rejects.toMatchObject({ code: 'review_context_too_large' });
+  await expect(result).rejects.toThrow('Доступно: 32256 токенов; оценка запроса: 40000.');
+  await expect(result).rejects.not.toThrow('private context');
+});
+
+it.each([
+  'review_schema_invalid',
+  'review_evidence_invalid',
+  'assumption_support_missing',
+  'review_connection',
+])('keeps %s distinguishable from context overflow', async (code) => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue(new Response(JSON.stringify({ code }), { status: 409 })),
+  );
+  await expect(resourceRequest('/review', z.unknown())).rejects.toMatchObject({ code });
+});

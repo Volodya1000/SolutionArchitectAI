@@ -150,6 +150,7 @@ it('updates the first answer while an independent blocker remains open', async (
           source_versions: [],
           resolved_at: null,
           resolved_by: null,
+          previous_revisions: [],
           resolved_author: null,
 
           operation_id: fixtureId('op'),
@@ -185,6 +186,7 @@ const acceptedAssumption: Decision = {
   source_versions: [],
   resolved_at: null,
   resolved_by: null,
+  previous_revisions: [],
   resolved_author: null,
 
   operation_id: fixtureId('op'),

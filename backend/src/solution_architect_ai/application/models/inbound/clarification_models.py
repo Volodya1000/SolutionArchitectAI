@@ -20,8 +20,10 @@ from solution_architect_ai.application.models.inbound.model_profile import Model
 from solution_architect_ai.domain.architecture.analysis import (
     AnalysisAnswer,
     AnalysisAssumption,
+    AnalysisRevision,
     AnalysisSourceVersion,
     ResolutionAudit,
+    RevisionAudit,
 )
 
 type QuestionStatus = Literal["open", "answered", "assumed"]
@@ -63,6 +65,7 @@ class ClarificationQuestion(DTO):
     source_fingerprints: dict[str, str] = Field(default_factory=dict)
     requirement_fingerprints: dict[UUID, str] = Field(default_factory=dict)
     requirement_basis_fingerprints: dict[UUID, str] = Field(default_factory=dict)
+    parent_question_id: UUID | None = Field(default=None, exclude_if=lambda value: value is None)
 
     @property
     def blocks_completion(self) -> bool:
@@ -79,12 +82,20 @@ class AnswerClarification(DTO):
     text: Text
     basis: Text
     assumption: AssumptionDetails | None = None
+    scope: Text | None = Field(default=None, exclude_if=lambda value: value is None)
+    open_remainder: Text | None = Field(default=None, exclude_if=lambda value: value is None)
 
     @model_validator(mode="after")
     def validate_assumption(self) -> AnswerClarification:
         self.source_versions = normalize_versions(self.source_versions)
         if (self.kind == "assumption") != (self.assumption is not None):
             raise ValueError("Assumption details are required only for an assumption")
+        if (
+            self.scope is not None or self.open_remainder is not None
+        ) and self.kind != "assumption":
+            raise ValueError("Only an assumption can have a limited scope")
+        if self.open_remainder is not None and self.scope is None:
+            raise ValueError("A partial assumption requires an explicit scope")
         return self
 
 
@@ -104,6 +115,56 @@ class ResolveAssumption(DTO):
     expected_revision: Annotated[int, Field(ge=1)]
     resolution: Literal["confirm", "reject"]
     reason: Text
+
+
+class NewRemainder(ImmutableDTO):
+    kind: Literal["new"]
+    text: Text
+
+
+class RetainedRemainder(ImmutableDTO):
+    kind: Literal["retain"]
+    question_id: UUID
+    expected_revision: Annotated[int, Field(ge=1)]
+    text: Text
+
+
+type RemainderAction = Annotated[NewRemainder | RetainedRemainder, Field(discriminator="kind")]
+
+
+class RemainderContent(ImmutableDTO):
+    # Historical proposals/commands keep their original serialization and create semantics.
+    open_remainder: Text | None = None
+    remainder: RemainderAction | None = Field(default=None, exclude_if=lambda value: value is None)
+
+    @model_validator(mode="after")
+    def consistent_remainder(self) -> RemainderContent:
+        if self.open_remainder is not None and self.remainder is not None:
+            raise ValueError("Choose one remainder action")
+        return self
+
+
+class ReplaceAssumption(RemainderContent):
+    operation_id: UUID
+    expected_revision: Annotated[int, Field(ge=1)]
+    reason: Text
+    text: Text
+    basis: Text
+    assumption: AssumptionDetails
+    scope: Text
+
+
+class AssumptionRevision(ImmutableDTO):
+    revision: int
+    text: str
+    basis: str
+    assumption: AssumptionDetails
+    scope: str | None
+    author_id: UUID
+    author: str
+    created_at: datetime
+    reason: str | None = None
+    residual_question_id: UUID | None = None
 
 
 class DecisionResult(ImmutableDTO):
@@ -128,6 +189,15 @@ class DecisionResult(ImmutableDTO):
     resolved_by: UUID | None = None
     resolved_author: str | None = None
     resolved_at: datetime | None = None
+    scope: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    residual_question_id: UUID | None = Field(default=None, exclude_if=lambda value: value is None)
+    previous_revisions: tuple[AssumptionRevision, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+    revision_author_id: UUID | None = Field(default=None, exclude_if=lambda value: value is None)
+    revision_author: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    revised_at: datetime | None = Field(default=None, exclude_if=lambda value: value is None)
+    revision_reason: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
     def to_analysis_answer(self) -> AnalysisAnswer:
         return AnalysisAnswer(
@@ -161,6 +231,52 @@ class DecisionResult(ImmutableDTO):
             self.resolved_by,
             self.resolved_author,
             self.resolved_at,
+            self.scope,
+            self.residual_question_id,
+            self.to_revision_audit(),
+        )
+
+    def to_revision_audit(self) -> RevisionAudit | None:
+        values: tuple[UUID | str | datetime | None, ...] = (
+            self.revision_author_id,
+            self.revision_author,
+            self.revised_at,
+            self.revision_reason,
+        )
+        if all(value is None for value in values):
+            return None
+        if (
+            self.revision_author_id is None
+            or self.revision_author is None
+            or self.revised_at is None
+            or self.revision_reason is None
+        ):
+            raise ValueError("A revision requires a complete audit")
+        return RevisionAudit(
+            self.revision_author_id,
+            self.revision_author,
+            self.revised_at,
+            self.revision_reason,
+            tuple(
+                AnalysisRevision(
+                    r.revision,
+                    r.text,
+                    r.basis,
+                    AnalysisAssumption(
+                        r.assumption.responsible,
+                        r.assumption.verification_condition,
+                        r.assumption.consequences,
+                        r.assumption.mitigation,
+                    ),
+                    r.scope,
+                    r.author_id,
+                    r.author,
+                    r.created_at,
+                    r.reason,
+                    r.residual_question_id,
+                )
+                for r in self.previous_revisions
+            ),
         )
 
     @model_validator(mode="after")

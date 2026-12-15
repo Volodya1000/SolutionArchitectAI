@@ -1,0 +1,81 @@
+{
+  "decision_id": "8fbdcac1-0f7e-4761-91eb-16fef3273703",
+  "risk_id": "93d2fdc9-17a7-4edd-be5f-c810634d3dd1",
+  "original_author": "Архитектор A",
+  "revision_author": "Архитектор B",
+  "revised_at": "2026-12-15T14:37:07.487579Z",
+  "revision_reason": "Пользователь подтвердил использование AD для локальной сети с ограничениями и определил ответственного, условия верификации и митигацию, при этом явно выделив облачное развертывание как открытый вопрос.",
+  "previous_revisions": [
+    {
+      "revision": 1,
+      "text": "AD только в офисной сети, до проверки пилотом.",
+      "basis": "Подготовленное архитектором рабочее допущение для независимой проверки переходов.",
+      "assumption": {
+        "responsible": "Иван",
+        "verification_condition": "До запуска: 20 входов через AD в офисной сети; успех — 20 успешных входов без ошибок.",
+        "consequences": "Задержка входа при несовместимости",
+        "mitigation": "Провести пилот до запуска и предусмотреть резервный способ."
+      },
+      "scope": "Локальное развёртывание в офисной сети",
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Архитектор A",
+      "created_at": "2026-12-15T14:34:43.707772Z",
+      "reason": null,
+      "residual_question_id": "3fbe0b3f-ebd1-4650-8782-1cd513b4d9d7"
+    }
+  ],
+  "independent_refutation": "a1c1fe88-ccc8-4c02-93cc-e960b98d74c4",
+  "residual_question": {
+    "id": "3fbe0b3f-ebd1-4650-8782-1cd513b4d9d7",
+    "gap_key": "remainder:72d21588-924c-4f83-b4f2-92fc7371c2d4:abf93381-e524-4cfc-96ab-ebfee89db7ad",
+    "revision": 1,
+    "text": "Как аутентифицировать облачное развёртывание?",
+    "basis": "Способ не выбран",
+    "dependent_decision": "Способ входа или резервирования",
+    "blocking": true,
+    "requirement_ids": [
+      "9ecf1c4a-07dc-4875-b2f2-88681eff9f91"
+    ],
+    "sources": [
+      {
+        "file_id": "c993dd28-b064-4a97-9014-dfbcca14060d",
+        "version_id": "30cac701-4dad-4e0a-a213-253efbb0f4d5",
+        "sha256": "faa3f903e6fa8a3fd3effd0d328851259b3c61511e4323c8fbee109b4dc74e93",
+        "fragment_id": "6ba0536e-52b2-5974-a526-24dc0d8b7572",
+        "locator": {
+          "kind": "lines",
+          "start": 1,
+          "end": 1,
+          "section": "",
+          "path": ""
+        },
+        "quote": "R-AUTH Система развёртывается локально и в облаке. Способ аутентификации должен быть выбран для каждой среды.",
+        "status": "verified",
+        "reason": null
+      }
+    ],
+    "status": "open",
+    "previous_basis": null,
+    "previous_sources": [],
+    "mandatory_conflict": null,
+    "mandatory_conflict_resolved": false,
+    "source_fingerprints": {},
+    "requirement_fingerprints": {},
+    "requirement_basis_fingerprints": {
+      "9ecf1c4a-07dc-4875-b2f2-88681eff9f91": "583cd791acc7af3d3b310e422af920a5b605b8f089945137363bb6aaf12c0322"
+    },
+    "parent_question_id": "72d21588-924c-4f83-b4f2-92fc7371c2d4"
+  },
+  "new_residual_question_id": "2c1703f2-2e15-47d9-ac79-dcc3ea8fbdd6",
+  "model_rephrased_remainder": "Application conservatively retained the original open remainder and added the explicitly applied rephrasing as another open question; no semantic deduplication claimed.",
+  "risk_statuses": {
+    "93d2fdc9-17a7-4edd-be5f-c810634d3dd1": "closed",
+    "865837f5-406a-4448-a651-74086671b8a4": "realized"
+  },
+  "exact_replays_after_postgres_and_backend_restart": 3,
+  "manual_proposal_corrections": [],
+  "initial_acceptance": "manual API, not Gemini generation",
+  "additional_real_http_calls": 8,
+  "total_including_historical": 12,
+  "semantic_limit": "Exact message provenance and latest-message presence do not establish semantic alignment. No additional real short/ambiguous agreement evaluation remained within the budget."
+}

@@ -14,6 +14,7 @@ from solution_architect_ai.application.internal.context.clarifications.answer_va
     require_clarification_writer,
 )
 from solution_architect_ai.application.models.inbound.clarification_models import (
+    AnswerClarification,
     CommandResult,
     DecisionResult,
 )
@@ -24,9 +25,14 @@ from solution_architect_ai.persistence.operation_scope import guard_operation_sc
 
 
 def command_digest(kind: str, target: UUID, command: BaseModel) -> str:
+    payload: dict[str, object] = command.model_dump(mode="json")
+    if isinstance(command, AnswerClarification):
+        for field in ("scope", "open_remainder"):
+            if payload.get(field) is None:
+                payload.pop(field, None)
     return sha256(
         json.dumps(
-            {"kind": kind, "target": str(target), "command": command.model_dump(mode="json")},
+            {"kind": kind, "target": str(target), "command": payload},
             sort_keys=True,
         ).encode()
     ).hexdigest()

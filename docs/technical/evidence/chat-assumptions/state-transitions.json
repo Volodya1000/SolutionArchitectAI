@@ -1,0 +1,1066 @@
+{
+  "before": {
+    "completed_cycles": [],
+    "conflict_assessments": [],
+    "cycle": 0,
+    "decisions": [],
+    "history_id": "b9e3e60e-e85d-40b0-9af8-73e28dc9d645",
+    "initialized": true,
+    "metadata": {
+      "conflict_assessment_prompt_version": "conflict-assessment-4",
+      "context_digest": "c3fa76f223904a1c2cd949f96a887b4cb6a3c850639d4e73b2aa422e16991338",
+      "contract_version": "clarification-2",
+      "coverage": {
+        "complete": true,
+        "model_requests": 2,
+        "reviewed_fragments": 2,
+        "reviewed_history": 0,
+        "total_fragments": 2,
+        "total_history": 0,
+        "unreviewed_fragment_ids": [],
+        "unreviewed_question_ids": []
+      },
+      "model_profile": {
+        "context_window": 32768,
+        "input_limit": null,
+        "mode": "native_json_schema",
+        "name": "fake-chat",
+        "output_limit": 6912,
+        "service_tokens": 256,
+        "shared_context": true
+      },
+      "prompt_version": "clarify-15",
+      "review_prompt_version": "clarify-review-18",
+      "review_start_requests": 1
+    },
+    "questions": [
+      {
+        "basis": "Проверены выбранные источники\nСпособ аутентификации ещё не выбран.",
+        "blocking": true,
+        "dependent_decision": "Выбор способа входа",
+        "gap_key": "f7a8af71-e913-487e-9c58-71309c33467a:authentication:0",
+        "id": "b2e0771b-a33a-44f6-af29-e3efd96ef393",
+        "mandatory_conflict": null,
+        "mandatory_conflict_resolved": false,
+        "previous_basis": null,
+        "previous_sources": [],
+        "requirement_basis_fingerprints": {
+          "4fb9457b-ff33-45c7-a289-663c9e92cb74": "b22ff0510472345e3594e54122e1ed5413af9dd3c2c2386ce267c69f0815da3d"
+        },
+        "requirement_fingerprints": {
+          "4fb9457b-ff33-45c7-a289-663c9e92cb74": "6d020dba9bfea4ad8bc5c3341cd63b89654712292c5df4990a1b2d0e6d0dbcd6"
+        },
+        "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
+        "revision": 1,
+        "source_fingerprints": {
+          "66a4a0aa-dff4-5be7-b568-31170c80a6fc": "171fb5fe7526eebaa10e0a300588ec23406316049c71c2c1b614bac1c334e2f0"
+        },
+        "sources": [
+          {
+            "file_id": "f7a8af71-e913-487e-9c58-71309c33467a",
+            "fragment_id": "66a4a0aa-dff4-5be7-b568-31170c80a6fc",
+            "locator": {
+              "end": 3,
+              "kind": "lines",
+              "path": "",
+              "section": "Вход пользователей",
+              "start": 3
+            },
+            "quote": "R-AUTH Пользователи входят в локальное и облачное развёртывания. ",
+            "reason": null,
+            "sha256": "a4b6eb175afa65193f50f024d24054fc3c6f6617dba0d1528641783af564ff81",
+            "status": "verified",
+            "version_id": "f89f95c3-db07-4fe4-8e2f-e01c5739cdf1"
+          }
+        ],
+        "status": "open",
+        "text": "Как аутентифицировать пользователей локально и в облаке?"
+      }
+    ],
+    "requirements": [
+      {
+        "category": "functional",
+        "id": "5d36b4a1-541c-4e26-9ff6-9a073c8bc795",
+        "normalized_text": "# Вход пользователей",
+        "original_text": "# Вход пользователей",
+        "sources": [
+          {
+            "file_id": "f7a8af71-e913-487e-9c58-71309c33467a",
+            "fragment_id": "ebb9895f-3ec8-557b-8460-b02efe7a0eb0",
+            "locator": {
+              "end": 1,
+              "kind": "lines",
+              "path": "",
+              "section": "Вход пользователей",
+              "start": 1
+            },
+            "quote": "# Вход пользователей",
+            "reason": null,
+            "sha256": "a4b6eb175afa65193f50f024d24054fc3c6f6617dba0d1528641783af564ff81",
+            "status": "verified",
+            "version_id": "f89f95c3-db07-4fe4-8e2f-e01c5739cdf1"
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "category": "functional",
+        "id": "4fb9457b-ff33-45c7-a289-663c9e92cb74",
+        "normalized_text": "R-AUTH Пользователи входят в локальное и облачное развёртывания. Способ аутентификации ещё не выбран. [clarification:authentication]",
+        "original_text": "R-AUTH Пользователи входят в локальное и облачное развёртывания. Способ аутентификации ещё не выбран. [clarification:authentication]",
+        "sources": [
+          {
+            "file_id": "f7a8af71-e913-487e-9c58-71309c33467a",
+            "fragment_id": "66a4a0aa-dff4-5be7-b568-31170c80a6fc",
+            "locator": {
+              "end": 3,
+              "kind": "lines",
+              "path": "",
+              "section": "Вход пользователей",
+              "start": 3
+            },
+            "quote": "R-AUTH Пользователи входят в локальное и облачное развёртывания. Способ аутентификации ещё не выбран. [clarification:authentication]",
+            "reason": null,
+            "sha256": "a4b6eb175afa65193f50f024d24054fc3c6f6617dba0d1528641783af564ff81",
+            "status": "verified",
+            "version_id": "f89f95c3-db07-4fe4-8e2f-e01c5739cdf1"
+          }
+        ],
+        "status": "needs_review"
+      }
+    ],
+    "resume_pending": false,
+    "resume_version": 0,
+    "risks": [],
+    "run_id": "b9e3e60e-e85d-40b0-9af8-73e28dc9d645"
+  },
+  "proposed": {
+    "chat_id": "4d0fe15d-f2ce-42e2-ac09-73f5ca39ebee",
+    "current_basis": true,
+    "events": [
+      {
+        "author": "Локальный архитектор",
+        "author_id": "10000000-0000-4000-8000-000000000003",
+        "content": {
+          "assumption": {
+            "consequences": "Задержка входа при несовместимости",
+            "mitigation": "Проверить пилот до запуска",
+            "responsible": "Иван",
+            "verification_condition": "Проверка пилота до запуска"
+          },
+          "basis": "Предложение архитектора",
+          "open_remainder": "Как аутентифицировать облачное развёртывание?",
+          "scope": "Только локальное развёртывание",
+          "text": "AD подходит только для локального развёртывания."
+        },
+        "created_at": "2026-12-15T10:43:22.313140Z",
+        "decision_id": null,
+        "expected_revision": null,
+        "kind": "assumption",
+        "message_ids": [
+          "3c83b6e7-746b-4b97-88ec-b65d7987b9b9",
+          "20988710-1897-46be-a96e-f30abde6f3b3"
+        ],
+        "model": "fake-chat",
+        "operation_id": "bd94883e-2fe1-48b3-b900-4788666597de",
+        "origin": "model",
+        "previous_id": null,
+        "proposal_id": "41d093c8-49a9-4db5-a42b-5a3ba64c9bea",
+        "purpose": "accept",
+        "reason": "Уточнение области применения",
+        "version": 1
+      },
+      {
+        "author": "Локальный архитектор",
+        "author_id": "10000000-0000-4000-8000-000000000003",
+        "created_at": "2026-12-15T10:43:22.861380Z",
+        "kind": "rejected",
+        "operation_id": "89b20154-5913-406c-9ea0-f6a6d96e40b1",
+        "proposal_id": "41d093c8-49a9-4db5-a42b-5a3ba64c9bea",
+        "reason": "Не определён облачный вариант, согласуем локальный отдельно",
+        "version": 2
+      },
+      {
+        "author": "Локальный архитектор",
+        "author_id": "10000000-0000-4000-8000-000000000003",
+        "content": {
+          "assumption": {
+            "consequences": "Задержка входа при несовместимости",
+            "mitigation": "Проверить пилот до запуска",
+            "responsible": "Иван",
+            "verification_condition": "Проверка пилота до запуска"
+          },
+          "basis": "Предложение архитектора",
+          "open_remainder": "Как аутентифицировать облачное развёртывание?",
+          "scope": "Только локальное развёртывание",
+          "text": "AD подходит только для локального развёртывания."
+        },
+        "created_at": "2026-12-15T10:43:24.762192Z",
+        "decision_id": null,
+        "expected_revision": null,
+        "kind": "assumption",
+        "message_ids": [
+          "3c83b6e7-746b-4b97-88ec-b65d7987b9b9",
+          "20988710-1897-46be-a96e-f30abde6f3b3",
+          "65387275-9eef-49e8-bbff-18cff3750b1d",
+          "66a957fc-d658-4d18-aaca-4e6170e12f88"
+        ],
+        "model": "fake-chat",
+        "operation_id": "94fcbee1-753b-4d1b-8693-4f8694939154",
+        "origin": "model",
+        "previous_id": "41d093c8-49a9-4db5-a42b-5a3ba64c9bea",
+        "proposal_id": "c368182e-882d-44a5-8e39-db414d679e4c",
+        "purpose": "accept",
+        "reason": "Уточнение области применения",
+        "version": 3
+      }
+    ],
+    "last_message_id": "66a957fc-d658-4d18-aaca-4e6170e12f88"
+  },
+  "accepted": {
+    "completed_cycles": [],
+    "conflict_assessments": [],
+    "cycle": 0,
+    "decisions": [
+      {
+        "assumption": {
+          "consequences": "Задержка входа при несовместимости",
+          "mitigation": "Проверить пилот до запуска",
+          "responsible": "Иван",
+          "verification_condition": "Проверка пилота до запуска"
+        },
+        "author": "Локальный архитектор",
+        "author_id": "10000000-0000-4000-8000-000000000003",
+        "basis": "Предложение архитектора",
+        "created_at": "2026-12-15T10:43:25.900771Z",
+        "decision_id": "8e98386a-169a-40ba-8fed-016186551897",
+        "kind": "assumption",
+        "operation_id": "f34794f0-411f-4b78-8de4-32263bebf7ad",
+        "previous_revisions": [],
+        "question_id": "b2e0771b-a33a-44f6-af29-e3efd96ef393",
+        "question_revision": 1,
+        "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
+        "residual_question_id": "d863edbc-7488-45c9-818b-984156ca3410",
+        "resolution": "pending",
+        "resolution_reason": null,
+        "resolved_at": null,
+        "resolved_author": null,
+        "resolved_by": null,
+        "revision": 1,
+        "risk_id": "affd6c83-8b91-47eb-89db-8e260606a3bc",
+        "run_id": "b9e3e60e-e85d-40b0-9af8-73e28dc9d645",
+        "scope": "Только локальное развёртывание",
+        "source_versions": [
+          {
+            "sha256": "a4b6eb175afa65193f50f024d24054fc3c6f6617dba0d1528641783af564ff81",
+            "version_id": "f89f95c3-db07-4fe4-8e2f-e01c5739cdf1"
+          }
+        ],
+        "text": "AD подходит только для локального развёртывания."
+      }
+    ],
+    "history_id": "b9e3e60e-e85d-40b0-9af8-73e28dc9d645",
+    "initialized": true,
+    "metadata": {
+      "conflict_assessment_prompt_version": "conflict-assessment-4",
+      "context_digest": "c3fa76f223904a1c2cd949f96a887b4cb6a3c850639d4e73b2aa422e16991338",
+      "contract_version": "clarification-2",
+      "coverage": {
+        "complete": true,
+        "model_requests": 2,
+        "reviewed_fragments": 2,
+        "reviewed_history": 0,
+        "total_fragments": 2,
+        "total_history": 0,
+        "unreviewed_fragment_ids": [],
+        "unreviewed_question_ids": []
+      },
+      "model_profile": {
+        "context_window": 32768,
+        "input_limit": null,
+        "mode": "native_json_schema",
+        "name": "fake-chat",
+        "output_limit": 6912,
+        "service_tokens": 256,
+        "shared_context": true
+      },
+      "prompt_version": "clarify-15",
+      "review_prompt_version": "clarify-review-18",
+      "review_start_requests": 1
+    },
+    "questions": [
+      {
+        "basis": "Проверены выбранные источники\nСпособ аутентификации ещё не выбран.",
+        "blocking": true,
+        "dependent_decision": "Выбор способа входа",
+        "gap_key": "f7a8af71-e913-487e-9c58-71309c33467a:authentication:0",
+        "id": "b2e0771b-a33a-44f6-af29-e3efd96ef393",
+        "mandatory_conflict": null,
+        "mandatory_conflict_resolved": false,
+        "previous_basis": null,
+        "previous_sources": [],
+        "requirement_basis_fingerprints": {
+          "4fb9457b-ff33-45c7-a289-663c9e92cb74": "b22ff0510472345e3594e54122e1ed5413af9dd3c2c2386ce267c69f0815da3d"
+        },
+        "requirement_fingerprints": {
+          "4fb9457b-ff33-45c7-a289-663c9e92cb74": "6d020dba9bfea4ad8bc5c3341cd63b89654712292c5df4990a1b2d0e6d0dbcd6"
+        },
+        "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
+        "revision": 1,
+        "source_fingerprints": {
+          "66a4a0aa-dff4-5be7-b568-31170c80a6fc": "171fb5fe7526eebaa10e0a300588ec23406316049c71c2c1b614bac1c334e2f0"
+        },
+        "sources": [
+          {
+            "file_id": "f7a8af71-e913-487e-9c58-71309c33467a",
+            "fragment_id": "66a4a0aa-dff4-5be7-b568-31170c80a6fc",
+            "locator": {
+              "end": 3,
+              "kind": "lines",
+              "path": "",
+              "section": "Вход пользователей",
+              "start": 3
+            },
+            "quote": "R-AUTH Пользователи входят в локальное и облачное развёртывания. ",
+            "reason": null,
+            "sha256": "a4b6eb175afa65193f50f024d24054fc3c6f6617dba0d1528641783af564ff81",
+            "status": "verified",
+            "version_id": "f89f95c3-db07-4fe4-8e2f-e01c5739cdf1"
+          }
+        ],
+        "status": "assumed",
+        "text": "Как аутентифицировать пользователей локально и в облаке?"
+      },
+      {
+        "basis": "Проверены выбранные источники\nСпособ аутентификации ещё не выбран.",
+        "blocking": true,
+        "dependent_decision": "Выбор способа входа",
+        "gap_key": "remainder:b2e0771b-a33a-44f6-af29-e3efd96ef393:f34794f0-411f-4b78-8de4-32263bebf7ad",
+        "id": "d863edbc-7488-45c9-818b-984156ca3410",
+        "mandatory_conflict": null,
+        "mandatory_conflict_resolved": false,
+        "parent_question_id": "b2e0771b-a33a-44f6-af29-e3efd96ef393",
+        "previous_basis": null,
+        "previous_sources": [],
+        "requirement_basis_fingerprints": {
+          "4fb9457b-ff33-45c7-a289-663c9e92cb74": "b22ff0510472345e3594e54122e1ed5413af9dd3c2c2386ce267c69f0815da3d"
+        },
+        "requirement_fingerprints": {
+          "4fb9457b-ff33-45c7-a289-663c9e92cb74": "6d020dba9bfea4ad8bc5c3341cd63b89654712292c5df4990a1b2d0e6d0dbcd6"
+        },
+        "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
+        "revision": 1,
+        "source_fingerprints": {
+          "66a4a0aa-dff4-5be7-b568-31170c80a6fc": "171fb5fe7526eebaa10e0a300588ec23406316049c71c2c1b614bac1c334e2f0"
+        },
+        "sources": [
+          {
+            "file_id": "f7a8af71-e913-487e-9c58-71309c33467a",
+            "fragment_id": "66a4a0aa-dff4-5be7-b568-31170c80a6fc",
+            "locator": {
+              "end": 3,
+              "kind": "lines",
+              "path": "",
+              "section": "Вход пользователей",
+              "start": 3
+            },
+            "quote": "R-AUTH Пользователи входят в локальное и облачное развёртывания. ",
+            "reason": null,
+            "sha256": "a4b6eb175afa65193f50f024d24054fc3c6f6617dba0d1528641783af564ff81",
+            "status": "verified",
+            "version_id": "f89f95c3-db07-4fe4-8e2f-e01c5739cdf1"
+          }
+        ],
+        "status": "open",
+        "text": "Как аутентифицировать облачное развёртывание?"
+      }
+    ],
+    "requirements": [
+      {
+        "category": "functional",
+        "id": "5d36b4a1-541c-4e26-9ff6-9a073c8bc795",
+        "normalized_text": "# Вход пользователей",
+        "original_text": "# Вход пользователей",
+        "sources": [
+          {
+            "file_id": "f7a8af71-e913-487e-9c58-71309c33467a",
+            "fragment_id": "ebb9895f-3ec8-557b-8460-b02efe7a0eb0",
+            "locator": {
+              "end": 1,
+              "kind": "lines",
+              "path": "",
+              "section": "Вход пользователей",
+              "start": 1
+            },
+            "quote": "# Вход пользователей",
+            "reason": null,
+            "sha256": "a4b6eb175afa65193f50f024d24054fc3c6f6617dba0d1528641783af564ff81",
+            "status": "verified",
+            "version_id": "f89f95c3-db07-4fe4-8e2f-e01c5739cdf1"
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "category": "functional",
+        "id": "4fb9457b-ff33-45c7-a289-663c9e92cb74",
+        "normalized_text": "R-AUTH Пользователи входят в локальное и облачное развёртывания. Способ аутентификации ещё не выбран. [clarification:authentication]\nДопущение (не подтверждено): AD подходит только для локального развёртывания.",
+        "original_text": "R-AUTH Пользователи входят в локальное и облачное развёртывания. Способ аутентификации ещё не выбран. [clarification:authentication]",
+        "sources": [
+          {
+            "file_id": "f7a8af71-e913-487e-9c58-71309c33467a",
+            "fragment_id": "66a4a0aa-dff4-5be7-b568-31170c80a6fc",
+            "locator": {
+              "end": 3,
+              "kind": "lines",
+              "path": "",
+              "section": "Вход пользователей",
+              "start": 3
+            },
+            "quote": "R-AUTH Пользователи входят в локальное и облачное развёртывания. Способ аутентификации ещё не выбран. [clarification:authentication]",
+            "reason": null,
+            "sha256": "a4b6eb175afa65193f50f024d24054fc3c6f6617dba0d1528641783af564ff81",
+            "status": "verified",
+            "version_id": "f89f95c3-db07-4fe4-8e2f-e01c5739cdf1"
+          }
+        ],
+        "status": "needs_review"
+      }
+    ],
+    "resume_pending": true,
+    "resume_version": 1,
+    "risks": [
+      {
+        "consequences": "Задержка входа при несовместимости",
+        "decision_id": "8e98386a-169a-40ba-8fed-016186551897",
+        "id": "affd6c83-8b91-47eb-89db-8e260606a3bc",
+        "mitigation": "Проверить пилот до запуска",
+        "resolution_reason": null,
+        "status": "open"
+      }
+    ],
+    "run_id": "b9e3e60e-e85d-40b0-9af8-73e28dc9d645"
+  },
+  "revised": {
+    "completed_cycles": [],
+    "conflict_assessments": [],
+    "cycle": 0,
+    "decisions": [
+      {
+        "assumption": {
+          "consequences": "Задержка входа при несовместимости",
+          "mitigation": "Проверить пилот до запуска",
+          "responsible": "Иван",
+          "verification_condition": "Проверка пилота до запуска"
+        },
+        "author": "Локальный архитектор",
+        "author_id": "10000000-0000-4000-8000-000000000003",
+        "basis": "Предложение архитектора",
+        "created_at": "2026-12-15T10:43:25.900771Z",
+        "decision_id": "8e98386a-169a-40ba-8fed-016186551897",
+        "kind": "assumption",
+        "operation_id": "f34794f0-411f-4b78-8de4-32263bebf7ad",
+        "previous_revisions": [
+          {
+            "assumption": {
+              "consequences": "Задержка входа при несовместимости",
+              "mitigation": "Проверить пилот до запуска",
+              "responsible": "Иван",
+              "verification_condition": "Проверка пилота до запуска"
+            },
+            "author": "Локальный архитектор",
+            "author_id": "10000000-0000-4000-8000-000000000003",
+            "basis": "Предложение архитектора",
+            "created_at": "2026-12-15T10:43:25.900771Z",
+            "reason": null,
+            "residual_question_id": "d863edbc-7488-45c9-818b-984156ca3410",
+            "revision": 1,
+            "scope": "Только локальное развёртывание",
+            "text": "AD подходит только для локального развёртывания."
+          }
+        ],
+        "question_id": "b2e0771b-a33a-44f6-af29-e3efd96ef393",
+        "question_revision": 1,
+        "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
+        "residual_question_id": "d863edbc-7488-45c9-818b-984156ca3410",
+        "resolution": "pending",
+        "resolution_reason": null,
+        "resolved_at": null,
+        "resolved_author": null,
+        "resolved_by": null,
+        "revised_at": "2026-12-15T10:43:38.831312Z",
+        "revision": 2,
+        "revision_author": "Локальный архитектор",
+        "revision_author_id": "10000000-0000-4000-8000-000000000003",
+        "revision_reason": "Уточнение области применения",
+        "risk_id": "affd6c83-8b91-47eb-89db-8e260606a3bc",
+        "run_id": "b9e3e60e-e85d-40b0-9af8-73e28dc9d645",
+        "scope": "Только офисная локальная сеть",
+        "source_versions": [
+          {
+            "sha256": "a4b6eb175afa65193f50f024d24054fc3c6f6617dba0d1528641783af564ff81",
+            "version_id": "f89f95c3-db07-4fe4-8e2f-e01c5739cdf1"
+          }
+        ],
+        "text": "AD применяется только в офисной локальной сети."
+      }
+    ],
+    "history_id": "b9e3e60e-e85d-40b0-9af8-73e28dc9d645",
+    "initialized": true,
+    "metadata": {
+      "conflict_assessment_prompt_version": "conflict-assessment-4",
+      "context_digest": "c3fa76f223904a1c2cd949f96a887b4cb6a3c850639d4e73b2aa422e16991338",
+      "contract_version": "clarification-2",
+      "coverage": {
+        "complete": true,
+        "model_requests": 2,
+        "reviewed_fragments": 2,
+        "reviewed_history": 0,
+        "total_fragments": 2,
+        "total_history": 0,
+        "unreviewed_fragment_ids": [],
+        "unreviewed_question_ids": []
+      },
+      "model_profile": {
+        "context_window": 32768,
+        "input_limit": null,
+        "mode": "native_json_schema",
+        "name": "fake-chat",
+        "output_limit": 6912,
+        "service_tokens": 256,
+        "shared_context": true
+      },
+      "prompt_version": "clarify-15",
+      "review_prompt_version": "clarify-review-18",
+      "review_start_requests": 1
+    },
+    "questions": [
+      {
+        "basis": "Проверены выбранные источники\nСпособ аутентификации ещё не выбран.",
+        "blocking": true,
+        "dependent_decision": "Выбор способа входа",
+        "gap_key": "f7a8af71-e913-487e-9c58-71309c33467a:authentication:0",
+        "id": "b2e0771b-a33a-44f6-af29-e3efd96ef393",
+        "mandatory_conflict": null,
+        "mandatory_conflict_resolved": false,
+        "previous_basis": null,
+        "previous_sources": [],
+        "requirement_basis_fingerprints": {
+          "4fb9457b-ff33-45c7-a289-663c9e92cb74": "b22ff0510472345e3594e54122e1ed5413af9dd3c2c2386ce267c69f0815da3d"
+        },
+        "requirement_fingerprints": {
+          "4fb9457b-ff33-45c7-a289-663c9e92cb74": "6d020dba9bfea4ad8bc5c3341cd63b89654712292c5df4990a1b2d0e6d0dbcd6"
+        },
+        "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
+        "revision": 1,
+        "source_fingerprints": {
+          "66a4a0aa-dff4-5be7-b568-31170c80a6fc": "171fb5fe7526eebaa10e0a300588ec23406316049c71c2c1b614bac1c334e2f0"
+        },
+        "sources": [
+          {
+            "file_id": "f7a8af71-e913-487e-9c58-71309c33467a",
+            "fragment_id": "66a4a0aa-dff4-5be7-b568-31170c80a6fc",
+            "locator": {
+              "end": 3,
+              "kind": "lines",
+              "path": "",
+              "section": "Вход пользователей",
+              "start": 3
+            },
+            "quote": "R-AUTH Пользователи входят в локальное и облачное развёртывания. ",
+            "reason": null,
+            "sha256": "a4b6eb175afa65193f50f024d24054fc3c6f6617dba0d1528641783af564ff81",
+            "status": "verified",
+            "version_id": "f89f95c3-db07-4fe4-8e2f-e01c5739cdf1"
+          }
+        ],
+        "status": "assumed",
+        "text": "Как аутентифицировать пользователей локально и в облаке?"
+      },
+      {
+        "basis": "Проверены выбранные источники\nСпособ аутентификации ещё не выбран.",
+        "blocking": true,
+        "dependent_decision": "Выбор способа входа",
+        "gap_key": "remainder:b2e0771b-a33a-44f6-af29-e3efd96ef393:f34794f0-411f-4b78-8de4-32263bebf7ad",
+        "id": "d863edbc-7488-45c9-818b-984156ca3410",
+        "mandatory_conflict": null,
+        "mandatory_conflict_resolved": false,
+        "parent_question_id": "b2e0771b-a33a-44f6-af29-e3efd96ef393",
+        "previous_basis": null,
+        "previous_sources": [],
+        "requirement_basis_fingerprints": {
+          "4fb9457b-ff33-45c7-a289-663c9e92cb74": "b22ff0510472345e3594e54122e1ed5413af9dd3c2c2386ce267c69f0815da3d"
+        },
+        "requirement_fingerprints": {
+          "4fb9457b-ff33-45c7-a289-663c9e92cb74": "6d020dba9bfea4ad8bc5c3341cd63b89654712292c5df4990a1b2d0e6d0dbcd6"
+        },
+        "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
+        "revision": 1,
+        "source_fingerprints": {
+          "66a4a0aa-dff4-5be7-b568-31170c80a6fc": "171fb5fe7526eebaa10e0a300588ec23406316049c71c2c1b614bac1c334e2f0"
+        },
+        "sources": [
+          {
+            "file_id": "f7a8af71-e913-487e-9c58-71309c33467a",
+            "fragment_id": "66a4a0aa-dff4-5be7-b568-31170c80a6fc",
+            "locator": {
+              "end": 3,
+              "kind": "lines",
+              "path": "",
+              "section": "Вход пользователей",
+              "start": 3
+            },
+            "quote": "R-AUTH Пользователи входят в локальное и облачное развёртывания. ",
+            "reason": null,
+            "sha256": "a4b6eb175afa65193f50f024d24054fc3c6f6617dba0d1528641783af564ff81",
+            "status": "verified",
+            "version_id": "f89f95c3-db07-4fe4-8e2f-e01c5739cdf1"
+          }
+        ],
+        "status": "open",
+        "text": "Как аутентифицировать облачное развёртывание?"
+      }
+    ],
+    "requirements": [
+      {
+        "category": "functional",
+        "id": "5d36b4a1-541c-4e26-9ff6-9a073c8bc795",
+        "normalized_text": "# Вход пользователей",
+        "original_text": "# Вход пользователей",
+        "sources": [
+          {
+            "file_id": "f7a8af71-e913-487e-9c58-71309c33467a",
+            "fragment_id": "ebb9895f-3ec8-557b-8460-b02efe7a0eb0",
+            "locator": {
+              "end": 1,
+              "kind": "lines",
+              "path": "",
+              "section": "Вход пользователей",
+              "start": 1
+            },
+            "quote": "# Вход пользователей",
+            "reason": null,
+            "sha256": "a4b6eb175afa65193f50f024d24054fc3c6f6617dba0d1528641783af564ff81",
+            "status": "verified",
+            "version_id": "f89f95c3-db07-4fe4-8e2f-e01c5739cdf1"
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "category": "functional",
+        "id": "4fb9457b-ff33-45c7-a289-663c9e92cb74",
+        "normalized_text": "R-AUTH Пользователи входят в локальное и облачное развёртывания. Способ аутентификации ещё не выбран. [clarification:authentication]\nДопущение (не подтверждено): AD применяется только в офисной локальной сети.",
+        "original_text": "R-AUTH Пользователи входят в локальное и облачное развёртывания. Способ аутентификации ещё не выбран. [clarification:authentication]",
+        "sources": [
+          {
+            "file_id": "f7a8af71-e913-487e-9c58-71309c33467a",
+            "fragment_id": "66a4a0aa-dff4-5be7-b568-31170c80a6fc",
+            "locator": {
+              "end": 3,
+              "kind": "lines",
+              "path": "",
+              "section": "Вход пользователей",
+              "start": 3
+            },
+            "quote": "R-AUTH Пользователи входят в локальное и облачное развёртывания. Способ аутентификации ещё не выбран. [clarification:authentication]",
+            "reason": null,
+            "sha256": "a4b6eb175afa65193f50f024d24054fc3c6f6617dba0d1528641783af564ff81",
+            "status": "verified",
+            "version_id": "f89f95c3-db07-4fe4-8e2f-e01c5739cdf1"
+          }
+        ],
+        "status": "needs_review"
+      }
+    ],
+    "resume_pending": true,
+    "resume_version": 2,
+    "risks": [
+      {
+        "consequences": "Задержка входа при несовместимости",
+        "decision_id": "8e98386a-169a-40ba-8fed-016186551897",
+        "id": "affd6c83-8b91-47eb-89db-8e260606a3bc",
+        "mitigation": "Проверить пилот до запуска",
+        "resolution_reason": null,
+        "status": "open"
+      }
+    ],
+    "run_id": "b9e3e60e-e85d-40b0-9af8-73e28dc9d645"
+  },
+  "confirmed": {
+    "completed_cycles": [],
+    "conflict_assessments": [],
+    "cycle": 0,
+    "decisions": [
+      {
+        "assumption": {
+          "consequences": "Задержка входа при несовместимости",
+          "mitigation": "Проверить пилот до запуска",
+          "responsible": "Иван",
+          "verification_condition": "Проверка пилота до запуска"
+        },
+        "author": "Локальный архитектор",
+        "author_id": "10000000-0000-4000-8000-000000000003",
+        "basis": "Предложение архитектора",
+        "created_at": "2026-12-15T10:43:25.900771Z",
+        "decision_id": "8e98386a-169a-40ba-8fed-016186551897",
+        "kind": "assumption",
+        "operation_id": "f34794f0-411f-4b78-8de4-32263bebf7ad",
+        "previous_revisions": [
+          {
+            "assumption": {
+              "consequences": "Задержка входа при несовместимости",
+              "mitigation": "Проверить пилот до запуска",
+              "responsible": "Иван",
+              "verification_condition": "Проверка пилота до запуска"
+            },
+            "author": "Локальный архитектор",
+            "author_id": "10000000-0000-4000-8000-000000000003",
+            "basis": "Предложение архитектора",
+            "created_at": "2026-12-15T10:43:25.900771Z",
+            "reason": null,
+            "residual_question_id": "d863edbc-7488-45c9-818b-984156ca3410",
+            "revision": 1,
+            "scope": "Только локальное развёртывание",
+            "text": "AD подходит только для локального развёртывания."
+          }
+        ],
+        "question_id": "b2e0771b-a33a-44f6-af29-e3efd96ef393",
+        "question_revision": 1,
+        "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
+        "residual_question_id": "d863edbc-7488-45c9-818b-984156ca3410",
+        "resolution": "confirmed",
+        "resolution_reason": "Иван проверил пилот в офисной сети: 20 успешных входов через AD, ошибок нет. Проверка завершена.",
+        "resolved_at": "2026-12-15T10:43:49.627866Z",
+        "resolved_author": "Локальный архитектор",
+        "resolved_by": "10000000-0000-4000-8000-000000000003",
+        "revised_at": "2026-12-15T10:43:38.831312Z",
+        "revision": 3,
+        "revision_author": "Локальный архитектор",
+        "revision_author_id": "10000000-0000-4000-8000-000000000003",
+        "revision_reason": "Уточнение области применения",
+        "risk_id": "affd6c83-8b91-47eb-89db-8e260606a3bc",
+        "run_id": "b9e3e60e-e85d-40b0-9af8-73e28dc9d645",
+        "scope": "Только офисная локальная сеть",
+        "source_versions": [
+          {
+            "sha256": "a4b6eb175afa65193f50f024d24054fc3c6f6617dba0d1528641783af564ff81",
+            "version_id": "f89f95c3-db07-4fe4-8e2f-e01c5739cdf1"
+          }
+        ],
+        "text": "AD применяется только в офисной локальной сети."
+      }
+    ],
+    "history_id": "b9e3e60e-e85d-40b0-9af8-73e28dc9d645",
+    "initialized": true,
+    "metadata": {
+      "conflict_assessment_prompt_version": "conflict-assessment-4",
+      "context_digest": "c3fa76f223904a1c2cd949f96a887b4cb6a3c850639d4e73b2aa422e16991338",
+      "contract_version": "clarification-2",
+      "coverage": {
+        "complete": true,
+        "model_requests": 2,
+        "reviewed_fragments": 2,
+        "reviewed_history": 0,
+        "total_fragments": 2,
+        "total_history": 0,
+        "unreviewed_fragment_ids": [],
+        "unreviewed_question_ids": []
+      },
+      "model_profile": {
+        "context_window": 32768,
+        "input_limit": null,
+        "mode": "native_json_schema",
+        "name": "fake-chat",
+        "output_limit": 6912,
+        "service_tokens": 256,
+        "shared_context": true
+      },
+      "prompt_version": "clarify-15",
+      "review_prompt_version": "clarify-review-18",
+      "review_start_requests": 1
+    },
+    "questions": [
+      {
+        "basis": "Проверены выбранные источники\nСпособ аутентификации ещё не выбран.",
+        "blocking": true,
+        "dependent_decision": "Выбор способа входа",
+        "gap_key": "f7a8af71-e913-487e-9c58-71309c33467a:authentication:0",
+        "id": "b2e0771b-a33a-44f6-af29-e3efd96ef393",
+        "mandatory_conflict": null,
+        "mandatory_conflict_resolved": false,
+        "previous_basis": null,
+        "previous_sources": [],
+        "requirement_basis_fingerprints": {
+          "4fb9457b-ff33-45c7-a289-663c9e92cb74": "b22ff0510472345e3594e54122e1ed5413af9dd3c2c2386ce267c69f0815da3d"
+        },
+        "requirement_fingerprints": {
+          "4fb9457b-ff33-45c7-a289-663c9e92cb74": "6d020dba9bfea4ad8bc5c3341cd63b89654712292c5df4990a1b2d0e6d0dbcd6"
+        },
+        "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
+        "revision": 1,
+        "source_fingerprints": {
+          "66a4a0aa-dff4-5be7-b568-31170c80a6fc": "171fb5fe7526eebaa10e0a300588ec23406316049c71c2c1b614bac1c334e2f0"
+        },
+        "sources": [
+          {
+            "file_id": "f7a8af71-e913-487e-9c58-71309c33467a",
+            "fragment_id": "66a4a0aa-dff4-5be7-b568-31170c80a6fc",
+            "locator": {
+              "end": 3,
+              "kind": "lines",
+              "path": "",
+              "section": "Вход пользователей",
+              "start": 3
+            },
+            "quote": "R-AUTH Пользователи входят в локальное и облачное развёртывания. ",
+            "reason": null,
+            "sha256": "a4b6eb175afa65193f50f024d24054fc3c6f6617dba0d1528641783af564ff81",
+            "status": "verified",
+            "version_id": "f89f95c3-db07-4fe4-8e2f-e01c5739cdf1"
+          }
+        ],
+        "status": "assumed",
+        "text": "Как аутентифицировать пользователей локально и в облаке?"
+      },
+      {
+        "basis": "Проверены выбранные источники\nСпособ аутентификации ещё не выбран.",
+        "blocking": true,
+        "dependent_decision": "Выбор способа входа",
+        "gap_key": "remainder:b2e0771b-a33a-44f6-af29-e3efd96ef393:f34794f0-411f-4b78-8de4-32263bebf7ad",
+        "id": "d863edbc-7488-45c9-818b-984156ca3410",
+        "mandatory_conflict": null,
+        "mandatory_conflict_resolved": false,
+        "parent_question_id": "b2e0771b-a33a-44f6-af29-e3efd96ef393",
+        "previous_basis": null,
+        "previous_sources": [],
+        "requirement_basis_fingerprints": {
+          "4fb9457b-ff33-45c7-a289-663c9e92cb74": "b22ff0510472345e3594e54122e1ed5413af9dd3c2c2386ce267c69f0815da3d"
+        },
+        "requirement_fingerprints": {
+          "4fb9457b-ff33-45c7-a289-663c9e92cb74": "6d020dba9bfea4ad8bc5c3341cd63b89654712292c5df4990a1b2d0e6d0dbcd6"
+        },
+        "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
+        "revision": 1,
+        "source_fingerprints": {
+          "66a4a0aa-dff4-5be7-b568-31170c80a6fc": "171fb5fe7526eebaa10e0a300588ec23406316049c71c2c1b614bac1c334e2f0"
+        },
+        "sources": [
+          {
+            "file_id": "f7a8af71-e913-487e-9c58-71309c33467a",
+            "fragment_id": "66a4a0aa-dff4-5be7-b568-31170c80a6fc",
+            "locator": {
+              "end": 3,
+              "kind": "lines",
+              "path": "",
+              "section": "Вход пользователей",
+              "start": 3
+            },
+            "quote": "R-AUTH Пользователи входят в локальное и облачное развёртывания. ",
+            "reason": null,
+            "sha256": "a4b6eb175afa65193f50f024d24054fc3c6f6617dba0d1528641783af564ff81",
+            "status": "verified",
+            "version_id": "f89f95c3-db07-4fe4-8e2f-e01c5739cdf1"
+          }
+        ],
+        "status": "open",
+        "text": "Как аутентифицировать облачное развёртывание?"
+      }
+    ],
+    "requirements": [
+      {
+        "category": "functional",
+        "id": "5d36b4a1-541c-4e26-9ff6-9a073c8bc795",
+        "normalized_text": "# Вход пользователей",
+        "original_text": "# Вход пользователей",
+        "sources": [
+          {
+            "file_id": "f7a8af71-e913-487e-9c58-71309c33467a",
+            "fragment_id": "ebb9895f-3ec8-557b-8460-b02efe7a0eb0",
+            "locator": {
+              "end": 1,
+              "kind": "lines",
+              "path": "",
+              "section": "Вход пользователей",
+              "start": 1
+            },
+            "quote": "# Вход пользователей",
+            "reason": null,
+            "sha256": "a4b6eb175afa65193f50f024d24054fc3c6f6617dba0d1528641783af564ff81",
+            "status": "verified",
+            "version_id": "f89f95c3-db07-4fe4-8e2f-e01c5739cdf1"
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "category": "functional",
+        "id": "4fb9457b-ff33-45c7-a289-663c9e92cb74",
+        "normalized_text": "R-AUTH Пользователи входят в локальное и облачное развёртывания. Способ аутентификации ещё не выбран. [clarification:authentication]\nДопущение подтверждено: AD применяется только в офисной локальной сети.",
+        "original_text": "R-AUTH Пользователи входят в локальное и облачное развёртывания. Способ аутентификации ещё не выбран. [clarification:authentication]",
+        "sources": [
+          {
+            "file_id": "f7a8af71-e913-487e-9c58-71309c33467a",
+            "fragment_id": "66a4a0aa-dff4-5be7-b568-31170c80a6fc",
+            "locator": {
+              "end": 3,
+              "kind": "lines",
+              "path": "",
+              "section": "Вход пользователей",
+              "start": 3
+            },
+            "quote": "R-AUTH Пользователи входят в локальное и облачное развёртывания. Способ аутентификации ещё не выбран. [clarification:authentication]",
+            "reason": null,
+            "sha256": "a4b6eb175afa65193f50f024d24054fc3c6f6617dba0d1528641783af564ff81",
+            "status": "verified",
+            "version_id": "f89f95c3-db07-4fe4-8e2f-e01c5739cdf1"
+          }
+        ],
+        "status": "needs_review"
+      }
+    ],
+    "resume_pending": true,
+    "resume_version": 2,
+    "risks": [
+      {
+        "consequences": "Задержка входа при несовместимости",
+        "decision_id": "8e98386a-169a-40ba-8fed-016186551897",
+        "id": "affd6c83-8b91-47eb-89db-8e260606a3bc",
+        "mitigation": "Проверить пилот до запуска",
+        "resolution_reason": "Иван проверил пилот в офисной сети: 20 успешных входов через AD, ошибок нет. Проверка завершена.",
+        "status": "closed"
+      }
+    ],
+    "run_id": "b9e3e60e-e85d-40b0-9af8-73e28dc9d645"
+  },
+  "savedReview": {
+    "chat_id": "7ca514c1-4ad7-4b9e-a97f-14fa539b9883",
+    "current_basis": false,
+    "events": [
+      {
+        "author": "Локальный архитектор",
+        "author_id": "10000000-0000-4000-8000-000000000003",
+        "content": {
+          "evidence": "Иван проверил пилот: локальный вход через AD успешен. Протокол проверки: 20 входов, ошибок нет.",
+          "resolution": "confirm"
+        },
+        "created_at": "2026-12-15T10:43:44.874576Z",
+        "decision_id": "8e98386a-169a-40ba-8fed-016186551897",
+        "expected_revision": 2,
+        "kind": "verification",
+        "message_ids": [
+          "8fa07fae-8b50-4031-813e-3d2aac6d0cd4",
+          "7ae8af5b-4970-4a1b-9c27-a1f585227121"
+        ],
+        "model": "fake-chat",
+        "operation_id": "19c1b1b5-d83d-4b1d-91ec-abd296d6791b",
+        "origin": "model",
+        "previous_id": null,
+        "proposal_id": "a5d02405-cddf-4c49-b89d-5ef37bee2428",
+        "version": 1
+      },
+      {
+        "author": "Локальный архитектор",
+        "author_id": "10000000-0000-4000-8000-000000000003",
+        "created_at": "2026-12-15T10:43:45.878419Z",
+        "kind": "rejected",
+        "operation_id": "0fe39fd4-1560-4893-904f-eb90b46cf852",
+        "proposal_id": "a5d02405-cddf-4c49-b89d-5ef37bee2428",
+        "reason": "Уточним условия пилота перед записью",
+        "version": 2
+      },
+      {
+        "author": "Локальный архитектор",
+        "author_id": "10000000-0000-4000-8000-000000000003",
+        "content": {
+          "evidence": "Иван проверил пилот в офисной сети: 20 успешных входов через AD, ошибок нет. Проверка завершена.",
+          "resolution": "confirm"
+        },
+        "created_at": "2026-12-15T10:43:48.603583Z",
+        "decision_id": "8e98386a-169a-40ba-8fed-016186551897",
+        "expected_revision": 2,
+        "kind": "verification",
+        "message_ids": [
+          "8fa07fae-8b50-4031-813e-3d2aac6d0cd4",
+          "7ae8af5b-4970-4a1b-9c27-a1f585227121",
+          "a8af327d-f5bd-492a-b8c0-ccc112d1777a",
+          "c5bcb8b5-240d-455e-88f4-5eb1b1ee5db5"
+        ],
+        "model": "fake-chat",
+        "operation_id": "46e3c450-9211-463f-ae6c-105d4d663c0a",
+        "origin": "model",
+        "previous_id": "a5d02405-cddf-4c49-b89d-5ef37bee2428",
+        "proposal_id": "abb98524-df41-4ef3-8967-4522a0d028ce",
+        "version": 3
+      },
+      {
+        "author": "Локальный архитектор",
+        "author_id": "10000000-0000-4000-8000-000000000003",
+        "created_at": "2026-12-15T10:43:49.613028Z",
+        "kind": "applied",
+        "operation_id": "66290178-41c4-4cee-a0d0-cc48f7b71e27",
+        "proposal_id": "abb98524-df41-4ef3-8967-4522a0d028ce",
+        "receipt": {
+          "assumption": {
+            "consequences": "Задержка входа при несовместимости",
+            "mitigation": "Проверить пилот до запуска",
+            "responsible": "Иван",
+            "verification_condition": "Проверка пилота до запуска"
+          },
+          "author": "Локальный архитектор",
+          "author_id": "10000000-0000-4000-8000-000000000003",
+          "basis": "Предложение архитектора",
+          "created_at": "2026-12-15T10:43:25.900771Z",
+          "decision_id": "8e98386a-169a-40ba-8fed-016186551897",
+          "kind": "assumption",
+          "operation_id": "66290178-41c4-4cee-a0d0-cc48f7b71e27",
+          "previous_revisions": [
+            {
+              "assumption": {
+                "consequences": "Задержка входа при несовместимости",
+                "mitigation": "Проверить пилот до запуска",
+                "responsible": "Иван",
+                "verification_condition": "Проверка пилота до запуска"
+              },
+              "author": "Локальный архитектор",
+              "author_id": "10000000-0000-4000-8000-000000000003",
+              "basis": "Предложение архитектора",
+              "created_at": "2026-12-15T10:43:25.900771Z",
+              "reason": null,
+              "residual_question_id": "d863edbc-7488-45c9-818b-984156ca3410",
+              "revision": 1,
+              "scope": "Только локальное развёртывание",
+              "text": "AD подходит только для локального развёртывания."
+            }
+          ],
+          "question_id": "b2e0771b-a33a-44f6-af29-e3efd96ef393",
+          "question_revision": 1,
+          "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
+          "residual_question_id": "d863edbc-7488-45c9-818b-984156ca3410",
+          "resolution": "confirmed",
+          "resolution_reason": "Иван проверил пилот в офисной сети: 20 успешных входов через AD, ошибок нет. Проверка завершена.",
+          "resolved_at": "2026-12-15T10:43:49.627866Z",
+          "resolved_author": "Локальный архитектор",
+          "resolved_by": "10000000-0000-4000-8000-000000000003",
+          "revised_at": "2026-12-15T10:43:38.831312Z",
+          "revision": 3,
+          "revision_author": "Локальный архитектор",
+          "revision_author_id": "10000000-0000-4000-8000-000000000003",
+          "revision_reason": "Уточнение области применения",
+          "risk_id": "affd6c83-8b91-47eb-89db-8e260606a3bc",
+          "run_id": "b9e3e60e-e85d-40b0-9af8-73e28dc9d645",
+          "scope": "Только офисная локальная сеть",
+          "source_versions": [
+            {
+              "sha256": "a4b6eb175afa65193f50f024d24054fc3c6f6617dba0d1528641783af564ff81",
+              "version_id": "f89f95c3-db07-4fe4-8e2f-e01c5739cdf1"
+            }
+          ],
+          "text": "AD применяется только в офисной локальной сети."
+        },
+        "version": 4
+      }
+    ],
+    "last_message_id": "c5bcb8b5-240d-455e-88f4-5eb1b1ee5db5"
+  }
+}

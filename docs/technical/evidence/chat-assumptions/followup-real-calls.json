@@ -1,0 +1,106 @@
+{
+  "historical_calls": 4,
+  "additional_limit": 8,
+  "additional_actual_http_calls": 8,
+  "total_actual_http_calls": 12,
+  "automatic_retries": 0,
+  "manual_preparation_retries": 2,
+  "records": [
+    {
+      "number": 1,
+      "at": "2026-12-15T14:35:08.964552+00:00",
+      "host": "generativelanguage.googleapis.com",
+      "path": "/v1beta/openai/chat/completions",
+      "status": 200,
+      "usage": null,
+      "action": "replace chat",
+      "application_sha": "41e7f2aa25b5d1e9d09e079f6ad92107d2ddb2e6"
+    },
+    {
+      "number": 2,
+      "at": "2026-12-15T14:35:11.244760+00:00",
+      "host": "generativelanguage.googleapis.com",
+      "path": "/v1beta/openai/chat/completions",
+      "status": "sending",
+      "observer_note": "Finalization failed; final status/response/usage not retained. Counted as sent; original log preserved.",
+      "action": "replace prepare: observer failure",
+      "application_sha": "41e7f2aa25b5d1e9d09e079f6ad92107d2ddb2e6"
+    },
+    {
+      "number": 3,
+      "at": "2026-12-15T14:36:45.759907+00:00",
+      "host": "generativelanguage.googleapis.com",
+      "path": "/v1beta/openai/chat/completions",
+      "status": 200,
+      "usage": {
+        "completion_tokens": 574,
+        "prompt_tokens": 3318,
+        "total_tokens": 3892
+      },
+      "action": "replace prepare retry",
+      "application_sha": "41e7f2aa25b5d1e9d09e079f6ad92107d2ddb2e6"
+    },
+    {
+      "number": 4,
+      "at": "2026-12-15T14:37:07.997671+00:00",
+      "host": "generativelanguage.googleapis.com",
+      "path": "/v1beta/openai/chat/completions",
+      "status": 200,
+      "usage": null,
+      "action": "confirm chat",
+      "application_sha": "41e7f2aa25b5d1e9d09e079f6ad92107d2ddb2e6"
+    },
+    {
+      "number": 5,
+      "at": "2026-12-15T14:37:10.020878+00:00",
+      "host": "generativelanguage.googleapis.com",
+      "path": "/v1beta/openai/chat/completions",
+      "status": 200,
+      "usage": {
+        "completion_tokens": 294,
+        "prompt_tokens": 3996,
+        "total_tokens": 4290
+      },
+      "action": "confirm prepare: exact prefix rejected",
+      "application_sha": "41e7f2aa25b5d1e9d09e079f6ad92107d2ddb2e6"
+    },
+    {
+      "number": 6,
+      "at": "2026-12-15T14:39:03.405270+00:00",
+      "host": "generativelanguage.googleapis.com",
+      "path": "/v1beta/openai/chat/completions",
+      "status": 200,
+      "usage": {
+        "completion_tokens": 309,
+        "prompt_tokens": 4000,
+        "total_tokens": 4309
+      },
+      "action": "confirm prepare retry",
+      "application_sha": "dbc94792e92d8d43d10aa0b1402f37e6c9846995"
+    },
+    {
+      "number": 7,
+      "at": "2026-12-15T14:39:19.026959+00:00",
+      "host": "generativelanguage.googleapis.com",
+      "path": "/v1beta/openai/chat/completions",
+      "status": 200,
+      "usage": null,
+      "action": "refute chat",
+      "application_sha": "dbc94792e92d8d43d10aa0b1402f37e6c9846995"
+    },
+    {
+      "number": 8,
+      "at": "2026-12-15T14:39:21.067868+00:00",
+      "host": "generativelanguage.googleapis.com",
+      "path": "/v1beta/openai/chat/completions",
+      "status": 200,
+      "usage": {
+        "completion_tokens": 343,
+        "prompt_tokens": 3565,
+        "total_tokens": 3908
+      },
+      "action": "refute prepare",
+      "application_sha": "dbc94792e92d8d43d10aa0b1402f37e6c9846995"
+    }
+  ]
+}

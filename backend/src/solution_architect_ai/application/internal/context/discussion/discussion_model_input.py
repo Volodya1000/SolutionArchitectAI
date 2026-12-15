@@ -169,6 +169,10 @@ class DiscussionInputBuilder:
             author=decision.author,
             created_at=decision.created_at,
             assumption=decision.assumption,
+            scope=decision.scope,
+            open_remainder_question=self.question_labels.get(decision.residual_question_id)
+            if decision.residual_question_id
+            else None,
             resolution=decision.resolution,
             resolution_reason=decision.resolution_reason,
         )

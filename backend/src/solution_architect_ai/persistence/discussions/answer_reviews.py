@@ -26,8 +26,15 @@ from solution_architect_ai.application.models.inbound.answer_review import (
 from solution_architect_ai.application.models.inbound.chat_dto import MessageView
 from solution_architect_ai.application.models.inbound.clarification_models import (
     AnswerClarification,
+    ClarificationQuestion,
     ClarificationView,
     DecisionResult,
+    ReplaceAssumption,
+    ResolveAssumption,
+)
+from solution_architect_ai.application.models.inbound.discussion_models import (
+    AssumptionSubject,
+    QuestionSubject,
 )
 from solution_architect_ai.application.models.inbound.extraction_models import SourceRef
 from solution_architect_ai.application.models.outbound.answer_review import ReviewContext
@@ -35,6 +42,9 @@ from solution_architect_ai.application.models.outbound.discussion_models import 
 from solution_architect_ai.domain.discussions import DiscussionState
 from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.domain.runs import RunStatus
+from solution_architect_ai.persistence.clarifications.clarification_commands import (
+    ClarificationCommands,
+)
 from solution_architect_ai.persistence.clarifications.clarification_models import QuestionRow
 from solution_architect_ai.persistence.clarifications.clarification_store import (
     SqlAlchemyClarificationStore,
@@ -117,7 +127,11 @@ class SqlAnswerReviewStore:
         binding: DiscussionBinding | None = await SqlAlchemyDiscussionStore(
             self.session, self.actor
         ).get(chat_id)
-        if binding is None or binding.view.question is None or binding.pinned is None:
+        if (
+            binding is None
+            or (binding.view.question is None and binding.view.assumption is None)
+            or binding.pinned is None
+        ):
             raise Missing("question_discussion")
         pinned: ClarificationView = binding.pinned
         if lock:
@@ -125,6 +139,14 @@ class SqlAnswerReviewStore:
             # Hold SHARE before run/question/document locks and later task FK checks.
             await self.session.scalar(
                 select(TaskRow).where(TaskRow.id == self.actor.task_id).with_for_update(read=True)
+            )
+            target: ClarificationQuestion = pinned.questions[0]
+            await ClarificationCommands(self.clarifications).lock_question_runs(
+                target.id,
+                target.revision,
+                pinned.run_id,
+                require_resumable=False,
+                related_revisions=tuple((q.id, q.revision) for q in pinned.questions[1:]),
             )
             await self.clarifications.run(pinned.run_id, lock=True)
 
@@ -148,30 +170,30 @@ class SqlAnswerReviewStore:
     async def _current(
         self, binding: DiscussionBinding, pinned: ClarificationView, *, lock: bool
     ) -> bool:
-        if binding.view.question is None:
+        subject: QuestionSubject | AssumptionSubject | None = (
+            binding.view.question or binding.view.assumption
+        )
+        if subject is None:
             return False
+        target: ClarificationQuestion = pinned.questions[0]
         # SHARE protects the current revision against updates while remaining compatible
         # with the manual answer's FK KEY SHARE on the question identity.
         identity: QuestionRow | None = await self.session.scalar(
-            select(QuestionRow)
-            .where(QuestionRow.id == binding.view.question.question_id)
-            .with_for_update(read=True)
+            select(QuestionRow).where(QuestionRow.id == target.id).with_for_update(read=True)
             if lock
-            else select(QuestionRow).where(QuestionRow.id == binding.view.question.question_id)
+            else select(QuestionRow).where(QuestionRow.id == target.id)
         )
         if identity is None or (identity.task_id, identity.history_id, identity.revision) != (
             self.actor.task_id,
             pinned.history_id,
-            binding.view.question.revision,
+            target.revision,
         ):
             return False
         if lock:
-            await self.clarifications.question(
-                pinned.run_id, binding.view.question.question_id, lock=True
-            )
+            await self.clarifications.question(pinned.run_id, target.id, lock=True)
         try:
             current: ClarificationView = question_scope(
-                binding.view.question, await self.clarifications.get(pinned.run_id)
+                subject, await self.clarifications.get(pinned.run_id)
             )
         except (Conflict, Missing):
             return False
@@ -235,6 +257,12 @@ class SqlAnswerReviewStore:
     ) -> DecisionResult:
         await self.clarifications.preflight_answer(run_id, question_id, command)
         return await self.clarifications.answer(run_id, question_id, command)
+
+    async def replace(self, decision_id: UUID, command: ReplaceAssumption) -> DecisionResult:
+        return await ClarificationCommands(self.clarifications).replace(decision_id, command)
+
+    async def resolve(self, decision_id: UUID, command: ResolveAssumption) -> DecisionResult:
+        return await self.clarifications.resolve(decision_id, command)
 
     def append(self, chat_id: UUID, command: AnswerAction, event: AnswerEvent) -> None:
         self.session.add(

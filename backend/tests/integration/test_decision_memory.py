@@ -97,7 +97,12 @@ async def test_decision_memory_reads_exact_accepted_receipt_from_another_chat(
         services: TaskConversationServices = await (
             await case.resources.app.state.dishka_container.get(TaskConversationFactory)
         ).for_task(case.record.view.task_id)
-        builder: DiscussionContextBuilder = DiscussionContextBuilder(services.discussions)
+        builder: DiscussionContextBuilder = DiscussionContextBuilder(
+            services.discussions,
+            services.discussions.discussion_store_context,
+            services.discussions.clarification_service,
+            services.discussions.decision_memory,
+        )
         context: PreparedDiscussion | None = await builder.prepare(second_id)
         assert context is not None
         assert (

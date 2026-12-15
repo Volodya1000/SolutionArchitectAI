@@ -1,3 +1,5 @@
+import { RevisionProvenance } from '../../../shared/ui/content/revision-provenance';
+import { DiscussButton } from '../discussion/discuss-button';
 import { displayText } from '../../../shared/ui/content/display-text';
 import { useTaskScope } from '../../../shared/api/scope/task-context';
 import { useState } from 'react';
@@ -26,8 +28,14 @@ export function HumanDecision({
       <DecisionHeading decision={decision} />
       <p className="notice">Решение архитектора не подтверждает замер или факт автоматически.</p>
       <p>{displayText(decision.text)}</p>
+      <RevisionProvenance
+        author={decision.revision_author}
+        at={decision.revised_at}
+        reason={decision.revision_reason}
+      />
+      <AssumptionHistory decision={decision} displayRunId={displayRunId} />
       <dl className="metadata-grid">
-        <dt>Автор</dt>
+        <dt>Первоначальный автор</dt>
         <dd>{decision.author}</dd>
         <dt>Сохранено</dt>
         <dd>
@@ -71,6 +79,51 @@ export function HumanDecision({
     </article>
   );
 }
+function AssumptionHistory({
+  decision,
+  displayRunId,
+}: {
+  decision: Decision;
+  displayRunId: string | undefined;
+}) {
+  return (
+    <>
+      {' '}
+      {decision.scope && <p>Область применимости · {decision.scope}</p>}
+      {decision.residual_question_id && (
+        <Link
+          to={`/questions?run=${displayRunId ?? decision.run_id}&question=${decision.residual_question_id}`}
+        >
+          Открытый остаток
+        </Link>
+      )}
+      {!!decision.previous_revisions?.length && (
+        <details>
+          <summary>История редакций допущения</summary>
+          {decision.previous_revisions.map((r) => (
+            <p key={r.revision}>
+              Редакция {r.revision} · {r.author} · {r.text} · {r.basis}
+            </p>
+          ))}
+          <p>
+            Пересмотр · {decision.revision_author} · {decision.revision_reason}
+          </p>
+        </details>
+      )}
+      {decision.kind === 'assumption' && decision.resolution === 'pending' && (
+        <DiscussButton
+          subject={{
+            kind: 'assumption',
+            run_id: displayRunId ?? decision.run_id,
+            decision_id: decision.decision_id,
+            revision: decision.revision,
+          }}
+        />
+      )}
+    </>
+  );
+}
+
 function ResolutionProvenance({ decision }: { decision: Decision }) {
   if (!decision.resolved_author && !decision.resolved_at && !decision.resolved_by) return null;
   return (

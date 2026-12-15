@@ -1,6 +1,8 @@
 from datetime import datetime
 from typing import Literal
 
+from pydantic import Field
+
 from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.application.models.inbound.clarification_models import (
     AssumptionDetails,
@@ -58,6 +60,10 @@ class DiscussionInputDecision(DTO):
     assumption: AssumptionDetails | None
     resolution: Literal["pending", "confirmed", "rejected"]
     resolution_reason: str | None
+    scope: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    open_remainder_question: str | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class DiscussionInputRisk(DTO):
@@ -78,7 +84,7 @@ class DiscussionInputAnalysis(DTO):
 
 
 class DiscussionInputSubject(DTO):
-    kind: Literal["question", "requirement", "source", "decision", "model_data"]
+    kind: Literal["question", "assumption", "requirement", "source", "decision", "model_data"]
     title: str
     requirement_id: str | None
     fragment_id: str | None

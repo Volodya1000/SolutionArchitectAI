@@ -20,6 +20,7 @@ from solution_architect_ai.application.models.inbound.decision_memory_models imp
 )
 from solution_architect_ai.application.models.inbound.diagram_models import DraftDiagramSource
 from solution_architect_ai.application.models.inbound.discussion_models import (
+    AssumptionSubject,
     CreateDiscussion,
     DecisionSubject,
     DiscussionSubject,
@@ -75,7 +76,7 @@ class DiscussionService:
         if replay is not None:
             return replay
         binding: DiscussionBinding
-        if isinstance(command.subject, QuestionSubject):
+        if isinstance(command.subject, (QuestionSubject, AssumptionSubject)):
             binding = await self._question_binding(command.subject)
         elif isinstance(command.subject, RequirementSubject):
             binding = await self._requirement_binding(command.subject)
@@ -204,7 +205,9 @@ class DiscussionService:
             reason=None,
         )
 
-    async def _question_binding(self, subject: QuestionSubject) -> DiscussionBinding:
+    async def _question_binding(
+        self, subject: QuestionSubject | AssumptionSubject
+    ) -> DiscussionBinding:
         state: ClarificationView = question_scope(
             subject, await self.clarification_service.get(subject.run_id)
         )
@@ -221,8 +224,9 @@ class DiscussionService:
         return DiscussionBinding(
             view=DiscussionView(
                 chat_id=uuid4(),
-                kind="question",
-                question=subject,
+                kind=subject.kind,
+                question=subject if isinstance(subject, QuestionSubject) else None,
+                assumption=subject if isinstance(subject, AssumptionSubject) else None,
                 title=state.questions[0].text,
                 analysis_id=subject.run_id,
                 requirement_id=None,
@@ -230,7 +234,7 @@ class DiscussionService:
                 fragment_id=None,
                 version_ids=tuple(dict.fromkeys(s.version_id for s in sources if s.version_id)),
                 history_id=state.history_id,
-                backlink=f"/questions?run={subject.run_id}&question={subject.question_id}",
+                backlink=f"/questions?run={subject.run_id}&question={state.questions[0].id}",
             ),
             sources=sources,
             candidate_sources=candidates,

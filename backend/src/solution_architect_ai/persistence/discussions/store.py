@@ -13,6 +13,7 @@ from solution_architect_ai.application.errors.extraction_errors import StoredExt
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.models.inbound.chat_dto import ChatView
 from solution_architect_ai.application.models.inbound.discussion_models import (
+    AssumptionSubject,
     CreateDiscussion,
     QuestionSubject,
 )
@@ -68,7 +69,7 @@ class SqlAlchemyDiscussionStore:
             raise Missing("source_version")
 
     async def replay(self, command: CreateDiscussion) -> ChatView | None:
-        if isinstance(command.subject, QuestionSubject):
+        if isinstance(command.subject, (QuestionSubject, AssumptionSubject)):
             await self.authorize_question()
         row: DiscussionOperationRow | None = await self.session.get(
             DiscussionOperationRow, (self.actor.task_id, command.operation_id)
@@ -79,7 +80,9 @@ class SqlAlchemyDiscussionStore:
             raise Missing("discussion_operation")
         if (
             read_stored_json(
-                CreateDiscussion, row.command_json, failure=StoredDataCorrupt("stored_data_corrupt")
+                CreateDiscussion,
+                row.command_json,
+                failure=StoredDataCorrupt("stored_data_corrupt"),
             )
             != command
         ):
@@ -96,9 +99,11 @@ class SqlAlchemyDiscussionStore:
             raise Missing("discussion_operation")
         if isinstance(
             read_stored_json(
-                CreateDiscussion, row.command_json, failure=StoredDataCorrupt("stored_data_corrupt")
+                CreateDiscussion,
+                row.command_json,
+                failure=StoredDataCorrupt("stored_data_corrupt"),
             ).subject,
-            QuestionSubject,
+            (QuestionSubject, AssumptionSubject),
         ):
             await self.authorize_question()
         return read_stored_json(
@@ -161,6 +166,6 @@ class SqlAlchemyDiscussionStore:
                 failure=StoredDataCorrupt("stored_data_corrupt"),
             )
         )
-        if binding is not None and binding.view.kind == "question":
+        if binding is not None and binding.view.kind in {"question", "assumption"}:
             await self.authorize_question()
         return binding

@@ -1,0 +1,63 @@
+{
+  "application_code_sha": "9488d625970e6abb51c5705273e26cf7052ee27b",
+  "real_http_calls": 0,
+  "profile_input_budget": 32256,
+  "records": [
+    {
+      "purpose": "replace",
+      "chat_id": "b9634787-2d2e-4517-8dff-26eaef3e34ca",
+      "available": 32256,
+      "estimated": 7373,
+      "related_question_ids": [
+        "310ebae0-d3de-409a-8b6b-5bfeb0b492b5",
+        "3fbe0b3f-ebd1-4650-8782-1cd513b4d9d7"
+      ],
+      "related_decision_ids": [
+        "a1c1fe88-ccc8-4c02-93cc-e960b98d74c4"
+      ],
+      "risk_count": 2,
+      "passed": true,
+      "serialized_input_identical_after_dto_move": true,
+      "input_payload_sha256": "08732c19e7fc24a6914d977b0a08977fdddd528dae4518fbaef1bcc7e66f613e",
+      "real_http_calls": 0
+    },
+    {
+      "purpose": "confirm",
+      "chat_id": "f4b5594b-3f0e-4080-a859-a26d88c840bb",
+      "available": 32256,
+      "estimated": 8607,
+      "related_question_ids": [
+        "2c1703f2-2e15-47d9-ac79-dcc3ea8fbdd6",
+        "310ebae0-d3de-409a-8b6b-5bfeb0b492b5",
+        "3fbe0b3f-ebd1-4650-8782-1cd513b4d9d7"
+      ],
+      "related_decision_ids": [
+        "a1c1fe88-ccc8-4c02-93cc-e960b98d74c4"
+      ],
+      "risk_count": 2,
+      "passed": true,
+      "serialized_input_identical_after_dto_move": true,
+      "input_payload_sha256": "767fa882da829aca230dbba7198c705c75e1cd16d79dcaa97cb931774cedcb69",
+      "real_http_calls": 0
+    },
+    {
+      "purpose": "refute",
+      "chat_id": "382c24aa-aee0-4476-994d-0f31838cc017",
+      "available": 32256,
+      "estimated": 8767,
+      "related_question_ids": [
+        "2c1703f2-2e15-47d9-ac79-dcc3ea8fbdd6",
+        "3fbe0b3f-ebd1-4650-8782-1cd513b4d9d7",
+        "72d21588-924c-4f83-b4f2-92fc7371c2d4"
+      ],
+      "related_decision_ids": [
+        "8fbdcac1-0f7e-4761-91eb-16fef3273703"
+      ],
+      "risk_count": 2,
+      "passed": true,
+      "serialized_input_identical_after_dto_move": true,
+      "input_payload_sha256": "c64c707b86bc4a0ad9238937b2d0da04baf3eb1555fd40c075ebcff3f26e6f41",
+      "real_http_calls": 0
+    }
+  ]
+}

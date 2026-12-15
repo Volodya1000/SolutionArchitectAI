@@ -38,6 +38,7 @@ const basis: AddendumBasis = {
     resolved_at: null,
     resolved_author: null,
     resolved_by: null,
+    previous_revisions: [],
   },
   question: {
     id: fixtureId('question'),

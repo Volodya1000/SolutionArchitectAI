@@ -49,6 +49,7 @@ class AnalysisQuestion:  # pylint: disable=too-many-instance-attributes
     source_fingerprints: tuple[tuple[str, str], ...] = ()
     requirement_fingerprints: tuple[tuple[UUID, str], ...] = ()
     requirement_basis_fingerprints: tuple[tuple[UUID, str], ...] = ()
+    parent_question_id: UUID | None = None
 
     def validate_local(self) -> None:
         PositiveRevision(self.revision)
@@ -127,6 +128,29 @@ class LegacyResolution:
 
 
 @dataclass(frozen=True)
+class AnalysisRevision:
+    revision: int
+    text: str
+    basis: str
+    assumption: AnalysisAssumption
+    scope: str | None
+    author_id: UUID
+    author: str
+    created_at: datetime
+    reason: str | None = None
+    residual_question_id: UUID | None = None
+
+
+@dataclass(frozen=True)
+class RevisionAudit:
+    actor_id: UUID
+    author: str
+    at: datetime
+    reason: str
+    previous_revisions: tuple[AnalysisRevision, ...]
+
+
+@dataclass(frozen=True)
 # Frozen domain/wire record preserves the approved flat contract.
 class AnalysisAnswer:  # pylint: disable=too-many-instance-attributes
     operation_id: UUID
@@ -150,6 +174,9 @@ class AnalysisAnswer:  # pylint: disable=too-many-instance-attributes
     resolved_by: UUID | None = None
     resolved_author: str | None = None
     resolved_at: datetime | None = None
+    scope: str | None = None
+    residual_question_id: UUID | None = None
+    revision_audit: RevisionAudit | None = None
 
     @property
     def content(self) -> AnswerContent | AssumptionContent:

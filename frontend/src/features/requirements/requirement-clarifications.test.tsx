@@ -44,6 +44,7 @@ it('shows only the current question revision as an active requirement condition'
     resolution_reason: 'Проверено',
     revision: 1,
     resolved_by: null,
+    previous_revisions: [],
     resolved_author: null,
     resolved_at: null,
   };
@@ -53,6 +54,10 @@ it('shows only the current question revision as an active requirement condition'
     question_revision: 2,
     kind: 'answer',
     text: 'Хранить минимум 30 дней',
+    revision_author: 'Пересмотревший B',
+    revision_author_id: fixtureId('revision-author'),
+    revised_at: '2026-12-02T10:00:00Z',
+    revision_reason: 'Уточнены условия',
   };
   render(
     <MemoryRouter>
@@ -65,6 +70,9 @@ it('shows only the current question revision as an active requirement condition'
     </MemoryRouter>,
   );
   expect(screen.getByText(current.text)).toBeVisible();
+  expect(screen.getByText(/Первоначальный автор: Архитектор/)).toBeVisible();
+  expect(screen.getByText(/Пересмотр: Пересмотревший B/)).toBeVisible();
+  expect(screen.getByText(/Уточнены условия/)).toBeVisible();
   expect(screen.queryByText(previous.text)).not.toBeInTheDocument();
   expect(screen.getAllByText('Добавленное условие архитектора')).toHaveLength(1);
 });

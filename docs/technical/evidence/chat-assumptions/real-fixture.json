@@ -1,0 +1,114 @@
+{
+  "run_id": "97ec5a03-41f5-43c8-8604-60b1ac4bad47",
+  "question_id": "a4ae7e9d-f39c-49cb-bfd1-c95016e7297f",
+  "revision": 1,
+  "source_version": "e539e65b-53a2-452e-ac43-4447f8e3887e",
+  "source_sha256": "2d1e033b0659bf98407991bb71489ca7cb7de401264fb881a52dfa279a8b2a34",
+  "question": {
+    "id": "a4ae7e9d-f39c-49cb-bfd1-c95016e7297f",
+    "gap_key": "authentication",
+    "revision": 1,
+    "text": "Как аутентифицировать пользователей при локальном и облачном развёртывании?",
+    "basis": "Среды определены, способ входа не выбран",
+    "dependent_decision": "Способ аутентификации для каждой среды",
+    "blocking": true,
+    "requirement_ids": [
+      "0dffe736-cb22-4ad6-95ac-cb9761b07b75",
+      "1f63b533-1d8e-4e1d-b202-b44222a707dd"
+    ],
+    "sources": [
+      {
+        "file_id": "e3a30ad9-cc23-40a4-b97e-df2cf1583533",
+        "version_id": "e539e65b-53a2-452e-ac43-4447f8e3887e",
+        "sha256": "2d1e033b0659bf98407991bb71489ca7cb7de401264fb881a52dfa279a8b2a34",
+        "fragment_id": "1e74f466-5ccf-54aa-961c-0cd94e41482c",
+        "locator": {
+          "kind": "lines",
+          "start": 1,
+          "end": 1,
+          "section": "",
+          "path": ""
+        },
+        "quote": "R-AUTH Система развёртывается локально и в облаке. Способ аутентификации должен быть выбран для каждой среды.",
+        "status": "verified",
+        "reason": null
+      },
+      {
+        "file_id": "e3a30ad9-cc23-40a4-b97e-df2cf1583533",
+        "version_id": "e539e65b-53a2-452e-ac43-4447f8e3887e",
+        "sha256": "2d1e033b0659bf98407991bb71489ca7cb7de401264fb881a52dfa279a8b2a34",
+        "fragment_id": "3f9a955f-b9b6-5756-b296-85fa08ca01c5",
+        "locator": {
+          "kind": "lines",
+          "start": 3,
+          "end": 3,
+          "section": "",
+          "path": ""
+        },
+        "quote": "R-ORDER Автоматическая отмена неоплаченного заказа выполняется через 24 часа после создания.",
+        "status": "verified",
+        "reason": null
+      }
+    ],
+    "status": "open",
+    "previous_basis": null,
+    "previous_sources": [],
+    "mandatory_conflict": null,
+    "mandatory_conflict_resolved": false,
+    "source_fingerprints": {},
+    "requirement_fingerprints": {},
+    "requirement_basis_fingerprints": {}
+  },
+  "requirements": [
+    {
+      "id": "0dffe736-cb22-4ad6-95ac-cb9761b07b75",
+      "category": "functional",
+      "original_text": "R-AUTH Система развёртывается локально и в облаке. Способ аутентификации должен быть выбран для каждой среды.",
+      "normalized_text": "R-AUTH Система развёртывается локально и в облаке. Способ аутентификации должен быть выбран для каждой среды.",
+      "sources": [
+        {
+          "file_id": "e3a30ad9-cc23-40a4-b97e-df2cf1583533",
+          "version_id": "e539e65b-53a2-452e-ac43-4447f8e3887e",
+          "sha256": "2d1e033b0659bf98407991bb71489ca7cb7de401264fb881a52dfa279a8b2a34",
+          "fragment_id": "1e74f466-5ccf-54aa-961c-0cd94e41482c",
+          "locator": {
+            "kind": "lines",
+            "start": 1,
+            "end": 1,
+            "section": "",
+            "path": ""
+          },
+          "quote": "R-AUTH Система развёртывается локально и в облаке. Способ аутентификации должен быть выбран для каждой среды.",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    },
+    {
+      "id": "1f63b533-1d8e-4e1d-b202-b44222a707dd",
+      "category": "functional",
+      "original_text": "R-ORDER Автоматическая отмена неоплаченного заказа выполняется через 24 часа после создания.",
+      "normalized_text": "R-ORDER Автоматическая отмена неоплаченного заказа выполняется через 24 часа после создания.",
+      "sources": [
+        {
+          "file_id": "e3a30ad9-cc23-40a4-b97e-df2cf1583533",
+          "version_id": "e539e65b-53a2-452e-ac43-4447f8e3887e",
+          "sha256": "2d1e033b0659bf98407991bb71489ca7cb7de401264fb881a52dfa279a8b2a34",
+          "fragment_id": "3f9a955f-b9b6-5756-b296-85fa08ca01c5",
+          "locator": {
+            "kind": "lines",
+            "start": 3,
+            "end": 3,
+            "section": "",
+            "path": ""
+          },
+          "quote": "R-ORDER Автоматическая отмена неоплаченного заказа выполняется через 24 часа после создания.",
+          "status": "verified",
+          "reason": null
+        }
+      ],
+      "status": "needs_review"
+    }
+  ]
+}

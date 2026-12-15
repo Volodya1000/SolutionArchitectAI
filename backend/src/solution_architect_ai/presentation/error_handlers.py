@@ -24,6 +24,7 @@ from solution_architect_ai.application.errors.document_errors import (
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
 from solution_architect_ai.application.errors.extraction_retry_errors import ExtractionRetryConflict
 from solution_architect_ai.application.errors.proposal_errors import ProposalReasonRequired
+from solution_architect_ai.application.errors.review_errors import ReviewGenerationFailure
 from solution_architect_ai.presentation.api_models import APIError, DocumentErrorView, DraftFailure
 
 _ERROR_STATUSES: Final[dict[DocumentErrorCode, HTTPStatus]] = {
@@ -48,6 +49,8 @@ async def document_error(_request: Request, error: Exception) -> JSONResponse:
 
 
 async def chat_error(_request: Request, error: Exception) -> JSONResponse:
+    if isinstance(error, ReviewGenerationFailure):
+        return conflict_response(error)
     if isinstance(error, StoredDataCorrupt):
         return JSONResponse(status_code=500, content={"code": "stored_data_corrupt"})
     if isinstance(error, PermissionDenied):
@@ -62,17 +65,29 @@ async def chat_error(_request: Request, error: Exception) -> JSONResponse:
         ),
     ):
         return JSONResponse(status_code=409, content={"code": error.code})
-    if isinstance(error, Missing):
-        return JSONResponse(
-            status_code=HTTPStatus.NOT_FOUND, content=APIError(code="not_found").model_dump()
-        )
-    if isinstance(error, Conflict):
-        return JSONResponse(
-            status_code=HTTPStatus.CONFLICT, content=APIError(code="conflict").model_dump()
-        )
+    if isinstance(error, (Missing, Conflict)):
+        return conflict_response(error)
     return JSONResponse(
         status_code=HTTPStatus.SERVICE_UNAVAILABLE,
         content=APIError(code="database_unavailable").model_dump(),
+    )
+
+
+def conflict_response(error: Missing | Conflict) -> JSONResponse:
+    if isinstance(error, ReviewGenerationFailure):
+        return JSONResponse(
+            status_code=409,
+            content={
+                "code": error.code,
+                "available_tokens": error.context_size.available if error.context_size else None,
+                "estimated_tokens": error.context_size.estimated if error.context_size else None,
+            },
+        )
+    return JSONResponse(
+        status_code=HTTPStatus.NOT_FOUND if isinstance(error, Missing) else HTTPStatus.CONFLICT,
+        content=APIError(
+            code="not_found" if isinstance(error, Missing) else "conflict"
+        ).model_dump(),
     )
 
 

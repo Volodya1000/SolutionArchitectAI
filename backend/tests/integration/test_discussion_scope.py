@@ -215,7 +215,10 @@ async def test_discussion_endpoint_and_model_share_only_the_selected_subject_sco
         == 2
     )
     messages: list[MessageView] = await DiscussionContextBuilder(
-        scope_case.resources.discussions
+        scope_case.resources.discussions,
+        scope_case.resources.discussions.discussion_store_context,
+        scope_case.resources.discussions.clarification_service,
+        scope_case.resources.discussions.decision_memory,
     ).messages(chat.id)
     payload: dict[str, object] = TypeAdapter(dict[str, object]).validate_json(messages[1].content)
     analysis: dict[str, object] = TypeAdapter(dict[str, object]).validate_python(
@@ -312,7 +315,10 @@ async def test_actual_adapter_keeps_candidate_verification_separate_from_authent
         row.snapshot_json = view.model_dump_json()
     chat: ChatView = await selected_chat(scope_case, "requirement")
     prepared: PreparedDiscussion | None = await DiscussionContextBuilder(
-        scope_case.resources.discussions
+        scope_case.resources.discussions,
+        scope_case.resources.discussions.discussion_store_context,
+        scope_case.resources.discussions.clarification_service,
+        scope_case.resources.discussions.decision_memory,
     ).prepare(chat.id)
     assert prepared is not None
     payload: dict[str, object] = await captured_model_context(prepared.messages)

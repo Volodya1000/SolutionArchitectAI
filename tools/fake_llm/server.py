@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Event
 from typing import Final, Literal, TypedDict
 
+from tools.fake_llm.assumptions import assumption_candidate
 from tools.fake_llm.design import design_answer
 from tools.fake_llm.sketches import sketch_answer
 from tools.fake_llm.titles import TITLE_CONTROLS, title_answer, title_request
@@ -587,10 +588,7 @@ def source_questions(fragments: list[dict[str, str]], payload: dict[str, object]
             if requirement_id is not None:
                 questions.append(
                     {
-                        "gap_key": f"query:outside-window:{index}",
-                        "text": "Как система реагирует на запрос даты вне окна?",
-                        "basis": "Срок хранения известен, но реакция на дату вне окна не задана.",
-                        "dependent_decision": "Проверка допустимости запроса сводки",
+                        **question_fields(source_text, index),
                         "blocking": "[clarification:nonblocking]" not in source_text,
                         "requirement_ids": [requirement_id],
                         "evidence": [
@@ -602,6 +600,22 @@ def source_questions(fragments: list[dict[str, str]], payload: dict[str, object]
                     }
                 )
     return json.dumps({"questions": questions}, ensure_ascii=False)
+
+
+def question_fields(source_text: str, index: int) -> dict[str, str]:
+    if "[clarification:authentication]" in source_text:
+        return {
+            "gap_key": f"authentication:{index}",
+            "text": "Как аутентифицировать пользователей локально и в облаке?",
+            "basis": "Способ аутентификации ещё не выбран.",
+            "dependent_decision": "Выбор способа входа",
+        }
+    return {
+        "gap_key": f"query:outside-window:{index}",
+        "text": "Как система реагирует на запрос даты вне окна?",
+        "basis": "Срок хранения известен, но реакция на дату вне окна не задана.",
+        "dependent_decision": "Проверка допустимости запроса сводки",
+    }
 
 
 def question_source_choices(fragments: list[dict[str, str]]) -> list[dict[str, str]]:
@@ -700,6 +714,8 @@ def answer_candidate(conversation: list[object]) -> str:
         return json.dumps(
             {
                 "kind": "clarify",
+                "intent": "clarification",
+                "references": [],
                 "answer": None,
                 "support": None,
                 "question": "Это решение или допущение?",
@@ -709,6 +725,12 @@ def answer_candidate(conversation: list[object]) -> str:
         {
             "kind": "answer",
             "support": statements[-1],
+            "intent": "substantive",
+            "references": [
+                {"message_id": item["id"], "quote": item["content"]}
+                for item in conversation
+                if isinstance(item, dict) and item.get("role") == "user"
+            ],
             "answer": {
                 "text": user_text,
                 "basis": "Условия архитектора из обсуждения",
@@ -725,7 +747,9 @@ def task_answer(body: dict[str, object], prompt: str) -> str:
         return json.dumps(title_answer(prompt), ensure_ascii=False)
     for payload in request_payloads(body):
         conversation: object = payload.get("conversation")
-        if "previous_reviews" in payload and isinstance(conversation, list):
+        if "target_question" in payload and isinstance(conversation, list):
+            if payload.get("purpose") != "answer":
+                return assumption_candidate(payload, conversation)
             return answer_candidate(conversation)
         sketch: str | None = sketch_answer(payload)
         if sketch is not None:
