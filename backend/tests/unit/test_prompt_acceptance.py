@@ -13,6 +13,7 @@ from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from backend.test_helpers.architecture_pin_boundaries import pinned_boundary_model
 from backend.test_helpers.clarification_models import referenced_requirement
+from backend.test_helpers.prompt_evidence import narrow_answer, outcome_response
 from backend.test_helpers.saved_conflict_case import (
     conflict_budget,
     conflict_generator,
@@ -41,14 +42,11 @@ from solution_architect_ai.application.internal.context.clarifications.clarifica
     ClarificationContextBuilder,
 )
 from solution_architect_ai.application.internal.context.clarifications.selected_questions import (
-    bind_clarification_selection,
     check_pending_result,
     check_row_outcomes,
 )
 from solution_architect_ai.application.internal.models.clarification_agent_models import (
-    BoundOperationSelection,
     ClarificationSelection,
-    ExternalResult,
     OperationResult,
     QuestionSelection,
     RowSelection,
@@ -614,18 +612,6 @@ def test_receipt_is_not_an_answer_to_the_unknown_receipt_case() -> None:
         check_pending_result(result, row, rules)
 
 
-def outcome_response(number: int) -> str:
-    return TypeAdapter(str).validate_python(
-        next(
-            event["text"]
-            for event in json.loads(gzip.decompress((ROOT / "outcomes.json.gz").read_bytes()))[
-                "events"
-            ]
-            if event["event"] == "receive" and event["id"] == number
-        )
-    )
-
-
 async def test_generated_row_issue_and_dispute_survive_the_recorded_reviews() -> None:
     model: Replay = Replay(*(outcome_response(i) for i in range(8, 13)))
     budget: ExecutionBudget = conflict_budget()
@@ -762,113 +748,6 @@ def test_old_registration_paraphrase_is_not_a_bound_operation() -> None:
         ClarificationAgent.schema(saved_conflict_context()).model_validate_json(outcome_response(9))
 
 
-def operation_context(result: str, rule: str) -> ClarificationContext:
-    cells: tuple[DocumentFragment, ...] = tuple(
-        DocumentFragment(
-            UUID(int=i + 10),
-            text,
-            SourceLocator(LocatorKind.TABLE_CELL, i, i, path=f"/table/1/row/2/cell/{i}"),
-        )
-        for i, text in enumerate(("Передача", "Акт готов", result), 1)
-    )
-    fragments: tuple[DocumentFragment, ...] = (
-        *cells,
-        DocumentFragment(UUID(int=14), rule, SourceLocator(LocatorKind.PARAGRAPH, 4, 4)),
-    )
-    body: str = "\n".join(f.text for f in fragments)
-    document: ParsedDocument = ParsedDocument(
-        UUID(int=1), UUID(int=2), sha256(body.encode()).hexdigest(), "documents-v1", body, fragments
-    )
-    requirements: list[RequirementView] = [referenced_requirement(document, f) for f in fragments]
-    row: RequirementView = RequirementView(
-        id=uuid4(),
-        category="functional",
-        original_text="\n".join(f.text for f in cells),
-        normalized_text="\n".join(f.text for f in cells),
-        sources=[r.sources[0] for r in requirements[:3]],
-    )
-    builder: ClarificationContextBuilder = ClarificationContextBuilder()
-    return builder.build_fragments(
-        builder.build((document,), requirements, [], [], PROFILE).part.fragments,
-        [row, requirements[3]],
-        [],
-        [],
-        PROFILE,
-        pipeline_versions=current_extraction_pipeline_versions(),
-    )
-
-
-def external_selection(*rules: str) -> BoundOperationSelection:
-    return BoundOperationSelection.model_validate(
-        {
-            "conflicts": [],
-            "questions": [],
-            "outcomes": [
-                {
-                    "requirement_id": "r0",
-                    "result_kind": "external_result",
-                    "reason": "Внешний результат",
-                    "external": {
-                        "event_fragment_id": "f0",
-                        "result_fragment_id": "f2",
-                        "language": "ru",
-                        "gap_key": "transfer",
-                        "pending_rule_ids": list(rules),
-                    },
-                }
-            ],
-        }
-    )
-
-
-@pytest.mark.parametrize("result", ["Архив получает номер акта.", "Архив регистрирует акт."])
-def test_pending_choice_quotes_only_the_selected_result(result: str) -> None:
-    context: ClarificationContext = operation_context(result, "Шлюз принимает сообщения.")
-    assert context.payload.review_rows == ["r0"]
-    (question,) = bind_clarification_selection(external_selection(), context).questions
-    assert question.blocking
-    assert question.basis == result
-    assert result.removesuffix(".") in question.text
-    assert result.removesuffix(".") in question.dependent_decision
-    assert [e.quote for e in question.evidence] == ["Передача", "Акт готов", result]
-    with pytest.raises(EvidenceValidationFailure, match="separate contingency"):
-        bind_clarification_selection(external_selection("f2"), context)
-    invalid: BoundOperationSelection = external_selection()
-    external: ExternalResult | None = invalid.outcomes[0].external
-    assert external
-    external.result_fragment_id = "f3"
-    with pytest.raises(EvidenceValidationFailure, match="in this row"):
-        bind_clarification_selection(invalid, context)
-
-
-def test_separate_contingency_can_settle_external_outcome() -> None:
-    context: ClarificationContext = operation_context(
-        "Архив получает номер акта.", "Если получение неизвестно, передача откладывается."
-    )
-    assert not bind_clarification_selection(external_selection("f3"), context).questions
-
-
-@pytest.mark.parametrize(
-    ("kind", "result"),
-    [
-        ("lookup", "Оператор видит доступные даты."),
-        ("notification", "После подтверждения передачи архив получает уведомление."),
-    ],
-)
-def test_non_external_row_creates_no_pending_choice(kind: str, result: str) -> None:
-    context: ClarificationContext = operation_context(result, "Формат не определён.")
-    selection: BoundOperationSelection = BoundOperationSelection.model_validate(
-        {
-            "conflicts": [],
-            "questions": [],
-            "outcomes": [
-                {"requirement_id": "r0", "result_kind": kind, "reason": result, "external": None}
-            ],
-        }
-    )
-    assert not bind_clarification_selection(selection, context).questions
-
-
 async def test_missing_participant_cannot_be_repaired_by_unrelated_transit() -> None:
     basis: FirstDesignContext = design_context(acceptance_event("send", 23))
     disconnected: RoutedResponse = RoutedResponse.model_validate_json(outcome_response(18))
@@ -885,18 +764,6 @@ async def test_missing_participant_cannot_be_repaired_by_unrelated_transit() -> 
         )
     assert "auth_system" in str(rejected.value.diagnostic)
     assert (budget.requests, budget.corrections) == (3, 2)
-
-
-def narrow_answer(number: int) -> str:
-    return TypeAdapter(str).validate_python(
-        next(
-            event["text"]
-            for event in json.loads(gzip.decompress((ROOT / "narrow.json.gz").read_bytes()))[
-                "events"
-            ]
-            if event["event"] == "receive" and event["id"] == number
-        )
-    )
 
 
 @pytest.mark.parametrize("historical", [True, False])
@@ -962,44 +829,3 @@ async def test_separate_operations_after_both_recorded_repairs() -> None:
         "auth_result": None,
         "booking_record": "booking_db",
     }
-
-
-async def test_free_paraphrase_cannot_redefine_the_bound_result_before_review() -> None:
-    context: ClarificationContext = operation_context(
-        "Архив регистрирует акт.", "Шлюз принимает сообщения для архива."
-    )
-    model: Replay = Replay(narrow_answer(16))
-    questions: list[ClarificationQuestion] = await ClarificationAgent(
-        conflict_generator(model)
-    ).clarify(context, conflict_budget())
-    (question,) = questions
-    assert question.basis == "Архив регистрирует акт."
-    assert "Архив регистрирует акт" in question.text
-    assert [s.quote for s in question.sources] == [
-        "Передача",
-        "Акт готов",
-        "Архив регистрирует акт.",
-    ]
-
-
-def test_bound_result_does_not_hide_independent_choices_on_the_same_row() -> None:
-    context: ClarificationContext = operation_context(
-        "Архив регистрирует акт.", "Шлюз принимает сообщения для архива."
-    )
-    selection: BoundOperationSelection = BoundOperationSelection.model_validate_json(
-        narrow_answer(16)
-    )
-    selection.questions.append(
-        QuestionSelection(
-            gap_key="permitted_sender",
-            text="Кто вправе передать акт?",
-            basis="Акт готов",
-            dependent_decision="Ограничить круг отправителей",
-            blocking=True,
-            subject_fragment_ids=["f0", "f1", "f2"],
-        )
-    )
-    assert [q.gap_key for q in bind_clarification_selection(selection, context).questions] == [
-        "archive_registration_gap",
-        "permitted_sender",
-    ]
