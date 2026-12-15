@@ -60,6 +60,7 @@ from solution_architect_ai.application.internal.workflows.structured_output_gene
 from solution_architect_ai.application.models.inbound.answer_review import (
     AssumptionContent,
     PrepareAssumption,
+    RejectedAnswer,
     VerificationContent,
 )
 from solution_architect_ai.application.models.inbound.chat_dto import MessageView
@@ -461,3 +462,28 @@ def test_review_projection_preserves_related_open_questions_and_pinned_state() -
     assert payload.requirements == list(followup.requirements)
     assert payload.source_fragments == parent.sources
     assert pinned.model_dump_json() == original
+
+
+def test_review_projection_keeps_the_latest_manual_rejection_reason() -> None:
+    followup: ClarificationContext
+    residual: ClarificationQuestion
+    followup, residual = residual_context()
+    rejection: RejectedAnswer = RejectedAnswer(
+        operation_id=uuid4(),
+        version=2,
+        author_id=uuid4(),
+        author="Архитектор",
+        created_at=datetime.now(UTC),
+        proposal_id=uuid4(),
+        reason="Исключите удалённый доступ, оставьте только офис",
+    )
+    pinned: ClarificationView = ClarificationView(
+        run_id=uuid4(),
+        history_id=uuid4(),
+        questions=[residual],
+        requirements=list(followup.requirements),
+    )
+    context: ReviewContext = ReviewContext(uuid4(), pinned, [], True, [], (rejection,))
+    payload: ReviewInput = review_input(context, "answer")
+    assert payload.latest_review == rejection
+    assert "Исключите удалённый доступ, оставьте только офис" in payload.model_dump_json()

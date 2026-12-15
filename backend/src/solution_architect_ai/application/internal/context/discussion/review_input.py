@@ -3,11 +3,9 @@ from uuid import UUID
 
 from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.application.models.inbound.answer_review import (
-    AnswerProposal,
-    AssumptionProposal,
+    AnswerEvent,
+    AppliedAnswer,
     AssumptionPurpose,
-    ReviewProposal,
-    VerificationProposal,
 )
 from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
@@ -37,7 +35,7 @@ class ReviewInput(DTO):
     requirements: list[RequirementView]
     source_fragments: list[SourceRef]
     conversation: list[ReviewMessage]
-    latest_proposal: ReviewProposal | None
+    latest_review: AnswerEvent | None
     purpose: AssumptionPurpose | Literal["answer"]
 
 
@@ -65,11 +63,8 @@ def review_input(
         conversation=[
             ReviewMessage(id=m.id, role=m.role, content=m.content) for m in context.messages
         ],
-        latest_proposal=context.events[-1]
-        if context.events
-        and isinstance(
-            context.events[-1], (AnswerProposal, AssumptionProposal, VerificationProposal)
-        )
+        latest_review=context.events[-1]
+        if context.events and not isinstance(context.events[-1], AppliedAnswer)
         else None,
         purpose=purpose,
     )
