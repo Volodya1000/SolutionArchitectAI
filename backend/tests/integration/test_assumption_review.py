@@ -15,6 +15,7 @@ from solution_architect_ai.application.internal.agents.answer_agent import Answe
 from solution_architect_ai.application.models.inbound.answer_review import (
     AnswerAction,
     AnswerEvent,
+    AnswerReview,
     AppliedAnswer,
     ApplyAnswer,
     AssumptionProposal,
@@ -36,6 +37,7 @@ from solution_architect_ai.application.models.inbound.discussion_models import (
     QuestionSubject,
 )
 from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
+from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
 from solution_architect_ai.application.services.answer_review_service import AnswerReviewService
 from solution_architect_ai.application.services.clarification_service import ClarificationService
 from solution_architect_ai.di.main import create_app
@@ -47,6 +49,7 @@ from solution_architect_ai.persistence.clarifications.clarification_store import
     SqlAlchemyClarificationStore,
 )
 from solution_architect_ai.persistence.discussions.answer_reviews import SqlAnswerReviewStore
+from solution_architect_ai.persistence.extractions.extraction_models import ExtractionRow
 from solution_architect_ai.persistence.store import SqlAlchemyStore
 from solution_architect_ai.persistence.store_context import SqlAlchemyStoreContext
 
@@ -383,8 +386,8 @@ async def test_concurrent_revision_and_verification_have_one_winner(case: Case) 
     assert len(state.decisions) == 1
     assert len(state.risks) == 1
     assert state.decisions[0].revision == 2
-    histories = await asyncio.gather(
-        case.service.get(revision_chat), case.service.get(verification_chat)
+    histories: list[AnswerReview] = list(
+        await asyncio.gather(case.service.get(revision_chat), case.service.get(verification_chat))
     )
     assert sorted(len(review.events) for review in histories) == [1, 2]
 
@@ -508,3 +511,28 @@ async def test_partial_acceptance_links_residual_to_each_analysis_with_its_own_r
     assert residual.sources == question.sources
     assert residual.blocks_completion
     assert second.resume_version == 1
+
+
+async def test_initial_refusal_remains_available_after_analysis_failure(case: Case) -> None:
+    store: SqlAlchemyClarificationStore
+    async with case.resources.clarifications.open() as store:
+        extraction: ExtractionRow = await store.extraction(case.subject.run_id, lock=True)
+        snapshot: ExtractionView = ExtractionView.model_validate_json(extraction.snapshot_json)
+        snapshot.status = RunStatus.FAILED
+        extraction.status = RunStatus.FAILED
+        extraction.snapshot_json = snapshot.model_dump_json()
+    before: ClarificationView = await case.state()
+    event: AnswerEvent = await case.service.execute(
+        case.chat_id,
+        RejectAnswer(
+            action="reject",
+            operation_id=uuid4(),
+            proposal_id=case.proposal.proposal_id,
+            expected_version=1,
+            reason="Отклоняю предложение после сбоя анализа",
+        ),
+    )
+    assert isinstance(event, RejectedAnswer)
+    assert await case.state() == before
+    assert before.decisions == []
+    assert before.risks == []

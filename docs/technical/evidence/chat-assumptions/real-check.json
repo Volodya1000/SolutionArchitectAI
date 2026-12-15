@@ -1,0 +1,523 @@
+{
+  "checked_sha": "68e2d5147554b51822ea5bee7f7404e41824cf8b",
+  "model": "gemini-3.1-flash-lite",
+  "maximum_real_calls": 12,
+  "automatic_retries": 0,
+  "scope": "Application/API with an isolated synthetic approved question. Document/extraction fixture was seeded without LLM. No direct prompt-only check.",
+  "turns": [
+    {
+      "user": "Предлагаю AD только для локального развёртывания. Для облака способ аутентификации ещё не выбран, эту часть оставляем открытой. Не добавляй автоматическую отмену заказа в эту формулировку.",
+      "run": {
+        "id": "b05c81c5-6626-4c8b-af28-3c646bcd5ead",
+        "chat_id": "c2a946ec-c8f4-4923-ac51-e9f2a4bebd69",
+        "assistant_message_id": "f91be99b-7e81-47b8-80c4-080e1565082f",
+        "status": "completed",
+        "sequence": 11,
+        "content": "Согласно requirement, система поддерживает как локальное, так и облачное развёртывание, при этом способ аутентификации должен быть определён для каждой среды отдельно.\n\nНа текущий момент ситуация следующая:\n\n*   **Согласованная часть:** Вы предложили использовать AD (Active Directory) для локального развёртывания.\n*   **Открытый вопрос:** Способ аутентификации для облачного развёртывания не выбран и требует уточнения.\n\nТребование requirement об автоматической отмене заказа не относится к предмету обсуждения аутентификации и в данную формулировку не включается.\n\nДля фиксации решения по локальной среде, пожалуйста, подтвердите готовность оформить это как принятое решение (Decision). Также уточните, какие варианты аутентификации рассматриваются для облачной среды или какие дополнительные данные необходимы для выбора подходящего метода.",
+        "incomplete": false,
+        "error_code": null,
+        "model": "gemini-3.1-flash-lite",
+        "config_digest": "5c87abff1ce1db6059739e03dd7c2a668cf721081aac6959bc06e3575b45eb6a",
+        "created_at": "2026-12-15T10:49:53.369490Z"
+      }
+    },
+    {
+      "checked_sha": "0856062fd61e0e576ed5888c0a23d64afab6e57a",
+      "user": "Это пока предложение рабочего допущения, а не принятое или проверенное решение. Предлагаю AD только для локального развёртывания в офисной сети. Для облака способ аутентификации ещё не выбран: облачная часть остаётся открытым блокирующим вопросом. Ответственный: Иван. Проверка: до запуска провести пилот 20 входов через AD в офисной сети, условие успеха — 20 успешных входов без ошибок. Последствия ошибки допущения: задержка входа и необходимость выбрать другой способ. Мера снижения риска: выполнить пилот до запуска и сохранить открытый вопрос до результата проверки. Не добавляй автоматическую отмену заказа в текст допущения об аутентификации; эта просьба ограничивает текущую формулировку и не меняет заданное BRD правило об отмене неоплаченного заказа через 24 часа после создания.",
+      "run": {
+        "id": "7aa92ba5-aa3c-4514-b0fe-f3ea92083bb1",
+        "chat_id": "c2a946ec-c8f4-4923-ac51-e9f2a4bebd69",
+        "assistant_message_id": "7e39533b-4ab6-43e4-84c1-b7965e877112",
+        "status": "completed",
+        "sequence": 17,
+        "content": "Принято. Информация зафиксирована как рабочее допущение, не являющееся принятым решением.\n\n### Статус обсуждения аутентификации\n\n*   **Локальное развёртывание:** Предложено использование **AD (Active Directory)** в офисной сети.\n    *   **Проверка:** Пилотный запуск (20 входов).\n    *   **Условие успеха:** 20 успешных входов без ошибок.\n    *   **Ответственный:** Иван.\n    *   **Риски:** Задержка входа при неудаче пилота.\n    *   **Мера снижения:** Проведение пилота до запуска системы.\n*   **Облачное развёртывание:** Способ аутентификации не выбран. Вопрос остаётся **открытым и блокирующим**.\n\n### Примечания\n*   Согласно [requirement](/requirements?run=97ec5a03-41f5-43c8-8604-60b1ac4bad47&requirement=0dffe736-cb22-4ad6-95ac-cb9761b07b75), способ аутентификации должен быть выбран для каждой среды. Данное допущение покрывает только локальную часть.\n*   Требование [requirement](/requirements?run=97ec5a03-41f5-43c8-8604-60b1ac4bad47&requirement=1f63b533-1d8e-4e1d-b202-b44222a707dd) об автоматической отмене заказа через 24 часа сохраняет свою силу в BRD, но в текущее обсуждение аутентификации не включено.\n\n**Что требуется для продвижения:**\nДля закрытия открытого вопроса по облачной среде необходимо определить варианты аутентификации (например, OAuth2, SAML, облачные провайдеры IDP) или предоставить критерии выбора для этой среды. Ожидаю уточнения по облачной части.",
+        "incomplete": false,
+        "error_code": null,
+        "model": "gemini-3.1-flash-lite",
+        "config_digest": "5c87abff1ce1db6059739e03dd7c2a668cf721081aac6959bc06e3575b45eb6a",
+        "created_at": "2026-12-15T10:54:59.587755Z"
+      }
+    }
+  ],
+  "chat_id": "c2a946ec-c8f4-4923-ac51-e9f2a4bebd69",
+  "first_preparation": {
+    "http_status": 409,
+    "event": {
+      "code": "conflict"
+    }
+  },
+  "continuation_sha": "0856062fd61e0e576ed5888c0a23d64afab6e57a",
+  "profile": {
+    "config_digest": "5489e7d0362c96af3e23caf02fc4bf6680806db70601c667f0836585649db60c",
+    "model": "gemini-3.1-flash-lite",
+    "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "mode": "external",
+    "structured_mode": "native_json_schema"
+  },
+  "second_preparation": {
+    "http_status": 200,
+    "event": {
+      "operation_id": "eb1bbfbd-e444-4f5a-9052-52fb9e0177b0",
+      "version": 1,
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-15T10:55:11.133168Z",
+      "kind": "assumption",
+      "proposal_id": "0b67e2b2-990f-4074-99cc-e3e21f5383a6",
+      "previous_id": null,
+      "message_ids": [
+        "3537a406-3ddf-4e02-8004-9c370ab742c6",
+        "f91be99b-7e81-47b8-80c4-080e1565082f",
+        "2086ca63-0288-4fd6-a7cd-63d0a1664ff4",
+        "7e39533b-4ab6-43e4-84c1-b7965e877112"
+      ],
+      "origin": "model",
+      "model": "gemini-3.1-flash-lite",
+      "purpose": "accept",
+      "content": {
+        "text": "Для локального развёртывания в офисной сети используется AD (Active Directory).",
+        "basis": "Предложение пользователя для локальной среды с определенными критериями проверки.",
+        "assumption": {
+          "responsible": "Иван",
+          "verification_condition": "провести пилот 20 входов через AD в офисной сети, условие успеха — 20 успешных входов без ошибок",
+          "consequences": "задержка входа и необходимость выбрать другой способ",
+          "mitigation": "выполнить пилот до запуска и сохранить открытый вопрос до результата проверки"
+        },
+        "scope": "локальное развёртывание в офисной сети",
+        "open_remainder": "Как аутентифицировать облачное развёртывание?"
+      },
+      "reason": "Пользователь явно определил параметры допущения для локальной среды, оставив облачную часть как блокирующий открытый вопрос, и подтвердил, что правило об отмене заказа остается в силе, но не включается в данную формулировку.",
+      "decision_id": null,
+      "expected_revision": null
+    }
+  },
+  "application": {
+    "command": {
+      "action": "apply",
+      "operation_id": "c885c0a0-fdb0-423c-9146-bb8d529bb16c",
+      "expected_version": 1,
+      "proposal_id": "0b67e2b2-990f-4074-99cc-e3e21f5383a6"
+    },
+    "before": {
+      "run_id": "97ec5a03-41f5-43c8-8604-60b1ac4bad47",
+      "history_id": "97ec5a03-41f5-43c8-8604-60b1ac4bad47",
+      "cycle": 0,
+      "initialized": true,
+      "resume_pending": true,
+      "resume_version": 0,
+      "metadata": null,
+      "questions": [
+        {
+          "id": "a4ae7e9d-f39c-49cb-bfd1-c95016e7297f",
+          "gap_key": "authentication",
+          "revision": 1,
+          "text": "Как аутентифицировать пользователей при локальном и облачном развёртывании?",
+          "basis": "Среды определены, способ входа не выбран",
+          "dependent_decision": "Способ аутентификации для каждой среды",
+          "blocking": true,
+          "requirement_ids": [
+            "0dffe736-cb22-4ad6-95ac-cb9761b07b75",
+            "1f63b533-1d8e-4e1d-b202-b44222a707dd"
+          ],
+          "sources": [
+            {
+              "file_id": "e3a30ad9-cc23-40a4-b97e-df2cf1583533",
+              "version_id": "e539e65b-53a2-452e-ac43-4447f8e3887e",
+              "sha256": "2d1e033b0659bf98407991bb71489ca7cb7de401264fb881a52dfa279a8b2a34",
+              "fragment_id": "1e74f466-5ccf-54aa-961c-0cd94e41482c",
+              "locator": {
+                "kind": "lines",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": ""
+              },
+              "quote": "R-AUTH Система развёртывается локально и в облаке. Способ аутентификации должен быть выбран для каждой среды.",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "file_id": "e3a30ad9-cc23-40a4-b97e-df2cf1583533",
+              "version_id": "e539e65b-53a2-452e-ac43-4447f8e3887e",
+              "sha256": "2d1e033b0659bf98407991bb71489ca7cb7de401264fb881a52dfa279a8b2a34",
+              "fragment_id": "3f9a955f-b9b6-5756-b296-85fa08ca01c5",
+              "locator": {
+                "kind": "lines",
+                "start": 3,
+                "end": 3,
+                "section": "",
+                "path": ""
+              },
+              "quote": "R-ORDER Автоматическая отмена неоплаченного заказа выполняется через 24 часа после создания.",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "status": "open",
+          "previous_basis": null,
+          "previous_sources": [],
+          "mandatory_conflict": null,
+          "mandatory_conflict_resolved": false,
+          "source_fingerprints": {},
+          "requirement_fingerprints": {},
+          "requirement_basis_fingerprints": {
+            "0dffe736-cb22-4ad6-95ac-cb9761b07b75": "583cd791acc7af3d3b310e422af920a5b605b8f089945137363bb6aaf12c0322",
+            "1f63b533-1d8e-4e1d-b202-b44222a707dd": "931589e6d72339e228d85c84a2e3a88340089cf4243a7d30d31f3b1818ae2f77"
+          }
+        }
+      ],
+      "decisions": [],
+      "risks": [],
+      "requirements": [
+        {
+          "id": "0dffe736-cb22-4ad6-95ac-cb9761b07b75",
+          "category": "functional",
+          "original_text": "R-AUTH Система развёртывается локально и в облаке. Способ аутентификации должен быть выбран для каждой среды.",
+          "normalized_text": "R-AUTH Система развёртывается локально и в облаке. Способ аутентификации должен быть выбран для каждой среды.",
+          "sources": [
+            {
+              "file_id": "e3a30ad9-cc23-40a4-b97e-df2cf1583533",
+              "version_id": "e539e65b-53a2-452e-ac43-4447f8e3887e",
+              "sha256": "2d1e033b0659bf98407991bb71489ca7cb7de401264fb881a52dfa279a8b2a34",
+              "fragment_id": "1e74f466-5ccf-54aa-961c-0cd94e41482c",
+              "locator": {
+                "kind": "lines",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": ""
+              },
+              "quote": "R-AUTH Система развёртывается локально и в облаке. Способ аутентификации должен быть выбран для каждой среды.",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "status": "needs_review"
+        },
+        {
+          "id": "1f63b533-1d8e-4e1d-b202-b44222a707dd",
+          "category": "functional",
+          "original_text": "R-ORDER Автоматическая отмена неоплаченного заказа выполняется через 24 часа после создания.",
+          "normalized_text": "R-ORDER Автоматическая отмена неоплаченного заказа выполняется через 24 часа после создания.",
+          "sources": [
+            {
+              "file_id": "e3a30ad9-cc23-40a4-b97e-df2cf1583533",
+              "version_id": "e539e65b-53a2-452e-ac43-4447f8e3887e",
+              "sha256": "2d1e033b0659bf98407991bb71489ca7cb7de401264fb881a52dfa279a8b2a34",
+              "fragment_id": "3f9a955f-b9b6-5756-b296-85fa08ca01c5",
+              "locator": {
+                "kind": "lines",
+                "start": 3,
+                "end": 3,
+                "section": "",
+                "path": ""
+              },
+              "quote": "R-ORDER Автоматическая отмена неоплаченного заказа выполняется через 24 часа после создания.",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "status": "needs_review"
+        }
+      ],
+      "completed_cycles": [],
+      "conflict_assessments": []
+    },
+    "applied": {
+      "operation_id": "c885c0a0-fdb0-423c-9146-bb8d529bb16c",
+      "version": 2,
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-15T10:56:09.568447Z",
+      "kind": "applied",
+      "proposal_id": "0b67e2b2-990f-4074-99cc-e3e21f5383a6",
+      "receipt": {
+        "operation_id": "c885c0a0-fdb0-423c-9146-bb8d529bb16c",
+        "run_id": "97ec5a03-41f5-43c8-8604-60b1ac4bad47",
+        "question_id": "a4ae7e9d-f39c-49cb-bfd1-c95016e7297f",
+        "question_revision": 1,
+        "decision_id": "1816e3c7-61bb-4bac-9586-d242f4bfca79",
+        "kind": "assumption",
+        "text": "Для локального развёртывания в офисной сети используется AD (Active Directory).",
+        "basis": "Предложение пользователя для локальной среды с определенными критериями проверки.",
+        "author_id": "10000000-0000-4000-8000-000000000003",
+        "author": "Локальный архитектор",
+        "created_at": "2026-12-15T10:56:09.605140Z",
+        "requirement_ids": [
+          "0dffe736-cb22-4ad6-95ac-cb9761b07b75",
+          "1f63b533-1d8e-4e1d-b202-b44222a707dd"
+        ],
+        "source_versions": [
+          {
+            "version_id": "e539e65b-53a2-452e-ac43-4447f8e3887e",
+            "sha256": "2d1e033b0659bf98407991bb71489ca7cb7de401264fb881a52dfa279a8b2a34"
+          }
+        ],
+        "assumption": {
+          "responsible": "Иван",
+          "verification_condition": "провести пилот 20 входов через AD в офисной сети, условие успеха — 20 успешных входов без ошибок",
+          "consequences": "задержка входа и необходимость выбрать другой способ",
+          "mitigation": "выполнить пилот до запуска и сохранить открытый вопрос до результата проверки"
+        },
+        "risk_id": "99282120-d203-4438-9590-a58ff1efe933",
+        "resolution": "pending",
+        "resolution_reason": null,
+        "revision": 1,
+        "resolved_by": null,
+        "resolved_author": null,
+        "resolved_at": null,
+        "scope": "локальное развёртывание в офисной сети",
+        "residual_question_id": "e73bea98-fb20-4f0b-879d-1079058b02cc"
+      }
+    },
+    "after": {
+      "run_id": "97ec5a03-41f5-43c8-8604-60b1ac4bad47",
+      "history_id": "97ec5a03-41f5-43c8-8604-60b1ac4bad47",
+      "cycle": 0,
+      "initialized": true,
+      "resume_pending": true,
+      "resume_version": 1,
+      "metadata": null,
+      "questions": [
+        {
+          "id": "a4ae7e9d-f39c-49cb-bfd1-c95016e7297f",
+          "gap_key": "authentication",
+          "revision": 1,
+          "text": "Как аутентифицировать пользователей при локальном и облачном развёртывании?",
+          "basis": "Среды определены, способ входа не выбран",
+          "dependent_decision": "Способ аутентификации для каждой среды",
+          "blocking": true,
+          "requirement_ids": [
+            "0dffe736-cb22-4ad6-95ac-cb9761b07b75",
+            "1f63b533-1d8e-4e1d-b202-b44222a707dd"
+          ],
+          "sources": [
+            {
+              "file_id": "e3a30ad9-cc23-40a4-b97e-df2cf1583533",
+              "version_id": "e539e65b-53a2-452e-ac43-4447f8e3887e",
+              "sha256": "2d1e033b0659bf98407991bb71489ca7cb7de401264fb881a52dfa279a8b2a34",
+              "fragment_id": "1e74f466-5ccf-54aa-961c-0cd94e41482c",
+              "locator": {
+                "kind": "lines",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": ""
+              },
+              "quote": "R-AUTH Система развёртывается локально и в облаке. Способ аутентификации должен быть выбран для каждой среды.",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "file_id": "e3a30ad9-cc23-40a4-b97e-df2cf1583533",
+              "version_id": "e539e65b-53a2-452e-ac43-4447f8e3887e",
+              "sha256": "2d1e033b0659bf98407991bb71489ca7cb7de401264fb881a52dfa279a8b2a34",
+              "fragment_id": "3f9a955f-b9b6-5756-b296-85fa08ca01c5",
+              "locator": {
+                "kind": "lines",
+                "start": 3,
+                "end": 3,
+                "section": "",
+                "path": ""
+              },
+              "quote": "R-ORDER Автоматическая отмена неоплаченного заказа выполняется через 24 часа после создания.",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "status": "assumed",
+          "previous_basis": null,
+          "previous_sources": [],
+          "mandatory_conflict": null,
+          "mandatory_conflict_resolved": false,
+          "source_fingerprints": {},
+          "requirement_fingerprints": {},
+          "requirement_basis_fingerprints": {
+            "0dffe736-cb22-4ad6-95ac-cb9761b07b75": "583cd791acc7af3d3b310e422af920a5b605b8f089945137363bb6aaf12c0322",
+            "1f63b533-1d8e-4e1d-b202-b44222a707dd": "931589e6d72339e228d85c84a2e3a88340089cf4243a7d30d31f3b1818ae2f77"
+          }
+        },
+        {
+          "id": "e73bea98-fb20-4f0b-879d-1079058b02cc",
+          "gap_key": "remainder:a4ae7e9d-f39c-49cb-bfd1-c95016e7297f:c885c0a0-fdb0-423c-9146-bb8d529bb16c",
+          "revision": 1,
+          "text": "Как аутентифицировать облачное развёртывание?",
+          "basis": "Среды определены, способ входа не выбран",
+          "dependent_decision": "Способ аутентификации для каждой среды",
+          "blocking": true,
+          "requirement_ids": [
+            "0dffe736-cb22-4ad6-95ac-cb9761b07b75",
+            "1f63b533-1d8e-4e1d-b202-b44222a707dd"
+          ],
+          "sources": [
+            {
+              "file_id": "e3a30ad9-cc23-40a4-b97e-df2cf1583533",
+              "version_id": "e539e65b-53a2-452e-ac43-4447f8e3887e",
+              "sha256": "2d1e033b0659bf98407991bb71489ca7cb7de401264fb881a52dfa279a8b2a34",
+              "fragment_id": "1e74f466-5ccf-54aa-961c-0cd94e41482c",
+              "locator": {
+                "kind": "lines",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": ""
+              },
+              "quote": "R-AUTH Система развёртывается локально и в облаке. Способ аутентификации должен быть выбран для каждой среды.",
+              "status": "verified",
+              "reason": null
+            },
+            {
+              "file_id": "e3a30ad9-cc23-40a4-b97e-df2cf1583533",
+              "version_id": "e539e65b-53a2-452e-ac43-4447f8e3887e",
+              "sha256": "2d1e033b0659bf98407991bb71489ca7cb7de401264fb881a52dfa279a8b2a34",
+              "fragment_id": "3f9a955f-b9b6-5756-b296-85fa08ca01c5",
+              "locator": {
+                "kind": "lines",
+                "start": 3,
+                "end": 3,
+                "section": "",
+                "path": ""
+              },
+              "quote": "R-ORDER Автоматическая отмена неоплаченного заказа выполняется через 24 часа после создания.",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "status": "open",
+          "previous_basis": null,
+          "previous_sources": [],
+          "mandatory_conflict": null,
+          "mandatory_conflict_resolved": false,
+          "source_fingerprints": {},
+          "requirement_fingerprints": {},
+          "requirement_basis_fingerprints": {
+            "0dffe736-cb22-4ad6-95ac-cb9761b07b75": "583cd791acc7af3d3b310e422af920a5b605b8f089945137363bb6aaf12c0322",
+            "1f63b533-1d8e-4e1d-b202-b44222a707dd": "931589e6d72339e228d85c84a2e3a88340089cf4243a7d30d31f3b1818ae2f77"
+          },
+          "parent_question_id": "a4ae7e9d-f39c-49cb-bfd1-c95016e7297f"
+        }
+      ],
+      "decisions": [
+        {
+          "operation_id": "c885c0a0-fdb0-423c-9146-bb8d529bb16c",
+          "run_id": "97ec5a03-41f5-43c8-8604-60b1ac4bad47",
+          "question_id": "a4ae7e9d-f39c-49cb-bfd1-c95016e7297f",
+          "question_revision": 1,
+          "decision_id": "1816e3c7-61bb-4bac-9586-d242f4bfca79",
+          "kind": "assumption",
+          "text": "Для локального развёртывания в офисной сети используется AD (Active Directory).",
+          "basis": "Предложение пользователя для локальной среды с определенными критериями проверки.",
+          "author_id": "10000000-0000-4000-8000-000000000003",
+          "author": "Локальный архитектор",
+          "created_at": "2026-12-15T10:56:09.605140Z",
+          "requirement_ids": [
+            "0dffe736-cb22-4ad6-95ac-cb9761b07b75",
+            "1f63b533-1d8e-4e1d-b202-b44222a707dd"
+          ],
+          "source_versions": [
+            {
+              "version_id": "e539e65b-53a2-452e-ac43-4447f8e3887e",
+              "sha256": "2d1e033b0659bf98407991bb71489ca7cb7de401264fb881a52dfa279a8b2a34"
+            }
+          ],
+          "assumption": {
+            "responsible": "Иван",
+            "verification_condition": "провести пилот 20 входов через AD в офисной сети, условие успеха — 20 успешных входов без ошибок",
+            "consequences": "задержка входа и необходимость выбрать другой способ",
+            "mitigation": "выполнить пилот до запуска и сохранить открытый вопрос до результата проверки"
+          },
+          "risk_id": "99282120-d203-4438-9590-a58ff1efe933",
+          "resolution": "pending",
+          "resolution_reason": null,
+          "revision": 1,
+          "resolved_by": null,
+          "resolved_author": null,
+          "resolved_at": null,
+          "scope": "локальное развёртывание в офисной сети",
+          "residual_question_id": "e73bea98-fb20-4f0b-879d-1079058b02cc"
+        }
+      ],
+      "risks": [
+        {
+          "id": "99282120-d203-4438-9590-a58ff1efe933",
+          "decision_id": "1816e3c7-61bb-4bac-9586-d242f4bfca79",
+          "consequences": "задержка входа и необходимость выбрать другой способ",
+          "mitigation": "выполнить пилот до запуска и сохранить открытый вопрос до результата проверки",
+          "status": "open",
+          "resolution_reason": null
+        }
+      ],
+      "requirements": [
+        {
+          "id": "0dffe736-cb22-4ad6-95ac-cb9761b07b75",
+          "category": "functional",
+          "original_text": "R-AUTH Система развёртывается локально и в облаке. Способ аутентификации должен быть выбран для каждой среды.",
+          "normalized_text": "R-AUTH Система развёртывается локально и в облаке. Способ аутентификации должен быть выбран для каждой среды.\nДля локального развёртывания в офисной сети используется AD (Active Directory).",
+          "sources": [
+            {
+              "file_id": "e3a30ad9-cc23-40a4-b97e-df2cf1583533",
+              "version_id": "e539e65b-53a2-452e-ac43-4447f8e3887e",
+              "sha256": "2d1e033b0659bf98407991bb71489ca7cb7de401264fb881a52dfa279a8b2a34",
+              "fragment_id": "1e74f466-5ccf-54aa-961c-0cd94e41482c",
+              "locator": {
+                "kind": "lines",
+                "start": 1,
+                "end": 1,
+                "section": "",
+                "path": ""
+              },
+              "quote": "R-AUTH Система развёртывается локально и в облаке. Способ аутентификации должен быть выбран для каждой среды.",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "status": "needs_review"
+        },
+        {
+          "id": "1f63b533-1d8e-4e1d-b202-b44222a707dd",
+          "category": "functional",
+          "original_text": "R-ORDER Автоматическая отмена неоплаченного заказа выполняется через 24 часа после создания.",
+          "normalized_text": "R-ORDER Автоматическая отмена неоплаченного заказа выполняется через 24 часа после создания.\nДля локального развёртывания в офисной сети используется AD (Active Directory).",
+          "sources": [
+            {
+              "file_id": "e3a30ad9-cc23-40a4-b97e-df2cf1583533",
+              "version_id": "e539e65b-53a2-452e-ac43-4447f8e3887e",
+              "sha256": "2d1e033b0659bf98407991bb71489ca7cb7de401264fb881a52dfa279a8b2a34",
+              "fragment_id": "3f9a955f-b9b6-5756-b296-85fa08ca01c5",
+              "locator": {
+                "kind": "lines",
+                "start": 3,
+                "end": 3,
+                "section": "",
+                "path": ""
+              },
+              "quote": "R-ORDER Автоматическая отмена неоплаченного заказа выполняется через 24 часа после создания.",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "status": "needs_review"
+        }
+      ],
+      "completed_cycles": [],
+      "conflict_assessments": []
+    },
+    "same_operation_replay_identical": true,
+    "external_requests_after_apply": 4
+  },
+  "budget": {
+    "context_window": 32768,
+    "output_limit": 6912,
+    "service_reserve": 256,
+    "configured_available_input_tokens": 25600,
+    "provider_remaining_quota": null
+  },
+  "limitations": [
+    "Only four actual requests across two turns; no claim about arbitrary dialogue semantics.",
+    "First preparation returned HTTP 409 with no review event and no domain write although upstream returned 200. Its buffered raw model response was not captured, so the precise generation/grounding failure is unknown.",
+    "Token usage was available only for the final structured request: 3783 input, 399 output; stream usage and the first buffered structured response were unavailable.",
+    "The first chat answer described the proposed local part as agreed while asking for a separate confirmation. The actual server state remained unaccepted until explicit apply.",
+    "The final verification condition preserves 20 successful office-network logins; before-launch timing is present in mitigation, not repeated in verification_condition.",
+    "The synthetic approved question/source fixture was seeded without model extraction; all tested discussion, preparation and apply requests used the working application/API."
+  ]
+}

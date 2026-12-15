@@ -26,10 +26,15 @@ from solution_architect_ai.application.models.inbound.answer_review import (
 from solution_architect_ai.application.models.inbound.chat_dto import MessageView
 from solution_architect_ai.application.models.inbound.clarification_models import (
     AnswerClarification,
+    ClarificationQuestion,
     ClarificationView,
     DecisionResult,
     ReplaceAssumption,
     ResolveAssumption,
+)
+from solution_architect_ai.application.models.inbound.discussion_models import (
+    AssumptionSubject,
+    QuestionSubject,
 )
 from solution_architect_ai.application.models.inbound.extraction_models import SourceRef
 from solution_architect_ai.application.models.outbound.answer_review import ReviewContext
@@ -135,9 +140,9 @@ class SqlAnswerReviewStore:
             await self.session.scalar(
                 select(TaskRow).where(TaskRow.id == self.actor.task_id).with_for_update(read=True)
             )
-            target = pinned.questions[0]
+            target: ClarificationQuestion = pinned.questions[0]
             await ClarificationCommands(self.clarifications).lock_question_runs(
-                target.id, target.revision, pinned.run_id
+                target.id, target.revision, pinned.run_id, require_resumable=False
             )
             await self.clarifications.run(pinned.run_id, lock=True)
 
@@ -161,10 +166,12 @@ class SqlAnswerReviewStore:
     async def _current(
         self, binding: DiscussionBinding, pinned: ClarificationView, *, lock: bool
     ) -> bool:
-        subject = binding.view.question or binding.view.assumption
+        subject: QuestionSubject | AssumptionSubject | None = (
+            binding.view.question or binding.view.assumption
+        )
         if subject is None:
             return False
-        target = pinned.questions[0]
+        target: ClarificationQuestion = pinned.questions[0]
         # SHARE protects the current revision against updates while remaining compatible
         # with the manual answer's FK KEY SHARE on the question identity.
         identity: QuestionRow | None = await self.session.scalar(

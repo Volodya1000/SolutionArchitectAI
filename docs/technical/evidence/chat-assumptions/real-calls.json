@@ -1,0 +1,59 @@
+[
+  {
+    "number": 1,
+    "method": "POST",
+    "path": "/v1beta/openai/chat/completions",
+    "model": "gemini-3.1-flash-lite",
+    "stream": true,
+    "output_limit": 6912,
+    "complete": true,
+    "http_status": 200,
+    "usage": null
+  },
+  {
+    "number": 2,
+    "method": "POST",
+    "path": "/v1beta/openai/chat/completions",
+    "model": "gemini-3.1-flash-lite",
+    "stream": false,
+    "output_limit": 6912,
+    "complete": false,
+    "http_status": 200
+  },
+  {
+    "number": 3,
+    "method": "POST",
+    "path": "/v1beta/openai/chat/completions",
+    "model": "gemini-3.1-flash-lite",
+    "stream": true,
+    "output_limit": 6912,
+    "complete": true,
+    "http_status": 200,
+    "usage": null
+  },
+  {
+    "number": 4,
+    "method": "POST",
+    "path": "/v1beta/openai/chat/completions",
+    "model": "gemini-3.1-flash-lite",
+    "stream": false,
+    "output_limit": 6912,
+    "complete": true,
+    "http_status": 200,
+    "model_response": [
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"kind\": \"assumption\",\n  \"assumption\": {\n    \"text\": \"Для локального развёртывания в офисной сети используется AD (Active Directory).\",\n    \"basis\": \"Предложение пользователя для локальной среды с определенными критериями проверки.\",\n    \"assumption\": {\n      \"responsible\": \"Иван\",\n      \"verification_condition\": \"провести пилот 20 входов через AD в офисной сети, условие успеха — 20 успешных входов без ошибок\",\n      \"consequences\": \"задержка входа и необходимость выбрать другой способ\",\n      \"mitigation\": \"выполнить пилот до запуска и сохранить открытый вопрос до результата проверки\"\n    },\n    \"scope\": \"локальное развёртывание в офисной сети\",\n    \"open_remainder\": \"Как аутентифицировать облачное развёртывание?\"\n  },\n  \"verification\": null,\n  \"question\": null,\n  \"reason\": \"Пользователь явно определил параметры допущения для локальной среды, оставив облачную часть как блокирующий открытый вопрос, и подтвердил, что правило об отмене заказа остается в силе, но не включается в данную формулировку.\",\n  \"support\": \"Предлагаю AD только для локального развёртывания в офисной сети. Для облака способ аутентификации ещё не выбран: облачная часть остаётся открытым блокирующим вопросом. Ответственный: Иван. Проверка: до запуска провести пилот 20 входов через AD в офисной сети, условие успеха — 20 успешных входов без ошибок. Последствия ошибки допущения: задержка входа и необходимость выбрать другой способ. Мера снижения риска: выполнить пилот до запуска и сохранить открытый вопрос до результата проверки.\"\n}"
+        }
+      }
+    ],
+    "usage": {
+      "completion_tokens": 399,
+      "prompt_tokens": 3783,
+      "total_tokens": 4182
+    }
+  }
+]

@@ -19,6 +19,7 @@ from solution_architect_ai.application.models.inbound.answer_review import (
 )
 from solution_architect_ai.application.models.inbound.clarification_models import (
     AnswerClarification,
+    ClarificationQuestion,
     DecisionResult,
     ReplaceAssumption,
     ResolveAssumption,
@@ -171,7 +172,7 @@ async def apply_assumption(
                 open_remainder=content.open_remainder,
             ),
         )
-    question = context.pinned.questions[0]
+    question: ClarificationQuestion = context.pinned.questions[0]
     return await store.answer(
         context.pinned.run_id,
         question.id,

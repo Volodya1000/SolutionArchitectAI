@@ -104,7 +104,9 @@ def check_review(context: ReviewContext, command: AnswerAction) -> None:
     if isinstance(command, (PrepareAnswer, PrepareAssumption)):
         check_preparation(context, last, command)
     else:
-        proposal = selected_proposal(last, command.proposal_id)
+        proposal: AnswerProposal | AssumptionProposal | VerificationProposal = selected_proposal(
+            last, command.proposal_id
+        )
         if isinstance(command, RejectAnswer):
             return
         check_variant(command, proposal)
@@ -205,7 +207,9 @@ class AnswerReviewService:
                 audit,
                 candidate if isinstance(candidate, AnswerCandidate) else None,
             )
-        proposal = selected_proposal(context.events[-1], command.proposal_id)
+        proposal: AnswerProposal | AssumptionProposal | VerificationProposal = selected_proposal(
+            context.events[-1], command.proposal_id
+        )
         if isinstance(proposal, (AssumptionProposal, VerificationProposal)):
             receipt: DecisionResult = await apply_assumption(
                 store, context, proposal, command.operation_id

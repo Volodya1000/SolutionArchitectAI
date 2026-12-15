@@ -46,9 +46,7 @@
         "basis": "Проверены выбранные источники\nСпособ аутентификации ещё не выбран.",
         "dependent_decision": "Выбор способа входа",
         "blocking": true,
-        "requirement_ids": [
-          "4fb9457b-ff33-45c7-a289-663c9e92cb74"
-        ],
+        "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
         "sources": [
           {
             "file_id": "f7a8af71-e913-487e-9c58-71309c33467a",
@@ -90,9 +88,7 @@
         "basis": "Проверены выбранные источники\nСпособ аутентификации ещё не выбран.",
         "dependent_decision": "Выбор способа входа",
         "blocking": true,
-        "requirement_ids": [
-          "4fb9457b-ff33-45c7-a289-663c9e92cb74"
-        ],
+        "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
         "sources": [
           {
             "file_id": "f7a8af71-e913-487e-9c58-71309c33467a",
@@ -141,9 +137,7 @@
         "author_id": "10000000-0000-4000-8000-000000000003",
         "author": "Локальный архитектор",
         "created_at": "2026-12-15T10:43:25.900771Z",
-        "requirement_ids": [
-          "4fb9457b-ff33-45c7-a289-663c9e92cb74"
-        ],
+        "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
         "source_versions": [
           {
             "version_id": "f89f95c3-db07-4fe4-8e2f-e01c5739cdf1",

@@ -50,9 +50,7 @@
         "requirement_fingerprints": {
           "4fb9457b-ff33-45c7-a289-663c9e92cb74": "6d020dba9bfea4ad8bc5c3341cd63b89654712292c5df4990a1b2d0e6d0dbcd6"
         },
-        "requirement_ids": [
-          "4fb9457b-ff33-45c7-a289-663c9e92cb74"
-        ],
+        "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
         "revision": 1,
         "source_fingerprints": {
           "66a4a0aa-dff4-5be7-b568-31170c80a6fc": "171fb5fe7526eebaa10e0a300588ec23406316049c71c2c1b614bac1c334e2f0"
@@ -241,9 +239,7 @@
         "previous_revisions": [],
         "question_id": "b2e0771b-a33a-44f6-af29-e3efd96ef393",
         "question_revision": 1,
-        "requirement_ids": [
-          "4fb9457b-ff33-45c7-a289-663c9e92cb74"
-        ],
+        "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
         "residual_question_id": "d863edbc-7488-45c9-818b-984156ca3410",
         "resolution": "pending",
         "resolution_reason": null,
@@ -309,9 +305,7 @@
         "requirement_fingerprints": {
           "4fb9457b-ff33-45c7-a289-663c9e92cb74": "6d020dba9bfea4ad8bc5c3341cd63b89654712292c5df4990a1b2d0e6d0dbcd6"
         },
-        "requirement_ids": [
-          "4fb9457b-ff33-45c7-a289-663c9e92cb74"
-        ],
+        "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
         "revision": 1,
         "source_fingerprints": {
           "66a4a0aa-dff4-5be7-b568-31170c80a6fc": "171fb5fe7526eebaa10e0a300588ec23406316049c71c2c1b614bac1c334e2f0"
@@ -354,9 +348,7 @@
         "requirement_fingerprints": {
           "4fb9457b-ff33-45c7-a289-663c9e92cb74": "6d020dba9bfea4ad8bc5c3341cd63b89654712292c5df4990a1b2d0e6d0dbcd6"
         },
-        "requirement_ids": [
-          "4fb9457b-ff33-45c7-a289-663c9e92cb74"
-        ],
+        "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
         "revision": 1,
         "source_fingerprints": {
           "66a4a0aa-dff4-5be7-b568-31170c80a6fc": "171fb5fe7526eebaa10e0a300588ec23406316049c71c2c1b614bac1c334e2f0"
@@ -489,9 +481,7 @@
         ],
         "question_id": "b2e0771b-a33a-44f6-af29-e3efd96ef393",
         "question_revision": 1,
-        "requirement_ids": [
-          "4fb9457b-ff33-45c7-a289-663c9e92cb74"
-        ],
+        "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
         "residual_question_id": "d863edbc-7488-45c9-818b-984156ca3410",
         "resolution": "pending",
         "resolution_reason": null,
@@ -561,9 +551,7 @@
         "requirement_fingerprints": {
           "4fb9457b-ff33-45c7-a289-663c9e92cb74": "6d020dba9bfea4ad8bc5c3341cd63b89654712292c5df4990a1b2d0e6d0dbcd6"
         },
-        "requirement_ids": [
-          "4fb9457b-ff33-45c7-a289-663c9e92cb74"
-        ],
+        "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
         "revision": 1,
         "source_fingerprints": {
           "66a4a0aa-dff4-5be7-b568-31170c80a6fc": "171fb5fe7526eebaa10e0a300588ec23406316049c71c2c1b614bac1c334e2f0"
@@ -606,9 +594,7 @@
         "requirement_fingerprints": {
           "4fb9457b-ff33-45c7-a289-663c9e92cb74": "6d020dba9bfea4ad8bc5c3341cd63b89654712292c5df4990a1b2d0e6d0dbcd6"
         },
-        "requirement_ids": [
-          "4fb9457b-ff33-45c7-a289-663c9e92cb74"
-        ],
+        "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
         "revision": 1,
         "source_fingerprints": {
           "66a4a0aa-dff4-5be7-b568-31170c80a6fc": "171fb5fe7526eebaa10e0a300588ec23406316049c71c2c1b614bac1c334e2f0"
@@ -741,9 +727,7 @@
         ],
         "question_id": "b2e0771b-a33a-44f6-af29-e3efd96ef393",
         "question_revision": 1,
-        "requirement_ids": [
-          "4fb9457b-ff33-45c7-a289-663c9e92cb74"
-        ],
+        "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
         "residual_question_id": "d863edbc-7488-45c9-818b-984156ca3410",
         "resolution": "confirmed",
         "resolution_reason": "Иван проверил пилот в офисной сети: 20 успешных входов через AD, ошибок нет. Проверка завершена.",
@@ -813,9 +797,7 @@
         "requirement_fingerprints": {
           "4fb9457b-ff33-45c7-a289-663c9e92cb74": "6d020dba9bfea4ad8bc5c3341cd63b89654712292c5df4990a1b2d0e6d0dbcd6"
         },
-        "requirement_ids": [
-          "4fb9457b-ff33-45c7-a289-663c9e92cb74"
-        ],
+        "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
         "revision": 1,
         "source_fingerprints": {
           "66a4a0aa-dff4-5be7-b568-31170c80a6fc": "171fb5fe7526eebaa10e0a300588ec23406316049c71c2c1b614bac1c334e2f0"
@@ -858,9 +840,7 @@
         "requirement_fingerprints": {
           "4fb9457b-ff33-45c7-a289-663c9e92cb74": "6d020dba9bfea4ad8bc5c3341cd63b89654712292c5df4990a1b2d0e6d0dbcd6"
         },
-        "requirement_ids": [
-          "4fb9457b-ff33-45c7-a289-663c9e92cb74"
-        ],
+        "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
         "revision": 1,
         "source_fingerprints": {
           "66a4a0aa-dff4-5be7-b568-31170c80a6fc": "171fb5fe7526eebaa10e0a300588ec23406316049c71c2c1b614bac1c334e2f0"
@@ -1055,9 +1035,7 @@
           ],
           "question_id": "b2e0771b-a33a-44f6-af29-e3efd96ef393",
           "question_revision": 1,
-          "requirement_ids": [
-            "4fb9457b-ff33-45c7-a289-663c9e92cb74"
-          ],
+          "requirement_ids": ["4fb9457b-ff33-45c7-a289-663c9e92cb74"],
           "residual_question_id": "d863edbc-7488-45c9-818b-984156ca3410",
           "resolution": "confirmed",
           "resolution_reason": "Иван проверил пилот в офисной сети: 20 успешных входов через AD, ошибок нет. Проверка завершена.",

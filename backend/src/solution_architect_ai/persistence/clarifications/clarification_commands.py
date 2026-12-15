@@ -397,7 +397,7 @@ class ClarificationCommands:
         return result
 
     async def lock_question_runs(
-        self, question_id: UUID, revision: int, run_id: UUID
+        self, question_id: UUID, revision: int, run_id: UUID, *, require_resumable: bool = True
     ) -> list[ExtractionRow]:
         linked: Select[UUID] = select(QuestionLinkRow.run_id).where(
             QuestionLinkRow.question_id == question_id,
@@ -427,7 +427,11 @@ class ClarificationCommands:
             await self.clarification_queries.session.scalars(query)
         )
         processed: ExtractionRow = next(row for row in extractions if row.id == run_id)
-        if processed.status in {RunStatus.CANCELLED, RunStatus.CANCELLING, RunStatus.FAILED}:
+        if require_resumable and processed.status in {
+            RunStatus.CANCELLED,
+            RunStatus.CANCELLING,
+            RunStatus.FAILED,
+        }:
             raise Conflict("extraction_not_resumable")
         return extractions
 
