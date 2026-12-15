@@ -22,7 +22,7 @@ def review_prompt_fragments(
             ContextSource(
                 fragment_id=alias,
                 text=fragment.text,
-                location=source_location(fragment.locator)
+                location=source_location(fragment.locator, context.pipeline_versions)
                 if locations and (not dense or fragment.locator.section)
                 else "",
             )

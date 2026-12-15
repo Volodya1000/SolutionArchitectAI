@@ -112,7 +112,9 @@ class ConflictAssessmentAgent:
                 ContextSource(
                     fragment_id=alias,
                     text=fragment.text,
-                    location=source_location(fragment.locator) if fragment.locator.section else "",
+                    location=source_location(fragment.locator, context.pipeline_versions)
+                    if fragment.locator.section
+                    else "",
                 )
                 for alias, fragment in review_source_bindings(context).items()
             ]

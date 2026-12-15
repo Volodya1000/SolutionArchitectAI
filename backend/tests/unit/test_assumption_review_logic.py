@@ -72,6 +72,7 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     ClarificationQuestion,
     ClarificationView,
     DecisionResult,
+    RetainedRemainder,
 )
 from solution_architect_ai.application.models.inbound.extraction_models import (
     RequirementView,
@@ -559,3 +560,60 @@ def test_an_objection_cannot_authorize_acceptance_even_with_a_valid_owner_quote(
     )
     with pytest.raises(Conflict, match="assumption_support_missing"):
         validate_assumption(proposal, context("Иван проверит локальный пилот. Я против."), command)
+
+
+def test_assumption_cannot_retain_a_nonexistent_question_on_acceptance() -> None:
+    proposal: AssumptionCandidate = candidate()
+    assert proposal.assumption is not None
+    proposal.assumption = proposal.assumption.model_copy(
+        update={
+            "remainder": RetainedRemainder(
+                kind="retain", question_id=uuid4(), expected_revision=1, text="What remains open?"
+            )
+        }
+    )
+    command: PrepareAssumption = PrepareAssumption(
+        action="prepare_assumption",
+        operation_id=uuid4(),
+        expected_version=0,
+        last_message_id=UUID(int=1),
+        purpose="accept",
+    )
+    with pytest.raises(Conflict, match="assumption_support_missing"):
+        validate_assumption(proposal, context("Иван проверит локальный пилот"), command)
+
+
+def test_replacement_can_retain_only_an_offered_open_child_revision() -> None:
+    followup: ClarificationContext
+    child: ClarificationQuestion
+    followup, child = residual_context()
+    assert child.parent_question_id is not None
+    parent: ClarificationQuestion = child.model_copy(
+        update={"id": child.parent_question_id, "parent_question_id": None}
+    )
+    original: ReviewContext = context("Иван проверит локальный пилот")
+    review: ReviewContext = replace(
+        original,
+        pinned=original.pinned.model_copy(
+            update={"questions": [parent, child], "requirements": list(followup.requirements)}
+        ),
+    )
+    command: PrepareAssumption = PrepareAssumption(
+        action="prepare_assumption",
+        operation_id=uuid4(),
+        expected_version=0,
+        last_message_id=UUID(int=1),
+        purpose="replace",
+    )
+    proposal: AssumptionCandidate = candidate()
+    assert proposal.assumption is not None
+    retained: RetainedRemainder = RetainedRemainder(
+        kind="retain", question_id=child.id, expected_revision=child.revision, text=child.text
+    )
+    proposal.assumption = proposal.assumption.model_copy(update={"remainder": retained})
+    assert validate_assumption(proposal, review, command) == proposal
+    proposal.assumption = proposal.assumption.model_copy(
+        update={"remainder": retained.model_copy(update={"expected_revision": child.revision + 1})}
+    )
+    with pytest.raises(Conflict, match="assumption_support_missing"):
+        validate_assumption(proposal, review, command)

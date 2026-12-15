@@ -2,7 +2,9 @@ from solution_architect_ai.application.internal.context.discussion.review_input 
 from solution_architect_ai.application.internal.models.answer_review_models import (
     AssumptionCandidate,
 )
-from solution_architect_ai.application.internal.prompts.assumption_review_prompt import INSTRUCTIONS
+from solution_architect_ai.application.internal.prompts.assumption_review_prompt import (
+    assumption_instructions,
+)
 from solution_architect_ai.application.internal.validation.answer_review_validation import (
     validate_assumption,
 )
@@ -23,7 +25,7 @@ class AssumptionAgent:
         self, context: ReviewContext, command: PrepareAssumption
     ) -> AssumptionCandidate:
         candidate: AssumptionCandidate = await self.generation.generate(
-            INSTRUCTIONS,
+            assumption_instructions(command.purpose),
             review_input(context, command.purpose).model_dump_json(),
             AssumptionCandidate,
         )

@@ -9,6 +9,7 @@ from solution_architect_ai.application.internal.models.answer_review_models impo
 )
 from solution_architect_ai.application.models.inbound.answer_review import PrepareAssumption
 from solution_architect_ai.application.models.inbound.chat_dto import MessageView
+from solution_architect_ai.application.models.inbound.clarification_models import RetainedRemainder
 from solution_architect_ai.application.models.outbound.answer_review import ReviewContext
 from solution_architect_ai.domain.messages import MessageRole
 
@@ -50,6 +51,10 @@ def validate_assumption(
         or not any(candidate.assumption.assumption.responsible in quote for quote in quotes)
     ):
         raise DiscussionStateConflict("assumption_support_missing")
+    if candidate.assumption is not None and isinstance(
+        candidate.assumption.remainder, RetainedRemainder
+    ):
+        validate_retained_question(candidate.assumption.remainder, context, command)
     contradicts_purpose: bool = candidate.intent == "objection" and command.purpose != "refute"
     if candidate.verification is not None and (
         contradicts_purpose
@@ -81,3 +86,21 @@ def validate_latest_message(
         ref.message_id == latest_user.id for ref in candidate.references
     ):
         raise DiscussionStateConflict(code)
+
+
+def validate_retained_question(
+    remainder: RetainedRemainder, context: ReviewContext, command: PrepareAssumption
+) -> None:
+    # Only replacements can address an existing open child. The write transaction
+    # independently locks and checks the live revision and decision lineage.
+    if command.purpose != "replace" or not context.pinned.questions:
+        raise DiscussionStateConflict("assumption_support_missing")
+    target: UUID = context.pinned.questions[0].id
+    if not any(
+        question.id == remainder.question_id
+        and question.revision == remainder.expected_revision
+        and question.parent_question_id == target
+        and question.status == "open"
+        for question in context.pinned.questions[1:]
+    ):
+        raise DiscussionStateConflict("assumption_support_missing")

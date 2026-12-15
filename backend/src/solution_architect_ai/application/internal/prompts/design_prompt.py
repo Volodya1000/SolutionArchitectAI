@@ -122,7 +122,7 @@ def design_messages(context: DesignContext) -> tuple[StructuredMessage, ...]:
         ),
         StructuredMessage(
             MessageRole.USER,
-            interaction_prompt(context)
+            interaction_prompt(context, manifest)
             if context.design_scope == "interactions"
             else context.manifest_json,
         ),

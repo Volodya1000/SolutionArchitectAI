@@ -269,7 +269,7 @@ class ClarificationContextBuilder:
                     fragment_id=alias,
                     text=fragment.text,
                     table_header=fragment.table_header,
-                    location=source_location(fragment.locator)
+                    location=source_location(fragment.locator, pipeline_versions)
                     if questions_contract(pipeline_versions).inputs.selection
                     else "",
                 )

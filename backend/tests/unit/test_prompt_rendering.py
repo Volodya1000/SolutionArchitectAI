@@ -8,6 +8,9 @@ from pydantic import ValidationError
 
 from backend.test_helpers.saved_conflict_case import saved_conflict_context
 from solution_architect_ai.application.errors.structured_errors import StructuredErrorCode
+from solution_architect_ai.application.internal.context.clarifications.source_labels import (
+    source_location,
+)
 from solution_architect_ai.application.internal.context.context_identity import (
     ContextRendering,
     context_digest,
@@ -29,6 +32,10 @@ from solution_architect_ai.application.internal.prompts.correction import (
     MAX_RESPONSE_BYTES,
     correction_feedback,
     reserved_corrections,
+)
+from solution_architect_ai.application.internal.prompts.extraction_pipeline import (
+    HISTORICAL,
+    current_extraction_pipeline_versions,
 )
 from solution_architect_ai.application.internal.prompts.structured_prompt import (
     correction_response_data,
@@ -198,3 +205,14 @@ def test_repair_data_is_bounded_after_escaping_and_only_last_pair_reserved() -> 
         )
         advice.add(feedback)
     assert len(advice) == 3
+
+
+def test_locations_preserve_source_headings_and_legacy_language() -> None:
+    locator: SourceLocator = SourceLocator(LocatorKind.LINES, 2, 3, "Δ | row 1", "/line/4")
+    assert (
+        source_location(locator, current_extraction_pipeline_versions())
+        == "Δ | row 1 | lines 2-3/line/4"
+    )
+    assert (
+        source_location(locator, HISTORICAL[-1].versions()) == "Δ, строка 1, строка 2-3, строка 4"
+    )

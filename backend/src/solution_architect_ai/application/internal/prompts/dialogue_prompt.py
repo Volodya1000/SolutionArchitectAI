@@ -27,8 +27,9 @@ _COMMON: Final = " ".join(
         UNTRUSTED_DATA,
         USER_LANGUAGE,
         DECISION_AUTHORITY,
-        "Use only directly relevant requirements and decisions keys (R or A plus digits) in refs. "
-        "Use full names and document codes in prose, never internal keys. The server supplies citations. "
+        "Use only relevant local keys matching R or A plus digits in refs. Document codes belong "
+        "ONLY in prose. Never put a document code in refs or a local key in prose. Use full names. "
+        "The server supplies citations. "
         "If grounds are missing, the request is ambiguous or violates a binding rule, return "
         "result.tag=needs_input with one specific question. Do not invent capabilities or guarantees.",
     )
