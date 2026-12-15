@@ -2,7 +2,7 @@ import warnings
 from typing import ClassVar
 
 from langchain_core.language_models import LanguageModelInput
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.runnables import Runnable, RunnableBinding, RunnableParallel, RunnableSequence
 from langchain_openai import ChatOpenAI
 from openai import (
@@ -22,12 +22,11 @@ from solution_architect_ai.application.errors.structured_errors import (
 from solution_architect_ai.application.internal.prompts.structured_prompt import render_messages
 from solution_architect_ai.application.models.inbound.model_profile import StructuredMode
 from solution_architect_ai.application.models.outbound.structured_models import (
-    StructuredMessage,
     StructuredRequest,
     StructuredResponse,
 )
-from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.infrastructure.llm.chat import retry_after_seconds
+from solution_architect_ai.infrastructure.prompts import build_messages
 
 
 class NativeEnvelope(BaseModel):
@@ -60,16 +59,7 @@ def status_failure(error: APIStatusError) -> StructuredGenerationFailure:
 
 
 def messages_for(request: StructuredRequest, schema: type[BaseModel]) -> list[BaseMessage]:
-    messages: list[BaseMessage] = []
-    message: StructuredMessage
-    for message in render_messages(request, schema):
-        if message.role == MessageRole.SYSTEM:
-            messages.append(SystemMessage(message.content))
-        elif message.role == MessageRole.USER:
-            messages.append(HumanMessage(message.content))
-        else:
-            messages.append(AIMessage(message.content))
-    return messages
+    return build_messages(render_messages(request, schema))
 
 
 def response_from[T: BaseModel](raw: AIMessage, _schema: type[T]) -> StructuredResponse[T]:

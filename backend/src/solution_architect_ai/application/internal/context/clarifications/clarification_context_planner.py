@@ -32,6 +32,10 @@ from solution_architect_ai.application.internal.models.clarification_agent_model
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
 )
+from solution_architect_ai.application.internal.prompts.revisions import (
+    QuestionFormat,
+    questions_contract,
+)
 from solution_architect_ai.application.internal.prompts.structured_prompt import (
     CORRECTION_RESERVATION,
 )
@@ -368,12 +372,9 @@ class ClarificationContextPlanner:
     async def plan(
         self, original: ClarificationContext, *, include_requirements: bool = True
     ) -> list[ClarificationContext]:
-        if (
-            original.pipeline_versions is not None
-            and original.pipeline_versions.clarification_prompt_version
-            in {"clarify-14", "clarify-15"}
-            and await self.fits(original)
-        ):
+        if questions_contract(
+            original.pipeline_versions
+        ).inputs == QuestionFormat.VERBATIM and await self.fits(original):
             return [original]
         windows: list[ClarificationContext] = await self.source_windows(
             original,

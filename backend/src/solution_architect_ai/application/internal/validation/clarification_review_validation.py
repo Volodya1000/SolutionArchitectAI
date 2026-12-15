@@ -13,6 +13,11 @@ from solution_architect_ai.application.internal.context.context_models import Co
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
 )
+from solution_architect_ai.application.internal.prompts.revisions import (
+    ReviewInput,
+    ReviewOutput,
+    review_contract,
+)
 from solution_architect_ai.application.internal.validation.clarification_validation import (
     resolve_evidence,
 )
@@ -94,17 +99,8 @@ def validate_source_review(
 def validate_decision_sources(
     verdict: DecisionReviewVerdict, context: ClarificationContext
 ) -> None:
-    if (
-        context.pipeline_versions is not None
-        and context.pipeline_versions.clarification_review_prompt_version
-        in {
-            "clarify-review-13",
-            "clarify-review-14",
-            "clarify-review-15",
-            "clarify-review-16",
-            "clarify-review-17",
-        }
-        and any(item.need is None for item in verdict.decisions)
+    if review_contract(context.pipeline_versions).output == ReviewOutput.AUTHORITY and any(
+        item.need is None for item in verdict.decisions
     ):
         raise EvidenceValidationFailure("decisions", "decision authority proof missing")
     validate_frozen_components(verdict, context)
@@ -124,11 +120,7 @@ def validate_frozen_components(
 ) -> None:
     if context.review_components and (
         not verdict.resolved
-        or (
-            context.pipeline_versions is not None
-            and context.pipeline_versions.clarification_review_prompt_version
-            in {"clarify-review-15", "clarify-review-16", "clarify-review-17", "clarify-review-18"}
-        )
+        or (review_contract(context.pipeline_versions).inputs == ReviewInput.DENSE)
     ):
         expected: dict[int, ClarificationQuestion] = {
             item.component_index: item.question for item in context.review_components

@@ -11,6 +11,9 @@ from solution_architect_ai.application.internal.models.clarification_agent_model
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
 )
+from solution_architect_ai.application.internal.prompts.revisions import (
+    questions_contract,
+)
 from solution_architect_ai.application.internal.validation.evidence import verify_evidence
 from solution_architect_ai.application.internal.validation.source_selection import (
     bind_source_selection,
@@ -23,11 +26,7 @@ from solution_architect_ai.application.models.outbound.evidence_models import Ev
 
 
 def uses_question_selection(context: ClarificationContext) -> bool:
-    return (
-        context.pipeline_versions is not None
-        and context.pipeline_versions.clarification_prompt_version
-        in {"clarify-12", "clarify-13", "clarify-14", "clarify-15"}
-    )
+    return questions_contract(context.pipeline_versions).inputs.selection
 
 
 def bind_question_selection(

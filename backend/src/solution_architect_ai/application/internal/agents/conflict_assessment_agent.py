@@ -21,7 +21,10 @@ from solution_architect_ai.application.internal.models.conflict_agent_models imp
 )
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.prompts.revisions import (
-    conflict_assessment_revision,
+    ConflictFormat,
+    ReviewInput,
+    conflict_contract,
+    review_contract,
 )
 from solution_architect_ai.application.internal.validation.clarification_validation import (
     resolve_evidence,
@@ -87,28 +90,20 @@ class ConflictAssessmentAgent:
     ) -> type[ConflictAssessmentSelection | ConflictAssessmentVerdict]:
         return (
             ConflictAssessmentSelection
-            if context.pipeline_versions is not None
-            and context.pipeline_versions.conflict_assessment_prompt_version
-            in {"conflict-assessment-3", "conflict-assessment-4"}
+            if conflict_contract(context.pipeline_versions).inputs != ConflictFormat.QUOTES
             else ConflictAssessmentVerdict
         )
 
     @staticmethod
     def request(requirement: RequirementView, context: ClarificationContext) -> StructuredRequest:
-        current: bool = (
-            context.pipeline_versions is not None
-            and context.pipeline_versions.clarification_review_prompt_version
-            in {"clarify-review-15", "clarify-review-16", "clarify-review-17", "clarify-review-18"}
-        )
+        current: bool = review_contract(context.pipeline_versions).inputs == ReviewInput.DENSE
         payload: ConflictAssessmentPayload = ConflictAssessmentPayload(
             candidate_description=requirement.normalized_text,
             decisions=[
                 DecisionHistoryContext.from_decision(item)
                 for item in applicable_review_decisions(context)
             ]
-            if context.pipeline_versions is not None
-            and context.pipeline_versions.conflict_assessment_prompt_version
-            == "conflict-assessment-4"
+            if conflict_contract(context.pipeline_versions).inputs == ConflictFormat.DECISIONS
             else [],
             candidate_fragment_ids=candidate_source_ids(requirement, context)
             if ConflictAssessmentAgent.schema(context) == ConflictAssessmentSelection
@@ -128,11 +123,7 @@ class ConflictAssessmentAgent:
             (
                 StructuredMessage(
                     MessageRole.SYSTEM,
-                    conflict_assessment_revision(
-                        context.pipeline_versions.conflict_assessment_prompt_version
-                        if context.pipeline_versions
-                        else "conflict-assessment-2"
-                    ).text,
+                    conflict_contract(context.pipeline_versions).text,
                 ),
                 StructuredMessage(MessageRole.USER, payload.model_dump_json()),
             ),
@@ -161,16 +152,6 @@ class ConflictAssessmentAgent:
                 budget,
                 validator=partial(validate_conflict_assessment, context=context),
             )
-        if (
-            context.pipeline_versions is not None
-            and context.pipeline_versions.clarification_review_prompt_version
-            in {
-                "clarify-review-11",
-                "clarify-review-15",
-                "clarify-review-16",
-                "clarify-review-17",
-                "clarify-review-18",
-            }
-        ):
+        if review_contract(context.pipeline_versions).ranges:
             verdict.reason = humanize_source_labels(verdict.reason, context)
         return verdict

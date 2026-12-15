@@ -42,6 +42,11 @@ from solution_architect_ai.application.internal.models.evidence_recovery import 
     ClarificationEvidenceFailure,
 )
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
+from solution_architect_ai.application.internal.prompts.revisions import (
+    ConflictOrder,
+    ReviewOutput,
+    review_contract,
+)
 from solution_architect_ai.application.internal.validation.clarification_review_validation import (
     validate_source_review,
 )
@@ -132,9 +137,7 @@ class ClarificationReview:
             (DecisionReviewSelection, DecisionChecks),
         )
         source_conflicts: bool = (
-            original.pipeline_versions is not None
-            and original.pipeline_versions.clarification_review_prompt_version
-            in {"clarify-review-15", "clarify-review-16", "clarify-review-17"}
+            review_contract(original.pipeline_versions).order != ConflictOrder.AFTER
         )
         conflicts: ClarificationConflictReview = ClarificationConflictReview(
             self.clarification_agent.structured_output_generator, self.review_cache
@@ -164,11 +167,7 @@ class ClarificationReview:
                 or not await self.has_resolving_evidence(
                     question,
                     windows
-                    if (
-                        original.pipeline_versions is not None
-                        and original.pipeline_versions.clarification_review_prompt_version
-                        == "clarify-review-2"
-                    )
+                    if (review_contract(original.pipeline_versions).output == ReviewOutput.VERDICT)
                     else await self.source_review_windows(original, question, budget),
                     budget,
                     progress,
@@ -185,11 +184,7 @@ class ClarificationReview:
         assessments: list[ConflictAssessment],
         decision_review: bool,
     ) -> list[ClarificationQuestion]:
-        if (
-            original.pipeline_versions is not None
-            and original.pipeline_versions.clarification_review_prompt_version
-            in {"clarify-review-15", "clarify-review-16"}
-        ):
+        if review_contract(original.pipeline_versions).order == ConflictOrder.PRE_BIND:
             return ClarificationReview.bind_conflicts(
                 original, questions, assessments, decision_review
             )
@@ -207,9 +202,7 @@ class ClarificationReview:
             questions,
             assessments,
             link_source_rules=(
-                original.pipeline_versions is None
-                or original.pipeline_versions.clarification_review_prompt_version
-                != "clarify-review-2"
+                review_contract(original.pipeline_versions).output != ReviewOutput.VERDICT
             ),
             source_fingerprints=fragment_fingerprints(
                 original.all_fragments or original.part.fragments
@@ -217,9 +210,7 @@ class ClarificationReview:
             question_policy=ConflictQuestionPolicy(
                 max(1, original.profile.input_budget // 2),
                 decision_review,
-                source_choice=original.pipeline_versions is not None
-                and original.pipeline_versions.clarification_review_prompt_version
-                in {"clarify-review-17", "clarify-review-18"},
+                source_choice=review_contract(original.pipeline_versions).source_choice,
             ),
         )
 
@@ -237,9 +228,7 @@ class ClarificationReview:
                 question.status != "open"
                 or question.parent_question_id is not None
                 or (
-                    original.pipeline_versions is not None
-                    and original.pipeline_versions.clarification_review_prompt_version
-                    in {"clarify-review-15", "clarify-review-16"}
+                    review_contract(original.pipeline_versions).order == ConflictOrder.PRE_BIND
                     and question.mandatory_conflict is not None
                 )
             ):
@@ -273,19 +262,7 @@ class ClarificationReview:
         windows: list[ClarificationContext] = await self.source_review_windows(
             original, question, budget
         )
-        frozen_review: bool = (
-            original.pipeline_versions is not None
-            and original.pipeline_versions.clarification_review_prompt_version
-            in {
-                "clarify-review-12",
-                "clarify-review-13",
-                "clarify-review-14",
-                "clarify-review-15",
-                "clarify-review-16",
-                "clarify-review-17",
-                "clarify-review-18",
-            }
-        )
+        frozen_review: bool = review_contract(original.pipeline_versions).frozen
         return (
             await self.review_frozen_windows(original, question, windows, budget, progress)
             if frozen_review

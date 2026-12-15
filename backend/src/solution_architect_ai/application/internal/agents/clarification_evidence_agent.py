@@ -31,7 +31,11 @@ from solution_architect_ai.application.internal.models.decision_review_selection
     DecisionReviewSelection,
 )
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
-from solution_architect_ai.application.internal.prompts.revisions import source_review_revision
+from solution_architect_ai.application.internal.prompts.revisions import (
+    ReviewInput,
+    ReviewOutput,
+    review_contract,
+)
 from solution_architect_ai.application.internal.validation.clarification_review_validation import (
     map_review_selection,
     validate_source_review,
@@ -72,54 +76,26 @@ class ClarificationEvidenceAgent:
         | DecisionReviewSelection
         | DecisionReassessmentSelection
     ]:
-        version: str | None = (
-            context.pipeline_versions.clarification_review_prompt_version
-            if context.pipeline_versions
-            else "clarify-review-10"
-        )
-        if version == "clarify-review-18":
+        output: ReviewOutput = review_contract(context.pipeline_versions).output
+        if output == ReviewOutput.CHECKS:
             return DecisionChecks
-        if version in {
-            "clarify-review-13",
-            "clarify-review-14",
-            "clarify-review-15",
-            "clarify-review-16",
-            "clarify-review-17",
-        }:
+        if output == ReviewOutput.AUTHORITY:
             return (
                 AuthorityDecisionReassessmentSelection
                 if context.review_components
                 else AuthorityDecisionReviewSelection
             )
-        if version == "clarify-review-12" and context.review_components:
+        if output == ReviewOutput.FROZEN and context.review_components:
             return DecisionReassessmentSelection
-        if version in {"clarify-review-11", "clarify-review-12"}:
+        if output in {ReviewOutput.DECISION, ReviewOutput.FROZEN}:
             return DecisionReviewSelection
-        return (
-            QuestionReviewSelection
-            if source_review_revision(version).version == "clarify-review-10"
-            else SourceReviewVerdict
-        )
+        return QuestionReviewSelection if output == ReviewOutput.QUESTION else SourceReviewVerdict
 
     def request(
         self, question: ClarificationQuestion, context: ClarificationContext
     ) -> StructuredRequest:
-        compact: bool = (
-            context.pipeline_versions is not None
-            and context.pipeline_versions.clarification_review_prompt_version
-            in {
-                "clarify-review-14",
-                "clarify-review-15",
-                "clarify-review-16",
-                "clarify-review-17",
-                "clarify-review-18",
-            }
-        )
-        dense: bool = (
-            context.pipeline_versions is not None
-            and context.pipeline_versions.clarification_review_prompt_version
-            in {"clarify-review-15", "clarify-review-16", "clarify-review-17", "clarify-review-18"}
-        )
+        compact: bool = review_contract(context.pipeline_versions).compact
+        dense: bool = review_contract(context.pipeline_versions).inputs == ReviewInput.DENSE
         fragments: list[ContextSource] = review_prompt_fragments(
             context,
             selectable=issubclass(
@@ -148,16 +124,7 @@ class ClarificationEvidenceAgent:
                 subject_fragment_ids=source_aliases_for_pins(
                     question.sources, context.part.fragments, review_source_bindings(context)
                 )
-                if context.pipeline_versions is not None
-                and context.pipeline_versions.clarification_review_prompt_version
-                in {
-                    "clarify-review-13",
-                    "clarify-review-14",
-                    "clarify-review-15",
-                    "clarify-review-16",
-                    "clarify-review-17",
-                    "clarify-review-18",
-                }
+                if review_contract(context.pipeline_versions).subject
                 else [],
             ),
             fragments=fragments,
@@ -192,11 +159,7 @@ class ClarificationEvidenceAgent:
             (
                 StructuredMessage(
                     MessageRole.SYSTEM,
-                    source_review_revision(
-                        context.pipeline_versions.clarification_review_prompt_version
-                        if context.pipeline_versions
-                        else "clarify-review-10"
-                    ).text,
+                    review_contract(context.pipeline_versions).text,
                 ),
                 StructuredMessage(
                     MessageRole.USER,

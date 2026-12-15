@@ -12,6 +12,7 @@ from openai.pagination import AsyncPage
 from openai.types import Model
 
 from solution_architect_ai.application.errors.chat_errors import GenerationFailure
+from solution_architect_ai.application.internal.prompts.chat_prompts import render_chat
 from solution_architect_ai.application.models.inbound.chat_dto import MessageView, ModelStatus
 from solution_architect_ai.application.models.outbound.chat_models import Chunk
 from solution_architect_ai.domain.runs import RunErrorCode
@@ -77,7 +78,9 @@ class LangChainLLM:
 
     async def chunks(self, messages: list[MessageView]) -> AsyncGenerator[Chunk]:
         try:
-            upstream: AsyncIterator[AIMessageChunk] = self.model.astream(build_messages(messages))
+            upstream: AsyncIterator[AIMessageChunk] = self.model.astream(
+                build_messages(render_chat(messages))
+            )
             if not isinstance(upstream, AsyncGenerator):
                 raise GenerationFailure(RunErrorCode.UNSUPPORTED_STREAM_LIFECYCLE)
             stream: AsyncIterator[AIMessageChunk]

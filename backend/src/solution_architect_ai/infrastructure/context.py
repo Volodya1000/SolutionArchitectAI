@@ -2,6 +2,7 @@ from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.messages.utils import count_tokens_approximately
 from tiktoken import Encoding, get_encoding
 
+from solution_architect_ai.application.internal.prompts.chat_prompts import render_chat
 from solution_architect_ai.application.models.inbound.chat_dto import MessageView
 from solution_architect_ai.infrastructure.prompts import build_messages
 
@@ -20,7 +21,7 @@ class LangChainTokenCounter:
 
     def count(self, messages: list[MessageView]) -> int:
         inputs: list[BaseMessage] = [
-            *build_messages(messages, chat_prompt=self.chat_prompt),
+            *build_messages(render_chat(messages) if self.chat_prompt else messages),
             AIMessage(content=""),
         ]
         if self.encoding is not None:

@@ -61,6 +61,8 @@ class ExtractionPartExtractor:
             uuid4(),
             pack.parts[index],
             self.extraction_policy.profile,
+            contract_version=view.contract_version,
+            prompt_version=view.prompt_version,
         )
         result: AgentResult = await self.requirements_extraction_agent.extract(request, budget)
         verified: PartResult = verify_result(result.payload, pack.parts[index])

@@ -19,6 +19,10 @@ from solution_architect_ai.application.internal.models.clarification_agent_model
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
 )
+from solution_architect_ai.application.internal.prompts.revisions import (
+    ReviewOutput,
+    review_contract,
+)
 from solution_architect_ai.application.internal.validation.clarification_validation import (
     resolve_evidence,
 )
@@ -97,8 +101,7 @@ def build_question(
     if previous is None:
         return question
     if previous.mandatory_conflict is not None and (
-        context.pipeline_versions is None
-        or context.pipeline_versions.clarification_review_prompt_version != "clarify-review-2"
+        review_contract(context.pipeline_versions).output != ReviewOutput.VERDICT
     ):
         question.requirement_ids = linked_source_rules(question, list(context.requirements))
         question.requirement_fingerprints = {

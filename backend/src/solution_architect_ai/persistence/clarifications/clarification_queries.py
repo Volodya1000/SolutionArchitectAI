@@ -20,6 +20,9 @@ from solution_architect_ai.application.internal.context.clarifications.mandatory
 from solution_architect_ai.application.internal.context.source_fingerprints import (
     requirement_basis_fingerprint,
 )
+from solution_architect_ai.application.internal.prompts.revisions import (
+    labels_provenance,
+)
 from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationMetadata,
     ClarificationQuestion,
@@ -220,7 +223,7 @@ class ClarificationQueries:
             view.questions,
             view.decisions,
             label_provenance=view.metadata is not None
-            and view.metadata.prompt_version != "clarify-5",
+            and labels_provenance(view.metadata.prompt_version),
         )
         return view
 

@@ -1,0 +1,94 @@
+import json
+from hashlib import sha256
+from typing import Final
+
+import pytest
+
+from solution_architect_ai.application.internal.prompts.extraction_pipeline import (
+    HISTORICAL,
+    current_extraction_pipeline_versions,
+    supports_pipeline_resume,
+)
+from solution_architect_ai.application.internal.prompts.revisions import (
+    CONFLICTS,
+    EXTRACTIONS,
+    QUESTIONS,
+    REVIEWS,
+    PromptRevision,
+    conflict_contract,
+    extraction_revision,
+    questions_contract,
+    review_contract,
+)
+from solution_architect_ai.application.models.inbound.extraction_pipeline_models import (
+    ExtractionPipelineVersions,
+)
+
+# Captured from d1b1a42f. These hashes pin recovery inputs, not wording quality.
+BASELINE: Final[set[str]] = {
+    "09fb02b38f1d5577cb1f45281ae98313c86568205991b8f151b1532920c5a743",
+    "56023b1f719d473bf2a5dbfa614b7f380bb72e25c8b9e0a12796609336be65ca",
+    "65bdfb12308c18877fe47a18090c38439e613c7781ffa546916222914eee7cb2",
+    "556e88205085e6b100a95791638d80bbbc7ed7e38750af9a3b68fedd6fbee419",
+    "172cc78fc799a47e71bea56c4d66660818df5fcd2d2704b12fa5758a2d9c4b26",
+    "6af8dc8d41cb6b5833980ad18ce5ffcfcad9eb77417c71c391c61d190a1bb33e",
+    "7ce10ac4996995913a56686d623260ab2faf3687c6e7dca34f9b7faa8a4fbfc4",
+    "dd7491d8cbca7316a10a8ce20ea0d6a2d30e145e910d4ecd948d2a528324f784",
+    "f3fef72793c801adcb3a8b68f9db3866d43dc17c94314ea974dbb6c7b66b6785",
+    "fe7e380ef3eb3193e18da14afa9c81c41d386e5c8ef06d14479f5ae43e7de00e",
+    "4b62fd55d5eeca21bb1aa9ce3a53ccda207dac8aa69e87d9b04e4ce0550a5352",
+    "a11725364204611f5136c2d4c919b3dda3a9b668482e02fc32912635f3d44a50",
+}
+
+
+def release_hash(versions: ExtractionPipelineVersions) -> str:
+    prompts: tuple[PromptRevision, ...] = (
+        extraction_revision(versions.extraction_prompt_version),
+        questions_contract(versions),
+        review_contract(versions),
+        conflict_contract(versions),
+    )
+    data: str = "".join(p.text_hash for p in prompts) + json.dumps(
+        versions.model_dump(), sort_keys=True
+    )
+    return sha256(data.encode()).hexdigest()
+
+
+def test_all_baseline_releases_are_recoverable_with_the_original_text() -> None:
+    releases: list[ExtractionPipelineVersions] = [r.versions() for r in HISTORICAL]
+    releases.append(current_extraction_pipeline_versions())
+    assert {release_hash(v) for v in releases} >= BASELINE
+    assert len(releases) == len({v.model_dump_json() for v in releases})
+    for versions in releases:
+        restored: ExtractionPipelineVersions = ExtractionPipelineVersions.model_validate_json(
+            versions.model_dump_json()
+        )
+        assert supports_pipeline_resume(restored)
+        assert (
+            extraction_revision(restored.extraction_prompt_version).output
+            == restored.extraction_contract_version
+        )
+        assert questions_contract(restored).inputs.selection == (
+            restored.clarification_contract_version == "clarification-2"
+        )
+
+
+def test_revision_ids_are_unique_and_unknown_text_is_not_current() -> None:
+    revisions: tuple[PromptRevision, ...] = (*EXTRACTIONS, *QUESTIONS, *REVIEWS, *CONFLICTS)
+    assert len({p.version for p in revisions}) == len(revisions)
+    with pytest.raises(ValueError, match="unsupported_prompt_revision"):
+        extraction_revision("extract-future")
+
+
+@pytest.mark.parametrize("field", list(ExtractionPipelineVersions.model_fields))
+def test_partial_and_mixed_releases_fail_closed(field: str) -> None:
+    assert not supports_pipeline_resume(None)
+    versions: ExtractionPipelineVersions = current_extraction_pipeline_versions()
+    setattr(versions, field, None)
+    assert not supports_pipeline_resume(versions)
+    assert supports_pipeline_resume(current_extraction_pipeline_versions())
+    assert not supports_pipeline_resume(
+        ExtractionPipelineVersions.model_validate(
+            {**HISTORICAL[0].versions().model_dump(), "clarification_prompt_version": "clarify-14"}
+        )
+    )

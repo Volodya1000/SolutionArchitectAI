@@ -8,22 +8,13 @@ from solution_architect_ai.application.internal.context.source_selections import
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
 )
+from solution_architect_ai.application.internal.prompts.revisions import review_contract
 
 REVIEW_QUOTE_LIMIT: Final[int] = 8000
 
 
 def review_source_bindings(context: ClarificationContext) -> dict[str, ContextFragment]:
-    if (
-        context.pipeline_versions is not None
-        and context.pipeline_versions.clarification_review_prompt_version
-        in {
-            "clarify-review-11",
-            "clarify-review-15",
-            "clarify-review-16",
-            "clarify-review-17",
-            "clarify-review-18",
-        }
-    ):
+    if review_contract(context.pipeline_versions).ranges:
         return source_selection_bindings(context.part)
     bindings: dict[str, ContextFragment] = {}
     index: int
