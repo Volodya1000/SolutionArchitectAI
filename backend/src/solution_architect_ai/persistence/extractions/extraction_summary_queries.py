@@ -35,11 +35,7 @@ def saved_pipeline_versions() -> ColumnElement[object]:
         "pipeline_versions"
     ]
     metadata: ColumnElement[object] = guarded_json(ClarificationRunRow.metadata_json)
-    legacy: ColumnElement[object] = func.jsonb_build_object(
-        "extraction_prompt_version",
-        guarded_json(ExtractionRow.snapshot_json)["prompt_version"],
-        "extraction_contract_version",
-        guarded_json(ExtractionRow.snapshot_json)["contract_version"],
+    recorded: ColumnElement[object] = func.jsonb_build_object(
         "clarification_prompt_version",
         metadata["prompt_version"],
         "clarification_contract_version",
@@ -49,27 +45,22 @@ def saved_pipeline_versions() -> ColumnElement[object]:
         "conflict_assessment_prompt_version",
         metadata["conflict_assessment_prompt_version"],
     )
-    versions: ColumnElement[object] = case(
-        (or_(snapshot_versions.is_(None), func.jsonb_typeof(snapshot_versions) == "null"), legacy),
-        else_=snapshot_versions,
-    )
+    # Actual clarification versions stay visible for historical reads. Do not
+    # inherit the renderer and builder from a missing or contradictory snapshot.
+    historical: ColumnElement[object] = func.jsonb_build_object(
+        "extraction_prompt_version",
+        guarded_json(ExtractionRow.snapshot_json)["prompt_version"],
+        "extraction_contract_version",
+        guarded_json(ExtractionRow.snapshot_json)["contract_version"],
+    ).op("||")(recorded)
     return case(
         (
-            ClarificationRunRow.metadata_json.is_not(None),
-            versions.op("||")(
-                func.jsonb_build_object(
-                    "clarification_prompt_version",
-                    metadata["prompt_version"],
-                    "clarification_contract_version",
-                    metadata["contract_version"],
-                    "clarification_review_prompt_version",
-                    metadata["review_prompt_version"],
-                    "conflict_assessment_prompt_version",
-                    metadata["conflict_assessment_prompt_version"],
-                )
-            ),
+            or_(snapshot_versions.is_(None), func.jsonb_typeof(snapshot_versions) == "null"),
+            historical,
         ),
-        else_=versions,
+        (ClarificationRunRow.metadata_json.is_(None), snapshot_versions),
+        (snapshot_versions.bool_op("@>")(recorded), snapshot_versions),
+        else_=historical,
     )
 
 
