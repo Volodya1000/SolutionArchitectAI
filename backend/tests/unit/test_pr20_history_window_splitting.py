@@ -22,7 +22,6 @@ from solution_architect_ai.application.internal.models.clarification_context_mod
 )
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
 from solution_architect_ai.application.internal.prompts.structured_prompt import (
-    CORRECTION_RESERVATION,
     render_messages,
     token_messages,
 )
@@ -37,12 +36,7 @@ from solution_architect_ai.application.models.inbound.model_profile import (
     ModelProfile,
     StructuredMode,
 )
-from solution_architect_ai.application.models.outbound.structured_models import (
-    StructuredMessage,
-    StructuredRequest,
-)
 from solution_architect_ai.domain.documents import ParsedDocument
-from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
 from solution_architect_ai.infrastructure.llm.response_decoder import PydanticResponseDecoder
@@ -94,17 +88,9 @@ async def test_indivisible_cited_source_is_not_trimmed_to_fit_history(
         generator.token_counter.count(
             token_messages(
                 render_messages(
-                    StructuredRequest(
-                        (
-                            *item.part.messages,
-                            *(
-                                (StructuredMessage(MessageRole.USER, CORRECTION_RESERVATION),)
-                                * corrections
-                            ),
-                        ),
-                        item.profile,
-                    ),
+                    item.part.request(item.profile),
                     ClarificationSet,
+                    reserve_corrections=corrections,
                     include_native_schema=True,
                 )
             )

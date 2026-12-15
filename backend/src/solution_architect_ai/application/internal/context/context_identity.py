@@ -7,8 +7,14 @@ from solution_architect_ai.application.internal.context.context_models import (
     ContextPart,
     ContextPolicy,
 )
+from solution_architect_ai.application.internal.prompts.correction import (
+    CORRECTION_HASH,
+    LEGACY_CORRECTION,
+)
+from solution_architect_ai.application.internal.prompts.extraction_pipeline import (
+    context_builder_version,
+)
 from solution_architect_ai.application.internal.prompts.revisions import PromptRevision
-from solution_architect_ai.application.internal.prompts.structured_prompt import CORRECTION_PROMPT
 from solution_architect_ai.application.models.outbound.structured_models import (
     Renderer,
     StructuredMessage,
@@ -59,6 +65,7 @@ def context_digest(
     policy: ContextPolicy,
     rendered: ContextRendering,
 ) -> str:
+    builder: str = context_builder_version(rendered.prompt.version, rendered.renderer)
     identity: ContextIdentity = ContextIdentity(
         rendered.prompt.version,
         rendered.prompt.text_hash,
@@ -67,7 +74,7 @@ def context_digest(
                 [(item.role.value, item.content) for item in rendered.messages], ensure_ascii=False
             ).encode()
         ).hexdigest(),
-        "context-11",
+        "context-11" if builder == "adaptive-context-1" else builder,
         [(str(doc.version_id), doc.parser_version) for doc in documents],
         [
             sha256(
@@ -78,9 +85,26 @@ def context_digest(
             for doc in documents
         ],
         schema,
-        sha256(CORRECTION_PROMPT.encode()).hexdigest(),
+        sha256(LEGACY_CORRECTION.encode()).hexdigest()
+        if rendered.renderer == Renderer.LEGACY
+        else CORRECTION_HASH,
         scope,
         [part.id for part in parts],
         policy,
     )
-    return sha256(json.dumps(asdict(identity), sort_keys=True).encode()).hexdigest()
+    payload: dict[str, object] = asdict(identity)
+    if rendered.renderer != Renderer.LEGACY:
+        payload["renderer"] = rendered.renderer
+        payload["requests"] = [
+            sha256(
+                json.dumps(
+                    [
+                        part.extraction_contract_version,
+                        [(m.role, m.content) for m in part.messages],
+                    ],
+                    ensure_ascii=False,
+                ).encode()
+            ).hexdigest()
+            for part in parts
+        ]
+    return sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()

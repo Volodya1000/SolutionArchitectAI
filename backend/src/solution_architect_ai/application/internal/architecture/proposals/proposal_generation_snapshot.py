@@ -30,6 +30,12 @@ from solution_architect_ai.application.internal.models.design_context_models imp
 from solution_architect_ai.application.internal.models.first_design_models import (
     FirstDesignResponse,
 )
+from solution_architect_ai.application.internal.prompts.correction import (
+    CORRECTION_HASH,
+    DESIGN_GUIDANCE,
+    DIALOGUE_GUIDANCE,
+    INITIAL_GUIDANCE,
+)
 from solution_architect_ai.application.internal.prompts.design_prompt import (
     CONTRACT_VERSION,
     PROMPT_VERSION,
@@ -95,6 +101,17 @@ def generation_snapshot(
     snapshot: dict[str, JsonValue] = {
         "version": SNAPSHOT_VERSION,
         "prompt_version": prompt,
+        "prompt_hash": digest_text(inputs[0].content),
+        "rendered_system_hash": digest_text(messages[0].content),
+        "output_contract": schema.__name__,
+        "correction_hash": CORRECTION_HASH,
+        "correction_guidance": DIALOGUE_GUIDANCE
+        if isinstance(context, DialogueContext)
+        else INITIAL_GUIDANCE
+        if isinstance(context, FirstDesignContext)
+        else DESIGN_GUIDANCE,
+        "input_limit": profile.input_limit,
+        "shared_context": profile.shared_context,
         "contract_version": contract,
         "structured_prompt_version": STRUCTURED_PROMPT_VERSION,
         "input_digest": context.input_digest,

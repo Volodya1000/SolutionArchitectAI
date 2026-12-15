@@ -42,11 +42,11 @@ from solution_architect_ai.application.internal.models.design_preview_models imp
 from solution_architect_ai.application.internal.models.execution_budget import (
     ExecutionBudget,
 )
+from solution_architect_ai.application.internal.prompts.correction import (
+    LEGACY_CORRECTION as CORRECTION_PROMPT,
+)
 from solution_architect_ai.application.internal.prompts.design_prompt import (
     design_messages,
-)
-from solution_architect_ai.application.internal.prompts.structured_prompt import (
-    CORRECTION_PROMPT,
 )
 from solution_architect_ai.application.internal.validation.validation_errors import (
     EvidenceValidationFailure,
@@ -111,7 +111,10 @@ def projected_context(context: DesignContext) -> DesignContext:
 
 
 def seed_correction(
-    context: DesignContext, messages: tuple[StructuredMessage, ...], variant: str, case_id: str
+    context: DesignContext,
+    messages: tuple[StructuredMessage, ...],
+    variant: str,
+    case_id: str,
 ) -> tuple[StructuredMessage, ...]:
     with ZipFile("docs/technical/evidence/stage6-json-fix-2026-12-02/series-full.zip") as archive:
         seed: RunResult = RunResult.model_validate_json(archive.read(f"{case_id}-1.json"))
@@ -168,7 +171,10 @@ def prepare_inputs(
     if endpoint != "https://generativelanguage.googleapis.com/v1beta/openai/":
         raise ValueError("Only the existing authorized Gemini endpoint is allowed")
     profile: EvaluationProfile = EvaluationProfile(
-        model="gemini-3.1-flash-lite", endpoint=endpoint, max_requests=3, network_retries=0
+        model="gemini-3.1-flash-lite",
+        endpoint=endpoint,
+        max_requests=3,
+        network_retries=0,
     )
     context: DesignContext = case_context(
         next(case for case in load_dataset().cases if case.case_id == arguments.case)
@@ -318,7 +324,8 @@ async def run(arguments: argparse.Namespace) -> None:
             record: dict[str, object] = await generate_probe(inputs, paced, observed)
             record["http_failures"] = http_failures
             await asyncio.to_thread(
-                output.write_text, json.dumps(record, ensure_ascii=False, indent=2) + "\n"
+                output.write_text,
+                json.dumps(record, ensure_ascii=False, indent=2) + "\n",
             )
             print(
                 json.dumps(
@@ -340,7 +347,9 @@ async def run(arguments: argparse.Namespace) -> None:
 def main() -> None:
     parser: argparse.ArgumentParser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--variant", choices=("A1", "B1", "C1", "P1", "P2", "S1", "S2", "S2c"), required=True
+        "--variant",
+        choices=("A1", "B1", "C1", "P1", "P2", "S1", "S2", "S2c"),
+        required=True,
     )
     parser.add_argument("--case", required=True)
     parser.add_argument("--output", type=Path, required=True)

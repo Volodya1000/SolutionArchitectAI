@@ -545,3 +545,17 @@ def test_review_projection_keeps_the_latest_manual_rejection_reason() -> None:
     payload: ReviewInput = review_input(review_context, "answer")
     assert payload.latest_review == rejection
     assert "Исключите удалённый доступ, оставьте только офис" in payload.model_dump_json()
+
+
+def test_an_objection_cannot_authorize_acceptance_even_with_a_valid_owner_quote() -> None:
+    proposal: AssumptionCandidate = candidate()
+    proposal.intent = "objection"
+    command: PrepareAssumption = PrepareAssumption(
+        action="prepare_assumption",
+        operation_id=uuid4(),
+        expected_version=0,
+        last_message_id=UUID(int=1),
+        purpose="accept",
+    )
+    with pytest.raises(Conflict, match="assumption_support_missing"):
+        validate_assumption(proposal, context("Иван проверит локальный пилот. Я против."), command)

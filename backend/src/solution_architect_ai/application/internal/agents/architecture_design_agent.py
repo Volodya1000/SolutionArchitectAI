@@ -45,6 +45,11 @@ from solution_architect_ai.application.internal.models.execution_budget import E
 from solution_architect_ai.application.internal.models.first_design_models import (
     FirstDesignResponse,
 )
+from solution_architect_ai.application.internal.prompts.correction import (
+    DESIGN_GUIDANCE,
+    DIALOGUE_GUIDANCE,
+    INITIAL_GUIDANCE,
+)
 from solution_architect_ai.application.internal.prompts.design_prompt import design_messages
 from solution_architect_ai.application.internal.prompts.dialogue_prompt import (
     dialogue_messages,
@@ -71,7 +76,7 @@ class ArchitectureDesignAgent:
             StructuredRequest(
                 dialogue_messages(context),
                 profile,
-                correction_guidance="Return the complete corrected result. Use exact keys from this snapshot.",
+                correction_guidance=DIALOGUE_GUIDANCE,
                 retain_last_response=True,
             ),
             dialogue_schema(context.command.intent),
@@ -87,7 +92,7 @@ class ArchitectureDesignAgent:
             StructuredRequest(
                 first_messages(context),
                 profile,
-                correction_guidance="Return the entire corrected packet. Use participant keys in exchanges. Keep verified decisions in refs. Do not add undocumented capabilities.",
+                correction_guidance=INITIAL_GUIDANCE,
                 retain_last_response=True,
             ),
             FirstDesignResponse,
@@ -112,7 +117,7 @@ class ArchitectureDesignAgent:
         request: StructuredRequest = StructuredRequest(
             design_messages(context),
             design_profile(context, profile),
-            correction_guidance="Preserve all other correct fields and their types. Return the corrected full object.",
+            correction_guidance=DESIGN_GUIDANCE,
             retain_last_response=True,
         )
         if context.design_scope == "interactions":

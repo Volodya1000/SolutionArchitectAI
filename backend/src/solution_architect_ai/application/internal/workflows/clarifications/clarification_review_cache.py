@@ -22,6 +22,7 @@ from solution_architect_ai.application.internal.models.evidence_recovery import 
     evidence_failure_record,
     unavailable_evidence_source,
 )
+from solution_architect_ai.application.internal.prompts.correction import CORRECTION_HASH
 from solution_architect_ai.application.internal.prompts.structured_prompt import render_messages
 from solution_architect_ai.application.internal.validation.evidence import reverify_source
 from solution_architect_ai.application.models.inbound.clarification_models import (
@@ -39,7 +40,10 @@ from solution_architect_ai.application.models.outbound.clarification_step_models
 from solution_architect_ai.application.models.outbound.evidence_recovery_models import (
     EvidenceFailureRecord,
 )
-from solution_architect_ai.application.models.outbound.structured_models import StructuredRequest
+from solution_architect_ai.application.models.outbound.structured_models import (
+    Renderer,
+    StructuredRequest,
+)
 from solution_architect_ai.application.protocols.outbound.clarification_protocols import (
     ClarificationStore,
 )
@@ -156,6 +160,12 @@ class ClarificationReviewCache:
             "decisions": [item.model_dump(mode="json") for item in context.decisions],
             "subject": subject.model_dump(mode="json") if subject is not None else None,
         }
+        if request.renderer != Renderer.LEGACY:
+            payload["renderer"] = request.renderer
+            payload["correction"] = CORRECTION_HASH
+            payload["pipeline"] = (
+                context.pipeline_versions.model_dump() if context.pipeline_versions else None
+            )
         return sha256(json.dumps(payload, sort_keys=True, default=str).encode()).hexdigest()
 
     async def load(self, key: str) -> ClarificationStepResult | None:

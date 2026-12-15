@@ -584,7 +584,7 @@ async def test_graph_correction_identifies_exact_field_without_echoing_input(
     assert result.edges == response.edges
     assert len(model.requests) == 2
     feedback: str = model.requests[1].messages[-1].content
-    assert f"Validation diagnostic: {diagnostic}" in feedback
+    assert f"Diagnostic data: {json.dumps(diagnostic)}" in feedback
     assert "UNTRUSTED_MODEL_SECRET" not in feedback
     assert "untrusted_secret_key" not in feedback
     assert SOURCE_TEXT not in feedback
@@ -924,3 +924,20 @@ def test_uncited_part_of_source_cannot_corroborate_transport_pair() -> None:
     with pytest.raises(EvidenceValidationFailure) as raised:
         validated_sketch(response, context, response.kind, sketch_sources(context), None)
     assert raised.value.field_path == "edges.0.security"
+
+
+@pytest.mark.parametrize("ambiguous", [False, True])
+def test_historical_pin_rejects_version_substitution_and_duplicate_origins(ambiguous: bool) -> None:
+    context: SketchGenerationContext = context_fixture()
+    original: SketchSource = sketch_sources(context)[0]
+    assert original.pin is not None
+    historical: SketchGraph = SketchGraph(**response_fixture().model_dump(), sources=(original,))
+    other: SketchSource = SketchSource(
+        ref="S2",
+        text=original.text,
+        pin=original.pin if ambiguous else replace(original.pin, version_id=UUID(int=8)),
+    )
+    messages: tuple[StructuredMessage, ...] = sketch_messages(
+        context, historical.kind, "{}", (original, other) if ambiguous else (other,), historical
+    )
+    assert json.loads(messages[1].content)["previous_source_refs"] == {"S1": None}

@@ -45,12 +45,15 @@ def validate_assumption(
     validate_references(candidate, candidate.support, context, "assumption_support_missing")
     quotes: list[str] = [ref.quote for ref in candidate.references]
     if candidate.assumption is not None and (
-        command.purpose not in {"accept", "replace"}
+        candidate.intent == "objection"
+        or command.purpose not in {"accept", "replace"}
         or not any(candidate.assumption.assumption.responsible in quote for quote in quotes)
     ):
         raise DiscussionStateConflict("assumption_support_missing")
+    contradicts_purpose: bool = candidate.intent == "objection" and command.purpose != "refute"
     if candidate.verification is not None and (
-        command.purpose not in {"confirm", "refute"}
+        contradicts_purpose
+        or command.purpose not in {"confirm", "refute"}
         or candidate.verification.resolution
         != ("confirm" if command.purpose == "confirm" else "reject")
         or not any(candidate.verification.evidence in quote for quote in quotes)

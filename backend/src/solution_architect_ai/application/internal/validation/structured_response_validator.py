@@ -54,5 +54,5 @@ def validate_value[T: BaseModel](value: T, validator: Callable[[T], None] | None
         raise StructuredGenerationFailure(
             StructuredErrorCode.SCHEMA_INVALID,
             retryable=True,
-            diagnostic="$: application validation failed; preserve the source language",
+            diagnostic="$: application validation failed",
         ) from None

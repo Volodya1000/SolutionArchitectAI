@@ -187,3 +187,14 @@ def extraction_renderer(version: str) -> Renderer:
     if len(renderers) != 1:
         raise ValueError("expected_one_extraction_renderer")
     return Renderer(renderers.pop())
+
+
+def context_builder_version(version: str, renderer: Renderer) -> str:
+    builders: set[str] = {
+        row.builder for row in HISTORICAL if row.extraction == version and row.renderer == renderer
+    }
+    if version == EXTRACTION_PROMPT_VERSION and renderer == STRUCTURED_PROMPT_VERSION:
+        builders.add(EXTRACTION_CONTEXT_CONTRACT_VERSION)
+    if len(builders) != 1:
+        raise ValueError("expected_one_extraction_builder")
+    return builders.pop()

@@ -100,14 +100,11 @@ def sketch_messages(
 
 
 def _current_source_ref(previous: SketchSource, sources: tuple[SketchSource, ...]) -> str | None:
-    source: SketchSource
-    for source in sources:
-        if source.text != previous.text:
-            continue
-        same_pin: bool = (
-            source.pin is not None and previous.pin is not None and source.pin.id == previous.pin.id
-        )
-        same_subject: bool = source.subject is not None and source.subject == previous.subject
-        if same_pin or same_subject:
-            return source.ref
-    return None
+    # Alias and pin UUID alone do not prove a document version, parse or locator.
+    matches: list[str] = [
+        source.ref
+        for source in sources
+        if (source.text, source.pin, source.subject)
+        == (previous.text, previous.pin, previous.subject)
+    ]
+    return matches[0] if len(matches) == 1 else None

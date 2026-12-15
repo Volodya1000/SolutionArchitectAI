@@ -13,8 +13,8 @@ from solution_architect_ai.application.errors.structured_errors import (
 )
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.prompts.correction import correction_feedback
 from solution_architect_ai.application.internal.prompts.structured_prompt import (
-    CORRECTION_PROMPT,
     correction_response_data,
     render_messages,
     token_messages,
@@ -189,11 +189,7 @@ def append_correction(
     correction: CorrectionContext,
     error: StructuredGenerationFailure,
 ) -> None:
-    feedback: str = CORRECTION_PROMPT
-    if error.diagnostic is not None:
-        feedback += " Validation diagnostic: " + error.diagnostic
-    if correction.original_request.correction_guidance is not None:
-        feedback += " " + correction.original_request.correction_guidance
+    feedback: str = correction_feedback(correction.original_request, error.reason, error.diagnostic)
     if correction.original_request.retain_last_response and correction.last_response is not None:
         messages[:] = correction.original_request.messages
         messages.append(correction_response_data(correction.last_response))

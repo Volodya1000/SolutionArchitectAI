@@ -7,9 +7,9 @@ from typing import Final
 from uuid import UUID, uuid4
 
 import pytest
-from backend.test_helpers.clarification_models import ClarificationModel
 from pydantic import TypeAdapter
 
+from backend.test_helpers.clarification_models import ClarificationModel
 from solution_architect_ai.application.errors.structured_errors import StructuredGenerationFailure
 from solution_architect_ai.application.internal.agents.clarification_agent import ClarificationAgent
 from solution_architect_ai.application.internal.context.clarifications.clarification_context_builder import (

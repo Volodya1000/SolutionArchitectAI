@@ -56,8 +56,8 @@ def release_hash(versions: ExtractionPipelineVersions) -> str:
 
 def test_all_baseline_releases_are_recoverable_with_the_original_text() -> None:
     releases: list[ExtractionPipelineVersions] = [r.versions() for r in HISTORICAL]
-    releases.append(current_extraction_pipeline_versions())
     assert {release_hash(v) for v in releases} >= BASELINE
+    releases.append(current_extraction_pipeline_versions())
     assert len(releases) == len({v.model_dump_json() for v in releases})
     for versions in releases:
         restored: ExtractionPipelineVersions = ExtractionPipelineVersions.model_validate_json(
