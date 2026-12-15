@@ -128,6 +128,11 @@ test('keeps an editor draft through a real two-tab revision conflict without ext
     await held;
     return route.continue();
   });
+  const refused = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === '/api' + chat + '/answer-review' &&
+      response.request().method() === 'POST',
+  );
   await panel.getByRole('button', { name: 'Создать новую редакцию' }).click();
   await intercepted;
   try {
@@ -136,6 +141,7 @@ test('keeps an editor draft through a real two-tab revision conflict without ext
   } finally {
     release();
   }
+  expect((await refused).status()).toBe(409);
   await expect(panel.getByText(/Команда не выполнена/)).toBeVisible();
   await expect(panel.getByText(/Появилась новая редакция/)).toBeVisible();
   await expect(panel.getByLabel('Ответ со всеми условиями')).toHaveValue(text);
@@ -151,7 +157,15 @@ test('keeps an editor draft through a real two-tab revision conflict without ext
     kind: 'answer',
     answer: { text: 'Редакция другой вкладки' },
   });
+  await page.unroute('**/answer-review');
+  const restored = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === '/api' + chat + '/answer-review' &&
+      response.request().method() === 'GET' &&
+      response.ok(),
+  );
   await page.reload();
+  await restored;
   await expect(panel.getByLabel('Ответ со всеми условиями')).toHaveValue(text);
   await expect(panel.getByRole('textbox', { name: 'Основание', exact: true })).toHaveValue(basis);
   expect(await review(page, chat)).toEqual(updated);
