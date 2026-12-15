@@ -1,0 +1,27 @@
+--- tools/checkpoint_upgrade/phase.py
++++ post100/phase.py
+@@ -260,10 +260,10 @@
+         return "\n\n".join(
+             f"## Requirement {index}\nSystem must retain record {index}. "
+             + "Deterministic source material. " * 10
+-            for index in range(3)
++            for index in range(12)
+         )
+     if scenario == "C":
+-        return "# Rules\n\n[clarification:mandatory-conflict]\n\n\u0417\u0430\u043f\u0438\u0441\u0438 хранятся не менее 30 дней.\n\n\u0423д\u0430лять записи через 7 дней."
++        return '# Обязательное правило [clarification:mandatory-conflict]\n\nОбязательное правило: хранить записи не менее 30 дней.\n\nТребование: удалять записи через 7 дней.'
+     return "# Requirements\n\nSystem must store reports." + (
+         " [clarification:one]" if scenario in {"B", "E"} else ""
+     )
+@@ -380,7 +380,10 @@
+     )
+     assert review.model_requests == 1
+     assert not review.verdict.resolved
+-    assert review.verdict.evidence == []
++    assert len(review.verdict.evidence) == 2
++    assert {(item.fragment_id, item.quote) for item in review.verdict.evidence} == {
++        (item.fragment_id, item.quote) for item in old.clarification.questions[0].sources
++    }
+     assert review.verdict.answer_decision_ids == []
+     assert new.clarification.questions[0].id == old.clarification.questions[0].id
+     assert new.clarification.questions[0].sources == old.clarification.questions[0].sources

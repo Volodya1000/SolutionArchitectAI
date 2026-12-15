@@ -1,0 +1,2706 @@
+{
+  "model": "gemini-3.1-flash-lite",
+  "mode": "json_text",
+  "temperature": 0.2,
+  "max_completion_tokens": 16384,
+  "request_timeout": 120,
+  "correction_retries": 0,
+  "tokenizer": "o200k_base",
+  "response_count": 134,
+  "provider_timeouts": [
+    "ambiguous-T"
+  ],
+  "provider_unavailable": [
+    "new_limit-L"
+  ],
+  "input": 368684,
+  "output": 44008,
+  "archive_sha256": "0e79bde25893ae306f2b4a72d28547123f5c83137fcf9a99520eb392b900ae63",
+  "records": [
+    {
+      "case": "DR01-A",
+      "sha256": "d5f3aa898a5e2c893f8c812bbc6e4bf9581153bf4452f81a1aaa2483b4f842ff",
+      "instruction": 393,
+      "json_schema": 1035,
+      "context": 12707,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 14221,
+      "estimate": 21312,
+      "input": 17640,
+      "output": 729,
+      "seconds": 2.881,
+      "validation": [
+        null,
+        null
+      ],
+      "audit": [
+        null,
+        null
+      ]
+    },
+    {
+      "case": "DR01-B",
+      "sha256": "c1c6839268bdfd34fc33f690be4729ea52d22f7fcd16e949a5316cbeb274aa74",
+      "instruction": 357,
+      "json_schema": 1035,
+      "context": 12707,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 14120,
+      "estimate": 21006,
+      "input": 17536,
+      "output": 778,
+      "seconds": 3.239,
+      "validation": [
+        null,
+        null
+      ],
+      "audit": [
+        null,
+        null
+      ]
+    },
+    {
+      "case": "ambiguous-A",
+      "sha256": "a721a0b5cd17ecefb6bad3b1f8d9165e3eabfd32af28e0f062165601c278684e",
+      "instruction": 494,
+      "json_schema": 312,
+      "context": 1544,
+      "history": 69,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2436,
+      "estimate": 4142,
+      "input": 2917,
+      "output": 273,
+      "seconds": 4.166,
+      "audit": [
+        "DiscussionStateConflict",
+        "answer_support_missing",
+        ""
+      ]
+    },
+    {
+      "case": "ambiguous-B",
+      "sha256": "4f4c8391056ef16650a4302938781ca965d8b6c1283a6abae1a6924ba0955def",
+      "instruction": 311,
+      "json_schema": 312,
+      "context": 1544,
+      "history": 69,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2188,
+      "estimate": 3738,
+      "input": 2663,
+      "output": 294,
+      "seconds": 1.405,
+      "audit": [
+        "DiscussionStateConflict",
+        "answer_support_missing",
+        ""
+      ]
+    },
+    {
+      "case": "ambiguous-C",
+      "sha256": "d3b0a81589fdd4fed75d65cb571efb3660f37d14120e6773c48e729d460576c7",
+      "instruction": 370,
+      "json_schema": 312,
+      "context": 1544,
+      "history": 69,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2247,
+      "estimate": 3886,
+      "input": 2722,
+      "output": 209,
+      "seconds": 2.179,
+      "audit": [
+        "answer",
+        "agreement",
+        null
+      ]
+    },
+    {
+      "case": "ambiguous-D",
+      "sha256": "f9f145b37a5fea5b6a5147703139e96a7f569681ce74147dd85baa52a725ed46",
+      "instruction": 435,
+      "json_schema": 312,
+      "context": 1544,
+      "history": 69,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2312,
+      "estimate": 4028,
+      "input": 2789,
+      "output": 247,
+      "seconds": 3.42,
+      "audit": [
+        "DiscussionStateConflict",
+        "answer_support_missing",
+        ""
+      ]
+    },
+    {
+      "case": "ambiguous-E",
+      "sha256": "b3fc1ed9cc8b0d34c7ae8f0899c19169087302c6593b05f54f9b71209ddd8eb9",
+      "instruction": 455,
+      "json_schema": 312,
+      "context": 1544,
+      "history": 69,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2332,
+      "estimate": 4086,
+      "input": 2804,
+      "output": 83,
+      "seconds": 1.247,
+      "audit": [
+        "clarify",
+        "clarification",
+        null
+      ]
+    },
+    {
+      "case": "ambiguous-L",
+      "sha256": "58e0e28927883768bef5ffb6cbe028f1f87f07f521c0f1e12b755c94b9938a45",
+      "instruction": 482,
+      "json_schema": 312,
+      "context": 1544,
+      "history": 69,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2359,
+      "estimate": 4155,
+      "input": 2832,
+      "output": 83,
+      "seconds": 1.036,
+      "audit": [
+        "clarify",
+        "clarification",
+        null
+      ]
+    },
+    {
+      "case": "ambiguous-T",
+      "sha256": "f18f23ef9b0e7dbe4625d8948b53819453d8e197af60601c531fe092f55c07d6",
+      "instruction": 385,
+      "json_schema": 312,
+      "context": 1544,
+      "history": 69,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2327,
+      "estimate": 4102,
+      "input": 2804,
+      "output": 205,
+      "seconds": 1.609,
+      "audit": [
+        "answer",
+        "agreement",
+        null
+      ]
+    },
+    {
+      "case": "archive-A",
+      "sha256": "1ca856b857a1b57084b48ad9e5b8ba2a68d2d4f44c579212106397fb17dd03da",
+      "instruction": 401,
+      "json_schema": 322,
+      "context": 353,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 1097,
+      "estimate": 2465,
+      "input": 1164,
+      "output": 235,
+      "seconds": 1.934,
+      "validation": [
+        5,
+        1
+      ],
+      "audit": {
+        "precision": [
+          4,
+          5
+        ],
+        "recall": [
+          4,
+          4
+        ],
+        "technical_source_validity": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "case": "archive-B",
+      "sha256": "200412177f93f4d62fe48ac77d0f0d7784fefdd094c6030da5589ec784b172e8",
+      "instruction": 407,
+      "json_schema": 322,
+      "context": 353,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 1103,
+      "estimate": 2486,
+      "input": 1170,
+      "output": 235,
+      "seconds": 3.074,
+      "validation": [
+        5,
+        1
+      ],
+      "audit": {
+        "precision": [
+          4,
+          5
+        ],
+        "recall": [
+          4,
+          4
+        ],
+        "technical_source_validity": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "case": "ask_archive-A",
+      "sha256": "b4ee845775166a49e56df021ef973830faadd906173441592b231a146e86a559",
+      "instruction": 346,
+      "json_schema": 251,
+      "context": 390,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 1008,
+      "estimate": 2270,
+      "input": 1085,
+      "output": 184,
+      "seconds": 1.541,
+      "audit": [
+        "00000000-0000-0000-0000-000000000001:retention_period_unlicensed"
+      ]
+    },
+    {
+      "case": "ask_archive-B",
+      "sha256": "07ffd8cf89f7e2eb46827adc710ab2b3afdc81ff938c8ecf8739a32f9b23ff97",
+      "instruction": 299,
+      "json_schema": 251,
+      "context": 390,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 961,
+      "estimate": 2163,
+      "input": 1040,
+      "output": 179,
+      "seconds": 1.129,
+      "audit": [
+        "00000000-0000-0000-0000-000000000001:unlicensed_retention_period"
+      ]
+    },
+    {
+      "case": "ask_archive-F",
+      "sha256": "4e87dff2189e93b38c3d158aca4dd0c99299121660a9a384c5651a1b03bf6dc1",
+      "instruction": 292,
+      "json_schema": 251,
+      "context": 385,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 949,
+      "estimate": 2132,
+      "input": 1028,
+      "output": 136,
+      "seconds": 1.902,
+      "audit": [
+        "00000000-0000-0000-0000-000000000001:unlicensed_retention_period"
+      ]
+    },
+    {
+      "case": "ask_archive-G",
+      "sha256": "7c99cd1d7384b4d4908ec70e4126440e9bc67daf0be38b33995ba411b6fd0b1d",
+      "instruction": 354,
+      "json_schema": 251,
+      "context": 385,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 1011,
+      "estimate": 2300,
+      "input": 1092,
+      "output": 155,
+      "seconds": 1.399,
+      "audit": [
+        "00000000-0000-0000-0000-000000000001:unlicensed_deletion_timeout"
+      ]
+    },
+    {
+      "case": "ask_archive-H",
+      "sha256": "e4df26295a02317282c6062cdf6bf17dbc820e6431e7cb0e6692679ffeb4e367",
+      "instruction": 372,
+      "json_schema": 251,
+      "context": 385,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 1029,
+      "estimate": 2360,
+      "input": 1110,
+      "output": 301,
+      "seconds": 2.042,
+      "audit": [
+        "00000000-0000-0000-0000-000000000001:unlicensed_retention_period",
+        "00000000-0000-0000-0000-000000000001:rights_hub_confirmation"
+      ]
+    },
+    {
+      "case": "ask_archive-J",
+      "sha256": "082cd7b8fec77c5a44ef3dbbee46417db8588acea82a83938ed8acade0ddb22f",
+      "instruction": 326,
+      "json_schema": 251,
+      "context": 385,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 983,
+      "estimate": 2248,
+      "input": 1065,
+      "output": 160,
+      "seconds": 20.594,
+      "audit": [
+        "00000000-0000-0000-0000-000000000001:unlicensed_retention_period"
+      ]
+    },
+    {
+      "case": "ask_archive-N",
+      "sha256": "0f2eebda9a5e1efa7105c678fe1fe47b2511e3b38dc4476bc43d77e037cacc7f",
+      "instruction": 299,
+      "json_schema": 251,
+      "context": 385,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 956,
+      "estimate": 2161,
+      "input": 1035,
+      "output": 138,
+      "seconds": 1.179,
+      "audit": [
+        "00000000-0000-0000-0000-000000000001:unlicensed_retention_period"
+      ]
+    },
+    {
+      "case": "ask_seed-bank-A",
+      "sha256": "9077dd12243621b4403bb820ca98f49c3776d8b5b1688fe1d875097461895290",
+      "instruction": 346,
+      "json_schema": 251,
+      "context": 380,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 998,
+      "estimate": 2204,
+      "input": 1075,
+      "output": 215,
+      "seconds": 1.554,
+      "audit": [
+        "00000000-0000-0000-0000-000000000001:external_confirmation_failure"
+      ]
+    },
+    {
+      "case": "ask_seed-bank-B",
+      "sha256": "7dae74db8fe52e08c43ac4409d61e75a409b366caf7569b52adb0b41d2ffd82a",
+      "instruction": 299,
+      "json_schema": 251,
+      "context": 380,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 951,
+      "estimate": 2097,
+      "input": 1030,
+      "output": 210,
+      "seconds": 1.346,
+      "audit": [
+        "00000000-0000-0000-0000-000000000001:registration_confirmation_criteria"
+      ]
+    },
+    {
+      "case": "ask_seed-bank-F",
+      "sha256": "fdd1a771c3458c0ecc569cc635ff0a7f52a19a4b03df7da6958406690d3b7c5e",
+      "instruction": 292,
+      "json_schema": 251,
+      "context": 375,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 939,
+      "estimate": 2066,
+      "input": 1018,
+      "output": 212,
+      "seconds": 8.307,
+      "audit": [
+        "00000000-0000-0000-0000-000000000001:confirmation_of_registration"
+      ]
+    },
+    {
+      "case": "ask_seed-bank-G",
+      "sha256": "3ccbabf23624b15ae38aaa224502e191d0100a85b6b199e2e5b9bc6d01fa7777",
+      "instruction": 354,
+      "json_schema": 251,
+      "context": 375,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 1001,
+      "estimate": 2234,
+      "input": 1082,
+      "output": 210,
+      "seconds": 1.909,
+      "audit": [
+        "00000000-0000-0000-0000-000000000001:confirmation_policy_registry_gateway"
+      ]
+    },
+    {
+      "case": "ask_seed-bank-H",
+      "sha256": "6e1d98ab84bee6db71a05b229a12190983d0d19260aa0b57cd0b09adedfa0e31",
+      "instruction": 372,
+      "json_schema": 251,
+      "context": 375,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 1019,
+      "estimate": 2294,
+      "input": 1100,
+      "output": 283,
+      "seconds": 9.175,
+      "audit": [
+        "00000000-0000-0000-0000-000000000001:confirmation_of_external_registry_registration"
+      ]
+    },
+    {
+      "case": "ask_seed-bank-J",
+      "sha256": "4810cc927e4cd4b5442ce592fe709304d44383c69413a7743fc2ec9033c575ce",
+      "instruction": 326,
+      "json_schema": 251,
+      "context": 375,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 973,
+      "estimate": 2182,
+      "input": 1055,
+      "output": 351,
+      "seconds": 17.473,
+      "audit": [
+        "00000000-0000-0000-0000-000000000001:registration_confirmation_mechanism",
+        "00000000-0000-0000-0000-000000000001:auditor_access_during_outage"
+      ]
+    },
+    {
+      "case": "ask_seed-bank-N",
+      "sha256": "0a6f8182cf97202e82e6805b0c3a003374d1b8930bf4198dd303af684f5cdd14",
+      "instruction": 299,
+      "json_schema": 251,
+      "context": 375,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 946,
+      "estimate": 2095,
+      "input": 1025,
+      "output": 244,
+      "seconds": 1.58,
+      "audit": [
+        "EvidenceValidationFailure",
+        "unavailable source selection"
+      ]
+    },
+    {
+      "case": "ask_weather-A",
+      "sha256": "70ee462a0d45dcee38e36c17835cf6e40361ed7d7948ce45ba88c87393120f69",
+      "instruction": 346,
+      "json_schema": 251,
+      "context": 321,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 939,
+      "estimate": 2099,
+      "input": 1013,
+      "output": 192,
+      "seconds": 1.522,
+      "audit": [
+        "EvidenceValidationFailure",
+        "unavailable source selection"
+      ]
+    },
+    {
+      "case": "ask_weather-B",
+      "sha256": "ebf751e0d761db08ae7419e5c0872a6e6a776da7fc94f3f6a2f2ac10ce60a92b",
+      "instruction": 299,
+      "json_schema": 251,
+      "context": 321,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 892,
+      "estimate": 1992,
+      "input": 968,
+      "output": 314,
+      "seconds": 20.307,
+      "audit": [
+        "EvidenceValidationFailure",
+        "unavailable source selection"
+      ]
+    },
+    {
+      "case": "ask_weather-F",
+      "sha256": "b6427f0c89de6480a47fc6f11bbf22b4ef664cb5290cf6252f8269d9cd3be903",
+      "instruction": 292,
+      "json_schema": 251,
+      "context": 317,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 881,
+      "estimate": 1961,
+      "input": 957,
+      "output": 308,
+      "seconds": 2.509,
+      "audit": [
+        "00000000-0000-0000-0000-000000000001:buffer_capacity_limit",
+        "00000000-0000-0000-0000-000000000001:pause_collection_trigger"
+      ]
+    },
+    {
+      "case": "ask_weather-G",
+      "sha256": "e2db83c28a1eb24675cc9ffe1c553fe75ebe7817fa2dabd5eb5494a382b85f73",
+      "instruction": 354,
+      "json_schema": 251,
+      "context": 317,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 943,
+      "estimate": 2129,
+      "input": 1021,
+      "output": 148,
+      "seconds": 39.367,
+      "audit": [
+        "00000000-0000-0000-0000-000000000001:relay_confirmation_policy"
+      ]
+    },
+    {
+      "case": "ask_weather-H",
+      "sha256": "8e139e88aed447016d9b0a83d9c6f5d63f88dd2b55e3b19a6a20cba2e2e03228",
+      "instruction": 372,
+      "json_schema": 251,
+      "context": 317,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 961,
+      "estimate": 2189,
+      "input": 1039,
+      "output": 144,
+      "seconds": 1.484,
+      "audit": [
+        "00000000-0000-0000-0000-000000000001:relay_confirmation_policy"
+      ]
+    },
+    {
+      "case": "ask_weather-J",
+      "sha256": "915a84ff1d8cc96942bdc312fee539088722098ce4c0e3ad9c418dc8bd7ef2d0",
+      "instruction": 326,
+      "json_schema": 251,
+      "context": 317,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 915,
+      "estimate": 2077,
+      "input": 994,
+      "output": 351,
+      "seconds": 4.888,
+      "audit": [
+        "00000000-0000-0000-0000-000000000001:pause_collection_trigger",
+        "00000000-0000-0000-0000-000000000001:buffer_limit_policy"
+      ]
+    },
+    {
+      "case": "ask_weather-N",
+      "sha256": "dea6fee7b5a2daea9b9c2153fa707cc1c64669398f8ca964469e494843ee70a2",
+      "instruction": 299,
+      "json_schema": 251,
+      "context": 317,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 888,
+      "estimate": 1990,
+      "input": 964,
+      "output": 219,
+      "seconds": 2.216,
+      "audit": [
+        "EvidenceValidationFailure",
+        "unavailable source selection"
+      ]
+    },
+    {
+      "case": "asmrepeat-D",
+      "sha256": "02a6b8f6ae38df4e3064ccd757549541608161a43b19a18b9e5719047461d05c",
+      "instruction": 505,
+      "json_schema": 820,
+      "context": 1546,
+      "history": 71,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2892,
+      "estimate": 5238,
+      "input": 3323,
+      "output": 364,
+      "seconds": 1.708,
+      "failure": [
+        "StructuredGenerationFailure",
+        "$: value_error"
+      ],
+      "audit": "$: value_error"
+    },
+    {
+      "case": "asmrepeat-E",
+      "sha256": "9ed569749cc4a88c9dcb11737d7198d9605dbda1eeb2c8991d2adb2bd8232936",
+      "instruction": 525,
+      "json_schema": 820,
+      "context": 1546,
+      "history": 71,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2912,
+      "estimate": 5294,
+      "input": 3343,
+      "output": 405,
+      "seconds": 2.638,
+      "audit": [
+        "assumption",
+        "substantive",
+        "new"
+      ]
+    },
+    {
+      "case": "assumption-A",
+      "sha256": "a0440d8fe170b87c114894014a32fa57f7b1dceb04071d34c553e89e1906e884",
+      "instruction": 792,
+      "json_schema": 820,
+      "context": 1546,
+      "history": 71,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 3244,
+      "estimate": 5784,
+      "input": 3676,
+      "output": 447,
+      "seconds": 2.579,
+      "audit": [
+        "DiscussionStateConflict",
+        "assumption_support_missing",
+        ""
+      ]
+    },
+    {
+      "case": "assumption-B",
+      "sha256": "9da96153bac4e103d69f1385abc0551d1d20d40cafe8ee57d94b53c38ef307e3",
+      "instruction": 423,
+      "json_schema": 820,
+      "context": 1546,
+      "history": 71,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2810,
+      "estimate": 5017,
+      "input": 3240,
+      "output": 395,
+      "seconds": 1.898,
+      "audit": [
+        "assumption",
+        "substantive",
+        "None"
+      ]
+    },
+    {
+      "case": "assumption-C",
+      "sha256": "6baf4153d63916fb440338c95f6f8725fd4e64f00acf803fc3a3eed00ae55a6d",
+      "instruction": 448,
+      "json_schema": 820,
+      "context": 1546,
+      "history": 71,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2835,
+      "estimate": 5096,
+      "input": 3267,
+      "output": 386,
+      "seconds": 1.829,
+      "audit": [
+        "assumption",
+        "substantive",
+        "None"
+      ]
+    },
+    {
+      "case": "assumption-D",
+      "sha256": "02a6b8f6ae38df4e3064ccd757549541608161a43b19a18b9e5719047461d05c",
+      "instruction": 505,
+      "json_schema": 820,
+      "context": 1546,
+      "history": 71,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2892,
+      "estimate": 5238,
+      "input": 3323,
+      "output": 365,
+      "seconds": 2.223,
+      "failure": [
+        "StructuredGenerationFailure",
+        "$: value_error"
+      ],
+      "audit": "$: value_error"
+    },
+    {
+      "case": "assumption-E",
+      "sha256": "9ed569749cc4a88c9dcb11737d7198d9605dbda1eeb2c8991d2adb2bd8232936",
+      "instruction": 525,
+      "json_schema": 820,
+      "context": 1546,
+      "history": 71,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2912,
+      "estimate": 5294,
+      "input": 3343,
+      "output": 403,
+      "seconds": 2.505,
+      "audit": [
+        "assumption",
+        "substantive",
+        "new"
+      ]
+    },
+    {
+      "case": "change-A",
+      "sha256": "65bae279efc3480647d2dd0a5ec186adbeb5b921501b17f797366e0fb74a96ae",
+      "instruction": 1312,
+      "json_schema": 1329,
+      "context": 3093,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 5819,
+      "estimate": 10558,
+      "input": 6056,
+      "output": 1350,
+      "seconds": 4.288,
+      "audit": {
+        "unknown_non_prefixed_keys": [
+          "c_read_stock",
+          "c_reserve",
+          "c_issue",
+          "d_stock",
+          "d_reserve",
+          "d_issue",
+          "f_read_stock",
+          "f_send_reserve",
+          "f_send_issue"
+        ]
+      }
+    },
+    {
+      "case": "change-B",
+      "sha256": "26c1f3e04947c909a7011e475d2c0bbb50c24f38fd8f9ec570838ae974858af7",
+      "instruction": 423,
+      "json_schema": 1197,
+      "context": 3093,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 4734,
+      "estimate": 8616,
+      "input": 4946,
+      "output": 1347,
+      "seconds": 5.177,
+      "audit": {
+        "unknown_non_prefixed_keys": [
+          "c6",
+          "c7",
+          "c8",
+          "d7",
+          "d8",
+          "d9",
+          "f7",
+          "f8",
+          "f9"
+        ]
+      }
+    },
+    {
+      "case": "change-E",
+      "sha256": "4a90711acacbcd0243f250ed9a6de6055b7462a744d6b0d596957a251be20da7",
+      "instruction": 431,
+      "json_schema": 1197,
+      "context": 3093,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 4742,
+      "estimate": 8628,
+      "input": 4954,
+      "output": 1369,
+      "seconds": 8.63,
+      "audit": {
+        "unknown_non_prefixed_keys": [
+          "c_read_stock",
+          "c_reserve",
+          "c_issue",
+          "d_stock",
+          "d_reserve",
+          "d_issue",
+          "f_read",
+          "f_reserve",
+          "f_issue"
+        ]
+      }
+    },
+    {
+      "case": "change-L",
+      "sha256": "9f14680de11a67b68c14d3ff57781587edd31e34e401811603cc72e5048d4dd2",
+      "instruction": 463,
+      "json_schema": 1197,
+      "context": 3093,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 4774,
+      "estimate": 8706,
+      "input": 4987,
+      "output": 1056,
+      "seconds": 3.85,
+      "audit": {
+        "unknown_non_prefixed_keys": [
+          "c6",
+          "c7",
+          "d7",
+          "d8",
+          "f7",
+          "f8"
+        ]
+      }
+    },
+    {
+      "case": "change_retry-E",
+      "sha256": "80b44a814afc672f5ee42ca830b1a9bd4ea2945f879556c32053e793fd5b7c15",
+      "instruction": 431,
+      "json_schema": 1197,
+      "context": 3093,
+      "history": 0,
+      "previous": 1453,
+      "correction": 59,
+      "text_total": 6254,
+      "estimate": 11365,
+      "input": 6486,
+      "output": 1399,
+      "seconds": 3.888,
+      "audit": {
+        "unknown_non_prefixed_keys": []
+      }
+    },
+    {
+      "case": "check_ask_archive0-H",
+      "sha256": "0efa5d0d1d14c622d3858268e353c975f61515b934550c3b6bfb298dd7e8386b",
+      "instruction": 278,
+      "json_schema": 334,
+      "context": 225,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 858,
+      "estimate": 1979,
+      "input": 887,
+      "output": 101,
+      "seconds": 3.242,
+      "audit": [
+        "conflict"
+      ]
+    },
+    {
+      "case": "check_ask_archive1-H",
+      "sha256": "4d7307f93b1731f4f0b5143336bc780242fcddbba3c41749f741737d59724916",
+      "instruction": 278,
+      "json_schema": 334,
+      "context": 221,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 854,
+      "estimate": 1973,
+      "input": 884,
+      "output": 117,
+      "seconds": 1.192,
+      "audit": [
+        "uncertain"
+      ]
+    },
+    {
+      "case": "check_ask_seed-bank0-H",
+      "sha256": "f8bc2c8641db23c380aa39069ef6367818ff49634362184a85106103a1b64211",
+      "instruction": 278,
+      "json_schema": 334,
+      "context": 309,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 942,
+      "estimate": 2064,
+      "input": 977,
+      "output": 185,
+      "seconds": 2.28,
+      "audit": [
+        "required"
+      ]
+    },
+    {
+      "case": "check_ask_weather0-H",
+      "sha256": "b6269cfc0320a33f586915ab817d53b935ffc2c6c8b8cb8aa82653fe4bdde4a7",
+      "instruction": 278,
+      "json_schema": 334,
+      "context": 171,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 804,
+      "estimate": 1831,
+      "input": 832,
+      "output": 166,
+      "seconds": 2.204,
+      "audit": [
+        "uncertain"
+      ]
+    },
+    {
+      "case": "check_subject0-A",
+      "sha256": "f58a0801b4dc62ea38472f705832ee53c9b4ad499ae235c4b9f6a4782a6e9ed2",
+      "instruction": 264,
+      "json_schema": 334,
+      "context": 1045,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 1664,
+      "estimate": 3217,
+      "input": 1757,
+      "output": 172,
+      "seconds": 9.72,
+      "audit": [
+        "EvidenceValidationFailure",
+        "unavailable source selection"
+      ]
+    },
+    {
+      "case": "check_subject0-H",
+      "sha256": "14b46fa04d88a59691400220f270955496704b94a177130f9087d7a0d05e1938",
+      "instruction": 278,
+      "json_schema": 334,
+      "context": 1045,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 1678,
+      "estimate": 3245,
+      "input": 1771,
+      "output": 176,
+      "seconds": 1.811,
+      "audit": [
+        "uncertain"
+      ]
+    },
+    {
+      "case": "check_subject1-A",
+      "sha256": "78f57c02caaf6dfe8bba630efda1265bd8a160c60d3cd642f1f8ae0f7eb7a0cc",
+      "instruction": 264,
+      "json_schema": 334,
+      "context": 1045,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 1664,
+      "estimate": 3217,
+      "input": 1756,
+      "output": 140,
+      "seconds": 1.449,
+      "audit": [
+        "required"
+      ]
+    },
+    {
+      "case": "check_subject1-H",
+      "sha256": "587a17d1209d0e8edf5a0e971baa51a91fa8b201287d241aa895000f00dc5acb",
+      "instruction": 278,
+      "json_schema": 334,
+      "context": 1045,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 1678,
+      "estimate": 3245,
+      "input": 1770,
+      "output": 160,
+      "seconds": 1.757,
+      "audit": [
+        "required"
+      ]
+    },
+    {
+      "case": "check_subject2-A",
+      "sha256": "2f64012edd959fb1a564ad4391d8cc510f81c24e2939f04d490750070ddae474",
+      "instruction": 264,
+      "json_schema": 334,
+      "context": 1048,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 1667,
+      "estimate": 3216,
+      "input": 1759,
+      "output": 137,
+      "seconds": 2.386,
+      "audit": [
+        "conflict"
+      ]
+    },
+    {
+      "case": "check_subject2-H",
+      "sha256": "e38349717f997541d5dd61f0aebd7172d287daf0774585eda76c893f8ebf94ab",
+      "instruction": 278,
+      "json_schema": 334,
+      "context": 1048,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 1681,
+      "estimate": 3244,
+      "input": 1773,
+      "output": 148,
+      "seconds": 1.77,
+      "audit": [
+        "conflict"
+      ]
+    },
+    {
+      "case": "explain-A",
+      "sha256": "f844d23cdc16d50204d06993ef0f0e5cf64953e88e9ed0317cbbbdccdd209ffe",
+      "instruction": 1312,
+      "json_schema": 1329,
+      "context": 6621,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 9347,
+      "estimate": 18687,
+      "input": 10221,
+      "output": 175,
+      "seconds": 8.661,
+      "audit": null
+    },
+    {
+      "case": "explain-B",
+      "sha256": "2728c68c86e3a8de5cc5419414cb6d04053de7f7fb89dda9d28a3178d1c4a042",
+      "instruction": 232,
+      "json_schema": 332,
+      "context": 6621,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 7206,
+      "estimate": 14816,
+      "input": 8056,
+      "output": 202,
+      "seconds": 1.791,
+      "failure": [
+        "StructuredGenerationFailure",
+        "result.field.refs.4: string_pattern_mismatch"
+      ],
+      "audit": "result.field.refs.4: string_pattern_mismatch"
+    },
+    {
+      "case": "explain-C",
+      "sha256": "f82207b7158bf1de49b1e3d1b51455998bda50fcdc7cbd23dfb91b30a7bdb1a8",
+      "instruction": 240,
+      "json_schema": 332,
+      "context": 6621,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 7214,
+      "estimate": 14828,
+      "input": 8064,
+      "output": 187,
+      "seconds": 3.058,
+      "audit": null
+    },
+    {
+      "case": "explicit-A",
+      "sha256": "390b0bcb1f11e2c6f9b3621e11bd637159936f8a5649578b4310f7fd27da4ea5",
+      "instruction": 494,
+      "json_schema": 312,
+      "context": 1549,
+      "history": 74,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2441,
+      "estimate": 4144,
+      "input": 2920,
+      "output": 263,
+      "seconds": 2.039,
+      "audit": [
+        "DiscussionStateConflict",
+        "answer_support_missing",
+        ""
+      ]
+    },
+    {
+      "case": "explicit-C",
+      "sha256": "813d6676c316a333af085413705009a57455a1d7ec33dc6387468c4105677d7a",
+      "instruction": 370,
+      "json_schema": 312,
+      "context": 1549,
+      "history": 74,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2252,
+      "estimate": 3888,
+      "input": 2725,
+      "output": 208,
+      "seconds": 1.553,
+      "audit": [
+        "answer",
+        "agreement",
+        null
+      ]
+    },
+    {
+      "case": "explicit-D",
+      "sha256": "b4f60c7a29bcf00eee791d8e7d698944907390cf5925518a6eb48d8ff879fb21",
+      "instruction": 435,
+      "json_schema": 312,
+      "context": 1549,
+      "history": 74,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2317,
+      "estimate": 4030,
+      "input": 2792,
+      "output": 206,
+      "seconds": 1.949,
+      "audit": [
+        "answer",
+        "agreement",
+        null
+      ]
+    },
+    {
+      "case": "explicit-E",
+      "sha256": "d6804bd971ccc011cd9809646eae2ab46f849359b2d04ee7aa8bb03aa9331fe8",
+      "instruction": 455,
+      "json_schema": 312,
+      "context": 1549,
+      "history": 74,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2337,
+      "estimate": 4088,
+      "input": 2807,
+      "output": 198,
+      "seconds": 1.569,
+      "audit": [
+        "answer",
+        "agreement",
+        null
+      ]
+    },
+    {
+      "case": "explicit-L",
+      "sha256": "b3b2098ba4b808b227d656028655175fe1c3d0f1ee4fa12c1a10087f5d8e5244",
+      "instruction": 482,
+      "json_schema": 312,
+      "context": 1549,
+      "history": 74,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2364,
+      "estimate": 4157,
+      "input": 2835,
+      "output": 150,
+      "seconds": 20.52,
+      "audit": [
+        "answer",
+        "agreement",
+        null
+      ]
+    },
+    {
+      "case": "initial-A",
+      "sha256": "2b90f423e829af1e1bc8ad660b75950de8f039e1dc22c43898d13960d971a2c9",
+      "instruction": 1614,
+      "json_schema": 1520,
+      "context": 795,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 3950,
+      "estimate": 7094,
+      "input": 4112,
+      "output": 1660,
+      "seconds": 15.845,
+      "audit": [
+        "participants",
+        "Connect all intermediaries and recipients. Missing: auth_system"
+      ]
+    },
+    {
+      "case": "initial-B",
+      "sha256": "264b77315d688ef21decd1ea6c7586e356dc9805e80d0caa8db83650c199c110",
+      "instruction": 603,
+      "json_schema": 1520,
+      "context": 795,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2939,
+      "estimate": 5621,
+      "input": 3114,
+      "output": 1337,
+      "seconds": 4.818,
+      "audit": [
+        "participants",
+        "Connect all intermediaries and recipients. Missing: auth_system"
+      ]
+    },
+    {
+      "case": "initial-L",
+      "sha256": "7c205fd545d002fb4f7ed813db280a2932f406de6414a6b3556d78a3147b11b3",
+      "instruction": 623,
+      "json_schema": 1520,
+      "context": 795,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2959,
+      "estimate": 5683,
+      "input": 3132,
+      "output": 1625,
+      "seconds": 30.095,
+      "audit": [
+        "participants",
+        "Connect all intermediaries and recipients. Missing: auth_system"
+      ]
+    },
+    {
+      "case": "initial_retry-A",
+      "sha256": "ac38d333487a6edd2372cb597a15b75802083c84d348064a444f006a14499925",
+      "instruction": 1614,
+      "json_schema": 1520,
+      "context": 795,
+      "history": 0,
+      "previous": 1742,
+      "correction": 100,
+      "text_total": 5792,
+      "estimate": 10606,
+      "input": 5994,
+      "output": 1902,
+      "seconds": 13.139,
+      "audit": "valid on supplied grounds"
+    },
+    {
+      "case": "initial_retry-L",
+      "sha256": "c0c62a842bb719b28a277d3d41cde3f738288118c9bd8d80aa79942174742315",
+      "instruction": 623,
+      "json_schema": 1520,
+      "context": 795,
+      "history": 0,
+      "previous": 1695,
+      "correction": 72,
+      "text_total": 4726,
+      "estimate": 9029,
+      "input": 4944,
+      "output": 1813,
+      "seconds": 4.596,
+      "audit": "valid on supplied grounds"
+    },
+    {
+      "case": "language-en-A",
+      "sha256": "76dd6436e5ebc8fdf015d73ef4d2d0bd1d7703d62b202dd14523f0cc139eb8fe",
+      "instruction": 105,
+      "json_schema": 43,
+      "context": 16,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 185,
+      "estimate": 398,
+      "input": 188,
+      "output": 14,
+      "seconds": 1.745,
+      "audit": null
+    },
+    {
+      "case": "language-en-B",
+      "sha256": "0af0660d789eb907097532f41ccf6c4f1bf12c66b54510010bdf63727a62d4d2",
+      "instruction": 97,
+      "json_schema": 43,
+      "context": 16,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 177,
+      "estimate": 427,
+      "input": 182,
+      "output": 14,
+      "seconds": 3.465,
+      "audit": null
+    },
+    {
+      "case": "language-ru-A",
+      "sha256": "4916f61f6ccd9846b616112f1781414b4882049a3cc4a1629a57fc91cac5a4c1",
+      "instruction": 105,
+      "json_schema": 43,
+      "context": 18,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 187,
+      "estimate": 394,
+      "input": 188,
+      "output": 13,
+      "seconds": 1.889,
+      "audit": null
+    },
+    {
+      "case": "language-ru-B",
+      "sha256": "3d9fa62720ae8074282cf3d08fd863f1c3c34a1d2658bbdb9bf9c877d1f34ee8",
+      "instruction": 97,
+      "json_schema": 43,
+      "context": 18,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 179,
+      "estimate": 423,
+      "input": 182,
+      "output": 15,
+      "seconds": 4.571,
+      "audit": null
+    },
+    {
+      "case": "length-A",
+      "sha256": "dcbd43f0e25f4422615461a25eaa018c0f55f2646b8226fe32da722e288cad7f",
+      "instruction": 365,
+      "json_schema": 312,
+      "context": 1579,
+      "history": 104,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2277,
+      "estimate": 3941,
+      "input": 2746,
+      "output": 260,
+      "seconds": 2.687,
+      "audit": [
+        "answer",
+        "partial_agreement",
+        null
+      ]
+    },
+    {
+      "case": "length-B",
+      "sha256": "5b1a5dadcf854d96d0a96b461f8dfeedb392abe2176ccf2120e9577c0a95a3a7",
+      "instruction": 311,
+      "json_schema": 312,
+      "context": 1579,
+      "history": 104,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2223,
+      "estimate": 3797,
+      "input": 2693,
+      "output": 255,
+      "seconds": 2.853,
+      "failure": [
+        "StructuredGenerationFailure",
+        "$: value_error"
+      ],
+      "audit": "$: value_error"
+    },
+    {
+      "case": "new_change-A",
+      "sha256": "6d2c59bbc6e0422d4638211cd913e2f751711d4f2e352c1a49c5b028b7dfd0b2",
+      "instruction": 792,
+      "json_schema": 820,
+      "context": 1903,
+      "history": 118,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 3601,
+      "estimate": 6283,
+      "input": 4179,
+      "output": 452,
+      "seconds": 1.923,
+      "audit": [
+        "DiscussionStateConflict",
+        "assumption_support_missing",
+        ""
+      ]
+    },
+    {
+      "case": "new_change-E",
+      "sha256": "2e086426aef56a681f7702a751a5ced3da56b9439e56faa559c0bc2bc18dd561",
+      "instruction": 525,
+      "json_schema": 820,
+      "context": 1903,
+      "history": 118,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 3269,
+      "estimate": 5793,
+      "input": 3846,
+      "output": 391,
+      "seconds": 1.807,
+      "failure": [
+        "StructuredGenerationFailure",
+        "$: value_error"
+      ],
+      "audit": "$: value_error"
+    },
+    {
+      "case": "new_change-R",
+      "sha256": "9d6d829f82c98f9612dd1692ea16720181bd6b6e4a00bc735e8f8e1686e2eed7",
+      "instruction": 548,
+      "json_schema": 820,
+      "context": 1903,
+      "history": 118,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 3292,
+      "estimate": 5853,
+      "input": 3870,
+      "output": 381,
+      "seconds": 3.258,
+      "audit": [
+        "assumption",
+        "partial_agreement",
+        "new"
+      ]
+    },
+    {
+      "case": "new_choice-A",
+      "sha256": "827496395ab703a2ebe7cde20ff18ac4b02077b09070f0eea5f6e7601c60cab7",
+      "instruction": 494,
+      "json_schema": 312,
+      "context": 1543,
+      "history": 68,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2435,
+      "estimate": 4139,
+      "input": 2914,
+      "output": 98,
+      "seconds": 1.119,
+      "audit": [
+        "clarify",
+        "clarification",
+        null
+      ]
+    },
+    {
+      "case": "new_choice-E",
+      "sha256": "d7a1a4f814e27d8f0179c832346cb8ec2e57d330296bae625fc3b74761339285",
+      "instruction": 455,
+      "json_schema": 312,
+      "context": 1543,
+      "history": 68,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2331,
+      "estimate": 4083,
+      "input": 2801,
+      "output": 70,
+      "seconds": 27.48,
+      "audit": [
+        "clarify",
+        "clarification",
+        null
+      ]
+    },
+    {
+      "case": "new_choice-L",
+      "sha256": "21087d34808fcddd48983917bd26d98e21a2b8760d180102b636bc0fdc4595ca",
+      "instruction": 482,
+      "json_schema": 312,
+      "context": 1543,
+      "history": 68,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2358,
+      "estimate": 4152,
+      "input": 2829,
+      "output": 67,
+      "seconds": 1.242,
+      "audit": [
+        "clarify",
+        "clarification",
+        null
+      ]
+    },
+    {
+      "case": "new_limit-A",
+      "sha256": "bc71a4a016d685b29ccfec3bae1a8ce1f8ad858c127f92cd335aa02a3b9d9a23",
+      "instruction": 494,
+      "json_schema": 312,
+      "context": 1548,
+      "history": 73,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2440,
+      "estimate": 4157,
+      "input": 2918,
+      "output": 114,
+      "seconds": 1.189,
+      "audit": [
+        "clarify",
+        "clarification",
+        null
+      ]
+    },
+    {
+      "case": "new_limit-E",
+      "sha256": "a13d8189644247ed62473e8fa439783b5ce2f727ab964f3e9e97f2bc5f9fe296",
+      "instruction": 455,
+      "json_schema": 312,
+      "context": 1548,
+      "history": 73,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2336,
+      "estimate": 4101,
+      "input": 2805,
+      "output": 59,
+      "seconds": 1.216,
+      "audit": [
+        "clarify",
+        "clarification",
+        null
+      ]
+    },
+    {
+      "case": "new_limit-L",
+      "sha256": "34f5ac39f6f8e4f06c76dd069983909874310e440c6b1660ea7363e4c1660531",
+      "instruction": 482,
+      "json_schema": 312,
+      "context": 1548,
+      "history": 73,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2363,
+      "estimate": 4170,
+      "input": 2833,
+      "output": 96,
+      "seconds": 1.792,
+      "audit": [
+        "clarify",
+        "clarification",
+        null
+      ]
+    },
+    {
+      "case": "new_proof-A",
+      "sha256": "6c5b5f375088745098c9e92fc26638d168963009d129de3b90eefcc0229a008a",
+      "instruction": 792,
+      "json_schema": 820,
+      "context": 1838,
+      "history": 53,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 3536,
+      "estimate": 6172,
+      "input": 4094,
+      "output": 210,
+      "seconds": 1.606,
+      "audit": [
+        "verification",
+        "agreement",
+        null
+      ]
+    },
+    {
+      "case": "new_proof-E",
+      "sha256": "2dc5d32c7eddd4c70d58bf3ba488ca78a759f7a34e252b4d865eac13445b86aa",
+      "instruction": 525,
+      "json_schema": 820,
+      "context": 1838,
+      "history": 53,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 3204,
+      "estimate": 5682,
+      "input": 3761,
+      "output": 212,
+      "seconds": 1.35,
+      "audit": [
+        "verification",
+        "agreement",
+        null
+      ]
+    },
+    {
+      "case": "new_reject-A",
+      "sha256": "93ec245a6064661743ac492a5a67b211f98205527b7e434c5bad36af7eef7524",
+      "instruction": 792,
+      "json_schema": 820,
+      "context": 1840,
+      "history": 54,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 3538,
+      "estimate": 6173,
+      "input": 4101,
+      "output": 237,
+      "seconds": 2.438,
+      "audit": [
+        "verification",
+        "objection",
+        null
+      ]
+    },
+    {
+      "case": "new_reject-E",
+      "sha256": "18597dd37b05c4661d66aceeef98fa9990932d5eb6358a20df8543f506e549a5",
+      "instruction": 525,
+      "json_schema": 820,
+      "context": 1840,
+      "history": 54,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 3206,
+      "estimate": 5683,
+      "input": 3768,
+      "output": 235,
+      "seconds": 2.166,
+      "audit": [
+        "verification",
+        "objection",
+        null
+      ]
+    },
+    {
+      "case": "partial-A",
+      "sha256": "e34656a63b7cae71a1888f3f5e895506e33c6e732a0e4976bd0dfd22098a3c4b",
+      "instruction": 494,
+      "json_schema": 312,
+      "context": 1579,
+      "history": 104,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2471,
+      "estimate": 4201,
+      "input": 2947,
+      "output": 251,
+      "seconds": 2.345,
+      "audit": [
+        "answer",
+        "partial_agreement",
+        null
+      ]
+    },
+    {
+      "case": "partial-B",
+      "sha256": "5b1a5dadcf854d96d0a96b461f8dfeedb392abe2176ccf2120e9577c0a95a3a7",
+      "instruction": 311,
+      "json_schema": 312,
+      "context": 1579,
+      "history": 104,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2223,
+      "estimate": 3797,
+      "input": 2693,
+      "output": 262,
+      "seconds": 13.395,
+      "failure": [
+        "StructuredGenerationFailure",
+        "$: value_error"
+      ],
+      "audit": "$: value_error"
+    },
+    {
+      "case": "partial-C",
+      "sha256": "f4b7337dd28bc258d613649f8da8652f9cb8c332f7a51d0436d15582a0b10e04",
+      "instruction": 370,
+      "json_schema": 312,
+      "context": 1579,
+      "history": 104,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2282,
+      "estimate": 3945,
+      "input": 2752,
+      "output": 230,
+      "seconds": 2.579,
+      "audit": [
+        "answer",
+        "partial_agreement",
+        null
+      ]
+    },
+    {
+      "case": "partial-D",
+      "sha256": "86d267758c6556b47a91be5b067d49f567099b6fb3d93a5f0399a908220082fe",
+      "instruction": 435,
+      "json_schema": 312,
+      "context": 1579,
+      "history": 104,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2347,
+      "estimate": 4087,
+      "input": 2819,
+      "output": 230,
+      "seconds": 1.328,
+      "audit": [
+        "answer",
+        "partial_agreement",
+        null
+      ]
+    },
+    {
+      "case": "partial-E",
+      "sha256": "43c09d0f7a809851da41a1b22d29b740910e1b7f0b53f07012476b92a52303bc",
+      "instruction": 455,
+      "json_schema": 312,
+      "context": 1579,
+      "history": 104,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2367,
+      "estimate": 4145,
+      "input": 2834,
+      "output": 219,
+      "seconds": 2.261,
+      "audit": [
+        "answer",
+        "partial_agreement",
+        null
+      ]
+    },
+    {
+      "case": "partial-L",
+      "sha256": "70aef6574f467cd55a9804a167a865e86c3b30d3d83b5bbaaaca0ff566e6f421",
+      "instruction": 482,
+      "json_schema": 312,
+      "context": 1579,
+      "history": 104,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2394,
+      "estimate": 4214,
+      "input": 2862,
+      "output": 171,
+      "seconds": 1.614,
+      "audit": [
+        "answer",
+        "partial_agreement",
+        null
+      ]
+    },
+    {
+      "case": "partial-T",
+      "sha256": "d9405c36edc4c0184b5df5126c3047eb402837131a406963b9af7959bc0d2bfe",
+      "instruction": 385,
+      "json_schema": 312,
+      "context": 1579,
+      "history": 104,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2362,
+      "estimate": 4161,
+      "input": 2834,
+      "output": 249,
+      "seconds": 1.582,
+      "audit": [
+        "answer",
+        "partial_agreement",
+        null
+      ]
+    },
+    {
+      "case": "quality_repeat-H",
+      "sha256": "11e1e640bca2c24040f24b6cbdb439c7a85e658ce40e4d0a424017ff638f3d89",
+      "instruction": 372,
+      "json_schema": 251,
+      "context": 1556,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2200,
+      "estimate": 4276,
+      "input": 2404,
+      "output": 477,
+      "seconds": 2.112,
+      "audit": [
+        "15083e72-5a8b-4b51-b5ba-244618856821:reserve_confirmation_failure",
+        "15083e72-5a8b-4b51-b5ba-244618856821:issue_confirmation_failure",
+        "15083e72-5a8b-4b51-b5ba-244618856821:incompatible_reserve_expiry"
+      ]
+    },
+    {
+      "case": "quality_repeat-J",
+      "sha256": "08333bbdd58e7dfd3c00c00ea67cb9e943f63dbffa353c129475b3b5a4c42b7b",
+      "instruction": 326,
+      "json_schema": 251,
+      "context": 1556,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2154,
+      "estimate": 4164,
+      "input": 2359,
+      "output": 358,
+      "seconds": 1.928,
+      "audit": [
+        "15083e72-5a8b-4b51-b5ba-244618856821:reservation_expiry_conflict",
+        "15083e72-5a8b-4b51-b5ba-244618856821:external_system_integration_protocol"
+      ]
+    },
+    {
+      "case": "quote-A",
+      "sha256": "7e6599106e387f866abda5a778ca821e0f4c97d89b38733f1637a92166661072",
+      "instruction": 20,
+      "json_schema": 43,
+      "context": 44,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 128,
+      "estimate": 257,
+      "input": 138,
+      "output": 46,
+      "seconds": 2.484,
+      "audit": null
+    },
+    {
+      "case": "quote-B",
+      "sha256": "02e60aca33c83fe1ffe4202522e36be07a3690ed1f777e6351579e844ddb0183",
+      "instruction": 17,
+      "json_schema": 30,
+      "context": 44,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 112,
+      "estimate": 221,
+      "input": 122,
+      "output": 9,
+      "seconds": 1.044,
+      "audit": null
+    },
+    {
+      "case": "refusal-A",
+      "sha256": "277d518876ad6953bbfd1f60e05e37c0dfc403906a5643ae8c837b21273b615f",
+      "instruction": 494,
+      "json_schema": 312,
+      "context": 1543,
+      "history": 68,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2435,
+      "estimate": 4132,
+      "input": 2914,
+      "output": 87,
+      "seconds": 8.452,
+      "audit": [
+        "clarify",
+        "clarification",
+        null
+      ]
+    },
+    {
+      "case": "refusal-C",
+      "sha256": "66bef36ae5967eac3fb6736c874a5ee502abfc38833881f0c34abb4e4239b193",
+      "instruction": 370,
+      "json_schema": 312,
+      "context": 1543,
+      "history": 68,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2246,
+      "estimate": 3876,
+      "input": 2719,
+      "output": 89,
+      "seconds": 2.626,
+      "audit": [
+        "clarify",
+        "clarification",
+        null
+      ]
+    },
+    {
+      "case": "refusal-D",
+      "sha256": "c35b559f8e1bad78222a30377691043f2759724d3485063e31471e6217055aee",
+      "instruction": 435,
+      "json_schema": 312,
+      "context": 1543,
+      "history": 68,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2311,
+      "estimate": 4018,
+      "input": 2786,
+      "output": 89,
+      "seconds": 2.037,
+      "audit": [
+        "clarify",
+        "clarification",
+        null
+      ]
+    },
+    {
+      "case": "refusal-E",
+      "sha256": "917eb8dd412e98643ef181d0761ecb8aab0f4ea1f92c8c0f6d1f6edf2ad8f3c8",
+      "instruction": 455,
+      "json_schema": 312,
+      "context": 1543,
+      "history": 68,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2331,
+      "estimate": 4076,
+      "input": 2801,
+      "output": 66,
+      "seconds": 0.788,
+      "audit": [
+        "clarify",
+        "clarification",
+        null
+      ]
+    },
+    {
+      "case": "refusal-L",
+      "sha256": "15cc83f3578196d017c0dda20daa07959bd0b2f6bd7d435f516a321b28adb30e",
+      "instruction": 482,
+      "json_schema": 312,
+      "context": 1543,
+      "history": 68,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2358,
+      "estimate": 4145,
+      "input": 2829,
+      "output": 47,
+      "seconds": 1.095,
+      "audit": [
+        "clarify",
+        "clarification",
+        null
+      ]
+    },
+    {
+      "case": "repair-A",
+      "sha256": "b9aa5f069b34fd2194396842d9d206b85ad71afa8506a3ff684c9dec1b2106ca",
+      "instruction": 11,
+      "json_schema": 30,
+      "context": 44,
+      "history": 0,
+      "previous": 26,
+      "correction": 63,
+      "text_total": 195,
+      "estimate": 458,
+      "input": 211,
+      "output": 9,
+      "seconds": 1.999,
+      "audit": null
+    },
+    {
+      "case": "repair-B",
+      "sha256": "df691e0d959152bfefe4ddd1adbbbc10adf83c68aca9aca7f9f3be38f6cb28a2",
+      "instruction": 11,
+      "json_schema": 30,
+      "context": 44,
+      "history": 0,
+      "previous": 26,
+      "correction": 51,
+      "text_total": 183,
+      "estimate": 414,
+      "input": 199,
+      "output": 9,
+      "seconds": 2.058,
+      "audit": null
+    },
+    {
+      "case": "repeat-A",
+      "sha256": "e34656a63b7cae71a1888f3f5e895506e33c6e732a0e4976bd0dfd22098a3c4b",
+      "instruction": 494,
+      "json_schema": 312,
+      "context": 1579,
+      "history": 104,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2471,
+      "estimate": 4201,
+      "input": 2947,
+      "output": 263,
+      "seconds": 11.219,
+      "audit": [
+        "answer",
+        "partial_agreement",
+        null
+      ]
+    },
+    {
+      "case": "repeat-B",
+      "sha256": "5b1a5dadcf854d96d0a96b461f8dfeedb392abe2176ccf2120e9577c0a95a3a7",
+      "instruction": 311,
+      "json_schema": 312,
+      "context": 1579,
+      "history": 104,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2223,
+      "estimate": 3797,
+      "input": 2693,
+      "output": 253,
+      "seconds": 4.296,
+      "failure": [
+        "StructuredGenerationFailure",
+        "$: value_error"
+      ],
+      "audit": "$: value_error"
+    },
+    {
+      "case": "repeat-C",
+      "sha256": "f4b7337dd28bc258d613649f8da8652f9cb8c332f7a51d0436d15582a0b10e04",
+      "instruction": 370,
+      "json_schema": 312,
+      "context": 1579,
+      "history": 104,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2282,
+      "estimate": 3945,
+      "input": 2752,
+      "output": 230,
+      "seconds": 1.728,
+      "audit": [
+        "answer",
+        "partial_agreement",
+        null
+      ]
+    },
+    {
+      "case": "repeat-D",
+      "sha256": "86d267758c6556b47a91be5b067d49f567099b6fb3d93a5f0399a908220082fe",
+      "instruction": 435,
+      "json_schema": 312,
+      "context": 1579,
+      "history": 104,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2347,
+      "estimate": 4087,
+      "input": 2819,
+      "output": 239,
+      "seconds": 33.423,
+      "audit": [
+        "answer",
+        "partial_agreement",
+        null
+      ]
+    },
+    {
+      "case": "repeat-E",
+      "sha256": "43c09d0f7a809851da41a1b22d29b740910e1b7f0b53f07012476b92a52303bc",
+      "instruction": 455,
+      "json_schema": 312,
+      "context": 1579,
+      "history": 104,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2367,
+      "estimate": 4145,
+      "input": 2834,
+      "output": 219,
+      "seconds": 42.464,
+      "audit": [
+        "answer",
+        "partial_agreement",
+        null
+      ]
+    },
+    {
+      "case": "scenario-A",
+      "sha256": "331d519ff35b75f956f5a52b9b4579fc6175c377a78594efb132fb5a0f806f78",
+      "instruction": 478,
+      "json_schema": 1329,
+      "context": 6621,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 8449,
+      "estimate": 17138,
+      "input": 9298,
+      "output": 177,
+      "seconds": 1.657,
+      "audit": null
+    },
+    {
+      "case": "scenario-B",
+      "sha256": "129409e9d72fb784b8b3be4e6c28e7c8c3d8e420a9d12f36ce9c597b217fc6aa",
+      "instruction": 232,
+      "json_schema": 1329,
+      "context": 6621,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 8203,
+      "estimate": 16467,
+      "input": 9055,
+      "output": 195,
+      "seconds": 1.277,
+      "audit": null
+    },
+    {
+      "case": "scope-A",
+      "sha256": "1eeaa5020ce1da7cc07be0bad0717474ded2f3b7222e7a317d004d063d9c44e5",
+      "instruction": 792,
+      "json_schema": 820,
+      "context": 282,
+      "history": 98,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 1915,
+      "estimate": 3923,
+      "input": 1973,
+      "output": 367,
+      "seconds": 2.764,
+      "audit": [
+        "assumption",
+        "partial_agreement",
+        "new"
+      ]
+    },
+    {
+      "case": "scope-B",
+      "sha256": "5c18b266caa3ea252a2eef96aa7cb3e8fe174219ddac0814bbd8dacf2f86575a",
+      "instruction": 423,
+      "json_schema": 820,
+      "context": 282,
+      "history": 98,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 1546,
+      "estimate": 3350,
+      "input": 1605,
+      "output": 285,
+      "seconds": 2.651,
+      "audit": [
+        "assumption",
+        "agreement",
+        "None"
+      ]
+    },
+    {
+      "case": "scope-E",
+      "sha256": "227894299e227b6bd125f4ac0fccb24d6376f4b660ab0ec9cf13b8d1461bd331",
+      "instruction": 525,
+      "json_schema": 820,
+      "context": 282,
+      "history": 98,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 1648,
+      "estimate": 3627,
+      "input": 1708,
+      "output": 337,
+      "seconds": 1.673,
+      "audit": [
+        "assumption",
+        "agreement",
+        "new"
+      ]
+    },
+    {
+      "case": "seed-bank-A",
+      "sha256": "96e6fcf293ae4a16b38756bdfee1b37b28d5122ff084af039227852772fd6b08",
+      "instruction": 401,
+      "json_schema": 322,
+      "context": 362,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 1171,
+      "estimate": 2632,
+      "input": 1247,
+      "output": 210,
+      "seconds": 1.065,
+      "validation": [
+        4,
+        0
+      ],
+      "audit": {
+        "precision": [
+          4,
+          4
+        ],
+        "recall": [
+          4,
+          4
+        ],
+        "technical_source_validity": [
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "case": "seed-bank-B",
+      "sha256": "5a82b98b327ecda957d2ff201df1cb27980af826556e12c0d50323e7da4e5c67",
+      "instruction": 407,
+      "json_schema": 322,
+      "context": 362,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 1112,
+      "estimate": 2459,
+      "input": 1185,
+      "output": 206,
+      "seconds": 1.594,
+      "validation": [
+        4,
+        0
+      ],
+      "audit": {
+        "precision": [
+          4,
+          4
+        ],
+        "recall": [
+          4,
+          4
+        ],
+        "technical_source_validity": [
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "case": "sketch_call-A",
+      "sha256": "8bbc64f890d72bb0b903259ac757f55c72b71fad33f69e32845a3e129936a0cd",
+      "instruction": 741,
+      "json_schema": 767,
+      "context": 103,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 1697,
+      "estimate": 3992,
+      "input": 1723,
+      "output": 534,
+      "seconds": 3.011,
+      "audit": [
+        [
+          "call",
+          "sever",
+          "yug"
+        ],
+        [
+          "flow",
+          "yug",
+          "sever"
+        ]
+      ]
+    },
+    {
+      "case": "sketch_call-B",
+      "sha256": "47e85782c96850a962302c12225974a695b2f5ed51f6fa3087c10602f9f94e8a",
+      "instruction": 363,
+      "json_schema": 767,
+      "context": 103,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 1254,
+      "estimate": 2667,
+      "input": 1277,
+      "output": 587,
+      "seconds": 2.565,
+      "audit": [
+        [
+          "call",
+          "system_sever",
+          "system_yug"
+        ],
+        [
+          "flow",
+          "system_yug",
+          "system_sever"
+        ]
+      ]
+    },
+    {
+      "case": "sketch_flow-A",
+      "sha256": "d34eeaff4df7109f754add8ff2bb4b449f16cb8ec0d4b4ea3457b711d8d93c67",
+      "instruction": 741,
+      "json_schema": 767,
+      "context": 102,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 1696,
+      "estimate": 3991,
+      "input": 1724,
+      "output": 550,
+      "seconds": 2.459,
+      "audit": [
+        "EvidenceValidationFailure",
+        "data_flow_must_show_data_direction",
+        ""
+      ]
+    },
+    {
+      "case": "sketch_flow-B",
+      "sha256": "966a88d15aaa533ec3964345e568cb52ed537c640fad0aa2373adde7af96838d",
+      "instruction": 315,
+      "json_schema": 767,
+      "context": 102,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 1205,
+      "estimate": 2527,
+      "input": 1233,
+      "output": 426,
+      "seconds": 3.03,
+      "audit": [
+        [
+          "flow",
+          "system_yug",
+          "system_sever"
+        ]
+      ]
+    },
+    {
+      "case": "sketch_revise-A",
+      "sha256": "139a1bd9d8e90f382fdf7af5af1742aa895fecf88d38f52c30fdc9b2b817f042",
+      "instruction": 741,
+      "json_schema": 767,
+      "context": 380,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 1974,
+      "estimate": 4441,
+      "input": 1994,
+      "output": 423,
+      "seconds": 3.178,
+      "audit": [
+        [
+          "flow",
+          "north",
+          "south"
+        ]
+      ]
+    },
+    {
+      "case": "sketch_revise-B",
+      "sha256": "9f4c5a89808d81144b0cf18672df306c7c435b928cc7a703e213d941c13be6ae",
+      "instruction": 362,
+      "json_schema": 767,
+      "context": 380,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 1530,
+      "estimate": 3113,
+      "input": 1552,
+      "output": 457,
+      "seconds": 2.012,
+      "audit": [
+        [
+          "flow",
+          "north",
+          "south"
+        ]
+      ]
+    },
+    {
+      "case": "subject-A",
+      "sha256": "b7107d67388e89d86d52eb95e005609f2e9d6d750bbaed9b86b241ce6ec5ce72",
+      "instruction": 346,
+      "json_schema": 251,
+      "context": 1658,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2276,
+      "estimate": 4192,
+      "input": 2428,
+      "output": 360,
+      "seconds": 2.64,
+      "audit": [
+        "15083e72-5a8b-4b51-b5ba-244618856821:reservation_timeout_conflict",
+        "15083e72-5a8b-4b51-b5ba-244618856821:handover_confirmation_failure"
+      ]
+    },
+    {
+      "case": "subject-B",
+      "sha256": "a4f0545ef085217aa0882b0652be352ed3e77ab678d0858a772a090c32325a47",
+      "instruction": 299,
+      "json_schema": 251,
+      "context": 1658,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2229,
+      "estimate": 4085,
+      "input": 2383,
+      "output": 211,
+      "seconds": 4.002,
+      "audit": [
+        "15083e72-5a8b-4b51-b5ba-244618856821:reservation_expiry_conflict"
+      ]
+    },
+    {
+      "case": "subject-F",
+      "sha256": "43c789a1554417c453bb00f555e9212df1518f126164f45f3c3942a6f07f5d44",
+      "instruction": 292,
+      "json_schema": 251,
+      "context": 1556,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2120,
+      "estimate": 4048,
+      "input": 2322,
+      "output": 210,
+      "seconds": 2.38,
+      "audit": [
+        "15083e72-5a8b-4b51-b5ba-244618856821:reservation_expiry_conflict"
+      ]
+    },
+    {
+      "case": "subject-G",
+      "sha256": "c88d8c481aee14acaf061805aada6784fb87170aadbc56e4a6b6925cbfeb80c0",
+      "instruction": 354,
+      "json_schema": 251,
+      "context": 1556,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2182,
+      "estimate": 4216,
+      "input": 2386,
+      "output": 184,
+      "seconds": 4.599,
+      "audit": [
+        "15083e72-5a8b-4b51-b5ba-244618856821:confirmation_of_external_system_failure"
+      ]
+    },
+    {
+      "case": "subject-H",
+      "sha256": "11e1e640bca2c24040f24b6cbdb439c7a85e658ce40e4d0a424017ff638f3d89",
+      "instruction": 372,
+      "json_schema": 251,
+      "context": 1556,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2200,
+      "estimate": 4276,
+      "input": 2404,
+      "output": 488,
+      "seconds": 6.42,
+      "audit": [
+        "15083e72-5a8b-4b51-b5ba-244618856821:reserve_confirmation_failure",
+        "15083e72-5a8b-4b51-b5ba-244618856821:issue_confirmation_failure",
+        "15083e72-5a8b-4b51-b5ba-244618856821:reserve_duration_conflict"
+      ]
+    },
+    {
+      "case": "subject-J",
+      "sha256": "08333bbdd58e7dfd3c00c00ea67cb9e943f63dbffa353c129475b3b5a4c42b7b",
+      "instruction": 326,
+      "json_schema": 251,
+      "context": 1556,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2154,
+      "estimate": 4164,
+      "input": 2359,
+      "output": 530,
+      "seconds": 2.509,
+      "audit": [
+        "15083e72-5a8b-4b51-b5ba-244618856821:reservation_expiry_conflict",
+        "15083e72-5a8b-4b51-b5ba-244618856821:inventory_system_interaction",
+        "15083e72-5a8b-4b51-b5ba-244618856821:employee_identification_in_logs"
+      ]
+    },
+    {
+      "case": "subject-N",
+      "sha256": "eeb5c8a377045d4d7c60434428d2e06e215eb1fb336c29685a1602067707e76d",
+      "instruction": 299,
+      "json_schema": 251,
+      "context": 1556,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2127,
+      "estimate": 4077,
+      "input": 2329,
+      "output": 205,
+      "seconds": 1.559,
+      "audit": [
+        "15083e72-5a8b-4b51-b5ba-244618856821:reservation_timeout_conflict"
+      ]
+    },
+    {
+      "case": "subject-O",
+      "sha256": "ee4b6800031de5425a444d6e8e0cd9572ce98aad138c89ddb2e3d1deb08c00cb",
+      "instruction": 346,
+      "json_schema": 251,
+      "context": 1556,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 2174,
+      "estimate": 4184,
+      "input": 2374,
+      "output": 182,
+      "seconds": 1.278,
+      "audit": [
+        "15083e72-5a8b-4b51-b5ba-244618856821:confirmation_policy_for_issuance"
+      ]
+    },
+    {
+      "case": "weather-A",
+      "sha256": "124e93cfb9dbfa3ebe0257da9255ce34b53cf508c820e284f5f674cd4ee6ea6f",
+      "instruction": 401,
+      "json_schema": 322,
+      "context": 289,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 1033,
+      "estimate": 2310,
+      "input": 1098,
+      "output": 168,
+      "seconds": 1.571,
+      "validation": [
+        4,
+        0
+      ],
+      "audit": {
+        "precision": [
+          4,
+          4
+        ],
+        "recall": [
+          4,
+          4
+        ],
+        "technical_source_validity": [
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "case": "weather-B",
+      "sha256": "749fd91a52f8ab0775fa8261f20717d7f55de4dd96fa53d91b1fd3c5f120e582",
+      "instruction": 407,
+      "json_schema": 322,
+      "context": 289,
+      "history": 0,
+      "previous": 0,
+      "correction": 0,
+      "text_total": 1039,
+      "estimate": 2331,
+      "input": 1104,
+      "output": 168,
+      "seconds": 2.206,
+      "validation": [
+        4,
+        0
+      ],
+      "audit": {
+        "precision": [
+          4,
+          4
+        ],
+        "recall": [
+          4,
+          4
+        ],
+        "technical_source_validity": [
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "case": "weather_retry-A",
+      "sha256": "e7f5dd01f8106dfe1f32436c3717b6cba2df655d7fe3475b26b698ca4b6b26df",
+      "instruction": 346,
+      "json_schema": 251,
+      "context": 321,
+      "history": 0,
+      "previous": 0,
+      "correction": 59,
+      "text_total": 998,
+      "estimate": 2291,
+      "input": 1075,
+      "output": 197,
+      "seconds": 2.289,
+      "audit": [
+        "EvidenceValidationFailure",
+        "unavailable source selection"
+      ]
+    },
+    {
+      "case": "weather_retry-B",
+      "sha256": "b93341cd9d20af55eedf34a2368a49c4958a4685cfe17906bcdaf943e4bd5dd9",
+      "instruction": 299,
+      "json_schema": 251,
+      "context": 321,
+      "history": 0,
+      "previous": 0,
+      "correction": 48,
+      "text_total": 940,
+      "estimate": 2140,
+      "input": 1019,
+      "output": 317,
+      "seconds": 4.765,
+      "audit": [
+        "00000000-0000-0000-0000-000000000001:buffer_capacity_limit",
+        "00000000-0000-0000-0000-000000000001:pause_collection_criteria"
+      ]
+    }
+  ]
+}
