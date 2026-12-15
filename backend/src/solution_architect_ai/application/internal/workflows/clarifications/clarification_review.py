@@ -45,6 +45,7 @@ from solution_architect_ai.application.internal.models.execution_budget import E
 from solution_architect_ai.application.internal.prompts.revisions import (
     ConflictOrder,
     ReviewOutput,
+    preserves_table_quotes,
     review_contract,
 )
 from solution_architect_ai.application.internal.validation.clarification_review_validation import (
@@ -237,7 +238,10 @@ class ClarificationReview:
             verdicts: list[DecisionReviewVerdict] = await self.decision_verdicts(
                 original, question, budget, progress
             )
-            kept: list[ClarificationQuestion] = retain_necessary_decisions(verdicts)
+            kept: list[ClarificationQuestion] = retain_necessary_decisions(
+                verdicts,
+                preserve_table_quotes=preserves_table_quotes(original.pipeline_versions),
+            )
             retained.extend(kept)
             if disputes is not None:
                 disputed: set[UUID] = {

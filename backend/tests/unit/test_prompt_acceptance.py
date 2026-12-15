@@ -885,3 +885,80 @@ async def test_missing_participant_cannot_be_repaired_by_unrelated_transit() -> 
         )
     assert "auth_system" in str(rejected.value.diagnostic)
     assert (budget.requests, budget.corrections) == (3, 2)
+
+
+def narrow_answer(number: int) -> str:
+    return TypeAdapter(str).validate_python(
+        next(
+            event["text"]
+            for event in json.loads(gzip.decompress((ROOT / "narrow.json.gz").read_bytes()))[
+                "events"
+            ]
+            if event["event"] == "receive" and event["id"] == number
+        )
+    )
+
+
+@pytest.mark.parametrize("historical", [True, False])
+async def test_table_result_is_distinct_from_the_reviewers_interpretation(
+    *, historical: bool
+) -> None:
+    source: ClarificationContext = saved_conflict_context()
+    context: ClarificationContext = ClarificationContextBuilder().build_fragments(
+        source.part.fragments,
+        list(source.requirements),
+        [],
+        [],
+        PROFILE,
+        pipeline_versions=next(r for r in HISTORICAL if r.questions == "clarify-23").versions()
+        if historical
+        else current_extraction_pipeline_versions(),
+    )
+    replay: Replay = Replay(*(narrow_answer(i) for i in range(8, 14)))
+    result: ClarificationReviewResult = await ClarificationReview(
+        ClarificationAgent(conflict_generator(replay))
+    ).run(context, conflict_budget())
+    assert not replay.answers
+    issue, conflict = result.questions
+    assert issue.blocks_completion
+    assert not issue.mandatory_conflict
+    assert conflict.blocks_completion
+    assert conflict.mandatory_conflict
+    assert {"24", "48"} <= set(conflict.text.split())
+    outcome: str = "Склад получает номер заявки и инвентарный номер."
+    assert outcome[:-1] in issue.text
+    assert outcome[:-1] in issue.dependent_decision
+    assert {s.quote for s in issue.sources} == {
+        "Выдача",
+        "Сотрудник предъявил номер заявки",
+        outcome,
+    }
+    if historical:
+        assert "фиксации данных" in issue.basis
+    else:
+        assert issue.basis == outcome
+
+
+async def test_separate_operations_after_both_recorded_repairs() -> None:
+    budget: ExecutionBudget = conflict_budget()
+    budget.correction_retries = 2
+    replay: Replay = Replay(*(narrow_answer(i) for i in range(1, 4)))
+    response: RoutedResponse = await ArchitectureDesignAgent(
+        conflict_generator(replay)
+    ).first_design(design_context(acceptance_event("send", 23)), PROFILE, budget)
+    assert (budget.requests, budget.corrections) == (3, 2)
+    design: FirstDesign | FirstDesignQuestion = response.unpack()
+    assert isinstance(design, FirstDesign)
+    assert [(f.source, f.target, f.access, f.data) for f in design.flows] == [
+        ("booking_service", "employee", "read", ("auth_result",)),
+        ("auth_system", "booking_service", "read", ("auth_result",)),
+        ("booking_service", "employee", "read", ("room_info",)),
+        ("room_directory", "booking_service", "read", ("room_info",)),
+        ("employee", "booking_service", "write", ("booking_record",)),
+        ("booking_service", "booking_db", "write", ("booking_record",)),
+    ]
+    assert {d.key: d.storage for d in design.datasets} == {
+        "room_info": None,
+        "auth_result": None,
+        "booking_record": "booking_db",
+    }

@@ -235,6 +235,16 @@ HISTORICAL: Final = (
         "structured-5",
         "adaptive-context-2",
     ),
+    Pipeline(
+        "extract-19",
+        "requirements-8",
+        "clarify-23",
+        "clarification-6",
+        "clarify-review-23",
+        "conflict-assessment-6",
+        "structured-5",
+        "adaptive-context-2",
+    ),
 )
 
 
