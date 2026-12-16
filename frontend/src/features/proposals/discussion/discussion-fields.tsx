@@ -73,7 +73,7 @@ function AddendumChoice({
             </option>
           ))}
           {missing && (
-            <option value={selection.addendum_id}>
+            <option value={selection.addendum_id ?? ''}>
               Выбранная версия · {selection.addendum_sha256}
             </option>
           )}
