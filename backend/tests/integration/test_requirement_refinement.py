@@ -878,10 +878,10 @@ async def test_related_source_change_between_publication_and_finalization_preser
     pending: SaveBrdAddendum = SaveBrdAddendum(
         **{**completed.model_dump(), "operation_id": uuid4(), "text": "Pending dependent addendum"}
     )
-    content_id: UUID = uuid5(
-        case.resources.stores.actor.task_id, f"brd-addendum/operation/{pending.operation_id}"
+    target: str = (
+        f"{case.resources.stores.actor.task_id}/"
+        f"{uuid5(case.resources.stores.actor.task_id, f'brd-addendum/operation/{pending.operation_id}')}"
     )
-    target: str = f"{case.resources.stores.actor.task_id}/{content_id}"
     publish: Callable[[LocalFileStorage, StagedFile, str], Awaitable[None]] = (
         LocalFileStorage.publish
     )

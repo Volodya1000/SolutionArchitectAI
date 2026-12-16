@@ -74,5 +74,11 @@
     "run_url": "https://github.com/Volodya1000/SolutionArchitectAI/actions/runs/49749596372",
     "conclusion": "success"
   },
-  "final_ci": "The PR description records the final head SHA and its Application quality run; this file pins local checks to checked_code_commit."
+  "final_ci": "The PR description records the final head SHA and its Application quality run; this file pins local checks to checked_code_commit.",
+  "ci_followup": {
+    "run_url": "https://github.com/Volodya1000/SolutionArchitectAI/actions/runs/49767359198",
+    "head_commit": "d6671a1ba1a89dcf42a04e29d51b2d8fd59f8757",
+    "failure": "Pylint R0914: the added historical-source assertion introduced a sixteenth local variable in one integration test.",
+    "resolution": "Remove the intermediate UUID variable while retaining every assertion and the limit of 15. Production files are unchanged; the final PR head receives a new complete CI run."
+  }
 }
