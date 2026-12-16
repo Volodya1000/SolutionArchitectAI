@@ -6,6 +6,9 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from solution_architect_ai.application.internal.agents.answer_agent import AnswerAgent
 from solution_architect_ai.application.internal.agents.assumption_agent import AssumptionAgent
+from solution_architect_ai.application.internal.agents.requirement_refinement_agent import (
+    RequirementRefinementAgent,
+)
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.internal.context.discussion.discussion_context_builder import (
     DiscussionContextBuilder,
@@ -19,15 +22,24 @@ from solution_architect_ai.application.protocols.outbound.discussion_protocols i
     DiscussionStore,
     ModelDataReader,
 )
+from solution_architect_ai.application.protocols.outbound.requirement_refinement_protocols import (
+    RequirementRefinementStore,
+)
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
 )
 from solution_architect_ai.application.services.answer_review_service import AnswerReviewService
 from solution_architect_ai.application.services.decision_memory_service import DecisionMemoryService
 from solution_architect_ai.application.services.discussion_service import DiscussionService
+from solution_architect_ai.application.services.requirement_refinement_service import (
+    RequirementRefinementService,
+)
 from solution_architect_ai.persistence.architecture.codec import JsonArchitectureCodec
 from solution_architect_ai.persistence.architecture.store import SqlAlchemyArchitectureStore
 from solution_architect_ai.persistence.discussions.answer_reviews import SqlAnswerReviewStore
+from solution_architect_ai.persistence.discussions.requirement_refinements import (
+    SqlRequirementRefinementStore,
+)
 from solution_architect_ai.persistence.discussions.store import SqlAlchemyDiscussionStore
 from solution_architect_ai.persistence.store_context import SqlAlchemyStoreContext
 
@@ -85,3 +97,18 @@ class DiscussionProvider(Provider):
     assumption_agent: CompositeDependencySource = provide(AssumptionAgent, scope=Scope.APP)
     answer_agent: CompositeDependencySource = provide(AnswerAgent, scope=Scope.APP)
     answer_review_service: CompositeDependencySource = provide(AnswerReviewService, scope=Scope.APP)
+
+    @provide(scope=Scope.APP)
+    def refinement_store(
+        self, database_sessions: async_sessionmaker[AsyncSession], actor: ActorContext
+    ) -> StoreContext[RequirementRefinementStore]:
+        return SqlAlchemyStoreContext(
+            database_sessions, partial(SqlRequirementRefinementStore, actor=actor)
+        )
+
+    refinement_agent: CompositeDependencySource = provide(
+        RequirementRefinementAgent, scope=Scope.APP
+    )
+    refinement_service: CompositeDependencySource = provide(
+        RequirementRefinementService, scope=Scope.APP
+    )

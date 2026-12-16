@@ -11,6 +11,9 @@ from solution_architect_ai.application.services.document_service import Document
 from solution_architect_ai.application.services.extraction_retry_service import (
     ExtractionRetryService,
 )
+from solution_architect_ai.application.services.requirement_refinement_service import (
+    RequirementRefinementService,
+)
 from solution_architect_ai.application.services.requirements_extraction_service import (
     RequirementsExtractionService,
 )
@@ -25,6 +28,7 @@ class TaskConversationServices:
     discussions: DiscussionService
     addendums: BrdAddendumService
     extraction_retries: ExtractionRetryService
+    requirement_refinements: RequirementRefinementService
     answer_reviews: AnswerReviewService
 
 

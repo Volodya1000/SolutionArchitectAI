@@ -1,4 +1,11 @@
 export const clarificationErrors: Readonly<Record<string, string>> = {
+  refinement_review_changed:
+    'Предложение уже изменилось. Проверьте новый вариант перед согласованием.',
+  refinement_basis_changed:
+    'Основание или переписка изменились. Подготовьте новый вариант редакции.',
+  refinement_support_missing:
+    'Не удалось подтвердить основание предложения по вашим репликам. Уточните изменение в чате.',
+  refinement_generation_failed: 'Предложение не подготовлено. Уточнение требования не сохранено.',
   source_versions_changed:
     'Источники вопроса изменились. Черновик сохранён; проверьте актуальную ревизию.',
   stale_assumption_revision:

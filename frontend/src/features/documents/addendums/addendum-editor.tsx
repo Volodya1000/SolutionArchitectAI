@@ -3,11 +3,13 @@ import { useEffect, useRef, useState } from 'react';
 import {
   useBrdAddendumApi,
   type AddendumBasis,
+  type RefinementBasis,
   type SaveBrdAddendum,
 } from '../../../shared/api/resources/brd-addendums';
 import { useTaskScope } from '../../../shared/api/scope/task-context';
 import { Button } from '../../../shared/ui/button';
 import { QueryError } from '../../../shared/ui/feedback/query-error';
+import { RefinementEvidence } from './refinement-basis';
 import { AddendumEvidence } from './addendum-basis';
 import { addendumCommandKey, readAddendumCommand } from './addendum-command';
 
@@ -15,11 +17,13 @@ export function AddendumEditor({
   versionId,
   basis,
   initialText,
+  refinements = [],
   close,
 }: {
   versionId: string;
   basis: AddendumBasis[];
   initialText: string;
+  refinements?: RefinementBasis[];
   close: () => void;
 }) {
   const scope = useTaskScope();
@@ -44,6 +48,10 @@ export function AddendumEditor({
     const command = saved ?? {
       operation_id: crypto.randomUUID(),
       text,
+      refinements: refinements.map(({ refinement }) => ({
+        refinement_id: refinement.id,
+        revision: refinement.revision,
+      })),
       decisions: basis.map(({ decision }) => ({
         decision_id: decision.decision_id,
         revision: decision.revision ?? 1,
@@ -71,8 +79,9 @@ export function AddendumEditor({
         onChange={(event) => setText(event.target.value)}
       />
       <details>
-        <summary>Основания и цитаты ({basis.length})</summary>
+        <summary>Основания и цитаты ({basis.length + refinements.length})</summary>
         <AddendumEvidence basis={basis} versionId={versionId} />
+        <RefinementEvidence basis={refinements} />
       </details>
       {save.isError && <QueryError error={save.error} retry={submit} />}
       {saved && !save.isPending && (

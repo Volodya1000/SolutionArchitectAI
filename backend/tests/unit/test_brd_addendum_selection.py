@@ -113,7 +113,7 @@ def test_addendum_commands_reject_duplicate_and_empty_selection() -> None:
     pin: AddendumDecisionPin = AddendumDecisionPin(decision_id=uuid4(), revision=1)
     with pytest.raises(ValidationError, match="Duplicate decisions"):
         PrepareBrdAddendum(decisions=[pin, pin])
-    with pytest.raises(ValidationError, match="at least 1 item"):
+    with pytest.raises(ValidationError, match="At least one basis is required"):
         PrepareBrdAddendum(decisions=[])
     with pytest.raises(ValidationError, match="blank"):
         SaveBrdAddendum(operation_id=uuid4(), decisions=[pin], text=" \n\t")

@@ -43,6 +43,9 @@ from solution_architect_ai.application.services.document_service import Document
 from solution_architect_ai.application.services.extraction_retry_service import (
     ExtractionRetryService,
 )
+from solution_architect_ai.application.services.requirement_refinement_service import (
+    RequirementRefinementService,
+)
 from solution_architect_ai.application.services.requirements_extraction_service import (
     RequirementsExtractionService,
 )
@@ -148,7 +151,7 @@ class BoundTaskProvider(Provider):
     @provide(override=True)
     def addendum_store(self) -> StoreContext[BrdAddendumStore]:
         return SqlAlchemyStoreContext(
-            self.shared.sessions, partial(SqlAlchemyBrdAddendumStore, task_id=self.actor.task_id)
+            self.shared.sessions, partial(SqlAlchemyBrdAddendumStore, actor=self.actor)
         )
 
     @provide(override=True)
@@ -212,6 +215,7 @@ class ScopedConversationFactory:
             await container.get(DiscussionService),
             await container.get(BrdAddendumService),
             await container.get(ExtractionRetryService),
+            await container.get(RequirementRefinementService),
             await container.get(AnswerReviewService),
         )
 

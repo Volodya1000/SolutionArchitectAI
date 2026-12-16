@@ -76,7 +76,7 @@ class DocumentProvider(Provider):
         self, database_sessions: async_sessionmaker[AsyncSession], actor: ActorContext
     ) -> StoreContext[BrdAddendumStore]:
         return SqlAlchemyStoreContext(
-            database_sessions, partial(SqlAlchemyBrdAddendumStore, task_id=actor.task_id)
+            database_sessions, partial(SqlAlchemyBrdAddendumStore, actor=actor)
         )
 
     addendum_service: CompositeDependencySource = provide(BrdAddendumService, scope=Scope.APP)

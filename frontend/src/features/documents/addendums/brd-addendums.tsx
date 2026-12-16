@@ -1,3 +1,4 @@
+import { RefinementEvidence } from './refinement-basis';
 import { useQuery } from '@tanstack/react-query';
 import { useBrdAddendumApi } from '../../../shared/api/resources/brd-addendums';
 import { useTaskScope } from '../../../shared/api/scope/task-context';
@@ -41,6 +42,7 @@ export function BrdAddendums({ versionId }: { versionId: string }) {
           <details>
             <summary>Ответы и источники</summary>
             <AddendumEvidence basis={addendum.basis} versionId={versionId} />
+            <RefinementEvidence basis={addendum.refinements ?? []} />
           </details>
           <details>
             <summary>Технические сведения дополнения</summary>

@@ -12,11 +12,23 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     DecisionResult,
 )
 from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
+from solution_architect_ai.application.models.inbound.requirement_refinement import (
+    RequirementRefinement,
+)
 
 
 class AddendumBasis(DTO):
     decision: DecisionResult
     question: ClarificationQuestion
+
+
+class AddendumRefinementBasis(DTO):
+    refinement: RequirementRefinement
+
+
+class AddendumRefinementPin(DTO):
+    refinement_id: UUID
+    revision: Annotated[int, Field(ge=1)]
 
 
 class AddendumDecisionPin(DTO):
@@ -25,10 +37,20 @@ class AddendumDecisionPin(DTO):
 
 
 class PrepareBrdAddendum(DTO):
-    decisions: Annotated[list[AddendumDecisionPin], Field(min_length=1, max_length=100)]
+    decisions: Annotated[list[AddendumDecisionPin], Field(max_length=100)]
+
+    refinements: list[AddendumRefinementPin] = Field(
+        default_factory=list, exclude_if=lambda value: not value
+    )
 
     @model_validator(mode="after")
     def unique_decisions(self) -> PrepareBrdAddendum:
+        if not self.decisions and not self.refinements:
+            raise ValueError("At least one basis is required")
+        if len(self.refinements) > 100 or len(
+            {pin.refinement_id for pin in self.refinements}
+        ) != len(self.refinements):
+            raise ValueError("Invalid refinement selection")
         if len({pin.decision_id for pin in self.decisions}) != len(self.decisions):
             raise ValueError("Duplicate decisions")
         return self
@@ -48,6 +70,9 @@ class SaveBrdAddendum(PrepareBrdAddendum):
 class PreparedBrdAddendum(DTO):
     source: DocumentVersionView
     basis: list[AddendumBasis]
+    refinements: list[AddendumRefinementBasis] = Field(
+        default_factory=list, exclude_if=lambda value: not value
+    )
     text: str
 
 
@@ -65,3 +90,6 @@ class BrdAddendumView(DTO):
     size: int
     storage_key: str
     basis: list[AddendumBasis]
+    refinements: list[AddendumRefinementBasis] = Field(
+        default_factory=list, exclude_if=lambda value: not value
+    )

@@ -15,12 +15,22 @@ from solution_architect_ai.application.models.inbound.discussion_models import (
     CreateDiscussion,
     DiscussionView,
 )
+from solution_architect_ai.application.models.inbound.requirement_refinement import (
+    RefinementAction,
+    RefinementEvent,
+    RefinementReview,
+    RequirementRefinement,
+)
 from solution_architect_ai.application.services.answer_review_service import AnswerReviewService
 from solution_architect_ai.application.services.discussion_service import DiscussionService
+from solution_architect_ai.application.services.requirement_refinement_service import (
+    RequirementRefinementService,
+)
 from solution_architect_ai.presentation.api_models import ReviewFailure
 from solution_architect_ai.presentation.dependencies.conversations import (
     answer_reviews,
     discussion_service,
+    requirement_refinements,
     task_scope,
 )
 
@@ -69,6 +79,32 @@ async def review_action(
     service: Annotated[AnswerReviewService, Depends(answer_reviews)],
 ) -> AnswerEvent:
     return await service.execute(chat_id, body)
+
+
+@routes.get("/chats/{chat_id}/requirement-refinement")
+async def refinement_review(
+    chat_id: UUID,
+    service: Annotated[RequirementRefinementService, Depends(requirement_refinements)],
+) -> RefinementReview:
+    return await service.get(chat_id)
+
+
+@routes.post("/chats/{chat_id}/requirement-refinement", responses={409: {"model": ReviewFailure}})
+async def refinement_action(
+    chat_id: UUID,
+    body: RefinementAction,
+    service: Annotated[RequirementRefinementService, Depends(requirement_refinements)],
+) -> RefinementEvent:
+    return await service.execute(chat_id, body)
+
+
+@routes.get("/extractions/{run_id}/requirements/{requirement_id}/refinement")
+async def effective_refinement(
+    run_id: UUID,
+    requirement_id: UUID,
+    service: Annotated[RequirementRefinementService, Depends(requirement_refinements)],
+) -> RequirementRefinement | None:
+    return await service.latest(run_id, requirement_id)
 
 
 router: APIRouter = APIRouter(prefix="/api", route_class=DishkaRoute)

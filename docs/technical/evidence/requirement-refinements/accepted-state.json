@@ -1,0 +1,1484 @@
+{
+  "version": 5,
+  "current": false,
+  "basis": {
+    "analysis": {
+      "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+      "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+      "cycle": 0,
+      "initialized": true,
+      "resume_pending": false,
+      "resume_version": 0,
+      "metadata": {
+        "prompt_version": "clarify-27",
+        "review_prompt_version": "clarify-review-26",
+        "contract_version": "clarification-8",
+        "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+        "model_profile": {
+          "name": "gemini-3.1-flash-lite",
+          "mode": "json_text",
+          "context_window": 1048576,
+          "output_limit": 16384,
+          "service_tokens": 512,
+          "input_limit": 32768,
+          "shared_context": false
+        },
+        "coverage": {
+          "total_fragments": 4,
+          "reviewed_fragments": 4,
+          "total_history": 0,
+          "reviewed_history": 0,
+          "model_requests": 2,
+          "complete": true,
+          "unreviewed_fragment_ids": [],
+          "unreviewed_question_ids": []
+        },
+        "review_start_requests": 1,
+        "conflict_assessment_prompt_version": "conflict-assessment-6"
+      },
+      "questions": [],
+      "decisions": [],
+      "risks": [],
+      "requirements": [
+        {
+          "id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+          "category": "constraint",
+          "original_text": "Рабочие данные хранятся 90 календарных дней.",
+          "normalized_text": "Рабочие данные хранятся 90 календарных дней.",
+          "sources": [
+            {
+              "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+              "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+              "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+              "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+              "locator": {
+                "kind": "lines",
+                "start": 5,
+                "end": 5,
+                "section": "Пилот ежедневной сводки",
+                "path": ""
+              },
+              "quote": "Рабочие данные хранятся 90 календарных дней.",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "status": "needs_review"
+        }
+      ],
+      "completed_cycles": [],
+      "conflict_assessments": []
+    },
+    "requirement_id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+    "sources": [
+      {
+        "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+        "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+        "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+        "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+        "locator": {
+          "kind": "lines",
+          "start": 5,
+          "end": 5,
+          "section": "Пилот ежедневной сводки",
+          "path": ""
+        },
+        "quote": "Рабочие данные хранятся 90 календарных дней.",
+        "status": "verified",
+        "reason": null
+      }
+    ],
+    "previous_id": "63048daa-c0e2-46cd-aa3b-70112e29917d",
+    "previous_text": "Рабочие данные, относящиеся к пилотному контуру, хранятся 30 календарных дней. Прочие рабочие данные хранятся 90 календарных дней. Настоящее требование не распространяется на резервные копии.",
+    "sources_current": true
+  },
+  "events": [
+    {
+      "operation_id": "5c9c2a62-fbd7-4273-8064-a13b807549a2",
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-16T06:56:32.777308Z",
+      "version": 1,
+      "proposal_id": "d655441e-577b-499f-9098-ebbb62071dea",
+      "status": "proposed",
+      "basis": {
+        "analysis": {
+          "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "cycle": 0,
+          "initialized": true,
+          "resume_pending": false,
+          "resume_version": 0,
+          "metadata": {
+            "prompt_version": "clarify-27",
+            "review_prompt_version": "clarify-review-26",
+            "contract_version": "clarification-8",
+            "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+            "model_profile": {
+              "name": "gemini-3.1-flash-lite",
+              "mode": "json_text",
+              "context_window": 1048576,
+              "output_limit": 16384,
+              "service_tokens": 512,
+              "input_limit": 32768,
+              "shared_context": false
+            },
+            "coverage": {
+              "total_fragments": 4,
+              "reviewed_fragments": 4,
+              "total_history": 0,
+              "reviewed_history": 0,
+              "model_requests": 2,
+              "complete": true,
+              "unreviewed_fragment_ids": [],
+              "unreviewed_question_ids": []
+            },
+            "review_start_requests": 1,
+            "conflict_assessment_prompt_version": "conflict-assessment-6"
+          },
+          "questions": [],
+          "decisions": [],
+          "risks": [],
+          "requirements": [
+            {
+              "id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+              "category": "constraint",
+              "original_text": "Рабочие данные хранятся 90 календарных дней.",
+              "normalized_text": "Рабочие данные хранятся 90 календарных дней.",
+              "sources": [
+                {
+                  "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                  "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                  "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                  "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+                  "locator": {
+                    "kind": "lines",
+                    "start": 5,
+                    "end": 5,
+                    "section": "Пилот ежедневной сводки",
+                    "path": ""
+                  },
+                  "quote": "Рабочие данные хранятся 90 календарных дней.",
+                  "status": "verified",
+                  "reason": null
+                }
+              ],
+              "status": "needs_review"
+            }
+          ],
+          "completed_cycles": [],
+          "conflict_assessments": []
+        },
+        "requirement_id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+        "sources": [
+          {
+            "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+            "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+            "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+            "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+            "locator": {
+              "kind": "lines",
+              "start": 5,
+              "end": 5,
+              "section": "Пилот ежедневной сводки",
+              "path": ""
+            },
+            "quote": "Рабочие данные хранятся 90 календарных дней.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "previous_id": null,
+        "previous_text": "Рабочие данные хранятся 90 календарных дней.",
+        "sources_current": true
+      },
+      "message_ids": [
+        "2e6c9d70-7bbe-402b-a1ca-9a0309937018",
+        "233b3ea2-1510-4f61-a33e-6c191438ae7d"
+      ],
+      "content": {
+        "text": "Рабочий набор данных пилотного проекта хранится 30 календарных дней. Прочие рабочие данные хранятся 90 календарных дней.",
+        "reason": "Реализация предложения пользователя по дифференциации сроков хранения данных для пилотного проекта.",
+        "scope": "Изменение срока хранения для категории «рабочий набор данных» с 90 до 30 дней.",
+        "conditions": "Применимо только к данным, классифицированным как «рабочий набор» в рамках пилотного проекта.",
+        "divergence": "Исходное требование устанавливало единый срок 90 дней для всех рабочих данных. Новая редакция вводит разделение на «рабочий набор» (30 дней) и «прочие рабочие данные» (90 дней).",
+        "open_remainder": "Не определены критерии и состав данных, входящих в «рабочий набор». Срок хранения резервных копий остается несогласованным."
+      },
+      "origin": "model",
+      "model_name": "gemini-3.1-flash-lite",
+      "reason": null,
+      "receipt": null
+    },
+    {
+      "operation_id": "a45d1f13-7646-472e-8a10-13896a62e9a1",
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-16T07:01:34.345418Z",
+      "version": 2,
+      "proposal_id": "bff581b5-abbd-49e9-86f5-62b853653143",
+      "status": "proposed",
+      "basis": {
+        "analysis": {
+          "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "cycle": 0,
+          "initialized": true,
+          "resume_pending": false,
+          "resume_version": 0,
+          "metadata": {
+            "prompt_version": "clarify-27",
+            "review_prompt_version": "clarify-review-26",
+            "contract_version": "clarification-8",
+            "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+            "model_profile": {
+              "name": "gemini-3.1-flash-lite",
+              "mode": "json_text",
+              "context_window": 1048576,
+              "output_limit": 16384,
+              "service_tokens": 512,
+              "input_limit": 32768,
+              "shared_context": false
+            },
+            "coverage": {
+              "total_fragments": 4,
+              "reviewed_fragments": 4,
+              "total_history": 0,
+              "reviewed_history": 0,
+              "model_requests": 2,
+              "complete": true,
+              "unreviewed_fragment_ids": [],
+              "unreviewed_question_ids": []
+            },
+            "review_start_requests": 1,
+            "conflict_assessment_prompt_version": "conflict-assessment-6"
+          },
+          "questions": [],
+          "decisions": [],
+          "risks": [],
+          "requirements": [
+            {
+              "id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+              "category": "constraint",
+              "original_text": "Рабочие данные хранятся 90 календарных дней.",
+              "normalized_text": "Рабочие данные хранятся 90 календарных дней.",
+              "sources": [
+                {
+                  "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                  "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                  "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                  "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+                  "locator": {
+                    "kind": "lines",
+                    "start": 5,
+                    "end": 5,
+                    "section": "Пилот ежедневной сводки",
+                    "path": ""
+                  },
+                  "quote": "Рабочие данные хранятся 90 календарных дней.",
+                  "status": "verified",
+                  "reason": null
+                }
+              ],
+              "status": "needs_review"
+            }
+          ],
+          "completed_cycles": [],
+          "conflict_assessments": []
+        },
+        "requirement_id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+        "sources": [
+          {
+            "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+            "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+            "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+            "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+            "locator": {
+              "kind": "lines",
+              "start": 5,
+              "end": 5,
+              "section": "Пилот ежедневной сводки",
+              "path": ""
+            },
+            "quote": "Рабочие данные хранятся 90 календарных дней.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "previous_id": null,
+        "previous_text": "Рабочие данные хранятся 90 календарных дней.",
+        "sources_current": true
+      },
+      "message_ids": [
+        "2e6c9d70-7bbe-402b-a1ca-9a0309937018",
+        "233b3ea2-1510-4f61-a33e-6c191438ae7d"
+      ],
+      "content": {
+        "text": "Рабочие данные пилотного контура хранятся 30 календарных дней. Для остальных рабочих данных действует срок 90 календарных дней.",
+        "reason": "Реализация предложения пользователя по дифференциации сроков хранения данных для пилотного проекта.",
+        "scope": "Только рабочие данные пилотного контура; резервные копии исключены.",
+        "conditions": "Применимо только к данным, классифицированным как «рабочий набор» в рамках пилотного проекта.",
+        "divergence": "Исходное требование устанавливало единый срок 90 дней для всех рабочих данных. Новая редакция вводит разделение на «рабочий набор» (30 дней) и «прочие рабочие данные» (90 дней).",
+        "open_remainder": "Не определены критерии и состав данных, входящих в «рабочий набор». Срок хранения резервных копий остается несогласованным."
+      },
+      "origin": "architect",
+      "model_name": null,
+      "reason": null,
+      "receipt": null
+    },
+    {
+      "operation_id": "12a2b908-9d27-40ad-b683-8caaf16c9a40",
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-16T07:01:37.044745Z",
+      "version": 3,
+      "proposal_id": "bff581b5-abbd-49e9-86f5-62b853653143",
+      "status": "rejected",
+      "basis": {
+        "analysis": {
+          "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "cycle": 0,
+          "initialized": true,
+          "resume_pending": false,
+          "resume_version": 0,
+          "metadata": {
+            "prompt_version": "clarify-27",
+            "review_prompt_version": "clarify-review-26",
+            "contract_version": "clarification-8",
+            "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+            "model_profile": {
+              "name": "gemini-3.1-flash-lite",
+              "mode": "json_text",
+              "context_window": 1048576,
+              "output_limit": 16384,
+              "service_tokens": 512,
+              "input_limit": 32768,
+              "shared_context": false
+            },
+            "coverage": {
+              "total_fragments": 4,
+              "reviewed_fragments": 4,
+              "total_history": 0,
+              "reviewed_history": 0,
+              "model_requests": 2,
+              "complete": true,
+              "unreviewed_fragment_ids": [],
+              "unreviewed_question_ids": []
+            },
+            "review_start_requests": 1,
+            "conflict_assessment_prompt_version": "conflict-assessment-6"
+          },
+          "questions": [],
+          "decisions": [],
+          "risks": [],
+          "requirements": [
+            {
+              "id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+              "category": "constraint",
+              "original_text": "Рабочие данные хранятся 90 календарных дней.",
+              "normalized_text": "Рабочие данные хранятся 90 календарных дней.",
+              "sources": [
+                {
+                  "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                  "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                  "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                  "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+                  "locator": {
+                    "kind": "lines",
+                    "start": 5,
+                    "end": 5,
+                    "section": "Пилот ежедневной сводки",
+                    "path": ""
+                  },
+                  "quote": "Рабочие данные хранятся 90 календарных дней.",
+                  "status": "verified",
+                  "reason": null
+                }
+              ],
+              "status": "needs_review"
+            }
+          ],
+          "completed_cycles": [],
+          "conflict_assessments": []
+        },
+        "requirement_id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+        "sources": [
+          {
+            "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+            "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+            "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+            "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+            "locator": {
+              "kind": "lines",
+              "start": 5,
+              "end": 5,
+              "section": "Пилот ежедневной сводки",
+              "path": ""
+            },
+            "quote": "Рабочие данные хранятся 90 календарных дней.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "previous_id": null,
+        "previous_text": "Рабочие данные хранятся 90 календарных дней.",
+        "sources_current": true
+      },
+      "message_ids": [
+        "2e6c9d70-7bbe-402b-a1ca-9a0309937018",
+        "233b3ea2-1510-4f61-a33e-6c191438ae7d"
+      ],
+      "content": {
+        "text": "Рабочие данные пилотного контура хранятся 30 календарных дней. Для остальных рабочих данных действует срок 90 календарных дней.",
+        "reason": "Реализация предложения пользователя по дифференциации сроков хранения данных для пилотного проекта.",
+        "scope": "Только рабочие данные пилотного контура; резервные копии исключены.",
+        "conditions": "Применимо только к данным, классифицированным как «рабочий набор» в рамках пилотного проекта.",
+        "divergence": "Исходное требование устанавливало единый срок 90 дней для всех рабочих данных. Новая редакция вводит разделение на «рабочий набор» (30 дней) и «прочие рабочие данные» (90 дней).",
+        "open_remainder": "Не определены критерии и состав данных, входящих в «рабочий набор». Срок хранения резервных копий остается несогласованным."
+      },
+      "origin": "architect",
+      "model_name": null,
+      "reason": "Отклоняю этот вариант: требуется явное определение рабочего набора и исключений.",
+      "receipt": null
+    },
+    {
+      "operation_id": "8d9caf42-19b4-4f0e-9340-c6d3a38fa4ed",
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-16T07:01:51.316885Z",
+      "version": 4,
+      "proposal_id": "e2d02514-35f6-481b-a7c4-b6ee521fb494",
+      "status": "proposed",
+      "basis": {
+        "analysis": {
+          "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "cycle": 0,
+          "initialized": true,
+          "resume_pending": false,
+          "resume_version": 0,
+          "metadata": {
+            "prompt_version": "clarify-27",
+            "review_prompt_version": "clarify-review-26",
+            "contract_version": "clarification-8",
+            "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+            "model_profile": {
+              "name": "gemini-3.1-flash-lite",
+              "mode": "json_text",
+              "context_window": 1048576,
+              "output_limit": 16384,
+              "service_tokens": 512,
+              "input_limit": 32768,
+              "shared_context": false
+            },
+            "coverage": {
+              "total_fragments": 4,
+              "reviewed_fragments": 4,
+              "total_history": 0,
+              "reviewed_history": 0,
+              "model_requests": 2,
+              "complete": true,
+              "unreviewed_fragment_ids": [],
+              "unreviewed_question_ids": []
+            },
+            "review_start_requests": 1,
+            "conflict_assessment_prompt_version": "conflict-assessment-6"
+          },
+          "questions": [],
+          "decisions": [],
+          "risks": [],
+          "requirements": [
+            {
+              "id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+              "category": "constraint",
+              "original_text": "Рабочие данные хранятся 90 календарных дней.",
+              "normalized_text": "Рабочие данные хранятся 90 календарных дней.",
+              "sources": [
+                {
+                  "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                  "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                  "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                  "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+                  "locator": {
+                    "kind": "lines",
+                    "start": 5,
+                    "end": 5,
+                    "section": "Пилот ежедневной сводки",
+                    "path": ""
+                  },
+                  "quote": "Рабочие данные хранятся 90 календарных дней.",
+                  "status": "verified",
+                  "reason": null
+                }
+              ],
+              "status": "needs_review"
+            }
+          ],
+          "completed_cycles": [],
+          "conflict_assessments": []
+        },
+        "requirement_id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+        "sources": [
+          {
+            "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+            "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+            "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+            "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+            "locator": {
+              "kind": "lines",
+              "start": 5,
+              "end": 5,
+              "section": "Пилот ежедневной сводки",
+              "path": ""
+            },
+            "quote": "Рабочие данные хранятся 90 календарных дней.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "previous_id": null,
+        "previous_text": "Рабочие данные хранятся 90 календарных дней.",
+        "sources_current": true
+      },
+      "message_ids": [
+        "2e6c9d70-7bbe-402b-a1ca-9a0309937018",
+        "233b3ea2-1510-4f61-a33e-6c191438ae7d",
+        "e19d3c7f-999f-49ab-aac0-0a9900bce3ab",
+        "5e72c245-9510-4ee4-97b5-c38b7a025d87"
+      ],
+      "content": {
+        "text": "Рабочие данные, относящиеся к пилотному контуру, хранятся 30 календарных дней. Прочие рабочие данные хранятся 90 календарных дней. Настоящее требование не распространяется на резервные копии.",
+        "reason": "Дифференциация сроков хранения данных в соответствии с уточненным запросом пользователя для пилотного проекта.",
+        "scope": "Срок хранения рабочих данных, разделенный по признаку принадлежности к пилотному контуру.",
+        "conditions": "Применимо к рабочим данным; резервные копии исключены из области действия.",
+        "divergence": "Замена единого срока хранения (90 дней) на дифференцированный: 30 дней для данных пилотного контура и 90 дней для прочих рабочих данных.",
+        "open_remainder": "Не определены технические критерии идентификации данных, относящихся к «пилотному контуру». Срок хранения резервных копий остается несогласованным."
+      },
+      "origin": "model",
+      "model_name": "gemini-3.1-flash-lite",
+      "reason": null,
+      "receipt": null
+    },
+    {
+      "operation_id": "7cf145e3-7974-4663-92a7-d86eca060a43",
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-16T07:01:53.834970Z",
+      "version": 5,
+      "proposal_id": "e2d02514-35f6-481b-a7c4-b6ee521fb494",
+      "status": "accepted",
+      "basis": {
+        "analysis": {
+          "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "cycle": 0,
+          "initialized": true,
+          "resume_pending": false,
+          "resume_version": 0,
+          "metadata": {
+            "prompt_version": "clarify-27",
+            "review_prompt_version": "clarify-review-26",
+            "contract_version": "clarification-8",
+            "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+            "model_profile": {
+              "name": "gemini-3.1-flash-lite",
+              "mode": "json_text",
+              "context_window": 1048576,
+              "output_limit": 16384,
+              "service_tokens": 512,
+              "input_limit": 32768,
+              "shared_context": false
+            },
+            "coverage": {
+              "total_fragments": 4,
+              "reviewed_fragments": 4,
+              "total_history": 0,
+              "reviewed_history": 0,
+              "model_requests": 2,
+              "complete": true,
+              "unreviewed_fragment_ids": [],
+              "unreviewed_question_ids": []
+            },
+            "review_start_requests": 1,
+            "conflict_assessment_prompt_version": "conflict-assessment-6"
+          },
+          "questions": [],
+          "decisions": [],
+          "risks": [],
+          "requirements": [
+            {
+              "id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+              "category": "constraint",
+              "original_text": "Рабочие данные хранятся 90 календарных дней.",
+              "normalized_text": "Рабочие данные хранятся 90 календарных дней.",
+              "sources": [
+                {
+                  "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                  "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                  "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                  "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+                  "locator": {
+                    "kind": "lines",
+                    "start": 5,
+                    "end": 5,
+                    "section": "Пилот ежедневной сводки",
+                    "path": ""
+                  },
+                  "quote": "Рабочие данные хранятся 90 календарных дней.",
+                  "status": "verified",
+                  "reason": null
+                }
+              ],
+              "status": "needs_review"
+            }
+          ],
+          "completed_cycles": [],
+          "conflict_assessments": []
+        },
+        "requirement_id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+        "sources": [
+          {
+            "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+            "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+            "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+            "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+            "locator": {
+              "kind": "lines",
+              "start": 5,
+              "end": 5,
+              "section": "Пилот ежедневной сводки",
+              "path": ""
+            },
+            "quote": "Рабочие данные хранятся 90 календарных дней.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "previous_id": null,
+        "previous_text": "Рабочие данные хранятся 90 календарных дней.",
+        "sources_current": true
+      },
+      "message_ids": [
+        "2e6c9d70-7bbe-402b-a1ca-9a0309937018",
+        "233b3ea2-1510-4f61-a33e-6c191438ae7d",
+        "e19d3c7f-999f-49ab-aac0-0a9900bce3ab",
+        "5e72c245-9510-4ee4-97b5-c38b7a025d87"
+      ],
+      "content": {
+        "text": "Рабочие данные, относящиеся к пилотному контуру, хранятся 30 календарных дней. Прочие рабочие данные хранятся 90 календарных дней. Настоящее требование не распространяется на резервные копии.",
+        "reason": "Дифференциация сроков хранения данных в соответствии с уточненным запросом пользователя для пилотного проекта.",
+        "scope": "Срок хранения рабочих данных, разделенный по признаку принадлежности к пилотному контуру.",
+        "conditions": "Применимо к рабочим данным; резервные копии исключены из области действия.",
+        "divergence": "Замена единого срока хранения (90 дней) на дифференцированный: 30 дней для данных пилотного контура и 90 дней для прочих рабочих данных.",
+        "open_remainder": "Не определены технические критерии идентификации данных, относящихся к «пилотному контуру». Срок хранения резервных копий остается несогласованным."
+      },
+      "origin": "model",
+      "model_name": null,
+      "reason": null,
+      "receipt": {
+        "operation_id": "7cf145e3-7974-4663-92a7-d86eca060a43",
+        "author_id": "10000000-0000-4000-8000-000000000003",
+        "author": "Локальный архитектор",
+        "created_at": "2026-12-16T07:01:53.834970Z",
+        "id": "63048daa-c0e2-46cd-aa3b-70112e29917d",
+        "task_id": "3774d66a-09f8-4d22-b105-2ab7ab4c910d",
+        "chat_id": "66d5c659-1cdf-42bf-9251-8dcd2100cf8d",
+        "revision": 1,
+        "basis": {
+          "analysis": {
+            "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+            "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+            "cycle": 0,
+            "initialized": true,
+            "resume_pending": false,
+            "resume_version": 0,
+            "metadata": {
+              "prompt_version": "clarify-27",
+              "review_prompt_version": "clarify-review-26",
+              "contract_version": "clarification-8",
+              "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+              "model_profile": {
+                "name": "gemini-3.1-flash-lite",
+                "mode": "json_text",
+                "context_window": 1048576,
+                "output_limit": 16384,
+                "service_tokens": 512,
+                "input_limit": 32768,
+                "shared_context": false
+              },
+              "coverage": {
+                "total_fragments": 4,
+                "reviewed_fragments": 4,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 2,
+                "complete": true,
+                "unreviewed_fragment_ids": [],
+                "unreviewed_question_ids": []
+              },
+              "review_start_requests": 1,
+              "conflict_assessment_prompt_version": "conflict-assessment-6"
+            },
+            "questions": [],
+            "decisions": [],
+            "risks": [],
+            "requirements": [
+              {
+                "id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+                "category": "constraint",
+                "original_text": "Рабочие данные хранятся 90 календарных дней.",
+                "normalized_text": "Рабочие данные хранятся 90 календарных дней.",
+                "sources": [
+                  {
+                    "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                    "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                    "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                    "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+                    "locator": {
+                      "kind": "lines",
+                      "start": 5,
+                      "end": 5,
+                      "section": "Пилот ежедневной сводки",
+                      "path": ""
+                    },
+                    "quote": "Рабочие данные хранятся 90 календарных дней.",
+                    "status": "verified",
+                    "reason": null
+                  }
+                ],
+                "status": "needs_review"
+              }
+            ],
+            "completed_cycles": [],
+            "conflict_assessments": []
+          },
+          "requirement_id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+          "sources": [
+            {
+              "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+              "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+              "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+              "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+              "locator": {
+                "kind": "lines",
+                "start": 5,
+                "end": 5,
+                "section": "Пилот ежедневной сводки",
+                "path": ""
+              },
+              "quote": "Рабочие данные хранятся 90 календарных дней.",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "previous_id": null,
+          "previous_text": "Рабочие данные хранятся 90 календарных дней.",
+          "sources_current": true
+        },
+        "content": {
+          "text": "Рабочие данные, относящиеся к пилотному контуру, хранятся 30 календарных дней. Прочие рабочие данные хранятся 90 календарных дней. Настоящее требование не распространяется на резервные копии.",
+          "reason": "Дифференциация сроков хранения данных в соответствии с уточненным запросом пользователя для пилотного проекта.",
+          "scope": "Срок хранения рабочих данных, разделенный по признаку принадлежности к пилотному контуру.",
+          "conditions": "Применимо к рабочим данным; резервные копии исключены из области действия.",
+          "divergence": "Замена единого срока хранения (90 дней) на дифференцированный: 30 дней для данных пилотного контура и 90 дней для прочих рабочих данных.",
+          "open_remainder": "Не определены технические критерии идентификации данных, относящихся к «пилотному контуру». Срок хранения резервных копий остается несогласованным."
+        }
+      }
+    }
+  ],
+  "history": [
+    {
+      "operation_id": "5c9c2a62-fbd7-4273-8064-a13b807549a2",
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-16T06:56:32.777308Z",
+      "version": 1,
+      "proposal_id": "d655441e-577b-499f-9098-ebbb62071dea",
+      "status": "proposed",
+      "basis": {
+        "analysis": {
+          "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "cycle": 0,
+          "initialized": true,
+          "resume_pending": false,
+          "resume_version": 0,
+          "metadata": {
+            "prompt_version": "clarify-27",
+            "review_prompt_version": "clarify-review-26",
+            "contract_version": "clarification-8",
+            "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+            "model_profile": {
+              "name": "gemini-3.1-flash-lite",
+              "mode": "json_text",
+              "context_window": 1048576,
+              "output_limit": 16384,
+              "service_tokens": 512,
+              "input_limit": 32768,
+              "shared_context": false
+            },
+            "coverage": {
+              "total_fragments": 4,
+              "reviewed_fragments": 4,
+              "total_history": 0,
+              "reviewed_history": 0,
+              "model_requests": 2,
+              "complete": true,
+              "unreviewed_fragment_ids": [],
+              "unreviewed_question_ids": []
+            },
+            "review_start_requests": 1,
+            "conflict_assessment_prompt_version": "conflict-assessment-6"
+          },
+          "questions": [],
+          "decisions": [],
+          "risks": [],
+          "requirements": [
+            {
+              "id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+              "category": "constraint",
+              "original_text": "Рабочие данные хранятся 90 календарных дней.",
+              "normalized_text": "Рабочие данные хранятся 90 календарных дней.",
+              "sources": [
+                {
+                  "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                  "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                  "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                  "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+                  "locator": {
+                    "kind": "lines",
+                    "start": 5,
+                    "end": 5,
+                    "section": "Пилот ежедневной сводки",
+                    "path": ""
+                  },
+                  "quote": "Рабочие данные хранятся 90 календарных дней.",
+                  "status": "verified",
+                  "reason": null
+                }
+              ],
+              "status": "needs_review"
+            }
+          ],
+          "completed_cycles": [],
+          "conflict_assessments": []
+        },
+        "requirement_id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+        "sources": [
+          {
+            "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+            "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+            "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+            "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+            "locator": {
+              "kind": "lines",
+              "start": 5,
+              "end": 5,
+              "section": "Пилот ежедневной сводки",
+              "path": ""
+            },
+            "quote": "Рабочие данные хранятся 90 календарных дней.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "previous_id": null,
+        "previous_text": "Рабочие данные хранятся 90 календарных дней.",
+        "sources_current": true
+      },
+      "message_ids": [
+        "2e6c9d70-7bbe-402b-a1ca-9a0309937018",
+        "233b3ea2-1510-4f61-a33e-6c191438ae7d"
+      ],
+      "content": {
+        "text": "Рабочий набор данных пилотного проекта хранится 30 календарных дней. Прочие рабочие данные хранятся 90 календарных дней.",
+        "reason": "Реализация предложения пользователя по дифференциации сроков хранения данных для пилотного проекта.",
+        "scope": "Изменение срока хранения для категории «рабочий набор данных» с 90 до 30 дней.",
+        "conditions": "Применимо только к данным, классифицированным как «рабочий набор» в рамках пилотного проекта.",
+        "divergence": "Исходное требование устанавливало единый срок 90 дней для всех рабочих данных. Новая редакция вводит разделение на «рабочий набор» (30 дней) и «прочие рабочие данные» (90 дней).",
+        "open_remainder": "Не определены критерии и состав данных, входящих в «рабочий набор». Срок хранения резервных копий остается несогласованным."
+      },
+      "origin": "model",
+      "model_name": "gemini-3.1-flash-lite",
+      "reason": null,
+      "receipt": null
+    },
+    {
+      "operation_id": "a45d1f13-7646-472e-8a10-13896a62e9a1",
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-16T07:01:34.345418Z",
+      "version": 2,
+      "proposal_id": "bff581b5-abbd-49e9-86f5-62b853653143",
+      "status": "proposed",
+      "basis": {
+        "analysis": {
+          "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "cycle": 0,
+          "initialized": true,
+          "resume_pending": false,
+          "resume_version": 0,
+          "metadata": {
+            "prompt_version": "clarify-27",
+            "review_prompt_version": "clarify-review-26",
+            "contract_version": "clarification-8",
+            "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+            "model_profile": {
+              "name": "gemini-3.1-flash-lite",
+              "mode": "json_text",
+              "context_window": 1048576,
+              "output_limit": 16384,
+              "service_tokens": 512,
+              "input_limit": 32768,
+              "shared_context": false
+            },
+            "coverage": {
+              "total_fragments": 4,
+              "reviewed_fragments": 4,
+              "total_history": 0,
+              "reviewed_history": 0,
+              "model_requests": 2,
+              "complete": true,
+              "unreviewed_fragment_ids": [],
+              "unreviewed_question_ids": []
+            },
+            "review_start_requests": 1,
+            "conflict_assessment_prompt_version": "conflict-assessment-6"
+          },
+          "questions": [],
+          "decisions": [],
+          "risks": [],
+          "requirements": [
+            {
+              "id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+              "category": "constraint",
+              "original_text": "Рабочие данные хранятся 90 календарных дней.",
+              "normalized_text": "Рабочие данные хранятся 90 календарных дней.",
+              "sources": [
+                {
+                  "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                  "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                  "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                  "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+                  "locator": {
+                    "kind": "lines",
+                    "start": 5,
+                    "end": 5,
+                    "section": "Пилот ежедневной сводки",
+                    "path": ""
+                  },
+                  "quote": "Рабочие данные хранятся 90 календарных дней.",
+                  "status": "verified",
+                  "reason": null
+                }
+              ],
+              "status": "needs_review"
+            }
+          ],
+          "completed_cycles": [],
+          "conflict_assessments": []
+        },
+        "requirement_id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+        "sources": [
+          {
+            "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+            "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+            "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+            "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+            "locator": {
+              "kind": "lines",
+              "start": 5,
+              "end": 5,
+              "section": "Пилот ежедневной сводки",
+              "path": ""
+            },
+            "quote": "Рабочие данные хранятся 90 календарных дней.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "previous_id": null,
+        "previous_text": "Рабочие данные хранятся 90 календарных дней.",
+        "sources_current": true
+      },
+      "message_ids": [
+        "2e6c9d70-7bbe-402b-a1ca-9a0309937018",
+        "233b3ea2-1510-4f61-a33e-6c191438ae7d"
+      ],
+      "content": {
+        "text": "Рабочие данные пилотного контура хранятся 30 календарных дней. Для остальных рабочих данных действует срок 90 календарных дней.",
+        "reason": "Реализация предложения пользователя по дифференциации сроков хранения данных для пилотного проекта.",
+        "scope": "Только рабочие данные пилотного контура; резервные копии исключены.",
+        "conditions": "Применимо только к данным, классифицированным как «рабочий набор» в рамках пилотного проекта.",
+        "divergence": "Исходное требование устанавливало единый срок 90 дней для всех рабочих данных. Новая редакция вводит разделение на «рабочий набор» (30 дней) и «прочие рабочие данные» (90 дней).",
+        "open_remainder": "Не определены критерии и состав данных, входящих в «рабочий набор». Срок хранения резервных копий остается несогласованным."
+      },
+      "origin": "architect",
+      "model_name": null,
+      "reason": null,
+      "receipt": null
+    },
+    {
+      "operation_id": "12a2b908-9d27-40ad-b683-8caaf16c9a40",
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-16T07:01:37.044745Z",
+      "version": 3,
+      "proposal_id": "bff581b5-abbd-49e9-86f5-62b853653143",
+      "status": "rejected",
+      "basis": {
+        "analysis": {
+          "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "cycle": 0,
+          "initialized": true,
+          "resume_pending": false,
+          "resume_version": 0,
+          "metadata": {
+            "prompt_version": "clarify-27",
+            "review_prompt_version": "clarify-review-26",
+            "contract_version": "clarification-8",
+            "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+            "model_profile": {
+              "name": "gemini-3.1-flash-lite",
+              "mode": "json_text",
+              "context_window": 1048576,
+              "output_limit": 16384,
+              "service_tokens": 512,
+              "input_limit": 32768,
+              "shared_context": false
+            },
+            "coverage": {
+              "total_fragments": 4,
+              "reviewed_fragments": 4,
+              "total_history": 0,
+              "reviewed_history": 0,
+              "model_requests": 2,
+              "complete": true,
+              "unreviewed_fragment_ids": [],
+              "unreviewed_question_ids": []
+            },
+            "review_start_requests": 1,
+            "conflict_assessment_prompt_version": "conflict-assessment-6"
+          },
+          "questions": [],
+          "decisions": [],
+          "risks": [],
+          "requirements": [
+            {
+              "id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+              "category": "constraint",
+              "original_text": "Рабочие данные хранятся 90 календарных дней.",
+              "normalized_text": "Рабочие данные хранятся 90 календарных дней.",
+              "sources": [
+                {
+                  "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                  "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                  "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                  "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+                  "locator": {
+                    "kind": "lines",
+                    "start": 5,
+                    "end": 5,
+                    "section": "Пилот ежедневной сводки",
+                    "path": ""
+                  },
+                  "quote": "Рабочие данные хранятся 90 календарных дней.",
+                  "status": "verified",
+                  "reason": null
+                }
+              ],
+              "status": "needs_review"
+            }
+          ],
+          "completed_cycles": [],
+          "conflict_assessments": []
+        },
+        "requirement_id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+        "sources": [
+          {
+            "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+            "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+            "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+            "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+            "locator": {
+              "kind": "lines",
+              "start": 5,
+              "end": 5,
+              "section": "Пилот ежедневной сводки",
+              "path": ""
+            },
+            "quote": "Рабочие данные хранятся 90 календарных дней.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "previous_id": null,
+        "previous_text": "Рабочие данные хранятся 90 календарных дней.",
+        "sources_current": true
+      },
+      "message_ids": [
+        "2e6c9d70-7bbe-402b-a1ca-9a0309937018",
+        "233b3ea2-1510-4f61-a33e-6c191438ae7d"
+      ],
+      "content": {
+        "text": "Рабочие данные пилотного контура хранятся 30 календарных дней. Для остальных рабочих данных действует срок 90 календарных дней.",
+        "reason": "Реализация предложения пользователя по дифференциации сроков хранения данных для пилотного проекта.",
+        "scope": "Только рабочие данные пилотного контура; резервные копии исключены.",
+        "conditions": "Применимо только к данным, классифицированным как «рабочий набор» в рамках пилотного проекта.",
+        "divergence": "Исходное требование устанавливало единый срок 90 дней для всех рабочих данных. Новая редакция вводит разделение на «рабочий набор» (30 дней) и «прочие рабочие данные» (90 дней).",
+        "open_remainder": "Не определены критерии и состав данных, входящих в «рабочий набор». Срок хранения резервных копий остается несогласованным."
+      },
+      "origin": "architect",
+      "model_name": null,
+      "reason": "Отклоняю этот вариант: требуется явное определение рабочего набора и исключений.",
+      "receipt": null
+    },
+    {
+      "operation_id": "8d9caf42-19b4-4f0e-9340-c6d3a38fa4ed",
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-16T07:01:51.316885Z",
+      "version": 4,
+      "proposal_id": "e2d02514-35f6-481b-a7c4-b6ee521fb494",
+      "status": "proposed",
+      "basis": {
+        "analysis": {
+          "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "cycle": 0,
+          "initialized": true,
+          "resume_pending": false,
+          "resume_version": 0,
+          "metadata": {
+            "prompt_version": "clarify-27",
+            "review_prompt_version": "clarify-review-26",
+            "contract_version": "clarification-8",
+            "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+            "model_profile": {
+              "name": "gemini-3.1-flash-lite",
+              "mode": "json_text",
+              "context_window": 1048576,
+              "output_limit": 16384,
+              "service_tokens": 512,
+              "input_limit": 32768,
+              "shared_context": false
+            },
+            "coverage": {
+              "total_fragments": 4,
+              "reviewed_fragments": 4,
+              "total_history": 0,
+              "reviewed_history": 0,
+              "model_requests": 2,
+              "complete": true,
+              "unreviewed_fragment_ids": [],
+              "unreviewed_question_ids": []
+            },
+            "review_start_requests": 1,
+            "conflict_assessment_prompt_version": "conflict-assessment-6"
+          },
+          "questions": [],
+          "decisions": [],
+          "risks": [],
+          "requirements": [
+            {
+              "id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+              "category": "constraint",
+              "original_text": "Рабочие данные хранятся 90 календарных дней.",
+              "normalized_text": "Рабочие данные хранятся 90 календарных дней.",
+              "sources": [
+                {
+                  "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                  "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                  "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                  "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+                  "locator": {
+                    "kind": "lines",
+                    "start": 5,
+                    "end": 5,
+                    "section": "Пилот ежедневной сводки",
+                    "path": ""
+                  },
+                  "quote": "Рабочие данные хранятся 90 календарных дней.",
+                  "status": "verified",
+                  "reason": null
+                }
+              ],
+              "status": "needs_review"
+            }
+          ],
+          "completed_cycles": [],
+          "conflict_assessments": []
+        },
+        "requirement_id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+        "sources": [
+          {
+            "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+            "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+            "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+            "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+            "locator": {
+              "kind": "lines",
+              "start": 5,
+              "end": 5,
+              "section": "Пилот ежедневной сводки",
+              "path": ""
+            },
+            "quote": "Рабочие данные хранятся 90 календарных дней.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "previous_id": null,
+        "previous_text": "Рабочие данные хранятся 90 календарных дней.",
+        "sources_current": true
+      },
+      "message_ids": [
+        "2e6c9d70-7bbe-402b-a1ca-9a0309937018",
+        "233b3ea2-1510-4f61-a33e-6c191438ae7d",
+        "e19d3c7f-999f-49ab-aac0-0a9900bce3ab",
+        "5e72c245-9510-4ee4-97b5-c38b7a025d87"
+      ],
+      "content": {
+        "text": "Рабочие данные, относящиеся к пилотному контуру, хранятся 30 календарных дней. Прочие рабочие данные хранятся 90 календарных дней. Настоящее требование не распространяется на резервные копии.",
+        "reason": "Дифференциация сроков хранения данных в соответствии с уточненным запросом пользователя для пилотного проекта.",
+        "scope": "Срок хранения рабочих данных, разделенный по признаку принадлежности к пилотному контуру.",
+        "conditions": "Применимо к рабочим данным; резервные копии исключены из области действия.",
+        "divergence": "Замена единого срока хранения (90 дней) на дифференцированный: 30 дней для данных пилотного контура и 90 дней для прочих рабочих данных.",
+        "open_remainder": "Не определены технические критерии идентификации данных, относящихся к «пилотному контуру». Срок хранения резервных копий остается несогласованным."
+      },
+      "origin": "model",
+      "model_name": "gemini-3.1-flash-lite",
+      "reason": null,
+      "receipt": null
+    },
+    {
+      "operation_id": "7cf145e3-7974-4663-92a7-d86eca060a43",
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-16T07:01:53.834970Z",
+      "version": 5,
+      "proposal_id": "e2d02514-35f6-481b-a7c4-b6ee521fb494",
+      "status": "accepted",
+      "basis": {
+        "analysis": {
+          "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "cycle": 0,
+          "initialized": true,
+          "resume_pending": false,
+          "resume_version": 0,
+          "metadata": {
+            "prompt_version": "clarify-27",
+            "review_prompt_version": "clarify-review-26",
+            "contract_version": "clarification-8",
+            "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+            "model_profile": {
+              "name": "gemini-3.1-flash-lite",
+              "mode": "json_text",
+              "context_window": 1048576,
+              "output_limit": 16384,
+              "service_tokens": 512,
+              "input_limit": 32768,
+              "shared_context": false
+            },
+            "coverage": {
+              "total_fragments": 4,
+              "reviewed_fragments": 4,
+              "total_history": 0,
+              "reviewed_history": 0,
+              "model_requests": 2,
+              "complete": true,
+              "unreviewed_fragment_ids": [],
+              "unreviewed_question_ids": []
+            },
+            "review_start_requests": 1,
+            "conflict_assessment_prompt_version": "conflict-assessment-6"
+          },
+          "questions": [],
+          "decisions": [],
+          "risks": [],
+          "requirements": [
+            {
+              "id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+              "category": "constraint",
+              "original_text": "Рабочие данные хранятся 90 календарных дней.",
+              "normalized_text": "Рабочие данные хранятся 90 календарных дней.",
+              "sources": [
+                {
+                  "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                  "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                  "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                  "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+                  "locator": {
+                    "kind": "lines",
+                    "start": 5,
+                    "end": 5,
+                    "section": "Пилот ежедневной сводки",
+                    "path": ""
+                  },
+                  "quote": "Рабочие данные хранятся 90 календарных дней.",
+                  "status": "verified",
+                  "reason": null
+                }
+              ],
+              "status": "needs_review"
+            }
+          ],
+          "completed_cycles": [],
+          "conflict_assessments": []
+        },
+        "requirement_id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+        "sources": [
+          {
+            "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+            "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+            "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+            "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+            "locator": {
+              "kind": "lines",
+              "start": 5,
+              "end": 5,
+              "section": "Пилот ежедневной сводки",
+              "path": ""
+            },
+            "quote": "Рабочие данные хранятся 90 календарных дней.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "previous_id": null,
+        "previous_text": "Рабочие данные хранятся 90 календарных дней.",
+        "sources_current": true
+      },
+      "message_ids": [
+        "2e6c9d70-7bbe-402b-a1ca-9a0309937018",
+        "233b3ea2-1510-4f61-a33e-6c191438ae7d",
+        "e19d3c7f-999f-49ab-aac0-0a9900bce3ab",
+        "5e72c245-9510-4ee4-97b5-c38b7a025d87"
+      ],
+      "content": {
+        "text": "Рабочие данные, относящиеся к пилотному контуру, хранятся 30 календарных дней. Прочие рабочие данные хранятся 90 календарных дней. Настоящее требование не распространяется на резервные копии.",
+        "reason": "Дифференциация сроков хранения данных в соответствии с уточненным запросом пользователя для пилотного проекта.",
+        "scope": "Срок хранения рабочих данных, разделенный по признаку принадлежности к пилотному контуру.",
+        "conditions": "Применимо к рабочим данным; резервные копии исключены из области действия.",
+        "divergence": "Замена единого срока хранения (90 дней) на дифференцированный: 30 дней для данных пилотного контура и 90 дней для прочих рабочих данных.",
+        "open_remainder": "Не определены технические критерии идентификации данных, относящихся к «пилотному контуру». Срок хранения резервных копий остается несогласованным."
+      },
+      "origin": "model",
+      "model_name": null,
+      "reason": null,
+      "receipt": {
+        "operation_id": "7cf145e3-7974-4663-92a7-d86eca060a43",
+        "author_id": "10000000-0000-4000-8000-000000000003",
+        "author": "Локальный архитектор",
+        "created_at": "2026-12-16T07:01:53.834970Z",
+        "id": "63048daa-c0e2-46cd-aa3b-70112e29917d",
+        "task_id": "3774d66a-09f8-4d22-b105-2ab7ab4c910d",
+        "chat_id": "66d5c659-1cdf-42bf-9251-8dcd2100cf8d",
+        "revision": 1,
+        "basis": {
+          "analysis": {
+            "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+            "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+            "cycle": 0,
+            "initialized": true,
+            "resume_pending": false,
+            "resume_version": 0,
+            "metadata": {
+              "prompt_version": "clarify-27",
+              "review_prompt_version": "clarify-review-26",
+              "contract_version": "clarification-8",
+              "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+              "model_profile": {
+                "name": "gemini-3.1-flash-lite",
+                "mode": "json_text",
+                "context_window": 1048576,
+                "output_limit": 16384,
+                "service_tokens": 512,
+                "input_limit": 32768,
+                "shared_context": false
+              },
+              "coverage": {
+                "total_fragments": 4,
+                "reviewed_fragments": 4,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 2,
+                "complete": true,
+                "unreviewed_fragment_ids": [],
+                "unreviewed_question_ids": []
+              },
+              "review_start_requests": 1,
+              "conflict_assessment_prompt_version": "conflict-assessment-6"
+            },
+            "questions": [],
+            "decisions": [],
+            "risks": [],
+            "requirements": [
+              {
+                "id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+                "category": "constraint",
+                "original_text": "Рабочие данные хранятся 90 календарных дней.",
+                "normalized_text": "Рабочие данные хранятся 90 календарных дней.",
+                "sources": [
+                  {
+                    "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                    "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                    "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                    "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+                    "locator": {
+                      "kind": "lines",
+                      "start": 5,
+                      "end": 5,
+                      "section": "Пилот ежедневной сводки",
+                      "path": ""
+                    },
+                    "quote": "Рабочие данные хранятся 90 календарных дней.",
+                    "status": "verified",
+                    "reason": null
+                  }
+                ],
+                "status": "needs_review"
+              }
+            ],
+            "completed_cycles": [],
+            "conflict_assessments": []
+          },
+          "requirement_id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+          "sources": [
+            {
+              "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+              "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+              "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+              "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+              "locator": {
+                "kind": "lines",
+                "start": 5,
+                "end": 5,
+                "section": "Пилот ежедневной сводки",
+                "path": ""
+              },
+              "quote": "Рабочие данные хранятся 90 календарных дней.",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "previous_id": null,
+          "previous_text": "Рабочие данные хранятся 90 календарных дней.",
+          "sources_current": true
+        },
+        "content": {
+          "text": "Рабочие данные, относящиеся к пилотному контуру, хранятся 30 календарных дней. Прочие рабочие данные хранятся 90 календарных дней. Настоящее требование не распространяется на резервные копии.",
+          "reason": "Дифференциация сроков хранения данных в соответствии с уточненным запросом пользователя для пилотного проекта.",
+          "scope": "Срок хранения рабочих данных, разделенный по признаку принадлежности к пилотному контуру.",
+          "conditions": "Применимо к рабочим данным; резервные копии исключены из области действия.",
+          "divergence": "Замена единого срока хранения (90 дней) на дифференцированный: 30 дней для данных пилотного контура и 90 дней для прочих рабочих данных.",
+          "open_remainder": "Не определены технические критерии идентификации данных, относящихся к «пилотному контуру». Срок хранения резервных копий остается несогласованным."
+        }
+      }
+    }
+  ],
+  "last_message_id": "5e72c245-9510-4ee4-97b5-c38b7a025d87"
+}

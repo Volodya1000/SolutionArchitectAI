@@ -1,0 +1,520 @@
+import asyncio
+from collections.abc import AsyncGenerator, Awaitable, Callable
+from dataclasses import dataclass, replace
+from functools import partial
+from pathlib import Path
+from typing import Final
+from uuid import UUID, uuid4
+
+import pytest
+from alembic import command as migrations
+from alembic.config import Config
+from backend.test_helpers.discussion_resources import Resources, seed_analysis, upload
+from backend.test_helpers.sql_store_setup import chat_store_setup
+from fastapi import FastAPI
+from sqlalchemy import text
+from sqlalchemy.engine import Connection
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
+
+from solution_architect_ai.application.errors.brd_addendum_errors import BrdAddendumConflict
+from solution_architect_ai.application.errors.chat_errors import Conflict, Missing
+from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
+from solution_architect_ai.application.errors.document_errors import DocumentFailure
+from solution_architect_ai.application.internal.agents.requirement_refinement_agent import (
+    RefinementInput,
+    RequirementRefinementAgent,
+)
+from solution_architect_ai.application.internal.context.actor_context import ActorContext
+from solution_architect_ai.application.models.inbound.brd_addendum_models import (
+    AddendumDecisionPin,
+    AddendumRefinementPin,
+    BrdAddendumView,
+    PrepareBrdAddendum,
+    PreparedBrdAddendum,
+    SaveBrdAddendum,
+)
+from solution_architect_ai.application.models.inbound.chat_dto import ChatView, RunView, StartRun
+from solution_architect_ai.application.models.inbound.clarification_models import ClarificationView
+from solution_architect_ai.application.models.inbound.discussion_models import (
+    CreateDiscussion,
+    RequirementSubject,
+)
+from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
+from solution_architect_ai.application.models.inbound.requirement_refinement import (
+    AcceptRefinement,
+    PrepareRefinement,
+    RefinementAction,
+    RefinementContent,
+    RefinementEvent,
+    RefineRequirement,
+    RejectRefinement,
+)
+from solution_architect_ai.application.services.brd_addendum_service import BrdAddendumService
+from solution_architect_ai.application.services.clarification_service import ClarificationService
+from solution_architect_ai.application.services.requirement_refinement_service import (
+    RequirementRefinementService,
+)
+from solution_architect_ai.di.main import create_app
+from solution_architect_ai.domain.runs import RunStatus
+from solution_architect_ai.infrastructure.storage.local_files_storage import LocalFileStorage
+from solution_architect_ai.persistence.discussions.requirement_refinements import (
+    SqlRequirementRefinementStore,
+)
+from solution_architect_ai.persistence.documents.brd_addendum_store import (
+    SqlAlchemyBrdAddendumStore,
+)
+from solution_architect_ai.persistence.store import SqlAlchemyStore
+from solution_architect_ai.persistence.store_context import SqlAlchemyStoreContext
+
+pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
+CONTENT: Final[RefinementContent] = RefinementContent(
+    text="Publish reports only for the pilot; keep the original schedule.",
+    reason="A limited pilot was requested.",
+    scope="Pilot reports only",
+    conditions="The original schedule remains applicable.",
+    divergence="Publication is limited to the pilot.",
+    open_remainder="The general rollout remains undecided.",
+)
+
+
+@dataclass(frozen=True)
+class Case:
+    resources: Resources
+    service: RequirementRefinementService
+    addendums: BrdAddendumService
+    chat_id: UUID
+    version: DocumentVersionView
+    proposal: RefinementEvent
+
+    def accept(self) -> AcceptRefinement:
+        return AcceptRefinement(
+            action="accept",
+            operation_id=uuid4(),
+            expected_version=self.proposal.version,
+            proposal_id=self.proposal.proposal_id,
+        )
+
+    async def save_command(self) -> SaveBrdAddendum:
+        receipt: RefinementEvent = await self.service.execute(self.chat_id, self.accept())
+        assert receipt.receipt is not None
+        return SaveBrdAddendum(
+            operation_id=uuid4(),
+            decisions=[],
+            text="Reviewed pilot addendum.  ",
+            refinements=[AddendumRefinementPin(refinement_id=receipt.receipt.id, revision=1)],
+        )
+
+
+@pytest.fixture(name="case")
+async def refinement_case(
+    discussion_resources: Resources, monkeypatch: pytest.MonkeyPatch
+) -> AsyncGenerator[Case]:
+    resources: Resources = discussion_resources
+    version: DocumentVersionView = await upload(resources)
+    run_id: UUID
+    requirement_id: UUID
+    run_id, requirement_id = await seed_analysis(resources, version, None)
+    chat: ChatView = await resources.discussions.create(
+        CreateDiscussion(
+            operation_id=uuid4(),
+            subject=RequirementSubject(
+                kind="requirement", run_id=run_id, requirement_id=requirement_id
+            ),
+        )
+    )
+    store: SqlAlchemyStore
+    async with chat_store_setup(resources.stores.sessions).open() as store:
+        run: RunView = await store.start(
+            chat.id,
+            StartRun(
+                command_id=uuid4(),
+                content="Limit publication to the pilot, preserving the original schedule.",
+            ),
+            "test",
+            "test",
+        )
+        await store.set_status(run.id, RunStatus.RUNNING)
+        await store.append(run.id, "Ready for review.")
+        await store.set_status(run.id, RunStatus.COMPLETED)
+
+    async def generate(
+        _self: RequirementRefinementAgent, _context: RefinementInput
+    ) -> RefinementContent:
+        return CONTENT
+
+    monkeypatch.setattr(RequirementRefinementAgent, "prepare", generate)
+    app: FastAPI = create_app()
+    async with app.state.dishka_container:
+        agent: RequirementRefinementAgent = await app.state.dishka_container.get(
+            RequirementRefinementAgent
+        )
+        service: RequirementRefinementService = RequirementRefinementService(
+            SqlAlchemyStoreContext(
+                resources.stores.sessions,
+                partial(SqlRequirementRefinementStore, actor=resources.stores.actor),
+            ),
+            resources.stores.actor,
+            agent,
+            ClarificationService(resources.clarifications, resources.documents),
+        )
+        addendums: BrdAddendumService = BrdAddendumService(
+            SqlAlchemyStoreContext(
+                resources.stores.sessions,
+                partial(SqlAlchemyBrdAddendumStore, actor=resources.stores.actor),
+            ),
+            resources.documents,
+            LocalFileStorage(resources.directory),
+            resources.stores.actor,
+        )
+        proposal: RefinementEvent = await service.execute(
+            chat.id,
+            PrepareRefinement(
+                action="prepare",
+                operation_id=uuid4(),
+                expected_version=0,
+                last_message_id=run.assistant_message_id,
+            ),
+        )
+        yield Case(resources, service, addendums, chat.id, version, proposal)
+
+
+async def test_two_confirmations_keep_source_and_cancelled_draft(case: Case) -> None:
+    original: bytes = await case.resources.documents.read(case.version.version_id)
+    state: ClarificationView = await case.service.clarifications.get(
+        case.proposal.basis.analysis.run_id
+    )
+    accepted: RefinementEvent = await case.service.execute(case.chat_id, case.accept())
+    assert accepted.receipt is not None
+    assert accepted.receipt.content == CONTENT
+    assert accepted.receipt.author_id == case.resources.stores.actor.id
+    assert await case.addendums.list_addendums(case.version.version_id) == []
+    draft: PreparedBrdAddendum = await case.addendums.prepare(
+        case.version.version_id,
+        PrepareBrdAddendum(
+            decisions=[],
+            refinements=[AddendumRefinementPin(refinement_id=accepted.receipt.id, revision=1)],
+        ),
+    )
+    assert draft.refinements[0].refinement == accepted.receipt
+    assert CONTENT.text in draft.text
+    assert await case.resources.documents.read(case.version.version_id) == original
+    assert await case.service.clarifications.get(state.run_id) == state
+    assert (await case.service.get(case.chat_id)).events[-1].receipt == accepted.receipt
+    assert await case.addendums.list_addendums(case.version.version_id) == []
+
+
+async def test_rejection_does_not_create_effective_revision(case: Case) -> None:
+    rejected: RefinementEvent = await case.service.execute(
+        case.chat_id,
+        RejectRefinement(
+            action="reject",
+            operation_id=uuid4(),
+            expected_version=1,
+            proposal_id=case.proposal.proposal_id,
+            reason="Scope needs more work.",
+        ),
+    )
+    assert rejected.status == "rejected"
+    assert rejected.reason == "Scope needs more work."
+    assert rejected.receipt is None
+    assert (
+        await case.service.latest(
+            case.proposal.basis.analysis.run_id, case.proposal.basis.requirement_id
+        )
+        is None
+    )
+    assert await case.addendums.list_addendums(case.version.version_id) == []
+
+
+async def test_accept_race_replay_and_changed_payload(case: Case) -> None:
+    command: AcceptRefinement = case.accept()
+    results: list[RefinementEvent] = list(
+        await asyncio.gather(*(case.service.execute(case.chat_id, command) for _ in range(3)))
+    )
+    assert results == [results[0]] * 3
+    assert len((await case.service.get(case.chat_id)).events) == 2
+    await upload(case.resources, case.version.file_id)
+    assert await case.service.execute(case.chat_id, command) == results[0]
+    with pytest.raises(Conflict, match="operation_payload_changed"):
+        await case.service.execute(
+            case.chat_id,
+            RejectRefinement(
+                action="reject",
+                operation_id=command.operation_id,
+                expected_version=1,
+                proposal_id=command.proposal_id,
+                reason="Changed command",
+            ),
+        )
+
+
+async def test_second_tab_cannot_accept_superseded_proposal(case: Case) -> None:
+    await case.service.execute(
+        case.chat_id,
+        RefineRequirement(
+            action="refine",
+            operation_id=uuid4(),
+            expected_version=1,
+            proposal_id=case.proposal.proposal_id,
+            content=RefinementContent(**{**CONTENT.model_dump(), "scope": "A narrower pilot"}),
+        ),
+    )
+    with pytest.raises(Conflict, match="refinement_review_changed"):
+        await case.service.execute(case.chat_id, case.accept())
+    assert (
+        await case.service.latest(
+            case.proposal.basis.analysis.run_id, case.proposal.basis.requirement_id
+        )
+        is None
+    )
+
+
+async def test_source_change_requires_review(case: Case) -> None:
+    await upload(case.resources, case.version.file_id)
+    assert not (await case.service.get(case.chat_id)).current
+    with pytest.raises(Conflict, match="refinement_basis_changed"):
+        await case.service.execute(case.chat_id, case.accept())
+
+
+async def test_published_file_sql_failure_recovers_exact_intent(
+    case: Case, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    command: SaveBrdAddendum = await case.save_command()
+    install: Callable[[SqlAlchemyBrdAddendumStore, UUID], Awaitable[None]] = (
+        SqlAlchemyBrdAddendumStore.install
+    )
+
+    async def fail(_self: SqlAlchemyBrdAddendumStore, _operation_id: UUID) -> None:
+        raise RuntimeError("SQL rollback after file publication")
+
+    monkeypatch.setattr(SqlAlchemyBrdAddendumStore, "install", fail)
+    with pytest.raises(RuntimeError, match="SQL rollback"):
+        await case.addendums.save(case.version.version_id, command)
+    assert (
+        len(list((case.resources.directory / str(case.resources.stores.actor.task_id)).iterdir()))
+        == 2
+    )
+    assert await case.addendums.list_addendums(case.version.version_id) == []
+    monkeypatch.setattr(SqlAlchemyBrdAddendumStore, "install", install)
+    saved: BrdAddendumView = await case.addendums.save(case.version.version_id, command)
+    assert saved.text == command.text
+    assert await case.addendums.save(case.version.version_id, command) == saved
+    assert await case.addendums.list_addendums(case.version.version_id) == [saved]
+    assert (
+        len(list((case.resources.directory / str(case.resources.stores.actor.task_id)).iterdir()))
+        == 2
+    )
+
+
+async def test_addendum_retry_after_lost_response_and_new_source(case: Case) -> None:
+    command: SaveBrdAddendum = await case.save_command()
+    saved: BrdAddendumView = await case.addendums.save(case.version.version_id, command)
+    await upload(case.resources, case.version.file_id)
+    assert await case.addendums.save(case.version.version_id, command) == saved
+    assert await case.addendums.list_addendums(case.version.version_id) == [saved]
+    with pytest.raises(BrdAddendumConflict):
+        await case.addendums.save(
+            case.version.version_id,
+            SaveBrdAddendum(**{**command.model_dump(), "operation_id": uuid4()}),
+        )
+
+
+async def test_two_addendum_versions_keep_original_basis_snapshots(case: Case) -> None:
+    first: SaveBrdAddendum = await case.save_command()
+    saved: BrdAddendumView = await case.addendums.save(case.version.version_id, first)
+    next_proposal: RefinementEvent = await case.service.execute(
+        case.chat_id,
+        PrepareRefinement(
+            action="prepare",
+            operation_id=uuid4(),
+            expected_version=2,
+            last_message_id=case.proposal.message_ids[-1],
+        ),
+    )
+    revised: RefinementEvent = await case.service.execute(
+        case.chat_id,
+        RefineRequirement(
+            action="refine",
+            operation_id=uuid4(),
+            expected_version=3,
+            proposal_id=next_proposal.proposal_id,
+            content=RefinementContent(
+                **{**CONTENT.model_dump(), "text": "A second independent reviewed wording"}
+            ),
+        ),
+    )
+    accepted: RefinementEvent = await case.service.execute(
+        case.chat_id,
+        AcceptRefinement(
+            action="accept",
+            operation_id=uuid4(),
+            expected_version=4,
+            proposal_id=revised.proposal_id,
+        ),
+    )
+    assert accepted.receipt is not None
+    assert accepted.receipt.revision == 2
+    assert accepted.receipt.basis.previous_id == saved.refinements[0].refinement.id
+    second: BrdAddendumView = await case.addendums.save(
+        case.version.version_id,
+        SaveBrdAddendum(
+            operation_id=uuid4(),
+            decisions=[],
+            text="Second exact reviewed file",
+            refinements=[AddendumRefinementPin(refinement_id=accepted.receipt.id, revision=2)],
+        ),
+    )
+    assert await case.addendums.list_addendums(case.version.version_id) == [saved, second]
+    assert saved.refinements[0].refinement.content == CONTENT
+    assert second.refinements[0].refinement.content.text == "A second independent reviewed wording"
+
+
+async def test_refinement_receipt_failure_rolls_back_approval(
+    case: Case, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    append: Callable[
+        [SqlRequirementRefinementStore, UUID, RefinementAction, RefinementEvent], Awaitable[None]
+    ] = SqlRequirementRefinementStore.append
+
+    async def fail(
+        store: SqlRequirementRefinementStore,
+        chat_id: UUID,
+        command: RefinementAction,
+        event: RefinementEvent,
+    ) -> None:
+        await append(store, chat_id, command, event)
+        raise RuntimeError("Receipt transaction failed")
+
+    monkeypatch.setattr(SqlRequirementRefinementStore, "append", fail)
+    with pytest.raises(RuntimeError, match="Receipt transaction failed"):
+        await case.service.execute(case.chat_id, case.accept())
+    assert (await case.service.get(case.chat_id)).events == [case.proposal]
+    assert (
+        await case.service.latest(
+            case.proposal.basis.analysis.run_id, case.proposal.basis.requirement_id
+        )
+        is None
+    )
+
+
+async def test_saved_addendum_is_not_reconstructed_when_file_is_missing(case: Case) -> None:
+    command: SaveBrdAddendum = await case.save_command()
+    saved: BrdAddendumView = await case.addendums.save(case.version.version_id, command)
+    storage: LocalFileStorage = LocalFileStorage(case.resources.directory)
+    storage.path(saved.storage_key).unlink()
+    with pytest.raises(DocumentFailure):
+        await case.addendums.save(case.version.version_id, command)
+    assert not storage.path(saved.storage_key).exists()
+    assert (await case.service.get(case.chat_id)).events[-1].receipt is not None
+
+
+async def test_addendum_pending_intent_cannot_adopt_new_requirement_basis(
+    case: Case, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    command: SaveBrdAddendum = await case.save_command()
+    install: Callable[[SqlAlchemyBrdAddendumStore, UUID], Awaitable[None]] = (
+        SqlAlchemyBrdAddendumStore.install
+    )
+
+    async def fail(_self: SqlAlchemyBrdAddendumStore, _operation_id: UUID) -> None:
+        raise RuntimeError("Finalization failed")
+
+    monkeypatch.setattr(SqlAlchemyBrdAddendumStore, "install", fail)
+    with pytest.raises(RuntimeError, match="Finalization failed"):
+        await case.addendums.save(case.version.version_id, command)
+    monkeypatch.setattr(SqlAlchemyBrdAddendumStore, "install", install)
+    next_proposal: RefinementEvent = await case.service.execute(
+        case.chat_id,
+        PrepareRefinement(
+            action="prepare",
+            operation_id=uuid4(),
+            expected_version=2,
+            last_message_id=case.proposal.message_ids[-1],
+        ),
+    )
+    await case.service.execute(
+        case.chat_id,
+        AcceptRefinement(
+            action="accept",
+            operation_id=uuid4(),
+            expected_version=3,
+            proposal_id=next_proposal.proposal_id,
+        ),
+    )
+    with pytest.raises(BrdAddendumConflict, match="addendum_refinement_changed"):
+        await case.addendums.save(case.version.version_id, command)
+    assert await case.addendums.list_addendums(case.version.version_id) == []
+
+
+async def test_reader_cannot_approve_or_adopt_another_authors_receipt(case: Case) -> None:
+    actor: ActorContext = replace(case.resources.stores.actor, can_write=False)
+    reader: RequirementRefinementService = RequirementRefinementService(
+        SqlAlchemyStoreContext(
+            case.resources.stores.sessions, partial(SqlRequirementRefinementStore, actor=actor)
+        ),
+        actor,
+        case.service.agent,
+        case.service.clarifications,
+    )
+    with pytest.raises(PermissionDenied):
+        await reader.execute(case.chat_id, case.accept())
+    command: AcceptRefinement = case.accept()
+    await case.service.execute(case.chat_id, command)
+    other: ActorContext = replace(case.resources.stores.actor, id=uuid4())
+    outsider: RequirementRefinementService = RequirementRefinementService(
+        SqlAlchemyStoreContext(
+            case.resources.stores.sessions, partial(SqlRequirementRefinementStore, actor=other)
+        ),
+        other,
+        case.service.agent,
+        case.service.clarifications,
+    )
+    with pytest.raises(Missing):
+        await outsider.execute(case.chat_id, command)
+
+
+async def test_migration_preserves_populated_legacy_addendum_and_source(case: Case) -> None:
+    legacy_run: UUID
+    _requirement: UUID
+    legacy_run, _requirement = await seed_analysis(case.resources, case.version, "Every morning")
+    state: ClarificationView = await case.service.clarifications.get(legacy_run)
+    saved: BrdAddendumView = await case.addendums.save(
+        case.version.version_id,
+        SaveBrdAddendum(
+            operation_id=uuid4(),
+            decisions=[AddendumDecisionPin(decision_id=state.decisions[0].decision_id, revision=1)],
+            text="Legacy reviewed decision supplement",
+        ),
+    )
+    original: bytes = await case.resources.documents.read(case.version.version_id)
+
+    def roundtrip(connection: Connection) -> None:
+        config: Config = Config(str(Path(__file__).parents[2] / "alembic.ini"))
+        config.attributes["connection"] = connection
+        migrations.downgrade(config, "0030_answer_reviews")
+        before: str = str(
+            connection.execute(
+                text("SELECT snapshot_json FROM brd_addendums WHERE id = :id"), {"id": saved.id}
+            ).scalar_one()
+        )
+        migrations.upgrade(config, "head")
+        after: str = str(
+            connection.execute(
+                text("SELECT snapshot_json FROM brd_addendums WHERE id = :id"), {"id": saved.id}
+            ).scalar_one()
+        )
+        assert after == before
+        assert (
+            connection.execute(
+                text("SELECT installed FROM brd_addendums WHERE id = :id"), {"id": saved.id}
+            ).scalar_one()
+            is True
+        )
+
+    session: AsyncSession
+    async with case.resources.stores.sessions() as session, session.begin():
+        connection: AsyncConnection = await session.connection()
+        await connection.run_sync(roundtrip)
+    assert await case.addendums.list_addendums(case.version.version_id) == [saved]
+    assert await case.resources.documents.read(case.version.version_id) == original
+    assert await case.service.clarifications.get(legacy_run) == state

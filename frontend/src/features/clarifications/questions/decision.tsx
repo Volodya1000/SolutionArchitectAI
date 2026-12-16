@@ -1,3 +1,4 @@
+import { useClarifications } from '../../../shared/api/queries/use-clarifications';
 import { RevisionProvenance } from '../../../shared/ui/content/revision-provenance';
 import { DiscussButton } from '../discussion/discuss-button';
 import { displayText } from '../../../shared/ui/content/display-text';
@@ -34,6 +35,7 @@ export function HumanDecision({
         reason={decision.revision_reason}
       />
       <AssumptionHistory decision={decision} displayRunId={displayRunId} />
+      <RefineDecisionRequirements decision={decision} runId={displayRunId ?? decision.run_id} />
       <dl className="metadata-grid">
         <dt>Первоначальный автор</dt>
         <dd>{decision.author}</dd>
@@ -250,5 +252,21 @@ function DecisionHeading({ decision }: { decision: Decision }) {
       </strong>
       {decision.kind === 'answer' && <p>Добавил архитектор</p>}
     </>
+  );
+}
+
+function RefineDecisionRequirements({ decision, runId }: { decision: Decision; runId: string }) {
+  const state = useClarifications(runId);
+  const question = state.data?.questions.find((item) => item.id === decision.question_id);
+  if (decision.resolution === 'rejected') return null;
+  return (
+    <div>
+      {question?.requirement_ids.map((id) => (
+        <section key={id}>
+          <p>Обсудить редакцию связанного требования</p>
+          <DiscussButton subject={{ kind: 'requirement', run_id: runId, requirement_id: id }} />
+        </section>
+      ))}
+    </div>
   );
 }

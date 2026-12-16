@@ -35,6 +35,28 @@ export type AcceptDraftBase = {
 };
 
 /**
+ * AcceptRefinement
+ */
+export type AcceptRefinement = {
+  /**
+   * Action
+   */
+  action: 'accept';
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+};
+
+/**
  * AccessMode
  */
 export type AccessMode = 'not_applicable' | 'read' | 'write' | 'read_write';
@@ -55,6 +77,27 @@ export type AddendumDecisionPin = {
    * Decision Id
    */
   decision_id: string;
+  /**
+   * Revision
+   */
+  revision: number;
+};
+
+/**
+ * AddendumRefinementBasis
+ */
+export type AddendumRefinementBasis = {
+  refinement: RequirementRefinement;
+};
+
+/**
+ * AddendumRefinementPin
+ */
+export type AddendumRefinementPin = {
+  /**
+   * Refinement Id
+   */
+  refinement_id: string;
   /**
    * Revision
    */
@@ -1274,6 +1317,10 @@ export type BrdAddendumView = {
    * Operation Id
    */
   operation_id: string;
+  /**
+   * Refinements
+   */
+  refinements?: Array<AddendumRefinementBasis>;
   /**
    * Sha256
    */
@@ -5219,6 +5266,32 @@ export type PrepareBrdAddendum = {
    * Decisions
    */
   decisions: Array<AddendumDecisionPin>;
+  /**
+   * Refinements
+   */
+  refinements?: Array<AddendumRefinementPin>;
+};
+
+/**
+ * PrepareRefinement
+ */
+export type PrepareRefinement = {
+  /**
+   * Action
+   */
+  action: 'prepare';
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  /**
+   * Last Message Id
+   */
+  last_message_id: string;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
 };
 
 /**
@@ -5229,6 +5302,10 @@ export type PreparedBrdAddendum = {
    * Basis
    */
   basis: Array<AddendumBasis>;
+  /**
+   * Refinements
+   */
+  refinements?: Array<AddendumRefinementBasis>;
   source: DocumentVersionView;
   /**
    * Text
@@ -6154,6 +6231,29 @@ export type RefineAssumption = {
 };
 
 /**
+ * RefineRequirement
+ */
+export type RefineRequirement = {
+  /**
+   * Action
+   */
+  action: 'refine';
+  content: RefinementContent;
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+};
+
+/**
  * RefineVerification
  */
 export type RefineVerification = {
@@ -6177,6 +6277,127 @@ export type RefineVerification = {
 };
 
 /**
+ * RefinementBasis
+ */
+export type RefinementBasis = {
+  analysis: ClarificationView;
+  /**
+   * Previous Id
+   */
+  previous_id: string | null;
+  /**
+   * Previous Text
+   */
+  previous_text: string;
+  /**
+   * Requirement Id
+   */
+  requirement_id: string;
+  /**
+   * Sources
+   */
+  sources: Array<SourceRef>;
+  /**
+   * Sources Current
+   */
+  sources_current: boolean;
+};
+
+/**
+ * RefinementContent
+ */
+export type RefinementContent = {
+  conditions: RefinementText;
+  divergence: RefinementText;
+  open_remainder: RefinementText;
+  reason: RefinementText;
+  scope: RefinementText;
+  text: RefinementText;
+};
+
+/**
+ * RefinementEvent
+ */
+export type RefinementEvent = {
+  /**
+   * Author
+   */
+  author: string;
+  /**
+   * Author Id
+   */
+  author_id: string;
+  basis: RefinementBasis;
+  content: RefinementContent;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Message Ids
+   */
+  message_ids: Array<string>;
+  /**
+   * Model Name
+   */
+  model_name: string | null;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Origin
+   */
+  origin: 'model' | 'architect';
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+  /**
+   * Reason
+   */
+  reason: string | null;
+  receipt: RequirementRefinement | null;
+  /**
+   * Status
+   */
+  status: 'proposed' | 'rejected' | 'accepted';
+  /**
+   * Version
+   */
+  version: number;
+};
+
+/**
+ * RefinementReview
+ */
+export type RefinementReview = {
+  basis: RefinementBasis;
+  /**
+   * Current
+   */
+  current: boolean;
+  /**
+   * Events
+   */
+  events: Array<RefinementEvent>;
+  /**
+   * History
+   */
+  history: Array<RefinementEvent>;
+  /**
+   * Last Message Id
+   */
+  last_message_id: string | null;
+  /**
+   * Version
+   */
+  version: number;
+};
+
+export type RefinementText = string;
+
+/**
  * RejectAnswer
  */
 export type RejectAnswer = {
@@ -6197,6 +6418,29 @@ export type RejectAnswer = {
    */
   proposal_id: string;
   reason: Text;
+};
+
+/**
+ * RejectRefinement
+ */
+export type RejectRefinement = {
+  /**
+   * Action
+   */
+  action: 'reject';
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+  reason: RefinementText;
 };
 
 /**
@@ -6585,6 +6829,46 @@ export type RequirementLabel = {
    * Revision
    */
   revision: number;
+};
+
+/**
+ * RequirementRefinement
+ */
+export type RequirementRefinement = {
+  /**
+   * Author
+   */
+  author: string;
+  /**
+   * Author Id
+   */
+  author_id: string;
+  basis: RefinementBasis;
+  /**
+   * Chat Id
+   */
+  chat_id: string;
+  content: RefinementContent;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Task Id
+   */
+  task_id: string;
 };
 
 /**
@@ -6992,6 +7276,10 @@ export type SaveBrdAddendum = {
    * Operation Id
    */
   operation_id: string;
+  /**
+   * Refinements
+   */
+  refinements?: Array<AddendumRefinementPin>;
   /**
    * Text
    */
@@ -9299,6 +9587,193 @@ export type ClarificationsApiChatsChatIdDiscussionClarificationsGetResponses = {
 export type ClarificationsApiChatsChatIdDiscussionClarificationsGetResponse =
   ClarificationsApiChatsChatIdDiscussionClarificationsGetResponses[keyof ClarificationsApiChatsChatIdDiscussionClarificationsGetResponses];
 
+export type RefinementReviewApiChatsChatIdRequirementRefinementGetData = {
+  body?: never;
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+  };
+  query?: never;
+  url: '/api/chats/{chat_id}/requirement-refinement';
+};
+
+export type RefinementReviewApiChatsChatIdRequirementRefinementGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Refinement Review Api Chats  Chat Id  Requirement Refinement Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type RefinementReviewApiChatsChatIdRequirementRefinementGetError =
+  RefinementReviewApiChatsChatIdRequirementRefinementGetErrors[keyof RefinementReviewApiChatsChatIdRequirementRefinementGetErrors];
+
+export type RefinementReviewApiChatsChatIdRequirementRefinementGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: RefinementReview;
+};
+
+export type RefinementReviewApiChatsChatIdRequirementRefinementGetResponse =
+  RefinementReviewApiChatsChatIdRequirementRefinementGetResponses[keyof RefinementReviewApiChatsChatIdRequirementRefinementGetResponses];
+
+export type RefinementActionApiChatsChatIdRequirementRefinementPostData = {
+  /**
+   * Body
+   */
+  body:
+    | ({
+        action: 'prepare';
+      } & PrepareRefinement)
+    | ({
+        action: 'refine';
+      } & RefineRequirement)
+    | ({
+        action: 'accept';
+      } & AcceptRefinement)
+    | ({
+        action: 'reject';
+      } & RejectRefinement);
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+  };
+  query?: never;
+  url: '/api/chats/{chat_id}/requirement-refinement';
+};
+
+export type RefinementActionApiChatsChatIdRequirementRefinementPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ReviewFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Refinement Action Api Chats  Chat Id  Requirement Refinement Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type RefinementActionApiChatsChatIdRequirementRefinementPostError =
+  RefinementActionApiChatsChatIdRequirementRefinementPostErrors[keyof RefinementActionApiChatsChatIdRequirementRefinementPostErrors];
+
+export type RefinementActionApiChatsChatIdRequirementRefinementPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: RefinementEvent;
+};
+
+export type RefinementActionApiChatsChatIdRequirementRefinementPostResponse =
+  RefinementActionApiChatsChatIdRequirementRefinementPostResponses[keyof RefinementActionApiChatsChatIdRequirementRefinementPostResponses];
+
 export type StartApiChatsChatIdRunsPostData = {
   body: StartRun;
   path: {
@@ -10149,7 +10624,7 @@ export type AddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetRespons
    *
    * Successful Response
    */
-  200: Array<AddendumBasis>;
+  200: Array<AddendumBasis | AddendumRefinementBasis>;
 };
 
 export type AddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetResponse =
@@ -11642,6 +12117,99 @@ export type AnswerApiExtractionsRunIdQuestionsQuestionIdAnswersPostResponses = {
 
 export type AnswerApiExtractionsRunIdQuestionsQuestionIdAnswersPostResponse =
   AnswerApiExtractionsRunIdQuestionsQuestionIdAnswersPostResponses[keyof AnswerApiExtractionsRunIdQuestionsQuestionIdAnswersPostResponses];
+
+export type EffectiveRefinementApiExtractionsRunIdRequirementsRequirementIdRefinementGetData = {
+  body?: never;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Requirement Id
+     */
+    requirement_id: string;
+  };
+  query?: never;
+  url: '/api/extractions/{run_id}/requirements/{requirement_id}/refinement';
+};
+
+export type EffectiveRefinementApiExtractionsRunIdRequirementsRequirementIdRefinementGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Effective Refinement Api Extractions  Run Id  Requirements  Requirement Id  Refinement Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type EffectiveRefinementApiExtractionsRunIdRequirementsRequirementIdRefinementGetError =
+  EffectiveRefinementApiExtractionsRunIdRequirementsRequirementIdRefinementGetErrors[keyof EffectiveRefinementApiExtractionsRunIdRequirementsRequirementIdRefinementGetErrors];
+
+export type EffectiveRefinementApiExtractionsRunIdRequirementsRequirementIdRefinementGetResponses =
+  {
+    /**
+     * Response Effective Refinement Api Extractions  Run Id  Requirements  Requirement Id  Refinement Get
+     *
+     * Successful Response
+     */
+    200: RequirementRefinement | null;
+  };
+
+export type EffectiveRefinementApiExtractionsRunIdRequirementsRequirementIdRefinementGetResponse =
+  EffectiveRefinementApiExtractionsRunIdRequirementsRequirementIdRefinementGetResponses[keyof EffectiveRefinementApiExtractionsRunIdRequirementsRequirementIdRefinementGetResponses];
 
 export type ResumeApiExtractionsRunIdResumePostData = {
   body: ResumeRun;
@@ -16865,6 +17433,201 @@ export type StartApiTasksTaskIdChatsChatIdProposalsPostResponses = {
 export type StartApiTasksTaskIdChatsChatIdProposalsPostResponse =
   StartApiTasksTaskIdChatsChatIdProposalsPostResponses[keyof StartApiTasksTaskIdChatsChatIdProposalsPostResponses];
 
+export type RefinementReviewApiTasksTaskIdChatsChatIdRequirementRefinementGetData = {
+  body?: never;
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/chats/{chat_id}/requirement-refinement';
+};
+
+export type RefinementReviewApiTasksTaskIdChatsChatIdRequirementRefinementGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Refinement Review Api Tasks  Task Id  Chats  Chat Id  Requirement Refinement Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type RefinementReviewApiTasksTaskIdChatsChatIdRequirementRefinementGetError =
+  RefinementReviewApiTasksTaskIdChatsChatIdRequirementRefinementGetErrors[keyof RefinementReviewApiTasksTaskIdChatsChatIdRequirementRefinementGetErrors];
+
+export type RefinementReviewApiTasksTaskIdChatsChatIdRequirementRefinementGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: RefinementReview;
+};
+
+export type RefinementReviewApiTasksTaskIdChatsChatIdRequirementRefinementGetResponse =
+  RefinementReviewApiTasksTaskIdChatsChatIdRequirementRefinementGetResponses[keyof RefinementReviewApiTasksTaskIdChatsChatIdRequirementRefinementGetResponses];
+
+export type RefinementActionApiTasksTaskIdChatsChatIdRequirementRefinementPostData = {
+  /**
+   * Body
+   */
+  body:
+    | ({
+        action: 'prepare';
+      } & PrepareRefinement)
+    | ({
+        action: 'refine';
+      } & RefineRequirement)
+    | ({
+        action: 'accept';
+      } & AcceptRefinement)
+    | ({
+        action: 'reject';
+      } & RejectRefinement);
+  path: {
+    /**
+     * Chat Id
+     */
+    chat_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/chats/{chat_id}/requirement-refinement';
+};
+
+export type RefinementActionApiTasksTaskIdChatsChatIdRequirementRefinementPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ReviewFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Refinement Action Api Tasks  Task Id  Chats  Chat Id  Requirement Refinement Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type RefinementActionApiTasksTaskIdChatsChatIdRequirementRefinementPostError =
+  RefinementActionApiTasksTaskIdChatsChatIdRequirementRefinementPostErrors[keyof RefinementActionApiTasksTaskIdChatsChatIdRequirementRefinementPostErrors];
+
+export type RefinementActionApiTasksTaskIdChatsChatIdRequirementRefinementPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: RefinementEvent;
+};
+
+export type RefinementActionApiTasksTaskIdChatsChatIdRequirementRefinementPostResponse =
+  RefinementActionApiTasksTaskIdChatsChatIdRequirementRefinementPostResponses[keyof RefinementActionApiTasksTaskIdChatsChatIdRequirementRefinementPostResponses];
+
 export type StartApiTasksTaskIdChatsChatIdRunsPostData = {
   body: StartRun;
   path: {
@@ -18497,7 +19260,7 @@ export type AddendumSourcesApiTasksTaskIdDocumentVersionsVersionIdAddendumSource
    *
    * Successful Response
    */
-  200: Array<AddendumBasis>;
+  200: Array<AddendumBasis | AddendumRefinementBasis>;
 };
 
 export type AddendumSourcesApiTasksTaskIdDocumentVersionsVersionIdAddendumSourcesGetResponse =
@@ -20237,6 +21000,105 @@ export type AnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPostRe
 
 export type AnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPostResponse =
   AnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPostResponses[keyof AnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPostResponses];
+
+export type EffectiveRefinementApiTasksTaskIdExtractionsRunIdRequirementsRequirementIdRefinementGetData =
+  {
+    body?: never;
+    path: {
+      /**
+       * Run Id
+       */
+      run_id: string;
+      /**
+       * Requirement Id
+       */
+      requirement_id: string;
+      /**
+       * Task Id
+       */
+      task_id: string;
+    };
+    query?: never;
+    url: '/api/tasks/{task_id}/extractions/{run_id}/requirements/{requirement_id}/refinement';
+  };
+
+export type EffectiveRefinementApiTasksTaskIdExtractionsRunIdRequirementsRequirementIdRefinementGetErrors =
+  {
+    /**
+     * Bad Request
+     */
+    400: ApiFailure;
+    /**
+     * Forbidden
+     */
+    403: ApiFailure;
+    /**
+     * Not Found
+     */
+    404: ApiFailure;
+    /**
+     * Request Timeout
+     */
+    408: ApiFailure;
+    /**
+     * Conflict
+     */
+    409: ApiFailure;
+    /**
+     * Content Too Large
+     */
+    413: ApiFailure;
+    /**
+     * URI Too Long
+     */
+    414: ApiFailure;
+    /**
+     * Unsupported Media Type
+     */
+    415: ApiFailure;
+    /**
+     * Response 422 Effective Refinement Api Tasks  Task Id  Extractions  Run Id  Requirements  Requirement Id  Refinement Get
+     *
+     * Unprocessable Content
+     */
+    422: ApiFailure | ApiValidationFailure;
+    /**
+     * Request Header Fields Too Large
+     */
+    431: ApiFailure;
+    /**
+     * Internal Server Error
+     */
+    500: ApiFailure;
+    /**
+     * Bad Gateway
+     */
+    502: ApiFailure;
+    /**
+     * Service Unavailable
+     */
+    503: ApiFailure;
+    /**
+     * Gateway Timeout
+     */
+    504: ApiFailure;
+  };
+
+export type EffectiveRefinementApiTasksTaskIdExtractionsRunIdRequirementsRequirementIdRefinementGetError =
+  EffectiveRefinementApiTasksTaskIdExtractionsRunIdRequirementsRequirementIdRefinementGetErrors[keyof EffectiveRefinementApiTasksTaskIdExtractionsRunIdRequirementsRequirementIdRefinementGetErrors];
+
+export type EffectiveRefinementApiTasksTaskIdExtractionsRunIdRequirementsRequirementIdRefinementGetResponses =
+  {
+    /**
+     * Response Effective Refinement Api Tasks  Task Id  Extractions  Run Id  Requirements  Requirement Id  Refinement Get
+     *
+     * Successful Response
+     */
+    200: RequirementRefinement | null;
+  };
+
+export type EffectiveRefinementApiTasksTaskIdExtractionsRunIdRequirementsRequirementIdRefinementGetResponse =
+  EffectiveRefinementApiTasksTaskIdExtractionsRunIdRequirementsRequirementIdRefinementGetResponses[keyof EffectiveRefinementApiTasksTaskIdExtractionsRunIdRequirementsRequirementIdRefinementGetResponses];
 
 export type ResumeApiTasksTaskIdExtractionsRunIdResumePostData = {
   body: ResumeRun;

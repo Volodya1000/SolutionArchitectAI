@@ -2,7 +2,8 @@ import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   useBrdAddendumApi,
-  type AddendumBasis,
+  type AddendumCandidate,
+  type RefinementPin,
   type DecisionPin,
 } from '../../../shared/api/resources/brd-addendums';
 import { useTaskScope } from '../../../shared/api/scope/task-context';
@@ -14,11 +15,13 @@ import { AddendumEditor } from './addendum-editor';
 
 export function AddendumSelection({
   versionId,
-  sources,
+  sources: candidates,
 }: {
   versionId: string;
-  sources: AddendumBasis[];
+  sources: AddendumCandidate[];
 }) {
+  const sources = candidates.filter((item) => 'decision' in item);
+  const refinements = candidates.filter((item) => 'refinement' in item);
   const { taskId } = useTaskScope();
   const [pending, setPending] = useState(() =>
     readAddendumCommand(addendumCommandKey(taskId, versionId)),
@@ -26,7 +29,8 @@ export function AddendumSelection({
   const { prepareAddendum } = useBrdAddendumApi();
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const prepare = useMutation({
-    mutationFn: (pins: DecisionPin[]) => prepareAddendum(versionId, pins),
+    mutationFn: (pins: { decisions: DecisionPin[]; refinements: RefinementPin[] }) =>
+      prepareAddendum(versionId, pins.decisions, pins.refinements),
   });
   function toggle(id: string) {
     const next = new Set(selected);
@@ -41,6 +45,9 @@ export function AddendumSelection({
         basis={sources.filter(({ decision }) =>
           pending.decisions.some((pin) => pin.decision_id === decision.decision_id),
         )}
+        refinements={refinements.filter(({ refinement }) =>
+          pending.refinements?.some((pin) => pin.refinement_id === refinement.id),
+        )}
         initialText={pending.text}
         close={() => setPending(null)}
       />
@@ -50,11 +57,12 @@ export function AddendumSelection({
       <AddendumEditor
         versionId={versionId}
         basis={prepare.data.basis}
+        refinements={prepare.data.refinements ?? []}
         initialText={prepare.data.text}
         close={() => prepare.reset()}
       />
     );
-  if (sources.length === 0)
+  if (candidates.length === 0)
     return (
       <p className="notice">
         Сохранённых ответов для этой версии пока нет. Ответьте на вопрос или примите допущение в
@@ -80,18 +88,37 @@ export function AddendumSelection({
             </span>
           </label>
         ))}
+        {refinements.map(({ refinement }) => (
+          <label key={refinement.id}>
+            <input
+              type="checkbox"
+              checked={selected.has(refinement.id)}
+              onChange={() => toggle(refinement.id)}
+            />
+            <span>
+              Согласованная редакция требования: {displayText(refinement.content.text)} · редакция{' '}
+              {refinement.revision}
+            </span>
+          </label>
+        ))}
       </fieldset>
       <Button
         disabled={selected.size === 0 || prepare.isPending}
         onClick={() =>
-          prepare.mutate(
-            sources
+          prepare.mutate({
+            decisions: sources
               .filter(({ decision }) => selected.has(decision.decision_id))
               .map(({ decision }) => ({
                 decision_id: decision.decision_id,
                 revision: decision.revision ?? 1,
               })),
-          )
+            refinements: refinements
+              .filter(({ refinement }) => selected.has(refinement.id))
+              .map(({ refinement }) => ({
+                refinement_id: refinement.id,
+                revision: refinement.revision,
+              })),
+          })
         }
       >
         {prepare.isPending ? 'Готовим текст…' : 'Подготовить дополнение'}
