@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { StrictMode, type ReactNode } from 'react';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
+import { ApiError } from '../../shared/api/errors/api-error';
 import type { OperationView } from '../../shared/api/generated/types.gen';
 import {
   publicationCommandSchema,
@@ -126,4 +127,30 @@ it('applies each interface preflight even when another observer has already read
   expect(hook.result.current.proposal.pending).toEqual(command);
   expect(hook.result.current.proposal.outcome).toBeNull();
   expect(readOperation).toHaveBeenCalledOnce();
+});
+
+it('retains the publication after a failed draft read and recovers the same receipt', async () => {
+  const store = commandStore('proposal:pending', publicationCommandSchema);
+  store.save(command);
+  const client = new QueryClient();
+  const denied = new ApiError(403, null, 'Denied');
+  const validate = vi.fn<() => Promise<void>>().mockRejectedValue(denied);
+  const hook = renderHook(
+    () => useArchitecturePublication({ taskId: defaultTaskId, storageKey: 'proposal', validate }),
+    {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    },
+  );
+  await waitFor(() => expect(hook.result.current.operation.error).toBe(denied));
+  const retry = () => hook.result.current.mutation.mutate({ command, recover: true });
+  act(retry);
+  await waitFor(() => expect(hook.result.current.mutation.error).toBe(denied));
+  expect(store.read()).toEqual(command);
+  expect(readOperation).not.toHaveBeenCalled();
+  validate.mockResolvedValue(undefined);
+  act(retry);
+  await waitFor(() => expect(publicationReceipt(hook.result.current.outcome)).toEqual(receipt));
+  expect(store.read()).toBeNull();
 });

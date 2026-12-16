@@ -3,7 +3,7 @@ from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Final
+from typing import Final, Protocol
 from uuid import UUID, uuid4
 
 import httpx
@@ -428,6 +428,18 @@ async def test_new_refinement_blocks_old_card_even_when_committed_during_accept(
         assert await case.head() == case.ready.observed_head
 
 
+class BasisReader(Protocol):
+    async def __call__(
+        self,
+        store: SqlAlchemyProposalStore,
+        chat_id: UUID,
+        selection: DiscussionSelection,
+        /,
+        *,
+        lock: bool = False,
+    ) -> DiscussionBasis: ...
+
+
 async def test_addendum_lost_while_accept_waited_for_writer_cannot_produce_draft(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -437,9 +449,7 @@ async def test_addendum_lost_while_accept_waited_for_writer_cannot_produce_draft
         assert addendum is not None
         path: Path = tmp_path / "files" / addendum.storage_key
         assert await asyncio.to_thread(path.read_text) == addendum.text
-        original: Callable[..., Awaitable[DiscussionBasis]] = (
-            SqlAlchemyProposalStore.discussion_basis
-        )
+        original: BasisReader = SqlAlchemyProposalStore.discussion_basis
 
         async def remove_after_check(
             store: SqlAlchemyProposalStore,

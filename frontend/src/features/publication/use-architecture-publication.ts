@@ -4,7 +4,6 @@ import { useCallback, useEffect } from 'react';
 import {
   publicationCommandSchema,
   publicationOperation,
-  PublicationPreflightError,
   publicationResponseSchema,
   publicationUnknown,
   publishDraft,
@@ -59,9 +58,10 @@ export function useArchitecturePublication(options: {
       recover: boolean;
     }) => {
       const command = store.read() ?? incoming;
+      // A failed draft lookup cannot settle an earlier publication.
+      if (!recover) await verifyPublicationHead(taskId, command);
+      await validate(command, recover);
       try {
-        if (!recover) await verifyPublicationHead(taskId, command);
-        await validate(command, recover);
         store.save(command);
         if (!recover) saveStoredCommand(`${storageKey}:outcome`, null);
         const result = recover
@@ -70,8 +70,7 @@ export function useArchitecturePublication(options: {
         verifyPublicationResponse(taskId, command, result);
         return { command, result };
       } catch (error) {
-        if (!publicationUnknown(error) && !(recover && error instanceof PublicationPreflightError))
-          store.clear(command.operation_id);
+        if (!publicationUnknown(error)) store.clear(command.operation_id);
         throw error;
       }
     },
