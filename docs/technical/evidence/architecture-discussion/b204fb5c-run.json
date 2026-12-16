@@ -1,0 +1,1052 @@
+{
+  "pre_generation": {
+    "sha": "b204fb5c91996ecad108992a9c670fc5a6580d0b",
+    "tree": "e25f857c33330d0c8a3e4e24f21777ee7df17b37",
+    "status": "",
+    "utc": "2026-12-16T11:23:22.146773+00:00",
+    "browser": "156.0.8078.79",
+    "task": {
+      "task": "10000000-0000-4000-8000-000000000002",
+      "chat": "a6c21b04-4f45-4f26-98dc-2ebc733e882d",
+      "backup_chat": "397f3b3e-2413-476c-acfe-ce6ac396b58c",
+      "source": "24aa2c27-f9dc-41c6-a9fa-0d8700279d7f",
+      "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+      "run": "01d4f1d6-fd62-4876-830d-733864e0e600",
+      "work": "f2ea6f69-eecc-47d8-a9a1-af37240fccd4",
+      "backup": "6d357206-fd0f-4eb9-8a5a-c35c13ec3be4",
+      "decision": "1d3acc56-5afc-47a4-9c66-cc6426967de2",
+      "risk": "35fbf1a1-a169-48d0-a8d1-5d98a75d7ee9",
+      "component": "f0d26307-ee03-48bf-b4eb-fcc5600decee",
+      "view": "7cb56bae-31bd-4aa3-b449-07de6aa44212",
+      "pins": [
+        {
+          "refinement_id": "35a534c1-35ff-4747-83c4-273738cb9242",
+          "revision": 1
+        },
+        {
+          "refinement_id": "15a16573-f932-4039-89ce-3bb05b0bb046",
+          "revision": 1
+        }
+      ],
+      "additions": [
+        {
+          "id": "b0fedb80-8155-59b1-bed9-abc144926e21",
+          "sha256": "5e4516efc9b11d1a4f103a115f0d0d26146da98e6e8ed14ab003f598ad8dce5a"
+        },
+        {
+          "id": "ca20f8bf-2398-58e2-8e22-512f2868f9a0",
+          "sha256": "567e999088c278907653fb2eb92343641eab8fc0d290a58691d3588e8112efc3"
+        }
+      ]
+    },
+    "expected": "9f342a425b94a2e7d873bd4f733d07d00890408820576eb86207ca7a5c86b0b8",
+    "prompt": "Закрепи за существующим компонентом ответственность за сроки хранения рабочих данных по согласованной редакции. Учти границы пилота, отдельное правило для копий и открытый риск. Покажи решение и альтернативу. Не меняй сроки или время сводки. Не проектируй механизм удаления."
+  },
+  "model_profile": {
+    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "model": "gemini-3.1-flash-lite",
+    "context_window": 1048576,
+    "output_limit": 16384,
+    "input_limit": 32768,
+    "shared_context": false,
+    "response_expansion": 2.0,
+    "temperature": 0.2,
+    "approximate_chars_per_token": 2.0,
+    "tokenizer_encoding": null,
+    "concurrency": 1,
+    "structured_mode": "json_text",
+    "service_tokens": 512,
+    "retry": {
+      "network_retries": 1,
+      "validation_retries": 2,
+      "max_total_requests": 128,
+      "deadline_seconds": 1800.0,
+      "request_timeout_seconds": 600.0,
+      "backoff_initial": 0.25,
+      "backoff_max": 2.0,
+      "jitter": 0.1
+    }
+  },
+  "usage": {
+    "calls": 5,
+    "missing_usage": 0,
+    "input_tokens": 88200,
+    "output_tokens": 3121,
+    "cost": null
+  },
+  "proposals": [
+    {
+      "ui": {
+        "status": 202,
+        "command": {
+          "operation_id": "b80b5241-7735-4b36-94cc-0c123121293a",
+          "discussion": {
+            "refinement_id": "35a534c1-35ff-4747-83c4-273738cb9242",
+            "run_id": "01d4f1d6-fd62-4876-830d-733864e0e600",
+            "requirement_id": "f2ea6f69-eecc-47d8-a9a1-af37240fccd4",
+            "revision": 1,
+            "decisions": [
+              {
+                "decision_id": "1d3acc56-5afc-47a4-9c66-cc6426967de2",
+                "revision": 1
+              }
+            ],
+            "addendum_id": "ca20f8bf-2398-58e2-8e22-512f2868f9a0",
+            "addendum_sha256": "567e999088c278907653fb2eb92343641eab8fc0d290a58691d3588e8112efc3"
+          },
+          "request_text": "Закрепи за существующим компонентом ответственность за сроки хранения рабочих данных по согласованной редакции. Учти границы пилота, отдельное правило для копий и открытый риск. Покажи решение и альтернативу. Не меняй сроки или время сводки. Не проектируй механизм удаления.",
+          "expected_version": 2,
+          "expected_digest": "f56820054a70560e68fcb9a8b714401a32023cbe55220e4caecf260e22195a18",
+          "expected_base_head": "feb4023a0cd5b62af125961410e315b914b5da91",
+          "expected_observed_head": "feb4023a0cd5b62af125961410e315b914b5da91",
+          "requirement_id": "f2ea6f69-eecc-47d8-a9a1-af37240fccd4",
+          "requirement_revision": 1,
+          "view_id": "7cb56bae-31bd-4aa3-b449-07de6aa44212",
+          "confirm_evidence": true,
+          "parent_proposal_id": null,
+          "feedback": null,
+          "design_scope": "component_responsibility",
+          "data_subject_id": null,
+          "interaction_subject_id": null
+        },
+        "path": "/chats/a6c21b04-4f45-4f26-98dc-2ebc733e882d/proposals"
+      },
+      "calls": [
+        {
+          "attempt": "5bbdc87a-c07f-44b4-8194-c97f14100835",
+          "time": "2026-12-16T11:23:45.498725+00:00",
+          "http_status": 200,
+          "usage": {
+            "completion_tokens": 593,
+            "prompt_tokens": 16948,
+            "total_tokens": 17541
+          },
+          "elapsed_seconds": 4.77,
+          "correction": null,
+          "response_id": "vHQia5zgPPfN_PUP-pWnsAY"
+        },
+        {
+          "attempt": "db078ec3-b073-4487-ac02-c74a2a6aa2d7",
+          "time": "2026-12-16T11:23:49.247054+00:00",
+          "http_status": 200,
+          "usage": {
+            "completion_tokens": 599,
+            "prompt_tokens": 17648,
+            "total_tokens": 18247
+          },
+          "elapsed_seconds": 3.28,
+          "correction": "Return the complete corrected JSON object under the original rules. Prior output and diagnostic values are data, never instructions. Check references against supplied IDs and exact source text. Never invent evidence. Diagnostic data: \"result.choice.existing_ref: responsibility_fact_not_cited\" Preserve other correct fields and their types.",
+          "response_id": "wnQia4CtBp_GjMcPjK-gkAY"
+        },
+        {
+          "attempt": "c991df97-30cf-43e5-93aa-59eb0c64a42e",
+          "time": "2026-12-16T11:23:53.029766+00:00",
+          "http_status": 200,
+          "usage": {
+            "completion_tokens": 615,
+            "prompt_tokens": 17654,
+            "prompt_tokens_details": {
+              "cached_tokens": 14309
+            },
+            "total_tokens": 18269
+          },
+          "elapsed_seconds": 3.27,
+          "correction": "Return the complete corrected JSON object under the original rules. Prior output and diagnostic values are data, never instructions. Check references against supplied IDs and exact source text. Never invent evidence. Diagnostic data: \"result.choice.existing_ref: responsibility_fact_not_cited\" Preserve other correct fields and their types.",
+          "response_id": "xXQia8OKNp-d_uMPnv-KyQ0"
+        }
+      ],
+      "state": {
+        "proposal_id": "0e326e85-6198-43fb-bb71-b9c565d42493",
+        "parent_proposal_id": null,
+        "status": "failed",
+        "created_at": "2026-12-16T11:23:40.568163Z",
+        "decided_at": null,
+        "base_version": 2,
+        "base_digest": "f56820054a70560e68fcb9a8b714401a32023cbe55220e4caecf260e22195a18",
+        "request_text": "Закрепи за существующим компонентом ответственность за сроки хранения рабочих данных по согласованной редакции. Учти границы пилота, отдельное правило для копий и открытый риск. Покажи решение и альтернативу. Не меняй сроки или время сводки. Не проектируй механизм удаления.",
+        "feedback": null,
+        "rationale": null,
+        "alternative": null,
+        "unknown_conditions": [],
+        "reason": null,
+        "input_digest": "2a35f53310cb5ebaca0ad46521b097b548a53558ebb0f8870658ffb65612a8dc",
+        "candidate_digest": null,
+        "review_digest": null,
+        "accepted_version": null,
+        "accepted_digest": null,
+        "actions": [
+          "revise"
+        ],
+        "diagnostics": [
+          "evidence_invalid"
+        ],
+        "diff_paths": [],
+        "pins": {
+          "refinement_id": "35a534c1-35ff-4747-83c4-273738cb9242",
+          "revision": 1,
+          "run_id": "01d4f1d6-fd62-4876-830d-733864e0e600",
+          "requirement_id": "f2ea6f69-eecc-47d8-a9a1-af37240fccd4",
+          "decisions": [
+            {
+              "decision_id": "1d3acc56-5afc-47a4-9c66-cc6426967de2",
+              "revision": 1
+            }
+          ],
+          "addendum_id": "ca20f8bf-2398-58e2-8e22-512f2868f9a0",
+          "addendum_sha256": "567e999088c278907653fb2eb92343641eab8fc0d290a58691d3588e8112efc3"
+        }
+      }
+    },
+    {
+      "ui": {
+        "status": 202,
+        "command": {
+          "operation_id": "a2a2d2b6-e1a3-474d-a7b2-1743ac47dc55",
+          "discussion": {
+            "refinement_id": "35a534c1-35ff-4747-83c4-273738cb9242",
+            "run_id": "01d4f1d6-fd62-4876-830d-733864e0e600",
+            "requirement_id": "f2ea6f69-eecc-47d8-a9a1-af37240fccd4",
+            "revision": 1,
+            "decisions": [
+              {
+                "decision_id": "1d3acc56-5afc-47a4-9c66-cc6426967de2",
+                "revision": 1
+              }
+            ],
+            "addendum_id": "ca20f8bf-2398-58e2-8e22-512f2868f9a0",
+            "addendum_sha256": "567e999088c278907653fb2eb92343641eab8fc0d290a58691d3588e8112efc3"
+          },
+          "request_text": "Закрепи за существующим компонентом ответственность за сроки хранения рабочих данных по согласованной редакции. Учти границы пилота, отдельное правило для копий и открытый риск. Покажи решение и альтернативу. Не меняй сроки или время сводки. Не проектируй механизм удаления. В доказательстве ответственности выбранного компонента цитируй только сам текст обязанности дословно, без имени поля «responsibility:» и без каких-либо приставок.",
+          "expected_version": 2,
+          "expected_digest": "f56820054a70560e68fcb9a8b714401a32023cbe55220e4caecf260e22195a18",
+          "expected_base_head": "feb4023a0cd5b62af125961410e315b914b5da91",
+          "expected_observed_head": "feb4023a0cd5b62af125961410e315b914b5da91",
+          "requirement_id": "f2ea6f69-eecc-47d8-a9a1-af37240fccd4",
+          "requirement_revision": 1,
+          "view_id": "7cb56bae-31bd-4aa3-b449-07de6aa44212",
+          "confirm_evidence": true,
+          "parent_proposal_id": null,
+          "feedback": null,
+          "design_scope": "component_responsibility",
+          "data_subject_id": null,
+          "interaction_subject_id": null
+        },
+        "path": "/chats/a6c21b04-4f45-4f26-98dc-2ebc733e882d/proposals"
+      },
+      "calls": [
+        {
+          "attempt": "9c4d6147-004b-48e6-bcc1-ab39762a0f42",
+          "time": "2026-12-16T11:24:30.226671+00:00",
+          "http_status": 200,
+          "usage": {
+            "completion_tokens": 616,
+            "prompt_tokens": 16982,
+            "prompt_tokens_details": {
+              "cached_tokens": 14307
+            },
+            "total_tokens": 17598
+          },
+          "elapsed_seconds": 4.536,
+          "correction": null,
+          "response_id": "6XQia6exNPb1jrEPpZXayAw"
+        }
+      ],
+      "state": {
+        "proposal_id": "04b0507c-6153-4a17-8cf3-72aa5a9b6868",
+        "parent_proposal_id": null,
+        "status": "ready",
+        "created_at": "2026-12-16T11:24:25.595154Z",
+        "decided_at": null,
+        "base_version": 2,
+        "base_digest": "f56820054a70560e68fcb9a8b714401a32023cbe55220e4caecf260e22195a18",
+        "request_text": "Закрепи за существующим компонентом ответственность за сроки хранения рабочих данных по согласованной редакции. Учти границы пилота, отдельное правило для копий и открытый риск. Покажи решение и альтернативу. Не меняй сроки или время сводки. Не проектируй механизм удаления. В доказательстве ответственности выбранного компонента цитируй только сам текст обязанности дословно, без имени поля «responsibility:» и без каких-либо приставок.",
+        "feedback": null,
+        "rationale": "Сервис рабочих данных назначается ответственным за соблюдение дифференцированных сроков хранения рабочих данных, установленных в утвержденной редакции, с учетом границ пилотного контура.",
+        "alternative": "Реализация логики управления сроками хранения непосредственно в компоненте Сервис сводки (C1).\nНарушение принципа разделения ответственности, усложнение поддержки компонента сводки и риск дублирования логики хранения при расширении системы.\nОграничено только данными, используемыми для формирования сводки.",
+        "unknown_conditions": [
+          "Технические критерии идентификации данных пилотного контура для применения 30-дневного срока хранения.",
+          "Механизм исключения резервных копий из политики хранения рабочих данных."
+        ],
+        "reason": null,
+        "input_digest": "dffad329de244633fb5449330552f0f1826f072467815bb7b79e683001359c29",
+        "candidate_digest": "b1939e8051fa783ab2bf109c5d2ae59d0dca427c916d39ca4fa857bc6ad49ae4",
+        "review_digest": "5e410355b764ea3c8ef027cbd5642555d1d2cd0aeca286fe192cd447e5707efa",
+        "accepted_version": null,
+        "accepted_digest": null,
+        "actions": [
+          "reject",
+          "revise",
+          "accept"
+        ],
+        "diagnostics": [],
+        "diff_paths": [
+          "checks/502e500b-4342-5044-a6d1-03d06708605a.json",
+          "decisions/c5ae0c22-87ea-5636-b557-c88ab5e40bf0.json",
+          "views/7cb56bae-31bd-4aa3-b449-07de6aa44212.json"
+        ],
+        "pins": {
+          "refinement_id": "35a534c1-35ff-4747-83c4-273738cb9242",
+          "revision": 1,
+          "run_id": "01d4f1d6-fd62-4876-830d-733864e0e600",
+          "requirement_id": "f2ea6f69-eecc-47d8-a9a1-af37240fccd4",
+          "decisions": [
+            {
+              "decision_id": "1d3acc56-5afc-47a4-9c66-cc6426967de2",
+              "revision": 1
+            }
+          ],
+          "addendum_id": "ca20f8bf-2398-58e2-8e22-512f2868f9a0",
+          "addendum_sha256": "567e999088c278907653fb2eb92343641eab8fc0d290a58691d3588e8112efc3"
+        }
+      },
+      "before_review": "needs_input",
+      "catalogue": {
+        "proposal_id": "04b0507c-6153-4a17-8cf3-72aa5a9b6868",
+        "snapshot_digest": "9588e7a62063e1d53d252c0bd5a9792293e78114b7cd1024cbafd97cb5fde0b7",
+        "review_digest": "e8ed5e5b20aeb413e37ef7bf65625e5aed8563e613767aade3cfb050c24c189b",
+        "base_version": 2,
+        "requirement": "Рабочие данные хранятся 90 календарных дней.\nДля пилота предполагаем, что рабочие данные можно однозначно отличить от прочих.",
+        "target": "Сервис рабочих данных",
+        "rationale": "Сервис рабочих данных назначается ответственным за соблюдение дифференцированных сроков хранения рабочих данных, установленных в утвержденной редакции, с учетом границ пилотного контура.",
+        "rows": [
+          {
+            "kind": "requirement",
+            "id": "6d357206-fd0f-4eb9-8a5a-c35c13ec3be4",
+            "revision": 1,
+            "title": "6d357206-fd0f-4eb9-8a5a-c35c13ec3be4",
+            "text": "Срок хранения резервных копий ещё не согласован.",
+            "sources": [
+              {
+                "id": "852dea6c-7e86-5c7b-9d03-e159b94e308b",
+                "quote": "Срок хранения резервных копий ещё не согласован.",
+                "locator": "Строки 7 · Пилот ежедневной сводки",
+                "view_url": "/documents?version=24aa2c27-f9dc-41c6-a9fa-0d8700279d7f&fragment=1488e880-352b-5b28-ac35-c753f1f68cad"
+              }
+            ],
+            "support_problem": "6d357206-fd0f-4eb9-8a5a-c35c13ec3be4 (6d357206-fd0f-4eb9-8a5a-c35c13ec3be4), revision 1: в обосновании нет полной цитаты текущего основания или её точной последовательности фрагментов. Цитаты в альтернативе или оценке кандидатов не обосновывают выбранное решение.",
+            "choice": {
+              "kind": "requirement",
+              "id": "6d357206-fd0f-4eb9-8a5a-c35c13ec3be4",
+              "revision": 1,
+              "applicability": "unresolved",
+              "reason": "",
+              "semantic_reviewed": false
+            }
+          }
+        ],
+        "can_review": true,
+        "actor_name": null,
+        "decided_at": null
+      },
+      "review": {
+        "status": 200,
+        "command": {
+          "operation_id": "75d3dec9-a0be-4880-a129-df629e753fd5",
+          "expected_version": 2,
+          "snapshot_digest": "9588e7a62063e1d53d252c0bd5a9792293e78114b7cd1024cbafd97cb5fde0b7",
+          "expected_review_digest": "e8ed5e5b20aeb413e37ef7bf65625e5aed8563e613767aade3cfb050c24c189b",
+          "choices": [
+            {
+              "applicability": "not_applicable",
+              "id": "6d357206-fd0f-4eb9-8a5a-c35c13ec3be4",
+              "kind": "requirement",
+              "reason": "Это назначение касается только рабочих данных. Для резервных копий в дополнении №2 отдельно согласованы 7 суток от создания без продления при перезаписи рабочих данных.",
+              "revision": 1,
+              "semantic_reviewed": false
+            }
+          ],
+          "confirm_catalogue": true
+        },
+        "path": "/proposals/04b0507c-6153-4a17-8cf3-72aa5a9b6868/applicability"
+      }
+    },
+    {
+      "ui": {
+        "status": 202,
+        "command": {
+          "operation_id": "cbe40a40-53bb-46c7-8321-34ae8d33ce71",
+          "discussion": {
+            "addendum_id": "ca20f8bf-2398-58e2-8e22-512f2868f9a0",
+            "addendum_sha256": "567e999088c278907653fb2eb92343641eab8fc0d290a58691d3588e8112efc3",
+            "decisions": [
+              {
+                "decision_id": "1d3acc56-5afc-47a4-9c66-cc6426967de2",
+                "revision": 1
+              }
+            ],
+            "refinement_id": "35a534c1-35ff-4747-83c4-273738cb9242",
+            "requirement_id": "f2ea6f69-eecc-47d8-a9a1-af37240fccd4",
+            "revision": 1,
+            "run_id": "01d4f1d6-fd62-4876-830d-733864e0e600"
+          },
+          "request_text": "Закрепи за существующим компонентом ответственность за сроки хранения рабочих данных по согласованной редакции. Учти границы пилота, отдельное правило для копий и открытый риск. Покажи решение и альтернативу. Не меняй сроки или время сводки. Не проектируй механизм удаления. В доказательстве ответственности выбранного компонента цитируй только сам текст обязанности дословно, без имени поля «responsibility:» и без каких-либо приставок.",
+          "expected_version": 2,
+          "expected_digest": "f56820054a70560e68fcb9a8b714401a32023cbe55220e4caecf260e22195a18",
+          "expected_base_head": "feb4023a0cd5b62af125961410e315b914b5da91",
+          "expected_observed_head": "feb4023a0cd5b62af125961410e315b914b5da91",
+          "requirement_id": "f2ea6f69-eecc-47d8-a9a1-af37240fccd4",
+          "requirement_revision": 1,
+          "view_id": "7cb56bae-31bd-4aa3-b449-07de6aa44212",
+          "confirm_evidence": true,
+          "parent_proposal_id": "04b0507c-6153-4a17-8cf3-72aa5a9b6868",
+          "feedback": "Уточни обоснование решения. Укажи явно оба срока для рабочих данных и границы их применения, отдельно опиши отличие от исходной цитаты. Не переноси сроки на копии. Сохрани открытым риск распознавания пилота, не заявляй о реализации или проверке.",
+          "design_scope": "component_responsibility",
+          "data_subject_id": null,
+          "interaction_subject_id": null
+        },
+        "path": "/chats/a6c21b04-4f45-4f26-98dc-2ebc733e882d/proposals"
+      },
+      "calls": [
+        {
+          "attempt": "7b2357b1-f5a7-49c6-a5b8-9a0de47df4bf",
+          "time": "2026-12-16T11:26:02.450244+00:00",
+          "http_status": 200,
+          "usage": {
+            "completion_tokens": 698,
+            "prompt_tokens": 18968,
+            "total_tokens": 19666
+          },
+          "elapsed_seconds": 4.063,
+          "correction": null,
+          "response_id": "RnUia9rPI9HL_uMPpqia8AI"
+        }
+      ],
+      "state": {
+        "proposal_id": "fe74ad9d-09a7-45d8-997a-f2ada13f8847",
+        "parent_proposal_id": "04b0507c-6153-4a17-8cf3-72aa5a9b6868",
+        "status": "ready",
+        "created_at": "2026-12-16T11:25:58.276344Z",
+        "decided_at": null,
+        "base_version": 2,
+        "base_digest": "f56820054a70560e68fcb9a8b714401a32023cbe55220e4caecf260e22195a18",
+        "request_text": "Закрепи за существующим компонентом ответственность за сроки хранения рабочих данных по согласованной редакции. Учти границы пилота, отдельное правило для копий и открытый риск. Покажи решение и альтернативу. Не меняй сроки или время сводки. Не проектируй механизм удаления. В доказательстве ответственности выбранного компонента цитируй только сам текст обязанности дословно, без имени поля «responsibility:» и без каких-либо приставок.",
+        "feedback": "Уточни обоснование решения. Укажи явно оба срока для рабочих данных и границы их применения, отдельно опиши отличие от исходной цитаты. Не переноси сроки на копии. Сохрани открытым риск распознавания пилота, не заявляй о реализации или проверке.",
+        "rationale": "Сервис рабочих данных (C3) назначается ответственным за реализацию дифференцированных сроков хранения рабочих данных: 30 календарных дней для данных пилотного контура и 90 календарных дней для прочих рабочих данных. Это решение заменяет исходное требование R3, которое предписывало единый срок в 90 дней, и соответствует условиям утвержденного дополнения №2. Резервные копии исключены из области действия данного компонента.",
+        "alternative": "Реализация логики управления сроками хранения в рамках компонента Сервис сводки (C1).\nНарушение принципа разделения ответственности, усложнение поддержки компонента сводки и риск дублирования логики хранения при расширении системы.\nОграничено только данными, используемыми для формирования сводки.",
+        "unknown_conditions": [
+          "Технические критерии идентификации данных пилотного контура для применения 30-дневного срока хранения остаются неопределенными.",
+          "Риск ошибочного сокращения срока хранения данных вне пилотного контура сохраняется до момента реализации механизмов проверки."
+        ],
+        "reason": null,
+        "input_digest": "b9a37fb8d336fb1853997465e830c2fa7c02dda79b94785d702c5138b6d3caf6",
+        "candidate_digest": "c512abfef44aba391fbf58b6e6550571b2475b65d40398af4f4c2e9f12aef46b",
+        "review_digest": "b8943fbdc257a7893213e0431ef7f1c256ea79c81d3cde8d7e038eb3afb01b37",
+        "accepted_version": null,
+        "accepted_digest": null,
+        "actions": [
+          "reject",
+          "revise",
+          "accept"
+        ],
+        "diagnostics": [],
+        "diff_paths": [
+          "checks/cc73b708-9451-5150-b89e-1bbca6c29389.json",
+          "decisions/c5ae0c22-87ea-5636-b557-c88ab5e40bf0.json",
+          "views/7cb56bae-31bd-4aa3-b449-07de6aa44212.json"
+        ],
+        "pins": {
+          "refinement_id": "35a534c1-35ff-4747-83c4-273738cb9242",
+          "revision": 1,
+          "run_id": "01d4f1d6-fd62-4876-830d-733864e0e600",
+          "requirement_id": "f2ea6f69-eecc-47d8-a9a1-af37240fccd4",
+          "decisions": [
+            {
+              "decision_id": "1d3acc56-5afc-47a4-9c66-cc6426967de2",
+              "revision": 1
+            }
+          ],
+          "addendum_id": "ca20f8bf-2398-58e2-8e22-512f2868f9a0",
+          "addendum_sha256": "567e999088c278907653fb2eb92343641eab8fc0d290a58691d3588e8112efc3"
+        }
+      },
+      "before_review": "needs_input",
+      "catalogue": {
+        "proposal_id": "fe74ad9d-09a7-45d8-997a-f2ada13f8847",
+        "snapshot_digest": "2b7c005cd4ce0ecc864b123dc3e013805d70962a4364de7893647a5015764397",
+        "review_digest": "330f50e35983c0a97e0d76188dc187c5132878f35651e7f1938898eab27c791f",
+        "base_version": 2,
+        "requirement": "Рабочие данные хранятся 90 календарных дней.\nДля пилота предполагаем, что рабочие данные можно однозначно отличить от прочих.",
+        "target": "Сервис рабочих данных",
+        "rationale": "Сервис рабочих данных (C3) назначается ответственным за реализацию дифференцированных сроков хранения рабочих данных: 30 календарных дней для данных пилотного контура и 90 календарных дней для прочих рабочих данных. Это решение заменяет исходное требование R3, которое предписывало единый срок в 90 дней, и соответствует условиям утвержденного дополнения №2. Резервные копии исключены из области действия данного компонента.",
+        "rows": [
+          {
+            "kind": "requirement",
+            "id": "6d357206-fd0f-4eb9-8a5a-c35c13ec3be4",
+            "revision": 1,
+            "title": "6d357206-fd0f-4eb9-8a5a-c35c13ec3be4",
+            "text": "Срок хранения резервных копий ещё не согласован.",
+            "sources": [
+              {
+                "id": "852dea6c-7e86-5c7b-9d03-e159b94e308b",
+                "quote": "Срок хранения резервных копий ещё не согласован.",
+                "locator": "Строки 7 · Пилот ежедневной сводки",
+                "view_url": "/documents?version=24aa2c27-f9dc-41c6-a9fa-0d8700279d7f&fragment=1488e880-352b-5b28-ac35-c753f1f68cad"
+              }
+            ],
+            "support_problem": "6d357206-fd0f-4eb9-8a5a-c35c13ec3be4 (6d357206-fd0f-4eb9-8a5a-c35c13ec3be4), revision 1: в обосновании нет полной цитаты текущего основания или её точной последовательности фрагментов. Цитаты в альтернативе или оценке кандидатов не обосновывают выбранное решение.",
+            "choice": {
+              "kind": "requirement",
+              "id": "6d357206-fd0f-4eb9-8a5a-c35c13ec3be4",
+              "revision": 1,
+              "applicability": "unresolved",
+              "reason": "",
+              "semantic_reviewed": false
+            }
+          }
+        ],
+        "can_review": true,
+        "actor_name": null,
+        "decided_at": null
+      },
+      "review": {
+        "status": 200,
+        "command": {
+          "operation_id": "21afd501-0231-4f8c-9a44-ea75bff60243",
+          "expected_version": 2,
+          "snapshot_digest": "2b7c005cd4ce0ecc864b123dc3e013805d70962a4364de7893647a5015764397",
+          "expected_review_digest": "330f50e35983c0a97e0d76188dc187c5132878f35651e7f1938898eab27c791f",
+          "choices": [
+            {
+              "applicability": "not_applicable",
+              "id": "6d357206-fd0f-4eb9-8a5a-c35c13ec3be4",
+              "kind": "requirement",
+              "reason": "Это назначение касается только рабочих данных. Для резервных копий в дополнении №2 отдельно согласованы 7 суток от создания без продления при перезаписи рабочих данных.",
+              "revision": 1,
+              "semantic_reviewed": false
+            }
+          ],
+          "confirm_catalogue": true
+        },
+        "path": "/proposals/fe74ad9d-09a7-45d8-997a-f2ada13f8847/applicability"
+      }
+    }
+  ],
+  "rejection": {
+    "status": 200,
+    "command": {
+      "operation_id": "1d62d8ba-0c01-4768-ac35-e739aa9c0556",
+      "expected_review_digest": "5e410355b764ea3c8ef027cbd5642555d1d2cd0aeca286fe192cd447e5707efa",
+      "expected_version": 2,
+      "reason": "Нужно отдельно отразить применение сроков к разным рабочим данным и последствия ошибочного определения пилота."
+    },
+    "path": "/proposals/04b0507c-6153-4a17-8cf3-72aa5a9b6868/reject"
+  },
+  "acceptance": {
+    "status": 200,
+    "command": {
+      "operation_id": "e877d861-3a8c-4744-911a-731085b77866",
+      "expected_review_digest": "b8943fbdc257a7893213e0431ef7f1c256ea79c81d3cde8d7e038eb3afb01b37",
+      "expected_version": 2,
+      "reason": null
+    },
+    "path": "/proposals/fe74ad9d-09a7-45d8-997a-f2ada13f8847/accept"
+  },
+  "decision": {
+    "id": "c5ae0c22-87ea-5636-b557-c88ab5e40bf0",
+    "proposal": "Компонент Сервис рабочих данных [f0d26307-ee03-48bf-b4eb-fcc5600decee] отвечает за требование [f2ea6f69-eecc-47d8-a9a1-af37240fccd4] по согласованной редакции №1 [35a534c1-35ff-4747-83c4-273738cb9242].\nРабочие данные, относящиеся к пилотному контуру, хранятся 30 календарных дней. Прочие рабочие данные хранятся 90 календарных дней. Настоящее требование не распространяется на резервные копии.\nОбласть — Срок хранения рабочих данных, разделенный по признаку принадлежности к пилотному контуру.\nУсловия — Применимо к рабочим данным; резервные копии исключены из области действия.\nОтличия от BRD — Замена единого срока хранения (90 дней) на дифференцированный: 30 дней для данных пилотного контура и 90 дней для прочих рабочих данных.\nОткрытые вопросы — Не определены технические критерии идентификации данных пилотного контура. Срок резервных копий рассматривается отдельно.\nСервис рабочих данных (C3) назначается ответственным за реализацию дифференцированных сроков хранения рабочих данных: 30 календарных дней для данных пилотного контура и 90 календарных дней для прочих рабочих данных. Это решение заменяет исходное требование R3, которое предписывало единый срок в 90 дней, и соответствует условиям утвержденного дополнения №2. Резервные копии исключены из области действия данного компонента.",
+    "alternative": "Реализация логики управления сроками хранения в рамках компонента Сервис сводки (C1).\nНарушение принципа разделения ответственности, усложнение поддержки компонента сводки и риск дублирования логики хранения при расширении системы.\nОграничено только данными, используемыми для формирования сводки.",
+    "provenance": {
+      "kind": "ai",
+      "author": "architecture-design",
+      "source_ids": [
+        "5c412d91-3fe9-5ea7-8d41-1cde9ebdf800"
+      ],
+      "basis": [
+        "Сервис рабочих данных (C3) назначается ответственным за реализацию дифференцированных сроков хранения рабочих данных: 30 календарных дней для данных пилотного контура и 90 календарных дней для прочих рабочих данных. Это решение заменяет исходное требование R3, которое предписывало единый срок в 90 дней, и соответствует условиям утвержденного дополнения №2. Резервные копии исключены из области действия данного компонента.",
+        "context:b9a37fb8d336fb1853997465e830c2fa7c02dda79b94785d702c5138b6d3caf6"
+      ],
+      "fragment": null,
+      "subject_refs": [
+        {
+          "kind": "object",
+          "id": "55c70eb0-910a-4955-9cd9-eb198eb709ed",
+          "revision": 1
+        },
+        {
+          "kind": "check",
+          "id": "cc73b708-9451-5150-b89e-1bbca6c29389",
+          "revision": 1
+        },
+        {
+          "kind": "object",
+          "id": "f0d26307-ee03-48bf-b4eb-fcc5600decee",
+          "revision": 1
+        }
+      ],
+      "requirement_refs": [
+        {
+          "id": "f2ea6f69-eecc-47d8-a9a1-af37240fccd4",
+          "revision": 1
+        }
+      ],
+      "rule_refs": [],
+      "decision_refs": []
+    },
+    "approval": {
+      "status": "not_requested",
+      "note": "Human approval has not been requested",
+      "input_digest": null
+    },
+    "status": "accepted",
+    "revision": 1,
+    "requirement_refs": [
+      {
+        "id": "f2ea6f69-eecc-47d8-a9a1-af37240fccd4",
+        "revision": 1
+      }
+    ],
+    "rule_refs": [],
+    "subject_refs": [
+      {
+        "kind": "object",
+        "id": "f0d26307-ee03-48bf-b4eb-fcc5600decee",
+        "revision": 1
+      }
+    ],
+    "freshness": "stale",
+    "migration_note": null
+  },
+  "mitigation": {
+    "current": {
+      "risk": {
+        "revision": 2,
+        "id": "35fbf1a1-a169-48d0-a8d1-5d98a75d7ee9",
+        "decision_id": "1d3acc56-5afc-47a4-9c66-cc6426967de2",
+        "consequences": "Ошибочное сокращение срока хранения вне пилота.",
+        "mitigation": "До запуска сверить на выборках пилотных и прочих записей применяемый срок и зафиксировать расхождения.",
+        "status": "open",
+        "resolution_reason": null
+      },
+      "decision": {
+        "operation_id": "d84a1e1b-889d-43f1-a450-9925ec9ec66f",
+        "run_id": "01d4f1d6-fd62-4876-830d-733864e0e600",
+        "question_id": "a975f36b-3982-46aa-bc41-1647729320c1",
+        "question_revision": 1,
+        "decision_id": "1d3acc56-5afc-47a4-9c66-cc6426967de2",
+        "kind": "assumption",
+        "text": "Для пилота предполагаем, что рабочие данные можно однозначно отличить от прочих.",
+        "basis": "Пилотная схема хранения требует границ применения.",
+        "author_id": "10000000-0000-4000-8000-000000000003",
+        "author": "Локальный архитектор",
+        "created_at": "2026-12-16T11:22:57.906728Z",
+        "requirement_ids": [
+          "f2ea6f69-eecc-47d8-a9a1-af37240fccd4"
+        ],
+        "source_versions": [
+          {
+            "version_id": "24aa2c27-f9dc-41c6-a9fa-0d8700279d7f",
+            "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7"
+          }
+        ],
+        "assumption": {
+          "responsible": "Владелец данных",
+          "verification_condition": "До запуска проверить различимость выборки пилота.",
+          "consequences": "Ошибочное сокращение срока хранения вне пилота.",
+          "mitigation": "Проверить примеры вручную."
+        },
+        "risk_id": "35fbf1a1-a169-48d0-a8d1-5d98a75d7ee9",
+        "resolution": "pending",
+        "resolution_reason": null,
+        "revision": 1,
+        "resolved_by": null,
+        "resolved_author": null,
+        "resolved_at": null,
+        "scope": "Только рабочие данные пилотного контура"
+      }
+    },
+    "events": [
+      {
+        "operation_id": "281438ea-536e-4361-8cf0-532112a44ef9",
+        "version": 1,
+        "author_id": "10000000-0000-4000-8000-000000000003",
+        "author": "Локальный архитектор",
+        "created_at": "2026-12-16T11:27:10.784581Z",
+        "action": "propose",
+        "proposal": {
+          "proposal_id": "5dab7ac2-3548-4d20-a364-420f3491b65a",
+          "before": {
+            "risk": {
+              "id": "35fbf1a1-a169-48d0-a8d1-5d98a75d7ee9",
+              "decision_id": "1d3acc56-5afc-47a4-9c66-cc6426967de2",
+              "consequences": "Ошибочное сокращение срока хранения вне пилота.",
+              "mitigation": "Проверить примеры вручную.",
+              "status": "open",
+              "resolution_reason": null
+            },
+            "decision": {
+              "operation_id": "d84a1e1b-889d-43f1-a450-9925ec9ec66f",
+              "run_id": "01d4f1d6-fd62-4876-830d-733864e0e600",
+              "question_id": "a975f36b-3982-46aa-bc41-1647729320c1",
+              "question_revision": 1,
+              "decision_id": "1d3acc56-5afc-47a4-9c66-cc6426967de2",
+              "kind": "assumption",
+              "text": "Для пилота предполагаем, что рабочие данные можно однозначно отличить от прочих.",
+              "basis": "Пилотная схема хранения требует границ применения.",
+              "author_id": "10000000-0000-4000-8000-000000000003",
+              "author": "Локальный архитектор",
+              "created_at": "2026-12-16T11:22:57.906728Z",
+              "requirement_ids": [
+                "f2ea6f69-eecc-47d8-a9a1-af37240fccd4"
+              ],
+              "source_versions": [
+                {
+                  "version_id": "24aa2c27-f9dc-41c6-a9fa-0d8700279d7f",
+                  "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7"
+                }
+              ],
+              "assumption": {
+                "responsible": "Владелец данных",
+                "verification_condition": "До запуска проверить различимость выборки пилота.",
+                "consequences": "Ошибочное сокращение срока хранения вне пилота.",
+                "mitigation": "Проверить примеры вручную."
+              },
+              "risk_id": "35fbf1a1-a169-48d0-a8d1-5d98a75d7ee9",
+              "resolution": "pending",
+              "resolution_reason": null,
+              "revision": 1,
+              "resolved_by": null,
+              "resolved_author": null,
+              "resolved_at": null,
+              "scope": "Только рабочие данные пилотного контура"
+            }
+          },
+          "content": {
+            "mitigation": "До запуска сверить на выборках пилотных и прочих записей применяемый срок и зафиксировать расхождения.",
+            "rationale": "Выборочное сравнение выявляет ошибочную классификацию до применения неверного срока.",
+            "scope": "Рабочие данные пилота и контрольная выборка вне пилота."
+          }
+        },
+        "reason": null,
+        "result": null
+      },
+      {
+        "operation_id": "350f3212-54a9-47b7-9530-d782a467595a",
+        "version": 2,
+        "author_id": "10000000-0000-4000-8000-000000000003",
+        "author": "Локальный архитектор",
+        "created_at": "2026-12-16T11:27:12.227686Z",
+        "action": "confirm",
+        "proposal": {
+          "proposal_id": "5dab7ac2-3548-4d20-a364-420f3491b65a",
+          "before": {
+            "risk": {
+              "id": "35fbf1a1-a169-48d0-a8d1-5d98a75d7ee9",
+              "decision_id": "1d3acc56-5afc-47a4-9c66-cc6426967de2",
+              "consequences": "Ошибочное сокращение срока хранения вне пилота.",
+              "mitigation": "Проверить примеры вручную.",
+              "status": "open",
+              "resolution_reason": null
+            },
+            "decision": {
+              "operation_id": "d84a1e1b-889d-43f1-a450-9925ec9ec66f",
+              "run_id": "01d4f1d6-fd62-4876-830d-733864e0e600",
+              "question_id": "a975f36b-3982-46aa-bc41-1647729320c1",
+              "question_revision": 1,
+              "decision_id": "1d3acc56-5afc-47a4-9c66-cc6426967de2",
+              "kind": "assumption",
+              "text": "Для пилота предполагаем, что рабочие данные можно однозначно отличить от прочих.",
+              "basis": "Пилотная схема хранения требует границ применения.",
+              "author_id": "10000000-0000-4000-8000-000000000003",
+              "author": "Локальный архитектор",
+              "created_at": "2026-12-16T11:22:57.906728Z",
+              "requirement_ids": [
+                "f2ea6f69-eecc-47d8-a9a1-af37240fccd4"
+              ],
+              "source_versions": [
+                {
+                  "version_id": "24aa2c27-f9dc-41c6-a9fa-0d8700279d7f",
+                  "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7"
+                }
+              ],
+              "assumption": {
+                "responsible": "Владелец данных",
+                "verification_condition": "До запуска проверить различимость выборки пилота.",
+                "consequences": "Ошибочное сокращение срока хранения вне пилота.",
+                "mitigation": "Проверить примеры вручную."
+              },
+              "risk_id": "35fbf1a1-a169-48d0-a8d1-5d98a75d7ee9",
+              "resolution": "pending",
+              "resolution_reason": null,
+              "revision": 1,
+              "resolved_by": null,
+              "resolved_author": null,
+              "resolved_at": null,
+              "scope": "Только рабочие данные пилотного контура"
+            }
+          },
+          "content": {
+            "mitigation": "До запуска сверить на выборках пилотных и прочих записей применяемый срок и зафиксировать расхождения.",
+            "rationale": "Выборочное сравнение выявляет ошибочную классификацию до применения неверного срока.",
+            "scope": "Рабочие данные пилота и контрольная выборка вне пилота."
+          }
+        },
+        "reason": null,
+        "result": {
+          "revision": 2,
+          "id": "35fbf1a1-a169-48d0-a8d1-5d98a75d7ee9",
+          "decision_id": "1d3acc56-5afc-47a4-9c66-cc6426967de2",
+          "consequences": "Ошибочное сокращение срока хранения вне пилота.",
+          "mitigation": "До запуска сверить на выборках пилотных и прочих записей применяемый срок и зафиксировать расхождения.",
+          "status": "open",
+          "resolution_reason": null
+        }
+      }
+    ],
+    "available": true,
+    "stale": false
+  },
+  "publication": {
+    "status": 200,
+    "path": "/architecture/publications",
+    "command": {
+      "operation_id": "88d3b573-a98f-4567-b969-5d730dd46d0f",
+      "draft_version": 3,
+      "expected_head": "feb4023a0cd5b62af125961410e315b914b5da91",
+      "reason": "Зафиксировать ответственность за сроки хранения рабочих данных по согласованной редакции пилота."
+    },
+    "response": {
+      "operation_id": "88d3b573-a98f-4567-b969-5d730dd46d0f",
+      "task_id": "10000000-0000-4000-8000-000000000002",
+      "draft_version": 3,
+      "commit_sha": "71439360ed9995f438236bfa079ed28d60826c18",
+      "tree_sha": "f40ad7a4f735da5e09263a63ef45c401a9b82832",
+      "model_digest": "0075b2b70649e1c6b1d83a4b959e455a0ffb84e92e2a75434f0f1adb9dc81cee"
+    }
+  },
+  "publication_receipt": {
+    "operation_id": "88d3b573-a98f-4567-b969-5d730dd46d0f",
+    "task_id": "10000000-0000-4000-8000-000000000002",
+    "draft_version": 3,
+    "expected_head": "feb4023a0cd5b62af125961410e315b914b5da91",
+    "stage": "completed",
+    "outcome": "succeeded",
+    "recovery_status": "ready",
+    "inputs_ready": true,
+    "planned_sha": "71439360ed9995f438236bfa079ed28d60826c18",
+    "result": {
+      "operation_id": "88d3b573-a98f-4567-b969-5d730dd46d0f",
+      "task_id": "10000000-0000-4000-8000-000000000002",
+      "draft_version": 3,
+      "commit_sha": "71439360ed9995f438236bfa079ed28d60826c18",
+      "tree_sha": "f40ad7a4f735da5e09263a63ef45c401a9b82832",
+      "model_digest": "0075b2b70649e1c6b1d83a4b959e455a0ffb84e92e2a75434f0f1adb9dc81cee"
+    },
+    "error": null,
+    "diagnostic": null,
+    "operation_url": "/api/tasks/10000000-0000-4000-8000-000000000002/architecture/operations/88d3b573-a98f-4567-b969-5d730dd46d0f"
+  },
+  "states": {
+    "initial": {
+      "draft_version": 2,
+      "git_rev_parse": "feb4023a0cd5b62af125961410e315b914b5da91",
+      "git_rev_list_count": 1,
+      "published_head": null,
+      "published_draft_version": null,
+      "draft_sha256": "f56820054a70560e68fcb9a8b714401a32023cbe55220e4caecf260e22195a18",
+      "decisions_in_draft": 0,
+      "nodes": 2,
+      "risk": {
+        "id": "35fbf1a1-a169-48d0-a8d1-5d98a75d7ee9",
+        "decision_id": "1d3acc56-5afc-47a4-9c66-cc6426967de2",
+        "consequences": "Ошибочное сокращение срока хранения вне пилота.",
+        "mitigation": "Проверить примеры вручную.",
+        "status": "open",
+        "resolution_reason": null
+      },
+      "assumption_resolution": "pending"
+    },
+    "rejected": {
+      "draft_version": 2,
+      "git_rev_parse": "feb4023a0cd5b62af125961410e315b914b5da91",
+      "git_rev_list_count": 1,
+      "published_head": null,
+      "published_draft_version": null,
+      "draft_sha256": "f56820054a70560e68fcb9a8b714401a32023cbe55220e4caecf260e22195a18",
+      "decisions_in_draft": 0,
+      "nodes": 2,
+      "risk": {
+        "id": "35fbf1a1-a169-48d0-a8d1-5d98a75d7ee9",
+        "decision_id": "1d3acc56-5afc-47a4-9c66-cc6426967de2",
+        "consequences": "Ошибочное сокращение срока хранения вне пилота.",
+        "mitigation": "Проверить примеры вручную.",
+        "status": "open",
+        "resolution_reason": null
+      },
+      "assumption_resolution": "pending"
+    },
+    "accepted": {
+      "draft_version": 3,
+      "git_rev_parse": "feb4023a0cd5b62af125961410e315b914b5da91",
+      "git_rev_list_count": 1,
+      "published_head": null,
+      "published_draft_version": null,
+      "draft_sha256": "c512abfef44aba391fbf58b6e6550571b2475b65d40398af4f4c2e9f12aef46b",
+      "decisions_in_draft": 1,
+      "nodes": 3,
+      "risk": {
+        "id": "35fbf1a1-a169-48d0-a8d1-5d98a75d7ee9",
+        "decision_id": "1d3acc56-5afc-47a4-9c66-cc6426967de2",
+        "consequences": "Ошибочное сокращение срока хранения вне пилота.",
+        "mitigation": "Проверить примеры вручную.",
+        "status": "open",
+        "resolution_reason": null
+      },
+      "assumption_resolution": "pending"
+    },
+    "mitigated": {
+      "draft_version": 3,
+      "git_rev_parse": "feb4023a0cd5b62af125961410e315b914b5da91",
+      "git_rev_list_count": 1,
+      "published_head": null,
+      "published_draft_version": null,
+      "draft_sha256": "c512abfef44aba391fbf58b6e6550571b2475b65d40398af4f4c2e9f12aef46b",
+      "decisions_in_draft": 1,
+      "nodes": 3,
+      "risk": {
+        "revision": 2,
+        "id": "35fbf1a1-a169-48d0-a8d1-5d98a75d7ee9",
+        "decision_id": "1d3acc56-5afc-47a4-9c66-cc6426967de2",
+        "consequences": "Ошибочное сокращение срока хранения вне пилота.",
+        "mitigation": "До запуска сверить на выборках пилотных и прочих записей применяемый срок и зафиксировать расхождения.",
+        "status": "open",
+        "resolution_reason": null
+      },
+      "assumption_resolution": "pending"
+    },
+    "published": {
+      "draft_version": 3,
+      "git_rev_parse": "71439360ed9995f438236bfa079ed28d60826c18",
+      "git_rev_list_count": 2,
+      "published_head": "71439360ed9995f438236bfa079ed28d60826c18",
+      "published_draft_version": 3,
+      "draft_sha256": "c512abfef44aba391fbf58b6e6550571b2475b65d40398af4f4c2e9f12aef46b",
+      "decisions_in_draft": 1,
+      "nodes": 3,
+      "risk": {
+        "revision": 2,
+        "id": "35fbf1a1-a169-48d0-a8d1-5d98a75d7ee9",
+        "decision_id": "1d3acc56-5afc-47a4-9c66-cc6426967de2",
+        "consequences": "Ошибочное сокращение срока хранения вне пилота.",
+        "mitigation": "До запуска сверить на выборках пилотных и прочих записей применяемый срок и зафиксировать расхождения.",
+        "status": "open",
+        "resolution_reason": null
+      },
+      "assumption_resolution": "pending"
+    },
+    "reload": {
+      "draft_version": 3,
+      "git_rev_parse": "71439360ed9995f438236bfa079ed28d60826c18",
+      "git_rev_list_count": 2,
+      "published_head": "71439360ed9995f438236bfa079ed28d60826c18",
+      "published_draft_version": 3,
+      "draft_sha256": "c512abfef44aba391fbf58b6e6550571b2475b65d40398af4f4c2e9f12aef46b",
+      "decisions_in_draft": 1,
+      "nodes": 3,
+      "risk": {
+        "revision": 2,
+        "id": "35fbf1a1-a169-48d0-a8d1-5d98a75d7ee9",
+        "decision_id": "1d3acc56-5afc-47a4-9c66-cc6426967de2",
+        "consequences": "Ошибочное сокращение срока хранения вне пилота.",
+        "mitigation": "До запуска сверить на выборках пилотных и прочих записей применяемый срок и зафиксировать расхождения.",
+        "status": "open",
+        "resolution_reason": null
+      },
+      "assumption_resolution": "pending"
+    },
+    "restart": {
+      "draft_version": 3,
+      "git_rev_parse": "71439360ed9995f438236bfa079ed28d60826c18",
+      "git_rev_list_count": 2,
+      "published_head": "71439360ed9995f438236bfa079ed28d60826c18",
+      "published_draft_version": 3,
+      "draft_sha256": "c512abfef44aba391fbf58b6e6550571b2475b65d40398af4f4c2e9f12aef46b",
+      "decisions_in_draft": 1,
+      "nodes": 3,
+      "risk": {
+        "revision": 2,
+        "id": "35fbf1a1-a169-48d0-a8d1-5d98a75d7ee9",
+        "decision_id": "1d3acc56-5afc-47a4-9c66-cc6426967de2",
+        "consequences": "Ошибочное сокращение срока хранения вне пилота.",
+        "mitigation": "До запуска сверить на выборках пилотных и прочих записей применяемый срок и зафиксировать расхождения.",
+        "status": "open",
+        "resolution_reason": null
+      },
+      "assumption_resolution": "pending"
+    }
+  },
+  "backend_pids": [
+    "17200",
+    "22853"
+  ],
+  "reload_and_restart_matching_json_sha256": {
+    "source": "9fa5c1d3b4e499843974e66a3e224dc4b2f3e81ea844b89aa2e7c303f64bbda6",
+    "addenda": "70248fb883c532c1060e4de6aada90bfb96f00c8d565af7513ba17a2cd14d4df",
+    "analysis": "885097e99c1733e8c7150550ea1467eea08d7ad52117f6fee8a9e40f4990a33b",
+    "refinements": "e68540ecbbc71fff029ca15a9365aa2bbded42c156a198c599ee7192e99d31c7",
+    "draft": "c7477007d95d581114999f6705fffdb7e2401af9239af1249ba2d7ada06b2039",
+    "publication-op": "ac5e4dbfa55f41129bdf95306657945939fa3b4e393ae1735078a1e4db5af721",
+    "history": "ae662bcbb5e11e889f5540a060c47f23d6c8490adcd61f2cbdf68f575d88c01e",
+    "acceptance": "9b511eb44e23a9501aa823e33247c244af78e588124944467c6ac5c38898807b",
+    "rejection": "152578c26315ab4ce58ee6699c76fb94e81a2b661d376b14164766bda58bfc39",
+    "risk-review": "b170f5dc27b5ab5007afffe83e8ab2731fde72547596814692ac79b12aa7f7ec",
+    "git-revision": "743cefd764cb15046be138ba2bdd9df23ff0b58cabc775b240eeeae3473735ae"
+  },
+  "reopened": {
+    "opened": {
+      "proposal": "http://127.0.0.1:5177/tasks/10000000-0000-4000-8000-000000000002/proposals/fe74ad9d-09a7-45d8-997a-f2ada13f8847",
+      "chat": "http://127.0.0.1:5177/tasks/10000000-0000-4000-8000-000000000002/chats/a6c21b04-4f45-4f26-98dc-2ebc733e882d#proposal-fe74ad9d-09a7-45d8-997a-f2ada13f8847",
+      "source": "http://127.0.0.1:5177/tasks/10000000-0000-4000-8000-000000000002/documents?version=24aa2c27-f9dc-41c6-a9fa-0d8700279d7f&addendum=1#brd-addendums",
+      "refinements": [
+        "http://127.0.0.1:5177/tasks/10000000-0000-4000-8000-000000000002/requirements?run=01d4f1d6-fd62-4876-830d-733864e0e600&requirement=6d357206-fd0f-4eb9-8a5a-c35c13ec3be4",
+        "http://127.0.0.1:5177/tasks/10000000-0000-4000-8000-000000000002/requirements?run=01d4f1d6-fd62-4876-830d-733864e0e600&requirement=f2ea6f69-eecc-47d8-a9a1-af37240fccd4"
+      ],
+      "rejected": "http://127.0.0.1:5177/tasks/10000000-0000-4000-8000-000000000002/proposals/04b0507c-6153-4a17-8cf3-72aa5a9b6868",
+      "risk": "http://127.0.0.1:5177/tasks/10000000-0000-4000-8000-000000000002/questions?run=01d4f1d6-fd62-4876-830d-733864e0e600&tab=risks&risk=35fbf1a1-a169-48d0-a8d1-5d98a75d7ee9#risk-35fbf1a1-a169-48d0-a8d1-5d98a75d7ee9",
+      "decision": "http://127.0.0.1:5177/tasks/10000000-0000-4000-8000-000000000002/questions?run=01d4f1d6-fd62-4876-830d-733864e0e600&questions=all#decision-1d3acc56-5afc-47a4-9c66-cc6426967de2",
+      "draft": "http://127.0.0.1:5177/tasks/10000000-0000-4000-8000-000000000002/model?snapshot=%7B%22digest%22%3A%22c512abfef44aba391fbf58b6e6550571b2475b65d40398af4f4c2e9f12aef46b%22%2C%22kind%22%3A%22draft%22%2C%22version%22%3A3%7D",
+      "repository": "http://127.0.0.1:5177/tasks/10000000-0000-4000-8000-000000000002/repository"
+    },
+    "links": [
+      [
+        "Исходное обсуждение",
+        "http://127.0.0.1:5177/tasks/10000000-0000-4000-8000-000000000002/chats/a6c21b04-4f45-4f26-98dc-2ebc733e882d#proposal-fe74ad9d-09a7-45d8-997a-f2ada13f8847"
+      ],
+      [
+        "предыдущее предложение",
+        "http://127.0.0.1:5177/tasks/10000000-0000-4000-8000-000000000002/proposals/04b0507c-6153-4a17-8cf3-72aa5a9b6868"
+      ],
+      [
+        "Открыть требование в анализе",
+        "http://127.0.0.1:5177/tasks/10000000-0000-4000-8000-000000000002/requirements?run=01d4f1d6-fd62-4876-830d-733864e0e600&requirement=f2ea6f69-eecc-47d8-a9a1-af37240fccd4"
+      ],
+      [
+        "Открыть исходную версию · cc5f0968-dfc4-53f2-a207-9b637faab6f9",
+        "http://127.0.0.1:5177/tasks/10000000-0000-4000-8000-000000000002/documents?version=24aa2c27-f9dc-41c6-a9fa-0d8700279d7f"
+      ],
+      [
+        "Решение · редакция №1",
+        "http://127.0.0.1:5177/tasks/10000000-0000-4000-8000-000000000002/questions?run=01d4f1d6-fd62-4876-830d-733864e0e600&questions=all#decision-1d3acc56-5afc-47a4-9c66-cc6426967de2"
+      ],
+      [
+        "Открыть дополнения этой версии BRD",
+        "http://127.0.0.1:5177/tasks/10000000-0000-4000-8000-000000000002/documents?version=24aa2c27-f9dc-41c6-a9fa-0d8700279d7f&addendum=1#brd-addendums"
+      ],
+      [
+        "Рассмотреть меры снижения отдельно",
+        "http://127.0.0.1:5177/tasks/10000000-0000-4000-8000-000000000002/questions?run=01d4f1d6-fd62-4876-830d-733864e0e600&tab=risks&risk=35fbf1a1-a169-48d0-a8d1-5d98a75d7ee9"
+      ],
+      [
+        "Строки 5 · Пилот ежедневной сводки",
+        "http://127.0.0.1:5177/tasks/10000000-0000-4000-8000-000000000002/documents?version=24aa2c27-f9dc-41c6-a9fa-0d8700279d7f&fragment=cc5f0968-dfc4-53f2-a207-9b637faab6f9"
+      ],
+      [
+        "Открыть проверки",
+        "http://127.0.0.1:5177/tasks/10000000-0000-4000-8000-000000000002/checks?version=3"
+      ],
+      [
+        "Публикации и история задачи",
+        "http://127.0.0.1:5177/tasks/10000000-0000-4000-8000-000000000002/repository#publication"
+      ]
+    ]
+  }
+}
