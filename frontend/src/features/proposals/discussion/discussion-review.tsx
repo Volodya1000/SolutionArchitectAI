@@ -24,7 +24,7 @@ export function DiscussionReview({ proposal }: { proposal: ProposalView }) {
           </TaskLink>
         </p>
       )}
-      {proposal.status === 'stale' && <StaleInput proposal={proposal} />}
+      {!proposal.actions.includes('revise') && <StaleInput proposal={proposal} />}
       <ApprovedRequirement refinement={refinement} />
       <details>
         <summary>Закреплённые версии источников · {basis.source_versions.length}</summary>
@@ -67,6 +67,7 @@ function StaleInput({ proposal }: { proposal: ProposalView }) {
   const rejection = sessionStore.get(
     `proposal-reject-reason:${proposal.task_id}:${proposal.proposal_id}`,
   );
+  if (!request && !feedback && !rejection) return null;
   return (
     <div className="proposal-form">
       {request && (

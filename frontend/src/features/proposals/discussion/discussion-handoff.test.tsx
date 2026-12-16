@@ -257,3 +257,39 @@ it('keeps a draft on its chosen refinement when another tab approves a later ver
   expect(screen.getByLabelText('Запрос изменения')).toHaveValue('');
   expect(commands).toEqual([]);
 });
+
+it('keeps local feedback on a superseded card until the architect follows the child link', async () => {
+  const childId = fixtureId('other-architect');
+  server.use(
+    http.get(root + '/proposals/' + proposalId + '/status', () =>
+      HttpResponse.json(proposalProgressFixture('ready')),
+    ),
+    http.get(root + '/proposals/' + proposalId, () =>
+      HttpResponse.json({ ...discussionProposal, status: 'ready', actions: ['revise'] }),
+    ),
+  );
+  show(<ProposalCard taskId={taskId} messageId={proposalId} />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Исправить' }));
+  await userEvent.type(screen.getByLabelText('Что исправить'), 'Проверить границы пилота');
+  server.use(
+    http.get(root + '/proposals/' + proposalId + '/status', () =>
+      HttpResponse.json(proposalProgressFixture('superseded')),
+    ),
+    http.get(root + '/proposals/' + proposalId, () =>
+      HttpResponse.json({ ...discussionProposal, status: 'superseded', actions: [] }),
+    ),
+    http.get(root + '/proposals', () =>
+      HttpResponse.json([
+        { ...discussionProposal, proposal_id: childId, parent_proposal_id: proposalId },
+      ]),
+    ),
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Обновить предложение' }));
+  const local = await screen.findByLabelText('Прежняя правка');
+  expect(local).toHaveValue('Проверить границы пилота');
+  expect(local).toHaveAttribute('readonly');
+  expect(
+    await screen.findByRole('link', { name: 'Открыть исправленное предложение' }),
+  ).toHaveAttribute('href', '/tasks/' + taskId + '/proposals/' + childId);
+  expect(commands).toEqual([]);
+});

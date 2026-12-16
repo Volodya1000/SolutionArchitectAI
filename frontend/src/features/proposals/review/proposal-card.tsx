@@ -151,11 +151,18 @@ function ReviewActions({
   return (
     <>
       <DecisionSummary proposal={proposal}>{!proposal?.discussion && actions}</DecisionSummary>
-      {compact && <NextVariants proposal={proposal} taskId={taskId} />}
+      {chatVariants(proposal, standalone, taskId)}
       {proposal && <ReviewContent {...{ proposal, taskId, compact, editing, edit }} />}
       {proposal?.discussion && actions}
     </>
   );
+}
+
+function chatVariants(proposal: ProposalView | undefined, standalone: boolean, taskId: string) {
+  if (standalone || !proposal) return null;
+  const replaced = proposal.discussion && proposal.status === 'superseded';
+  if (!replaced && proposal.design_scope !== 'architecture_dialogue') return null;
+  return <NextVariants proposal={proposal} taskId={taskId} />;
 }
 
 function ReviewContent({
