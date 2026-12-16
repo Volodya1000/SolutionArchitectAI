@@ -20,6 +20,10 @@ from solution_architect_ai.application.internal.context.actor_context import (
     ActorContext,
     ensure_can_write,
 )
+from solution_architect_ai.application.models.inbound.discussion_basis import (
+    DiscussionBasis,
+    DiscussionSelection,
+)
 from solution_architect_ai.application.models.inbound.first_design import StartDialogue
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAction,
@@ -39,6 +43,7 @@ from solution_architect_ai.application.protocols.outbound.proposal_protocols imp
 from solution_architect_ai.domain.proposals import ProposalTransition
 from solution_architect_ai.persistence.architecture.store import SqlAlchemyArchitectureStore
 from solution_architect_ai.persistence.models import MessageRow, WorkspaceRepositoryRow
+from solution_architect_ai.persistence.proposals.discussion_basis import DiscussionBasisReader
 from solution_architect_ai.persistence.proposals.mapping import (
     proposal_record,
     terminate_attempt,
@@ -83,6 +88,14 @@ class SqlAlchemyProposalStore:
         self.workspace_id: UUID = workspace_id
         self.architecture: ProposalArchitectureStore = SqlAlchemyArchitectureStore(
             session, actor=actor
+        )
+
+    async def discussion_basis(
+        self, chat_id: UUID, selection: DiscussionSelection, *, lock: bool = False
+    ) -> DiscussionBasis:
+        await self.chat(chat_id, lock=lock)
+        return await DiscussionBasisReader(self.session, self.actor).read(
+            chat_id, selection, lock=lock
         )
 
     async def lock_commands(self) -> None:

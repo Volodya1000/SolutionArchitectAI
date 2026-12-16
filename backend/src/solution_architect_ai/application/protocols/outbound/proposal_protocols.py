@@ -3,6 +3,10 @@ from datetime import datetime
 from typing import Protocol
 from uuid import UUID
 
+from solution_architect_ai.application.models.inbound.discussion_basis import (
+    DiscussionBasis,
+    DiscussionSelection,
+)
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAction,
     ProposalIndexItem,
@@ -37,6 +41,10 @@ class ProposalArchitectureStore(
 class ProposalStore(Protocol):
     @property
     def architecture(self) -> ProposalArchitectureStore: ...
+
+    async def discussion_basis(
+        self, chat_id: UUID, selection: DiscussionSelection, *, lock: bool = False
+    ) -> DiscussionBasis: ...
 
     async def lock_commands(self) -> None: ...
 
