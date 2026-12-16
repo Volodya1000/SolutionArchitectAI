@@ -158,7 +158,7 @@ export function PendingWork({ analysis }: { analysis: Analysis }) {
                 risk.status
               ]
             }{' '}
-            · {risk.consequences}
+            · {risk.consequences} · редакция №{risk.revision}
           </p>
           <p>Меры снижения · {risk.mitigation}</p>
           <TaskLink to={`/questions?run=${analysis.run_id}&tab=risks&risk=${risk.id}`}>

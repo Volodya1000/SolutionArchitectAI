@@ -109,6 +109,7 @@ const refinement: Refinement = {
       risks: [
         {
           id: fixtureId('risk'),
+          revision: 1,
           decision_id: decision.decision_id,
           consequences: 'Ограничение ёмкости',
           mitigation: 'Сверить график',
@@ -167,6 +168,7 @@ export const discussionProposal: ProposalView = {
   ...proposalFixture,
   discussion: {
     refinement,
+    source_versions: [{ version_id: versionId, sha256: source.sha256 }],
     decisions: [decision],
     addendum,
     selection: {

@@ -97,7 +97,10 @@ export async function recoverPublication(
     operation = await publicationOperation(taskId, command.operation_id);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return publishDraft(taskId, command);
-    throw error;
+    throw new PublicationReceiptError(
+      'Не удалось сверить квитанцию публикации. Повторите проверку сохранённой операции.',
+      { cause: error },
+    );
   }
   if (operation.outcome === 'pending' && operation.recovery_status === 'retryable')
     return publishDraft(taskId, command);
@@ -151,6 +154,7 @@ export function publicationUnknown(error: unknown): boolean {
 }
 
 const errors: Readonly<Record<string, string>> = {
+  reconciliation_required: 'Требуется сверка публикации с Git. Обновите состояние ветки задачи.',
   applicability_review_stale:
     'Подтверждение применимости устарело: принятое решение или его контекст изменились. Перед публикацией нужен явный пересмотр архитектора.',
   applicability_review_untrusted:

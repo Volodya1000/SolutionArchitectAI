@@ -1,3 +1,6 @@
+import { startProposalSchema } from '../../../shared/api/resources/proposals';
+import { useStoredCommand } from '../../../shared/hooks/use-stored-command';
+import { proposalCommandKey } from '../hooks/use-proposal-command';
 import { useState } from 'react';
 import type { RefinementReview } from '../../../shared/api/resources/requirement-refinements';
 import { useTaskScope } from '../../../shared/api/scope/task-context';
@@ -15,6 +18,10 @@ export function DiscussionHandoff({
   const { taskId } = useTaskScope();
   const key = `architecture-handoff:${taskId}:${chatId}`;
   const [id, setId] = useState(() => sessionStore.get(key));
+  const { pending } = useStoredCommand(
+    proposalCommandKey(taskId, chatId, null, 'discussion:' + id),
+    startProposalSchema,
+  );
   const active = review.events.findLast(
     (event) => event.receipt?.id === review.basis.previous_id,
   )?.receipt;
@@ -36,7 +43,7 @@ export function DiscussionHandoff({
             Согласованное основание изменилось. Текст прежней редакции доступен для копирования.
           </p>
           {active && active.id !== selected.id && (
-            <Button onClick={() => choose(active.id)}>
+            <Button disabled={Boolean(pending)} onClick={() => choose(active.id)}>
               Перейти к согласованной редакции №{active.revision}
             </Button>
           )}
@@ -49,7 +56,7 @@ export function DiscussionHandoff({
         refinement={selected}
         stale={stale}
       />
-      <Button variant="ghost" onClick={() => choose(null)}>
+      <Button variant="ghost" disabled={Boolean(pending)} onClick={() => choose(null)}>
         Скрыть подготовку предложения
       </Button>
     </section>

@@ -198,3 +198,62 @@ it('shows both projections, exact diff, risks and pins, then corrects a rejected
     discussion: discussionProposal.discussion?.selection,
   });
 });
+
+it('retains a local correction for copying if the proposal goes stale before reload', async () => {
+  const view = show(<ProposalCard taskId={taskId} messageId={proposalId} />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Уточнить после отказа' }));
+  await userEvent.type(screen.getByLabelText('Что исправить'), 'Локальная правка');
+  view.unmount();
+  server.use(
+    http.get(root + '/proposals/' + proposalId + '/status', () =>
+      HttpResponse.json(proposalProgressFixture('stale')),
+    ),
+    http.get(root + '/proposals/' + proposalId, () =>
+      HttpResponse.json({
+        ...discussionProposal,
+        status: 'stale',
+        actions: [],
+        diagnostics: ['proposal_risk_changed'],
+      }),
+    ),
+  );
+  show(<ProposalCard taskId={taskId} messageId={proposalId} />);
+  expect(await screen.findByText('Изменился риск допущения или меры его снижения.')).toBeVisible();
+  const feedback = screen.getByLabelText('Прежняя правка');
+  expect(feedback).toHaveValue('Локальная правка');
+  expect(feedback).toHaveAttribute('readonly');
+  expect(
+    screen.getByRole('link', { name: 'Проверить основания и подготовить новую редакцию' }),
+  ).toHaveAttribute('href', `/tasks/${taskId}/chats/${chatId}`);
+  expect(
+    screen.queryByRole('button', { name: 'Получить исправленное предложение' }),
+  ).not.toBeInTheDocument();
+  expect(commands).toEqual([]);
+});
+
+it('keeps a draft on its chosen refinement when another tab approves a later version', async () => {
+  const mounted = show();
+  await choose();
+  mounted.unmount();
+  const previous = review.events[0]!;
+  const next = { ...previous.receipt!, id: fixtureId('later-refinement'), revision: 4 };
+  const updated = {
+    ...review,
+    basis: { ...review.basis, previous_id: next.id },
+    events: [
+      ...review.events,
+      { ...previous, version: 3, operation_id: fixtureId('later-approval'), receipt: next },
+    ],
+  };
+  show(<DiscussionHandoff review={updated} chatId={chatId} />);
+  expect(await screen.findByText(/Согласованное требование · редакция №3/)).toBeVisible();
+  expect(screen.getByLabelText('Запрос изменения')).toHaveValue(requestText);
+  await userEvent.click(await screen.findByLabelText(confirm));
+  expect(screen.getByRole('button', { name: 'Получить предложение' })).toBeDisabled();
+  await userEvent.click(
+    screen.getByRole('button', { name: 'Перейти к согласованной редакции №4' }),
+  );
+  expect(screen.getByText(/Согласованное требование · редакция №4/)).toBeVisible();
+  expect(screen.getByLabelText('Запрос изменения')).toHaveValue('');
+  expect(commands).toEqual([]);
+});

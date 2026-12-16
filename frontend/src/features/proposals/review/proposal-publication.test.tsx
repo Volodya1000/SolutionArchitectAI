@@ -611,3 +611,25 @@ it.each([
     expect(screen.getByText(`Git commit: ${newHead}`)).toBeVisible();
   },
 );
+
+it('retains publication identity when a receipt check fails with a client error', async () => {
+  let writes = 0;
+  server.use(
+    http.post('/api/tasks/:task/architecture/publications', () => {
+      writes++;
+      return HttpResponse.error();
+    }),
+    http.get('/api/tasks/:task/architecture/operations/:operation', () =>
+      HttpResponse.json({ code: 'access_denied' }, { status: 403 }),
+    ),
+  );
+  show();
+  await publish();
+  const retry = await screen.findByRole('button', { name: 'Проверить / повторить публикацию' });
+  await waitFor(() => expect(retry).toBeEnabled());
+  await userEvent.click(retry);
+  expect(await screen.findByText(/Не удалось сверить квитанцию публикации/)).toBeVisible();
+  expect(screen.getByText(/Исход публикации в Git проверяется/)).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Опубликовать черновик №8' })).toBeDisabled();
+  expect(writes).toBe(1);
+});

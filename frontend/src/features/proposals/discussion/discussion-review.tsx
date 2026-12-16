@@ -1,3 +1,5 @@
+import { sessionStore } from '../../../shared/storage/session-storage';
+import { proposalDraftKey } from '../creation/proposal-draft';
 import type { ProposalView } from '../../../shared/api/resources/proposals';
 import { TaskLink } from '../../../shared/ui/navigation/task-link';
 import {
@@ -22,7 +24,17 @@ export function DiscussionReview({ proposal }: { proposal: ProposalView }) {
           </TaskLink>
         </p>
       )}
+      {proposal.status === 'stale' && <StaleInput proposal={proposal} />}
       <ApprovedRequirement refinement={refinement} />
+      <details>
+        <summary>Закреплённые версии источников · {basis.source_versions.length}</summary>
+        {basis.source_versions.map((source) => (
+          <p key={source.version_id}>
+            <TaskLink to={`/documents?version=${source.version_id}`}>{source.version_id}</TaskLink>{' '}
+            · SHA-256 {source.sha256}
+          </p>
+        ))}
+      </details>
       <DiscussionDecisions decisions={decisions} selection={selection} />
       {addendum ? <AddendumSnapshot addendum={addendum} /> : <p>Дополнение к BRD не выбрано.</p>}
       <PendingWork analysis={refinement.basis.analysis} />
@@ -45,5 +57,36 @@ export function DiscussionReview({ proposal }: { proposal: ProposalView }) {
         </section>
       )}
     </section>
+  );
+}
+
+function StaleInput({ proposal }: { proposal: ProposalView }) {
+  const key = proposalDraftKey(proposal.task_id, proposal.chat_id, proposal, undefined);
+  const request = sessionStore.get(key);
+  const feedback = sessionStore.get(key + ':feedback');
+  const rejection = sessionStore.get(
+    `proposal-reject-reason:${proposal.task_id}:${proposal.proposal_id}`,
+  );
+  return (
+    <div className="proposal-form">
+      {request && (
+        <label>
+          Прежний запрос
+          <textarea readOnly value={request} />
+        </label>
+      )}
+      {feedback && (
+        <label>
+          Прежняя правка
+          <textarea readOnly value={feedback} />
+        </label>
+      )}
+      {rejection && (
+        <label>
+          Прежняя причина отклонения
+          <textarea readOnly value={rejection} />
+        </label>
+      )}
+    </div>
   );
 }
