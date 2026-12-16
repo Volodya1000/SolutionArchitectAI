@@ -17,8 +17,13 @@ export function usePersistedCommand<C extends { operation_id: string }, R>(optio
   const { pending, store, mutation } = useCommandMutation({
     key: `${scopeKey.join(':')}:clarifications:${options.key}`,
     schema: options.schema,
-    execute: async (command) =>
-      (await options.recover(command.operation_id)) ?? options.execute(command),
+    execute: async (command) => {
+      // A failed lookup says nothing about the outcome of a previous write.
+      const receipt = await options.recover(command.operation_id).catch((cause: unknown) => {
+        throw new Error('Не удалось проверить результат операции. Команда сохранена.', { cause });
+      });
+      return receipt ?? options.execute(command);
+    },
     outcomeUnknown: commandOutcomeUnknown,
     onSuccess: options.onSuccess,
     onError: async (error) => {

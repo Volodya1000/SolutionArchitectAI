@@ -13,7 +13,14 @@ import { savedValue } from '../commands/saved-command';
 
 type Content = RefinementEvent['content'];
 const formSchema = z.object({
-  content: zRefinementContent,
+  content: zRefinementContent.extend({
+    text: z.string(),
+    reason: z.string(),
+    conditions: z.string(),
+    scope: z.string(),
+    divergence: z.string(),
+    open_remainder: z.string(),
+  }),
   reason: z.string(),
   editing: z.boolean(),
 });
@@ -29,12 +36,14 @@ const fields: { name: keyof Content; label: string }[] = [
 ];
 export function RefinementProposal({
   event: remote,
+  own,
   chatId,
   state,
   disabled,
   submit,
 }: {
   event: RefinementEvent;
+  own: RefinementEvent | undefined;
   chatId: string;
   state: RefinementReview;
   disabled: boolean;
@@ -45,21 +54,22 @@ export function RefinementProposal({
   const { key } = useTaskScope();
   const store = savedValue(`requirement-refinement-draft:${chatId}`, draftSchema, key);
   const [draft, setDraft] = useState(() => {
+    const saved = store.read();
+    if (saved && (!own || saved.version >= own.version)) return saved;
+    const event = own ?? remote;
     const legacy = savedValue(
-      `requirement-refinement-draft:${remote.proposal_id}`,
+      `requirement-refinement-draft:${event.proposal_id}`,
       formSchema,
       key,
     ).read();
-    return (
-      store.read() ?? {
-        event: remote,
-        version: state.version,
-        content: remote.content,
-        reason: '',
-        editing: false,
-        ...legacy,
-      }
-    );
+    return {
+      event,
+      version: event.version,
+      content: event.content,
+      reason: '',
+      editing: false,
+      ...legacy,
+    };
   });
   const { content, editing, event } = draft;
   const replaced = event.operation_id !== remote.operation_id || draft.version !== state.version;
@@ -81,8 +91,7 @@ export function RefinementProposal({
             variant="outline"
             disabled={disabled}
             onClick={() => {
-              store.clear();
-              setDraft({
+              update({
                 event: remote,
                 version: state.version,
                 content: remote.content,
@@ -109,7 +118,7 @@ export function RefinementProposal({
             {label}
             <textarea
               value={content[name]}
-              readOnly={disabled}
+              readOnly={disabled || !current}
               maxLength={10000}
               onChange={(e) =>
                 update({ ...draft, content: { ...content, [name]: e.target.value } })
@@ -214,6 +223,7 @@ function RefinementActions({
         Причина отказа
         <textarea
           value={reason}
+          readOnly={disabled || replaced}
           maxLength={10000}
           onChange={(e) => update({ ...draft, reason: e.target.value })}
         />

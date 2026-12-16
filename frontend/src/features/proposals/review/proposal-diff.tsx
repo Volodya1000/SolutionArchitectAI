@@ -1,3 +1,4 @@
+import { discussionDiagnostics } from '../../../shared/api/resources/proposals';
 import { changeOrigin } from './proposal-authorship';
 import { type ProposalView } from '../../../shared/api/resources/proposals';
 export function ProposalDiff({ proposal, compact }: { proposal: ProposalView; compact?: boolean }) {
@@ -5,7 +6,7 @@ export function ProposalDiff({ proposal, compact }: { proposal: ProposalView; co
   return (
     <section aria-label="Предложенные изменения">
       <h4>Предложенные изменения</h4>
-      {proposal.diff.some((change) => change.subject) &&
+      {(proposal.discussion || proposal.diff.some((change) => change.subject)) &&
         (compact ? (
           <details>
             <summary>Сравнить по схемам</summary>
@@ -14,7 +15,7 @@ export function ProposalDiff({ proposal, compact }: { proposal: ProposalView; co
         ) : (
           <SubjectDiff changes={proposal.diff} />
         ))}
-      <details className="proposal-diff">
+      <details className="proposal-diff" open={Boolean(proposal.discussion)}>
         <summary>Изменения модели ({proposal.diff.length})</summary>
         <ProposalChanges changes={proposal.diff} />
       </details>
@@ -52,6 +53,7 @@ function ProposalChanges({
 }
 
 const comparisonDiagnostics: Readonly<Record<string, string>> = {
+  ...discussionDiagnostics,
   proposal_comparison_source_unavailable:
     'Источник текущей базы недоступен или не прошёл проверку. Сравнение недоступно.',
   proposal_comparison_unavailable: 'Текущая база не прошла проверку. Сравнение недоступно.',

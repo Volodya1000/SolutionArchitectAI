@@ -325,3 +325,58 @@ it('retains an edited proposal when another tab accepts it until explicit transi
   ).not.toBeInTheDocument();
   expect(commands).toEqual([]);
 });
+
+it('opens the result of a local correction directly, including after reload', async () => {
+  server.use(
+    http.post(endpoint, async ({ request }) => {
+      const command = refinementCommandSchema.parse(await request.json());
+      if (command.action !== 'refine') return HttpResponse.error();
+      const result: RefinementEvent = {
+        ...proposal,
+        operation_id: command.operation_id,
+        version: 2,
+        proposal_id: fixtureId('corrected-proposal'),
+        content: command.content,
+      };
+      state = { ...state, events: [proposal, result], version: 2 };
+      return HttpResponse.json(result);
+    }),
+  );
+  const view = show();
+  await userEvent.click(await screen.findByRole('button', { name: 'Уточнить предложение' }));
+  await userEvent.type(screen.getByLabelText('Принятая область'), ' and testing');
+  await userEvent.click(
+    screen.getByRole('button', { name: 'Сохранить новый вариант для рассмотрения' }),
+  );
+  expect(await screen.findByText('Pilot only and testing')).toBeVisible();
+  expect(screen.queryByText(/удалённая редакция/)).not.toBeInTheDocument();
+  view.unmount();
+  show(true, state);
+  expect(await screen.findByText('Pilot only and testing')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Согласовать редакцию требования' })).toBeEnabled();
+});
+
+it('retains the exact command when its receipt lookup fails before replay', async () => {
+  const view = show();
+  await screen.findByRole('button', { name: 'Согласовать редакцию требования' });
+  server.use(http.get(endpoint, () => HttpResponse.json({}, { status: 409 })));
+  await userEvent.click(screen.getByRole('button', { name: 'Согласовать редакцию требования' }));
+  expect(
+    await screen.findByRole('button', { name: 'Повторить проверку результата' }),
+  ).toBeVisible();
+  expect(commands).toEqual([]);
+  view.unmount();
+  server.resetHandlers();
+  show();
+  await userEvent.click(
+    await screen.findByRole('button', { name: 'Повторить сохранённую команду' }),
+  );
+  await screen.findByRole('alert');
+  expect(commands).toEqual([
+    expect.objectContaining({
+      action: 'accept',
+      expected_version: 1,
+      proposal_id: proposal.proposal_id,
+    }),
+  ]);
+});

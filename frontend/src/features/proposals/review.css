@@ -449,3 +449,22 @@
 .proposal-card .dialogue-summary h3 {
   font-size: 18px;
 }
+
+.discussion-handoff,
+.discussion-basis {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.discussion-basis {
+  margin-block: 12px;
+  padding-inline-start: 14px;
+  border-left: 3px solid var(--border);
+}
+.discussion-basis blockquote {
+  margin: 8px 0;
+  color: var(--muted);
+}
+.discussion-basis a {
+  color: var(--accent);
+  text-decoration: underline;
+}

@@ -150,9 +150,10 @@ function ReviewActions({
   const compact = dialogue && !standalone;
   return (
     <>
-      <DecisionSummary proposal={proposal}>{actions}</DecisionSummary>
+      <DecisionSummary proposal={proposal}>{!proposal?.discussion && actions}</DecisionSummary>
       {compact && <NextVariants proposal={proposal} taskId={taskId} />}
       {proposal && <ReviewContent {...{ proposal, taskId, compact, editing, edit }} />}
+      {proposal?.discussion && actions}
     </>
   );
 }

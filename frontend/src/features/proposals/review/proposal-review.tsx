@@ -1,3 +1,5 @@
+import { DiscussionReview } from '../discussion/discussion-review';
+import { discussionDiagnostics } from '../../../shared/api/resources/proposals';
 import { CheckSummary } from '../../../shared/ui/labels/check-summary';
 import { type ProposalView } from '../../../shared/api/resources/proposals';
 import { useSavedSketch } from '../../../shared/api/queries/sketch-queries';
@@ -29,6 +31,7 @@ export function ProposalReview({
     <>
       <ReviewHistory proposal={proposal} taskId={taskId} />
       <DialogueFollowup proposal={proposal} />
+      <DiscussionReview proposal={proposal} />
       <ProposalExplanation proposal={proposal} />
       <ProposalSources proposal={proposal} taskId={taskId} />
       {(proposal.actions.includes('accept') || proposal.accepted_version) && (
@@ -56,7 +59,7 @@ export function ProposalReview({
           <h4>Проверки и область покрытия</h4>
           <ul>
             {proposal.diagnostics.map((diagnostic, index) => (
-              <li key={index}>{displayText(diagnostic)}</li>
+              <li key={index}>{discussionDiagnostics[diagnostic] ?? displayText(diagnostic)}</li>
             ))}
           </ul>
         </section>

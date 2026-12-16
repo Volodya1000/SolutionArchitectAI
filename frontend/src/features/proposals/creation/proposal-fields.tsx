@@ -44,7 +44,7 @@ export function ProposalRequest({
         <textarea
           value={draft.request}
           onChange={(event) => {
-            setDraft({ ...draft, request: event.target.value });
+            setDraft({ ...draft, request: event.target.value, confirmed: null });
             sessionStore.set(storageKey, event.target.value);
           }}
         />
@@ -55,7 +55,7 @@ export function ProposalRequest({
           <textarea
             value={draft.feedback}
             onChange={(event) => {
-              setDraft({ ...draft, feedback: event.target.value });
+              setDraft({ ...draft, feedback: event.target.value, confirmed: null });
               sessionStore.set(`${storageKey}:feedback`, event.target.value);
             }}
           />
@@ -78,6 +78,7 @@ export function ProposalChoiceFields({
       <ProposalSelection
         choices={choices}
         requirementId={draft.requirementId}
+        fixed={Boolean(draft.discussion)}
         viewId={draft.viewId}
         selectRequirement={(value) => setDraft({ ...draft, requirementId: value, confirmed: null })}
         selectView={(value) => setDraft({ ...draft, viewId: value, confirmed: null })}
@@ -116,12 +117,14 @@ export function ProposalChoiceFields({
 function ProposalSelection({
   choices,
   requirementId,
+  fixed,
   viewId,
   selectRequirement,
   selectView,
 }: {
   choices: ProposalChoices;
   requirementId: string;
+  fixed: boolean;
   viewId: string;
   selectRequirement: (id: string) => void;
   selectView: (id: string) => void;
@@ -130,7 +133,11 @@ function ProposalSelection({
     <>
       <label>
         Требование
-        <select value={requirementId} onChange={(event) => selectRequirement(event.target.value)}>
+        <select
+          disabled={fixed}
+          value={requirementId}
+          onChange={(event) => selectRequirement(event.target.value)}
+        >
           <option value="">Выберите требование</option>
           {choices.requirements.map((requirement) => (
             <option key={requirement.id} value={requirement.id}>

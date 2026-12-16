@@ -55,12 +55,14 @@ function AcceptedPublication({
     retry: false,
   });
   const receipt = publicationReceipt(state.outcome);
-  const publishedHead = receipt?.commit_sha ?? publishedVersionHead(status.data, version);
+  const publishedHead =
+    receipt?.commit_sha ?? publishedVersionHead(status.data, version, state.pending);
   return (
     <section
       className="proposal-publication"
       aria-label={`Публикация принятого черновика №${String(version)}`}
     >
+      <AcceptedReceipt version={version} pending={Boolean(state.pending)} />
       <h4>Публикация черновика №{version}</h4>
       <a href={scope.href('/repository#publication')}>Публикации и история задачи</a>
       {!publishedHead && (
@@ -149,7 +151,9 @@ function PublicationDigests({
 function publishedVersionHead(
   status: ArchitectureStatus | undefined,
   version: number,
+  pending: PublicationState['pending'],
 ): string | null {
+  if (pending) return null;
   return status?.published_draft_version === version ? status.published_head : null;
 }
 
@@ -270,4 +274,12 @@ function PublicationOutcome({ outcome }: { outcome: NonNullable<PublicationState
     );
   if (outcome.error) return <p role="alert">{publicationFailure(outcome.error.code)}</p>;
   return null;
+}
+
+function AcceptedReceipt({ version, pending }: { version: number; pending: boolean }) {
+  return (
+    <p role="status">
+      Черновик №{version} сохранён. {pending && 'Исход публикации в Git проверяется.'}
+    </p>
+  );
 }
