@@ -49,7 +49,7 @@ review/merge имеет один блокер; право использоват
 потолок 8 по прямому разрешению пользователя. Новые расходы: 26 POST,
 44 758 токенов, 69,952 с; без технических сбоев и новых отказов до HTTP.
 
-## Независимая проверка необходимости решения
+## История: независимая проверка необходимости решения в 25/24
 
 В narrow №14-15 свободная проза прошла ClarificationSelection и привязку
 цитат. Review выбрал определённый required, поэтому повторная оценка uncertain
@@ -258,7 +258,7 @@ flowchart LR
 | Область | Реализация и причина решения | Проверка |
 | --- | --- | --- |
 | Версия и совместимость | prompts/revisions.py хранит неизменяемые записи по виду задачи. Формат входа, класс выходного контракта, порядок обработки и диагностика заданы явно. В prompts/extraction_pipeline.py полный кортеж служит идентификатором pipeline | test_prompt_releases |
-| История | Прежние выпуски (23), включая 46f5fee3, fd0ed2b9, 294b468d и 4fb051d2, закреплены в HISTORICAL. Старые тексты хранятся в legacy_revisions, p04_revisions и release_revisions независимо от policies. Версии вне матрицы не получают автоматическую совместимость | Хеши исходных текстов и кортежей, test_prompt_rendering, PostgreSQL |
+| История | Прежние выпуски (25), включая 46f5fee3, fd0ed2b9, 294b468d, 4fb051d2, 25/24 и 26/25, закреплены в HISTORICAL. Старые тексты хранятся в legacy_revisions, p04_revisions и release_revisions независимо от policies. Версии вне матрицы не получают автоматическую совместимость | Хеши исходных текстов и кортежей, test_prompt_rendering, PostgreSQL |
 | Контекст | context/context_identity.py учитывает роль и текст сообщений, схему, парсер, части, профиль окна и коррекцию. В старом формате сохранены прежние поля и context-11. Для нового добавлены renderer и хеши фактических payload | Изменение текста при одинаковом part.id меняет digest |
 | Повторное использование | workflows/extraction/extraction_context_assembler.py сверяет верхнеуровневые поля, полный выпуск, профиль и digest. review cache дополнительно закрепляет историю, snapshot требований, источники и стратегию коррекции | test_prompt_rendering, test_pr20_continuation_failure, тесты кэша |
 | Проектирование | architecture/proposals/proposal_generation_snapshot.py сохраняет исходные сообщения, профиль без ключа, схему, имя модели, хеш текста и итоговой S, версию renderer, guidance и digest. Схема диалога выбирается одной функцией в агенте и snapshot | test_proposal_generation_snapshot, test_architecture_dialogue |
@@ -269,8 +269,8 @@ flowchart LR
 
 ### Версии и хранилище
 
-Новый выпуск имеет вид `extract-19 / requirements-8 / clarify-25 /
-clarification-8 / clarify-review-24 / conflict-assessment-6 /
+Текущий выпуск имеет вид `extract-19 / requirements-8 / clarify-27 /
+clarification-8 / clarify-review-26 / conflict-assessment-6 /
 structured-5 / adaptive-context-2`. Идентификатор вида операции остаётся
 стабильной частью имени редакции. Закреплены также полные кортежи
 c95e26ef и 9ebd4126 с хешами ранее собранных текстов. Параметры формата, например
