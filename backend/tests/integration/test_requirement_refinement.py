@@ -746,6 +746,5 @@ async def test_manual_answer_transaction_invalidates_prepared_requirement_review
         group.create_task(accept_old_proposal())
         await review_locking.wait()
         release_manual.set()
-    state: ClarificationView = await case.service.clarifications.get(run_id)
-    assert state.decisions == [manual.result()]
+    assert (await case.service.clarifications.get(run_id)).decisions == [manual.result()]
     assert await case.service.latest(run_id, case.proposal.basis.requirement_id) is None
