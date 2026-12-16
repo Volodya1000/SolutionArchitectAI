@@ -96,3 +96,12 @@ class ClarificationOperationRow(Base):
     digest: Mapped[str]
     kind: Mapped[str]
     result_json: Mapped[str]
+
+
+class MitigationReviewRow(Base):
+    __tablename__: str = "mitigation_reviews"
+    risk_id: Mapped[UUID] = mapped_column(ForeignKey("clarification_risks.id"), primary_key=True)
+    version: Mapped[int] = mapped_column(primary_key=True)
+    operation_id: Mapped[UUID] = mapped_column(unique=True)
+    digest: Mapped[str]
+    event_json: Mapped[str]

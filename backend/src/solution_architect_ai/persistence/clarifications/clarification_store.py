@@ -17,6 +17,11 @@ from solution_architect_ai.application.models.inbound.conflict_assessment_models
     ConflictAssessment,
 )
 from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
+from solution_architect_ai.application.models.inbound.mitigation_review import (
+    MitigationCommand,
+    MitigationEvent,
+    MitigationReview,
+)
 from solution_architect_ai.application.models.outbound.clarification_review_models import (
     SourceReviewVerdict,
 )
@@ -42,6 +47,7 @@ from solution_architect_ai.persistence.clarifications.clarification_models impor
 from solution_architect_ai.persistence.clarifications.clarification_queries import (
     ClarificationQueries,
 )
+from solution_architect_ai.persistence.clarifications.mitigation_reviews import MitigationReviews
 from solution_architect_ai.persistence.extractions.evidence_failure_models import EvidenceFailureRow
 from solution_architect_ai.persistence.extractions.extraction_models import ExtractionRow
 from solution_architect_ai.persistence.stored_data import read_stored_json, read_stored_json_value
@@ -184,3 +190,9 @@ class SqlAlchemyClarificationStore(ClarificationQueries):
             row.result_json,
             failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
         )
+
+    async def mitigation_review(self, risk_id: UUID) -> MitigationReview:
+        return await MitigationReviews(self, risk_id).get()
+
+    async def review_mitigation(self, risk_id: UUID, command: MitigationCommand) -> MitigationEvent:
+        return await MitigationReviews(self, risk_id).execute(command)

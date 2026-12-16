@@ -14,6 +14,11 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
 from solution_architect_ai.application.models.inbound.conflict_assessment_models import (
     ConflictAssessment,
 )
+from solution_architect_ai.application.models.inbound.mitigation_review import (
+    MitigationCommand,
+    MitigationEvent,
+    MitigationReview,
+)
 from solution_architect_ai.application.models.outbound.clarification_review_models import (
     SourceReviewVerdict,
 )
@@ -33,6 +38,10 @@ class ClarificationReadStore(Protocol):
 
 
 class ClarificationCommandStore(Protocol):
+    async def mitigation_review(self, risk_id: UUID) -> MitigationReview: ...
+    async def review_mitigation(
+        self, risk_id: UUID, command: MitigationCommand
+    ) -> MitigationEvent: ...
     async def preflight_answer(
         self, run_id: UUID, question_id: UUID, command: AnswerClarification
     ) -> DecisionResult | None: ...

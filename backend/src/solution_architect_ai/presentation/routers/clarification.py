@@ -12,6 +12,11 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     ResolveAssumption,
     ResumeRun,
 )
+from solution_architect_ai.application.models.inbound.mitigation_review import (
+    MitigationCommand,
+    MitigationEvent,
+    MitigationReview,
+)
 from solution_architect_ai.application.services.clarification_service import ClarificationService
 from solution_architect_ai.presentation.dependencies.conversations import (
     clarification_service,
@@ -61,6 +66,23 @@ async def operation(
     operation_id: UUID, service: Annotated[ClarificationService, Depends(clarification_service)]
 ) -> DecisionResult | CommandResult:
     return await service.operation(operation_id)
+
+
+@routes.get("/risks/{risk_id}/mitigation-review")
+async def mitigation_review(
+    risk_id: UUID,
+    service: Annotated[ClarificationService, Depends(clarification_service)],
+) -> MitigationReview:
+    return await service.mitigation_review(risk_id)
+
+
+@routes.post("/risks/{risk_id}/mitigation-review")
+async def review_mitigation(
+    risk_id: UUID,
+    body: MitigationCommand,
+    service: Annotated[ClarificationService, Depends(clarification_service)],
+) -> MitigationEvent:
+    return await service.review_mitigation(risk_id, body)
 
 
 router: APIRouter = APIRouter(prefix="/api", route_class=DishkaRoute)

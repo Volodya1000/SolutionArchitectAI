@@ -10,6 +10,11 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     ResumeRun,
     SourceVersion,
 )
+from solution_architect_ai.application.models.inbound.mitigation_review import (
+    MitigationCommand,
+    MitigationEvent,
+    MitigationReview,
+)
 from solution_architect_ai.application.protocols.inbound.document_protocols import (
     DocumentContentReader,
 )
@@ -80,3 +85,13 @@ class ClarificationService:
         store: ClarificationStore
         async with self.clarification_store_context.open() as store:
             return await store.operation(operation_id)
+
+    async def mitigation_review(self, risk_id: UUID) -> MitigationReview:
+        store: ClarificationStore
+        async with self.clarification_store_context.open() as store:
+            return await store.mitigation_review(risk_id)
+
+    async def review_mitigation(self, risk_id: UUID, command: MitigationCommand) -> MitigationEvent:
+        store: ClarificationStore
+        async with self.clarification_store_context.open() as store:
+            return await store.review_mitigation(risk_id, command)

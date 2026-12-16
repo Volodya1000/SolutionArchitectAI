@@ -1,3 +1,5 @@
+import { DiscussButton } from '../discussion/discuss-button';
+import { MitigationEditor } from '../mitigation/mitigation-editor';
 import { displayText } from '../../../shared/ui/content/display-text';
 import { TaskLink as Link } from '../../../shared/ui/navigation/task-link';
 import { type ClarificationView } from '../../../shared/api/resources/clarifications';
@@ -43,8 +45,39 @@ export function ClarificationRisks({
           >
             Допущение A-01
           </Link>
+          <RiskActions view={view} risk={risk} />
         </article>
       ))}
     </section>
+  );
+}
+
+function RiskActions({
+  view,
+  risk,
+}: {
+  view: ClarificationView;
+  risk: ClarificationView['risks'][number];
+}) {
+  const decision = view.decisions.find((item) => item.decision_id === risk.decision_id);
+  if (!decision) return null;
+  return (
+    <>
+      <p>
+        Допущение · редакция {decision.revision} · {decision.text}
+      </p>
+      {risk.status === 'open' && decision.resolution === 'pending' && (
+        <DiscussButton
+          label="Обсудить меры"
+          subject={{
+            kind: 'assumption',
+            run_id: view.run_id,
+            decision_id: decision.decision_id,
+            revision: decision.revision,
+          }}
+        />
+      )}
+      <MitigationEditor basis={{ risk, decision }} />
+    </>
   );
 }

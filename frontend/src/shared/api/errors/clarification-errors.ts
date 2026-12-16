@@ -1,4 +1,7 @@
 export const clarificationErrors: Readonly<Record<string, string>> = {
+  mitigation_review_changed: 'Предложение мер уже изменилось. Выберите актуальную редакцию.',
+  stale_mitigation_basis: 'Риск или допущение изменились. Проверьте новые основания.',
+  mitigation_unchanged: 'Новые меры совпадают с действующими. Измените текст.',
   refinement_review_changed:
     'Предложение уже изменилось. Проверьте новый вариант перед согласованием.',
   refinement_basis_changed:
