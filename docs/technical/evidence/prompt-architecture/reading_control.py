@@ -1,11 +1,13 @@
 """One bounded campaign; all network sends and archived inputs are recorded separately."""
 
+import argparse
 import asyncio
 import gzip
 import json
 import os
 import subprocess
 from dataclasses import replace
+from hashlib import sha256
 from pathlib import Path
 from time import monotonic
 from typing import Final
@@ -58,13 +60,12 @@ from solution_architect_ai.application.models.inbound.model_profile import (
     StructuredMode,
 )
 from solution_architect_ai.application.models.outbound.structured_models import (
+    BudgetUsage,
     StructuredRequest,
     StructuredResponse,
 )
 
 ROOT: Final = Path(__file__).resolve().parent
-OUTPUT: Final = ROOT / "reading-control.json.gz"
-LIMIT: Final[int] = 8
 PROFILE: Final = ModelProfile(
     "gemini-3.1-flash-lite", StructuredMode.JSON_TEXT, 1048576, 16384, 512, 32768, False
 )
@@ -92,11 +93,15 @@ class Completion(BaseModel):
 
 
 class Campaign:
-    def __init__(self, client: httpx.AsyncClient) -> None:
-        if OUTPUT.exists():
-            raise RuntimeError("Campaign already exists; do not restart automatically")
+    def __init__(self, client: httpx.AsyncClient, series: str, output: Path) -> None:
+        # Exclusive creation preserves every previous campaign, including failures.
+        with output.open("xb"):
+            pass
+        self.output: Path = output
+        self.series: str = series
         self.client: httpx.AsyncClient = client
         self.sends: int = 0
+        self.attempts: int = 0
         self.case: str = ""
         self.archived: list[int] = []
         self.events: list[dict[str, object]] = []
@@ -104,7 +109,9 @@ class Campaign:
         self.record(
             event="metadata",
             sha=self.sha,
-            limit=LIMIT,
+            campaign_limit=None,
+            series=series,
+            script_sha256=sha256(Path(__file__).read_bytes()).hexdigest(),
             versions=current_extraction_pipeline_versions().model_dump(),
             profile=PROFILE.__dict__,
             temperature=0.2,
@@ -112,10 +119,10 @@ class Campaign:
 
     def record(self, **event: object) -> None:
         self.events.append({"case": self.case, **event})
-        OUTPUT.write_bytes(
+        self.output.write_bytes(
             gzip.compress(
                 json.dumps(
-                    {"limit": LIMIT, "candidate": self.sha, "events": self.events},
+                    {"series": self.series, "candidate": self.sha, "events": self.events},
                     ensure_ascii=False,
                     indent=2,
                     default=str,
@@ -137,9 +144,8 @@ class Campaign:
                 text=narrow_answer(number),
             )
             return StructuredResponse(narrow_answer(number), "stop")
-        if self.sends >= LIMIT:
-            raise StructuredGenerationFailure(StructuredErrorCode.BUDGET_EXHAUSTED)
-        self.sends += 1
+        self.attempts += 1
+        attempt: int = self.attempts
         body: dict[str, object] = {
             "model": PROFILE.name,
             "messages": [
@@ -149,17 +155,28 @@ class Campaign:
             "temperature": 0.2,
             "max_completion_tokens": PROFILE.output_limit,
         }
-        self.record(event="send", id=self.sends, schema=schema.__name__, request=body)
+        self.record(event="attempt", id=attempt, schema=schema.__name__, request=body)
         started: float = monotonic()
+        post_started: bool = False
+
+        async def trace(event: str, info: dict[str, object]) -> None:
+            nonlocal post_started
+            if event.endswith("send_request_headers.started"):
+                post_started = getattr(info.get("request"), "method", None) == b"POST"
+            if event.endswith("send_request_headers.complete") and post_started:
+                self.sends += 1
+                self.record(event="send", id=attempt, http_send=self.sends)
+
         try:
             response: httpx.Response = await self.client.post(
                 os.environ["SAA_LLM__BASE_URL"].rstrip("/") + "/chat/completions",
                 json=body,
                 headers={"Authorization": "Bearer " + os.environ["SAA_LLM__API_KEY"]},
+                extensions={"trace": trace},
             )
             self.record(
                 event="http_response",
-                id=self.sends,
+                id=attempt,
                 status=response.status_code,
                 seconds=monotonic() - started,
                 body=response.text,
@@ -179,7 +196,7 @@ class Campaign:
             choice: Choice = completion.choices[0]
             self.record(
                 event="receive",
-                id=self.sends,
+                id=attempt,
                 text=choice.message.content,
                 finish=choice.finish_reason,
                 usage=completion.usage.model_dump(),
@@ -194,13 +211,16 @@ class Campaign:
         except httpx.HTTPError as error:
             self.record(
                 event="network_failure",
-                id=self.sends,
+                id=attempt,
                 seconds=monotonic() - started,
                 error=type(error).__name__,
             )
             raise StructuredGenerationFailure(
                 StructuredErrorCode.CONNECTION, retryable=True
             ) from None
+        except asyncio.CancelledError:
+            self.record(event="cancelled", id=attempt, seconds=monotonic() - started)
+            raise
 
     async def run_case(
         self,
@@ -217,6 +237,18 @@ class Campaign:
         budget: ExecutionBudget = conflict_budget()
         budget.correction_retries = 2
         budget.network_retries = 1
+
+        async def usage_changed(usage: BudgetUsage) -> None:
+            self.record(event="budget", usage=usage.__dict__)
+
+        budget.on_usage = usage_changed
+        self.record(
+            event="case_start",
+            mode="new_review_archived_candidate" if review_only else "new_generation",
+            archive=archive,
+            context=str(context),
+            budget={k: v for k, v in budget.__dict__.items() if k != "on_usage"},
+        )
         workflow: ClarificationReview = ClarificationReview(
             ClarificationAgent(conflict_generator(self))
         )
@@ -288,10 +320,18 @@ class Campaign:
 
 
 async def main() -> None:
+    parser: argparse.ArgumentParser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--series", required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args: argparse.Namespace = parser.parse_args()
     if os.environ["SAA_LLM__MODEL"] != PROFILE.name:
         raise RuntimeError("Model differs from the authorized profile")
+    if os.environ["SAA_LLM__BASE_URL"].rstrip("/") != (
+        "https://generativelanguage.googleapis.com/v1beta/openai"
+    ):
+        raise RuntimeError("Endpoint differs from the authorized Google endpoint")
     async with httpx.AsyncClient(timeout=600, follow_redirects=False) as client:
-        campaign: Campaign = Campaign(client)
+        campaign: Campaign = Campaign(client, args.series, args.output)
         await campaign.run_case("read-new", reading_context())
         await campaign.run_case(
             "read-old-candidate", reading_context(), archive=14, review_only=True
@@ -326,7 +366,7 @@ async def main() -> None:
                 if q.basis == "Склад получает номер заявки и инвентарный номер."
             ],
         )
-        campaign.record(event="complete", sends=campaign.sends)
+        campaign.record(event="complete", sends=campaign.sends, attempts=campaign.attempts)
 
 
 if __name__ == "__main__":
