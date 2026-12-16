@@ -150,7 +150,7 @@ streaming-ответов провайдерский usage не получен; �
 
 Дополнительные фактические кадры:
 
-- [Конфликт двух вкладок](images/03-two-tabs.png).
+- [Предложенная редакция до согласования в PR-C](images/03-two-tabs.png).
 - [Уточнение принято, дополнения ещё нет](images/04-accepted-no-addendum.png).
 - [Первая версия](images/05-first-addendum.png).
 - [Две самостоятельные версии](images/06-two-versions.png).
