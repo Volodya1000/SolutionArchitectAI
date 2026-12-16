@@ -264,6 +264,7 @@ it.each(['confirm', 'reject'] as const)(
             risks: [
               {
                 id: fixtureId('risk'),
+                revision: 1,
                 decision_id: fixtureId('d1'),
                 consequences: 'Переполнение',
                 mitigation: 'Квоты',

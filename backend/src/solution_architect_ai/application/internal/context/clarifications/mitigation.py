@@ -1,5 +1,5 @@
 from datetime import UTC, datetime
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from solution_architect_ai.application.errors.clarification_errors import ClarificationConflict
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
@@ -38,28 +38,40 @@ def review_mitigation(
     )
 
 
-def validate_target(review: MitigationReview, command: MitigationCommand) -> None:
-    last: MitigationEvent | None = review.events[-1] if review.events else None
-    pending: bool = last is not None and last.action in ("propose", "refine")
-    if command.expected_version != (last.version if last else 0):
-        raise ClarificationConflict("mitigation_review_changed")
+def pending_proposal(review: MitigationReview) -> MitigationProposal | None:
+    if not review.events:
+        return None
+    last: MitigationEvent = review.events[-1]
+    return last.proposal if last.action in ("propose", "refine") else None
+
+
+def selected_basis(review: MitigationReview, command: MitigationCommand) -> MitigationBasis:
+    pending: MitigationProposal | None = pending_proposal(review)
     if isinstance(command, ProposeMitigation):
-        if pending and not review.stale:
+        if pending is not None and not review.stale:
             raise ClarificationConflict("mitigation_review_changed")
-    elif last is None or not pending or last.proposal.proposal_id != command.proposal_id:
+        return review.current
+    if pending is None or pending.proposal_id != command.proposal_id:
         raise ClarificationConflict("mitigation_review_changed")
-    elif review.stale and not isinstance(command, RejectMitigation):
+    if isinstance(command, RejectMitigation):
+        return pending.before
+    return review.current
+
+
+def validate_target(review: MitigationReview, command: MitigationCommand) -> None:
+    if command.expected_version != (review.events[-1].version if review.events else 0):
+        raise ClarificationConflict("mitigation_review_changed")
+    if not review.available and not isinstance(command, RejectMitigation):
         raise ClarificationConflict("stale_mitigation_basis")
-    basis: MitigationBasis = review.current
-    if isinstance(command, RejectMitigation) and last is not None:
-        basis = last.proposal.before
-    elif not review.available:
+    if review.stale and isinstance(command, RefineMitigation | ConfirmMitigation):
         raise ClarificationConflict("stale_mitigation_basis")
-    if (
-        command.decision_id != basis.decision.decision_id
-        or command.expected_decision_revision != basis.decision.revision
-        or command.expected_risk_revision != basis.risk.revision
-    ):
+    basis: MitigationBasis = selected_basis(review, command)
+    expected: tuple[UUID, int, int] = (
+        command.decision_id,
+        command.expected_decision_revision,
+        command.expected_risk_revision,
+    )
+    if expected != (basis.decision.decision_id, basis.decision.revision, basis.risk.revision):
         raise ClarificationConflict("stale_mitigation_basis")
 
 

@@ -89,9 +89,9 @@ class ClarificationService:
     async def mitigation_review(self, risk_id: UUID) -> MitigationReview:
         store: ClarificationStore
         async with self.clarification_store_context.open() as store:
-            return await store.mitigation_review(risk_id)
+            return await store.mitigation_reviews(risk_id).get()
 
     async def review_mitigation(self, risk_id: UUID, command: MitigationCommand) -> MitigationEvent:
         store: ClarificationStore
         async with self.clarification_store_context.open() as store:
-            return await store.review_mitigation(risk_id, command)
+            return await store.mitigation_reviews(risk_id).execute(command)

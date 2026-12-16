@@ -20,8 +20,10 @@ from solution_architect_ai.application.models.inbound.mitigation_review import (
     MitigationReview,
 )
 from solution_architect_ai.persistence.clarifications.clarification_models import (
+    ClarificationRunRow,
     DecisionRow,
     MitigationReviewRow,
+    QuestionLinkRow,
     QuestionRow,
     RiskRow,
 )
@@ -32,6 +34,7 @@ from solution_architect_ai.persistence.clarifications.operation_log import comma
 from solution_architect_ai.persistence.extractions.extraction_models import ExtractionRow
 from solution_architect_ai.persistence.operation_scope import guard_operation_scope
 from solution_architect_ai.persistence.stored_data import read_stored_json
+from solution_architect_ai.persistence.tasks.store import SqlAlchemyTaskStore
 
 
 def read_event(row: MitigationReviewRow) -> MitigationEvent:
@@ -54,7 +57,12 @@ class MitigationReviews:
         self.queries: ClarificationQueries = queries
         self.risk_id: UUID = risk_id
 
-    async def origin(self) -> UUID:
+    async def _origin(self) -> UUID:
+        if self.queries.actor.workspace_id is None:
+            raise Missing("task")
+        await SqlAlchemyTaskStore(self.queries.session, actor=self.queries.actor).resolve_task(
+            self.queries.actor.task_id, self.queries.actor.id, self.queries.actor.workspace_id
+        )
         run_id: UUID | None = await self.queries.session.scalar(
             select(DecisionRow.run_id)
             .join(RiskRow, RiskRow.decision_id == DecisionRow.id)
@@ -65,7 +73,26 @@ class MitigationReviews:
             raise Missing("risk")
         return run_id
 
-    async def load(self, *, write: bool = False) -> tuple[MitigationReview, RiskRow]:
+    async def _current_question(self, row: DecisionRow, *, lock: bool) -> bool:
+        # Another extraction in the same history may advance the identity without
+        # acquiring our run lock. Hold its shared lock until the receipt commits.
+        question: Select[int] = (
+            select(QuestionRow.revision)
+            .join(QuestionLinkRow, QuestionLinkRow.question_id == QuestionRow.id)
+            .join(ClarificationRunRow, ClarificationRunRow.run_id == QuestionLinkRow.run_id)
+            .where(
+                QuestionRow.id == row.question_id,
+                QuestionRow.task_id == self.queries.actor.task_id,
+                QuestionRow.history_id == ClarificationRunRow.history_id,
+                QuestionLinkRow.run_id == row.run_id,
+                QuestionLinkRow.revision == row.question_revision,
+            )
+        )
+        if lock:
+            question = question.with_for_update(read=True, of=QuestionRow)
+        return await self.queries.session.scalar(question) == row.question_revision
+
+    async def _load(self, *, write: bool = False) -> tuple[MitigationReview, RiskRow]:
         # Share the decision lock across reads so the history and both snapshots agree.
         query: Select[DecisionRow] = (
             select(DecisionRow)
@@ -97,13 +124,14 @@ class MitigationReviews:
             or basis.risk.decision_id != row.id
             or basis.decision.decision_id != row.id
             or basis.decision.risk_id != self.risk_id
+            or (
+                basis.decision.run_id,
+                basis.decision.question_id,
+                basis.decision.question_revision,
+            )
+            != (row.run_id, row.question_id, row.question_revision)
         ):
             raise StoredExtractionCorrupt("stored_extraction_corrupt")
-        revision: int | None = await self.queries.session.scalar(
-            select(QuestionRow.revision).where(
-                QuestionRow.id == row.question_id, QuestionRow.task_id == self.queries.actor.task_id
-            )
-        )
         history: ScalarResult[MitigationReviewRow] = await self.queries.session.scalars(
             select(MitigationReviewRow)
             .where(MitigationReviewRow.risk_id == self.risk_id)
@@ -112,18 +140,18 @@ class MitigationReviews:
         return review_mitigation(
             basis,
             tuple(read_event(item) for item in history),
-            current_question=revision == row.question_revision,
+            current_question=await self._current_question(row, lock=write),
         ), risk
 
     async def get(self) -> MitigationReview:
-        await self.origin()
+        await self._origin()
         review: MitigationReview
-        review, _ = await self.load()
+        review, _ = await self._load()
         return review
 
     async def execute(self, command: MitigationCommand) -> MitigationEvent:
         self.queries.require_writer()
-        run_id: UUID = await self.origin()
+        run_id: UUID = await self._origin()
         digest: str = command_digest("mitigation", self.risk_id, command)
         await guard_operation_scope(
             self.queries.session,
@@ -149,7 +177,7 @@ class MitigationReviews:
         await self.queries.extraction(run_id, lock=True)
         review: MitigationReview
         risk: RiskRow
-        review, risk = await self.load(write=True)
+        review, risk = await self._load(write=True)
         event: MitigationEvent = mitigation_event(review, command, self.queries.actor)
         if event.result is not None:
             risk.snapshot_json = event.result.model_dump_json()

@@ -17,11 +17,6 @@ from solution_architect_ai.application.models.inbound.conflict_assessment_models
     ConflictAssessment,
 )
 from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
-from solution_architect_ai.application.models.inbound.mitigation_review import (
-    MitigationCommand,
-    MitigationEvent,
-    MitigationReview,
-)
 from solution_architect_ai.application.models.outbound.clarification_review_models import (
     SourceReviewVerdict,
 )
@@ -191,8 +186,5 @@ class SqlAlchemyClarificationStore(ClarificationQueries):
             failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
         )
 
-    async def mitigation_review(self, risk_id: UUID) -> MitigationReview:
-        return await MitigationReviews(self, risk_id).get()
-
-    async def review_mitigation(self, risk_id: UUID, command: MitigationCommand) -> MitigationEvent:
-        return await MitigationReviews(self, risk_id).execute(command)
+    def mitigation_reviews(self, risk_id: UUID) -> MitigationReviews:
+        return MitigationReviews(self, risk_id)
