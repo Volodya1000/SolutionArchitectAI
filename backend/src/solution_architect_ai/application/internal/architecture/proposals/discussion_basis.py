@@ -146,18 +146,24 @@ def require_addendum_decisions(saved: BrdAddendumView, available: list[AddendumB
             raise addendum_changed()
 
 
+def _source_version(source: SourceRef) -> SourceVersion:
+    if source.version_id is None or source.sha256 is None:
+        raise ArchitectureFailure("proposal_source_changed", "Недоступна версия источника")
+    return SourceVersion(version_id=source.version_id, sha256=source.sha256)
+
+
 def require_sources(
     sources: list[SourceRef],
     versions: list[SourceVersion],
     latest: dict[UUID, tuple[UUID, str]],
     historical: list[SourceRef],
 ) -> tuple[SourceVersion, ...]:
+    pins: set[SourceVersion] = set(versions)
     for source in sources:
-        if source.version_id is None or latest.get(source.version_id) != (
-            source.file_id,
-            source.sha256,
-        ):
+        version: SourceVersion = _source_version(source)
+        if latest.get(version.version_id) != (source.file_id, version.sha256):
             raise ArchitectureFailure("proposal_source_changed", "Изменилась версия источника")
+        pins.add(version)
     for pin in versions:
         metadata: tuple[UUID, str] | None = latest.get(pin.version_id)
         if metadata is None or metadata[1] != pin.sha256:
@@ -165,9 +171,5 @@ def require_sources(
 
     # Prior question evidence remains verifiable against its own immutable file.
     # A historical quote is never a requirement that this version still be latest.
-    pins: set[SourceVersion] = set(versions)
-    for source in (*sources, *historical):
-        if source.version_id is None or source.sha256 is None:
-            raise ArchitectureFailure("proposal_source_changed", "Недоступна версия источника")
-        pins.add(SourceVersion(version_id=source.version_id, sha256=source.sha256))
+    pins.update(_source_version(source) for source in historical)
     return tuple(sorted(pins, key=lambda item: (item.version_id, item.sha256)))

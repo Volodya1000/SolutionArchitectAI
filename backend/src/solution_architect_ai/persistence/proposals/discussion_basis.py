@@ -151,6 +151,12 @@ class DiscussionBasisReader:
         ):
             raise addendum_changed()
         require_addendum(selection, approved, saved)
+        await self._check_addendum_dependencies(saved, approved)
+        return saved
+
+    async def _check_addendum_dependencies(
+        self, saved: BrdAddendumView, approved: RequirementRefinement
+    ) -> None:
         for item in saved.refinements:
             other: RequirementRefinement = item.refinement
             if other == approved:
@@ -177,7 +183,6 @@ class DiscussionBasisReader:
                 self.sources.extend(basis.question.sources)
                 self.historical.extend(basis.question.previous_sources)
                 self.versions.extend(basis.decision.source_versions)
-        return saved
 
     async def _check_questions(self, *, lock: bool) -> None:
         if not self.questions:
