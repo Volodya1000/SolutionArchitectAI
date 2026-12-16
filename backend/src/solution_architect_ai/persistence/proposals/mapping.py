@@ -68,6 +68,12 @@ def proposal_record(row: ProposalRow) -> ProposalRecord:
 def _matches_basis(
     view: ProposalView, command: StartProposal | StartFirstDesign | StartDialogue
 ) -> bool:
+    if view.discussion is not None and (
+        not isinstance(command, StartProposal)
+        or view.discussion.refinement.task_id != view.task_id
+        or view.discussion.refinement.chat_id != view.chat_id
+    ):
+        return False
     if isinstance(command, StartDialogue):
         return (
             isinstance(view.requirement, FirstDesignBasis)
@@ -92,6 +98,7 @@ def _matches_basis(
         view.data_subject_id,
         view.interaction_subject_id,
         view.source_sketch_id,
+        view.discussion.selection if view.discussion else None,
     ) == (
         command.requirement_id,
         command.requirement_revision,
@@ -99,6 +106,7 @@ def _matches_basis(
         command.data_subject_id,
         command.interaction_subject_id,
         command.source_sketch_id,
+        command.discussion,
     )
 
 

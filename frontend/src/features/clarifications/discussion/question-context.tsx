@@ -80,7 +80,16 @@ function Dependencies({ view, id }: { view: ClarificationView; id: string }) {
         </p>
       ))}
       {view.risks.map((r) => (
-        <p key={r.id}>Риск · {r.consequences}</p>
+        <div key={r.id}>
+          <p>Риск · {r.consequences}</p>
+          <p>Меры снижения · {r.mitigation}</p>
+          <TaskLink
+            className="text-link"
+            to={`/questions?run=${view.run_id}&tab=risks#risk-${r.id}`}
+          >
+            Вернуться к мерам снижения
+          </TaskLink>
+        </div>
       ))}
       {view.questions
         .filter((q) => q.blocking && q.status === 'open' && q.id !== id)

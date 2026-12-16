@@ -18,6 +18,7 @@ from solution_architect_ai.application.internal.architecture.design.design_conte
     build_context,
 )
 from solution_architect_ai.application.internal.architecture.design.design_selection import (
+    attach_discussion,
     focus_data_subject,
     focus_interaction_subject,
 )
@@ -38,6 +39,9 @@ from solution_architect_ai.application.internal.architecture.initial.context imp
 )
 from solution_architect_ai.application.internal.architecture.initial.validation import (
     selected_design,
+)
+from solution_architect_ai.application.internal.architecture.proposals.discussion_review import (
+    compare_discussion,
 )
 from solution_architect_ai.application.internal.architecture.proposals.first_design_review import (
     DesignDiscussion,
@@ -101,6 +105,7 @@ from solution_architect_ai.application.internal.models.first_design_models impor
     FirstDesignQuestion,
 )
 from solution_architect_ai.application.internal.models.proposal_state import ProposalState
+from solution_architect_ai.application.models.inbound.discussion_basis import DiscussionBasis
 from solution_architect_ai.application.models.inbound.first_design import (
     FirstDesign,
     FirstReview,
@@ -191,6 +196,11 @@ class ProposalGenerationWorkflow:
         )
         context = focus_data_subject(context, command.data_subject_id)
         context = focus_interaction_subject(context, command.interaction_subject_id)
+        if command.discussion is not None:
+            approved: DiscussionBasis = await self.preflight.discussions.prepare(
+                chat_id, command.discussion, base.model
+            )
+            context = attach_discussion(context, approved)
         context = await self._revision_context(chat_id, command, context)
         if command.source_sketch_id is not None:
             sketch: SketchView = await self.preflight.load_sketch(command.source_sketch_id)
@@ -207,6 +217,9 @@ class ProposalGenerationWorkflow:
             replay = await store.replay(command.operation_id, digest)
             if replay is not None:
                 return replay
+            if record.view.discussion is not None:
+                await store.chat(chat_id, lock=True)
+                await compare_discussion(store, record, lock=True)
             await self.preflight.verify_admission(store.architecture, base.pins)
             result, created = await store.claim(record, digest)
         if created:
@@ -402,6 +415,7 @@ class ProposalGenerationWorkflow:
             source_sketch_id=command.source_sketch_id,
         )
         basis: ProposalBasis = ProposalBasis(
+            discussion=context.discussion,
             base_version=base.pins.version,
             base_digest=base.pins.digest,
             base_head=base.pins.effective_base_head,

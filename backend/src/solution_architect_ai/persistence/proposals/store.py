@@ -20,6 +20,10 @@ from solution_architect_ai.application.internal.context.actor_context import (
     ActorContext,
     ensure_can_write,
 )
+from solution_architect_ai.application.models.inbound.discussion_basis import (
+    DiscussionBasis,
+    DiscussionSelection,
+)
 from solution_architect_ai.application.models.inbound.first_design import StartDialogue
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAction,
@@ -38,7 +42,9 @@ from solution_architect_ai.application.protocols.outbound.proposal_protocols imp
 )
 from solution_architect_ai.domain.proposals import ProposalTransition
 from solution_architect_ai.persistence.architecture.store import SqlAlchemyArchitectureStore
+from solution_architect_ai.persistence.documents.document_store import SqlAlchemyDocumentStore
 from solution_architect_ai.persistence.models import MessageRow, WorkspaceRepositoryRow
+from solution_architect_ai.persistence.proposals.discussion_basis import DiscussionBasisReader
 from solution_architect_ai.persistence.proposals.mapping import (
     proposal_record,
     terminate_attempt,
@@ -81,8 +87,19 @@ class SqlAlchemyProposalStore:
         self.session: AsyncSession = session
         self.actor: ActorContext = actor
         self.workspace_id: UUID = workspace_id
+        self.discussion_documents: SqlAlchemyDocumentStore = SqlAlchemyDocumentStore(
+            session, task_id=actor.task_id
+        )
         self.architecture: ProposalArchitectureStore = SqlAlchemyArchitectureStore(
             session, actor=actor
+        )
+
+    async def discussion_basis(
+        self, chat_id: UUID, selection: DiscussionSelection, *, lock: bool = False
+    ) -> DiscussionBasis:
+        await self.chat(chat_id, lock=lock)
+        return await DiscussionBasisReader(self.session, self.actor).read(
+            chat_id, selection, lock=lock
         )
 
     async def lock_commands(self) -> None:
@@ -210,18 +227,7 @@ class SqlAlchemyProposalStore:
             record.view.chat_id, require_open=True
         )
         if record.command.parent_proposal_id is not None:
-            parent: ProposalRecord = await self.get(record.command.parent_proposal_id, lock=True)
-            if not compatible(parent, record):
-                raise Missing("parent_proposal")
-            # A rejected decision is terminal. A follow-up can cite it without replacing the audit.
-            if not (
-                record.view.design_scope == "architecture_dialogue"
-                and parent.view.status == ProposalStatus.REJECTED
-            ):
-                state: ProposalStatus = require_transition(
-                    parent.view.status, ProposalAction.REVISE
-                )
-                await self._update_view(parent.view.with_status(state))
+            await self._link_parent(record.command.parent_proposal_id, record)
         last: int | None = await self.session.scalar(
             select(func.max(MessageRow.position)).where(MessageRow.chat_id == record.view.chat_id)
         )
@@ -257,6 +263,19 @@ class SqlAlchemyProposalStore:
         )
         await self.session.flush()
         return await self._start_receipt(record, digest), True
+
+    async def _link_parent(self, parent_id: UUID, record: ProposalRecord) -> None:
+        parent: ProposalRecord = await self.get(parent_id, lock=True)
+        if not compatible(parent, record):
+            raise Missing("parent_proposal")
+        # A follow-up can cite a rejected decision without replacing its audit.
+        if parent.view.status == ProposalStatus.REJECTED and (
+            record.view.design_scope == "architecture_dialogue"
+            or record.view.discussion is not None
+        ):
+            return
+        state: ProposalStatus = require_transition(parent.view.status, ProposalAction.REVISE)
+        await self._update_view(parent.view.with_status(state))
 
     async def _start_receipt(self, record: ProposalRecord, digest: str) -> ProposalReceipt:
         # Legacy starts report live progress. Initial designs freeze the exact

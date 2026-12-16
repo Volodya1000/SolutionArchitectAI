@@ -312,12 +312,15 @@ class DecisionResult(ImmutableDTO):
         return risk.model_copy(
             update={
                 "status": "closed" if self.resolution == "confirmed" else "realized",
+                "revision": risk.revision + 1,
                 "resolution_reason": self.resolution_reason,
             }
         )
 
 
 class RiskView(ImmutableDTO):
+    # Preserve historical snapshot digests at the initial revision.
+    revision: int = Field(default=1, ge=1, exclude_if=lambda value: value == 1)
     id: UUID
     decision_id: UUID
     consequences: str

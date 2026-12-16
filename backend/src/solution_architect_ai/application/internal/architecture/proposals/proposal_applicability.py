@@ -14,6 +14,9 @@ from solution_architect_ai.application.internal.architecture.applicability.revie
     checked_review,
     current_review,
 )
+from solution_architect_ai.application.internal.architecture.proposals.discussion_review import (
+    compare_discussion,
+)
 from solution_architect_ai.application.internal.architecture.proposals.proposal_acceptance_validation import (
     locked_base,
     validated_candidate,
@@ -215,6 +218,8 @@ class ProposalApplicability:
         return record
 
     async def _base(self, record: ProposalRecord) -> VerifiedProposalBase:
+        if record.view.discussion is not None:
+            return await self.preflight.current_base(record)
         return await self.preflight.load(
             record.view.base_version,
             record.view.base_digest,
@@ -291,9 +296,12 @@ class ProposalApplicability:
             replay = await store.replay_applicability(command.operation_id, digest)
             if replay is not None:
                 return replay
+            if record.view.discussion is not None:
+                await store.chat(record.view.chat_id, lock=True)
             await store.architecture.publication.lock_task(self.task.scope.workspace_id)
             current: ProposalRecord = await store.get(proposal_id, lock=True)
             base: VerifiedProposalBase = await self._locked_base(store, current, command, verified)
+            await compare_discussion(store, current, lock=True)
             updated: ProposalRecord = self._confirmed(current, base, command)
             await self._registered_model(store, base.model)
             if updated.candidate_json is not None:

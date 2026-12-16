@@ -41,6 +41,7 @@ def _source_only_assignment(assignment: AcceptedAssignment) -> bool:
     if (
         requirement.category != RequirementCategory.FUNCTIONAL
         or assignment.context.previous_proposal is not None
+        or assignment.context.discussion is not None
     ):
         return False
     if assignment.review is not None and any(

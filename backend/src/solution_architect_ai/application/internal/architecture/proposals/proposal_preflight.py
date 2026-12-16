@@ -12,6 +12,9 @@ from solution_architect_ai.application.errors.proposal_errors import (
     ProposalErrorCode,
     ProposalFailure,
 )
+from solution_architect_ai.application.internal.architecture.proposals.discussion_review import (
+    DiscussionReview,
+)
 from solution_architect_ai.application.internal.architecture.proposals.proposal_preflight_sources import (
     validate_selected_requirement_evidence,
     verify_proposal_sources,
@@ -122,12 +125,20 @@ class ProposalPreflight:
         repository: ArchitectureRepository,
         sources: SourcePinService,
         sketches: StoreContext[SketchStore] | None = None,
+        discussions: DiscussionReview | None = None,
     ) -> None:
         self._task: ArchitectureTaskContext[ArchitectureProposalReader] = task
         self._codec: ArchitectureCodec = codec
         self._repository: ArchitectureRepository = repository
         self._sources: SourcePinService = sources
         self._sketches: StoreContext[SketchStore] | None = sketches
+        self._discussions: DiscussionReview | None = discussions
+
+    @property
+    def discussions(self) -> DiscussionReview:
+        if self._discussions is None:
+            raise ArchitectureFailure("discussion_unavailable", "Согласованные редакции недоступны")
+        return self._discussions
 
     async def load_sketch(self, sketch_id: UUID) -> SketchView:
         if self._sketches is None:
@@ -278,6 +289,8 @@ class ProposalPreflight:
     async def current_base(self, record: ProposalRecord) -> VerifiedProposalBase:
         if isinstance(record.command, StartFirstDesign | StartDialogue):
             return await self.initial_base(record.command)
+        if record.command.discussion is not None:
+            await self.discussions.check_current(record)
         current: VerifiedProposalBase = await self.load(
             record.view.base_version,
             record.view.base_digest,

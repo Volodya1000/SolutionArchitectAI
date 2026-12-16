@@ -12,6 +12,9 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.chat_errors import Missing
+from solution_architect_ai.application.internal.architecture.proposals.discussion_review import (
+    DiscussionFiles,
+)
 from solution_architect_ai.application.internal.architecture.proposals.proposal_runtime import (
     ProposalRuntime,
 )
@@ -345,6 +348,7 @@ async def test_building_proposal_resolves_task_once() -> None:
         Mock(spec=ProposalRuntime),
         JsonArchitectureCodec(),
         publication_runtime(),
+        Mock(spec=DiscussionFiles),
     )
 
     await factory.for_task(TASK, write=True)

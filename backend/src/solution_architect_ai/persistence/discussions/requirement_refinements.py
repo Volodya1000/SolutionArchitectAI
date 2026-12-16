@@ -99,7 +99,9 @@ class SqlRequirementRefinementStore:
             raise DiscussionStateConflict("operation_payload_changed")
         return event
 
-    async def basis(self, chat_id: UUID, *, lock: bool = False) -> RefinementBasis:
+    async def current_scope(
+        self, chat_id: UUID, *, lock: bool = False
+    ) -> tuple[ClarificationView, UUID, list[SourceRef]]:
         discussion: SqlAlchemyDiscussionStore = SqlAlchemyDiscussionStore(self.session, self.actor)
         await discussion.authorize_question()
         binding: DiscussionBinding | None = await discussion.get(chat_id)
@@ -119,21 +121,24 @@ class SqlRequirementRefinementStore:
         state: ClarificationView = select_discussion_scope(
             binding, await clarifications.get(binding.view.analysis_id)
         )
-        previous: RequirementRefinement | None = await self.latest(
-            state.run_id, binding.view.requirement_id
-        )
+        return state, binding.view.requirement_id, binding.sources
+
+    async def basis(self, chat_id: UUID, *, lock: bool = False) -> RefinementBasis:
+        state: ClarificationView
+        requirement_id: UUID
+        sources: list[SourceRef]
+        state, requirement_id, sources = await self.current_scope(chat_id, lock=lock)
+        previous: RequirementRefinement | None = await self.latest(state.run_id, requirement_id)
         return RefinementBasis(
             analysis=state,
-            requirement_id=binding.view.requirement_id,
-            sources=binding.sources,
+            requirement_id=requirement_id,
+            sources=sources,
             previous_id=previous.id if previous else None,
             previous_text=previous.content.text
             if previous
             else state.requirements[0].normalized_text,
-            sources_current=await self._sources_current(binding.sources),
-            related_refinements=await self._related(
-                state.run_id, binding.view.requirement_id, binding.sources
-            ),
+            sources_current=await self._sources_current(sources),
+            related_refinements=await self._related(state.run_id, requirement_id, sources),
         )
 
     async def _lock_scope(self, binding: DiscussionBinding, run_id: UUID) -> None:

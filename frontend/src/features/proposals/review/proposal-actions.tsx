@@ -51,6 +51,7 @@ export function ProposalActions({
     <div className="proposal-actions" data-rejecting={showingReason}>
       <DecisionButtons
         actions={showingReason ? actions.filter((a) => a !== 'accept') : actions}
+        afterRejection={canCorrectRejection(proposal)}
         canCancel={canCancel}
         blocked={blocked}
         reject={() => setRejecting(!rejecting)}
@@ -152,6 +153,7 @@ function ProposalRevision({ taskId, proposal }: { taskId: string; proposal: Prop
 function DecisionButtons({
   actions,
   canCancel,
+  afterRejection,
   blocked,
   reject,
   revise,
@@ -159,6 +161,7 @@ function DecisionButtons({
 }: {
   actions: ProposalView['actions'];
   canCancel: boolean;
+  afterRejection: boolean;
   blocked: boolean;
   reject: () => void;
   revise: () => void;
@@ -173,7 +176,7 @@ function DecisionButtons({
       )}
       {actions.includes('revise') && (
         <Button variant="outline" disabled={blocked} onClick={revise}>
-          Исправить
+          {afterRejection ? 'Уточнить после отказа' : 'Исправить'}
         </Button>
       )}
       {canCancel && (
@@ -197,4 +200,8 @@ function decisionActions(proposal: ProposalView | undefined) {
       ? proposal.actions.filter((a) => a !== 'revise')
       : (proposal?.actions ?? []);
   return actions;
+}
+
+function canCorrectRejection(proposal: ProposalView | undefined) {
+  return proposal?.status === 'rejected' && Boolean(proposal.discussion);
 }

@@ -166,6 +166,7 @@ async def replace_assumption(
     risk_row.snapshot_json = risk.model_copy(
         update={
             "consequences": command.assumption.consequences,
+            "revision": risk.revision + 1,
             "mitigation": command.assumption.mitigation,
         }
     ).model_dump_json()

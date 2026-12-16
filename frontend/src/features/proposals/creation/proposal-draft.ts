@@ -1,4 +1,4 @@
-import { type Dispatch, type SetStateAction } from 'react';
+import type { Selection, ModelBase } from '../discussion/discussion-draft';
 import type { DiscussionBinding } from '../../../shared/api/resources/discussions';
 import { type ProposalChoices, type ProposalView } from '../../../shared/api/resources/proposals';
 import type { SketchView } from '../../../shared/api/resources/sketches';
@@ -14,6 +14,8 @@ export type ProposalContext = {
 };
 
 export type ProposalDraft = {
+  discussion?: Selection;
+  base?: ModelBase | undefined;
   request: string;
   feedback: string;
   requirementId: string;
@@ -24,7 +26,7 @@ export type ProposalDraft = {
 
 export type DraftFields = {
   draft: ProposalDraft;
-  setDraft: Dispatch<SetStateAction<ProposalDraft>>;
+  setDraft: (draft: ProposalDraft) => void;
 };
 
 export function discussionProposalContext(
@@ -101,6 +103,7 @@ export function proposalEvidenceKey(choices: ProposalChoices, draft: ProposalDra
     draft.requirementId,
     requirement?.revision,
     draft.viewId,
+    draft.discussion,
   ]);
 }
 

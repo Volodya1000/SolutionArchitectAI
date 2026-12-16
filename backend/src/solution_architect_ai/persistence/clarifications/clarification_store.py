@@ -42,6 +42,7 @@ from solution_architect_ai.persistence.clarifications.clarification_models impor
 from solution_architect_ai.persistence.clarifications.clarification_queries import (
     ClarificationQueries,
 )
+from solution_architect_ai.persistence.clarifications.mitigation_reviews import MitigationReviews
 from solution_architect_ai.persistence.extractions.evidence_failure_models import EvidenceFailureRow
 from solution_architect_ai.persistence.extractions.extraction_models import ExtractionRow
 from solution_architect_ai.persistence.stored_data import read_stored_json, read_stored_json_value
@@ -184,3 +185,6 @@ class SqlAlchemyClarificationStore(ClarificationQueries):
             row.result_json,
             failure=StoredExtractionCorrupt("stored_extraction_corrupt"),
         )
+
+    def mitigation_reviews(self, risk_id: UUID) -> MitigationReviews:
+        return MitigationReviews(self, risk_id)

@@ -87,7 +87,19 @@ export const decideProposal = (
 export const proposalSource = (taskId: string, version: number, sourceId: string) =>
   `/api/tasks/${taskId}/architecture-draft/revisions/${String(version)}/sources/${sourceId}/parsed`;
 
+export const discussionDiagnostics: Readonly<Record<string, string>> = {
+  proposal_refinement_changed: 'Изменилась согласованная редакция требования.',
+  proposal_related_refinement_changed: 'Изменилась связанная согласованная редакция.',
+  proposal_analysis_changed: 'Изменился анализ требований.',
+  proposal_requirement_changed: 'Изменилось требование в анализе.',
+  proposal_source_changed: 'Изменилась версия исходного документа или его содержимое.',
+  proposal_decision_changed: 'Изменилась редакция решения архитектора.',
+  proposal_verification_changed: 'Изменился результат проверки допущения.',
+  proposal_risk_changed: 'Изменился риск допущения или меры его снижения.',
+  proposal_addendum_changed: 'Выбранное дополнение к BRD изменилось или недоступно.',
+};
 const errors: Readonly<Record<string, string>> = {
+  ...discussionDiagnostics,
   sketch_proposal_base_mismatch:
     'Выбранный эскиз относится к другой базе. Подготовьте эскиз по текущему черновику и проверьте основание предложения.',
   sketch_unavailable:

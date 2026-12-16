@@ -37,6 +37,7 @@ export function ProposalSubmit({
     if (!selected) return;
     command.mutation.mutate({
       operation_id: crypto.randomUUID(),
+      ...(draft.discussion ? { discussion: draft.discussion } : {}),
       request_text: draft.request.trim(),
       expected_version: choices.base_version,
       expected_digest: choices.base_digest,

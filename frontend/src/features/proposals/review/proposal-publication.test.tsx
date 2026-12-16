@@ -54,6 +54,14 @@ const status: TaskArchitectureStatus = {
   draft_base: oldHead,
   pending_operations: [],
 };
+const publishedStatus: TaskArchitectureStatus = {
+  ...status,
+  binding: { ...status.binding, head_sha: newHead },
+  observed_head: newHead,
+  published_draft_version: 8,
+  published_head: newHead,
+};
+let serverStatus = status;
 function receipt(operationId: string): PublicationResult {
   return {
     operation_id: operationId,
@@ -89,12 +97,13 @@ const server = setupServer(
   http.get('/api/tasks/:task/architecture-draft/revisions/8', () =>
     HttpResponse.json({ task_id: taskId, version: 8, canonical_json: selectedCanonical }),
   ),
-  http.get('/api/tasks/:task/architecture', () => HttpResponse.json(status)),
+  http.get('/api/tasks/:task/architecture', () => HttpResponse.json(serverStatus)),
   http.get('/api/tasks/:task/proposals/:proposal', () =>
     HttpResponse.json({ ...proposalFixture, actions: ['accept'] }),
   ),
   http.post('/api/tasks/:task/architecture/publications', async ({ request }) => {
     const command = zPublishDraft.parse(await request.json());
+    serverStatus = publishedStatus;
     return HttpResponse.json(receipt(command.operation_id));
   }),
 );
@@ -104,6 +113,7 @@ beforeAll(() => {
 });
 afterEach(() => {
   server.resetHandlers();
+  serverStatus = status;
   sessionStore.clear();
 });
 afterAll(() => {
@@ -153,6 +163,7 @@ it('accepts only the reviewed proposal and requires a separate reasoned command 
     http.post('/api/tasks/:task/architecture/publications', async ({ request }) => {
       const command = zPublishDraft.parse(await request.json());
       publications.push(command);
+      serverStatus = publishedStatus;
       return HttpResponse.json(receipt(command.operation_id));
     }),
   );
@@ -253,6 +264,7 @@ it('recovers a committed publication by operation ID after its response was lost
   await screen.findByRole('button', { name: 'Проверить / повторить публикацию' });
   first.unmount();
   available = true;
+  serverStatus = publishedStatus;
   show();
   expect(await screen.findByText('Черновик №8 опубликован.')).toBeVisible();
   expect(screen.getByText(`Git commit: ${newHead}`)).not.toBeVisible();
@@ -319,9 +331,11 @@ it('polls an unfinished publication to its durable receipt without posting twice
       const command = zPublishDraft.parse(await request.json());
       return HttpResponse.json(operation(command.operation_id, false), { status: 202 });
     }),
-    http.get('/api/tasks/:task/architecture/operations/:operation', ({ params }) =>
-      HttpResponse.json(operation(String(params['operation']), ++reads > 1)),
-    ),
+    http.get('/api/tasks/:task/architecture/operations/:operation', ({ params }) => {
+      reads++;
+      if (reads > 1) serverStatus = publishedStatus;
+      return HttpResponse.json(operation(String(params['operation']), reads > 1));
+    }),
   );
   show();
   await publish();
@@ -491,6 +505,8 @@ it('preserves the published revision shortcut after a newer draft and head appea
         draft_version: 9,
         published_draft_version: 9,
         published_head: 'f'.repeat(40),
+        observed_head: 'f'.repeat(40),
+        binding: { ...status.binding, head_sha: 'f'.repeat(40) },
       }),
     ),
     http.post('/api/tasks/:task/diagram-views', async ({ request }) => {
@@ -501,7 +517,8 @@ it('preserves the published revision shortcut after a newer draft and head appea
     }),
   );
   show();
-  expect(await screen.findByText('Черновик №8 опубликован.')).toBeVisible();
+  expect(await screen.findByText(/Требуется сверка публикации с Git/)).toBeVisible();
+  expect(screen.queryByText('Черновик №8 опубликован.')).not.toBeInTheDocument();
   expect(screen.getByText(`Git commit: ${newHead}`)).not.toBeVisible();
   await userEvent.click(screen.getByRole('button', { name: 'Показать опубликованную схему' }));
   await waitFor(() => expect(sources).toEqual([{ kind: 'git', sha: newHead }]));
@@ -552,4 +569,67 @@ it.each([
   await publish();
   expect(await screen.findByRole('alert')).toHaveTextContent(message);
   expect(screen.queryByText(`Git commit: ${newHead}`)).not.toBeInTheDocument();
+});
+
+it.each([
+  { observed: null, source: 'server' },
+  { observed: oldHead, source: 'cached' },
+  { observed: newHead, source: 'reconciliation' },
+])(
+  'keeps the receipt but withholds publication success for $source without verified Git state',
+  async ({ observed, source }) => {
+    const id = fixtureId('unverified');
+    if (source !== 'server') {
+      const snapshot =
+        source === 'cached'
+          ? receipt(id)
+          : { ...operation(id), recovery_status: 'reconciliation_required' };
+      sessionStore.set(
+        `proposal-publication:${taskId}:${accepted.proposal_id}:outcome`,
+        JSON.stringify(snapshot),
+      );
+    }
+    server.use(
+      http.get('/api/tasks/:task/architecture', () =>
+        HttpResponse.json({
+          ...status,
+          published_draft_version: 8,
+          published_head: newHead,
+          observed_head: observed,
+          binding: { ...status.binding, head_sha: newHead },
+        }),
+      ),
+    );
+    show();
+    expect(await screen.findByText(/Требуется сверка публикации с Git/)).toBeVisible();
+    expect(screen.getByText('Черновик №8 сохранён.')).toBeVisible();
+    expect(screen.queryByText('Черновик №8 опубликован.')).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Опубликовать черновик №8' }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(screen.getByText('Технические сведения публикации'));
+    expect(screen.getByText(`Git commit: ${newHead}`)).toBeVisible();
+  },
+);
+
+it('retains publication identity when a receipt check fails with a client error', async () => {
+  let writes = 0;
+  server.use(
+    http.post('/api/tasks/:task/architecture/publications', () => {
+      writes++;
+      return HttpResponse.error();
+    }),
+    http.get('/api/tasks/:task/architecture/operations/:operation', () =>
+      HttpResponse.json({ code: 'access_denied' }, { status: 403 }),
+    ),
+  );
+  show();
+  await publish();
+  const retry = await screen.findByRole('button', { name: 'Проверить / повторить публикацию' });
+  await waitFor(() => expect(retry).toBeEnabled());
+  await userEvent.click(retry);
+  expect(await screen.findByText(/Не удалось сверить квитанцию публикации/)).toBeVisible();
+  expect(screen.getByText(/Исход публикации в Git проверяется/)).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Опубликовать черновик №8' })).toBeDisabled();
+  expect(writes).toBe(1);
 });

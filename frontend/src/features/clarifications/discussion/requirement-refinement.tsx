@@ -1,9 +1,14 @@
+import { DiscussionHandoff } from '../../proposals';
+import { useState } from 'react';
+import { z } from 'zod';
+import { savedValue } from '../commands/saved-command';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTaskScope } from '../../../shared/api/scope/task-context';
 import {
   useRefinementApi,
   refinementCommandSchema,
   type RefinementEvent,
+  type RefinementCommand,
 } from '../../../shared/api/resources/requirement-refinements';
 import { Button } from '../../../shared/ui/button';
 import { ReadableContent, OriginalText } from '../../../shared/ui/content/readable-content';
@@ -12,25 +17,41 @@ import { TaskLink } from '../../../shared/ui/navigation/task-link';
 import { RefinementProposal } from './refinement-proposal';
 import { usePersistedCommand } from '../commands/use-persisted-command';
 
-export function RequirementRefinementReview({ chatId }: { chatId: string }) {
+function useRefinementReview(chatId: string) {
   const scope = useTaskScope();
   const api = useRefinementApi();
   const client = useQueryClient();
   const queryKey = [...scope.key, 'requirement-refinement', chatId];
   const review = useQuery({ queryKey, queryFn: () => api.read(chatId), refetchInterval: 2000 });
+  const receipt = savedValue('refinement-receipt:' + chatId, z.uuid(), scope.key);
+  const [completed, setCompleted] = useState(() => receipt.read());
   const command = usePersistedCommand({
     key: `requirement-refinement:${chatId}`,
     schema: refinementCommandSchema,
     execute: (value) => api.execute(chatId, value),
     recover: async (id) =>
       (await api.read(chatId)).events.find((event) => event.operation_id === id) ?? null,
-    onSuccess: async () => {
+    onSuccess: async (event) => {
+      receipt.save(event.operation_id);
+      setCompleted(event.operation_id);
       await client.invalidateQueries({ queryKey });
     },
     onConflict: async () => {
       await client.invalidateQueries({ queryKey });
     },
   });
+  const ownIds = [
+    completed,
+    command.pending?.operation_id,
+    command.mutation.variables?.operation_id,
+  ];
+  const own = review.data?.events.findLast((event) => ownIds.includes(event.operation_id));
+  const pending = command.mutation.isPending || command.pending !== null || review.isError;
+  return { scope, review, command, own, pending };
+}
+
+export function RequirementRefinementReview({ chatId }: { chatId: string }) {
+  const { scope, review, command, own, pending } = useRefinementReview(chatId);
   if (!review.data)
     return review.isError ? (
       <QueryError
@@ -42,7 +63,6 @@ export function RequirementRefinementReview({ chatId }: { chatId: string }) {
     ) : (
       <p role="status">Загружаем редакции требования…</p>
     );
-  const pending = command.mutation.isPending || command.pending !== null;
   const state = review.data;
   const last = state.events.at(-1);
   const target = () => ({ operation_id: crypto.randomUUID(), expected_version: state.version });
@@ -62,32 +82,12 @@ export function RequirementRefinementReview({ chatId }: { chatId: string }) {
           label="Подлинная цитата BRD"
         />
       ))}
-      {command.mutation.isError && (
-        <QueryError
-          error={command.mutation.error}
-          retry={() => {
-            if (command.pending) command.submit(command.pending);
-          }}
-        />
-      )}
-      {command.pending && (
-        <div>
-          <p role="status">
-            Результат операции уточняется. Повтор использует прежний текст и ключ.
-          </p>
-          <Button
-            disabled={command.mutation.isPending || command.recovery.isFetching}
-            onClick={() => {
-              if (command.pending) command.submit(command.pending);
-            }}
-          >
-            Повторить сохранённую команду
-          </Button>
-        </div>
-      )}
+      {review.isError && <QueryError error={review.error} retry={() => void review.refetch()} />}
+      <CommandStatus command={command} />
       {last && (
         <RefinementProposal
-          key={scope.key.join(':') + chatId}
+          key={scope.key.join(':') + chatId + (own?.operation_id ?? '')}
+          own={own}
           chatId={chatId}
           event={last}
           state={state}
@@ -96,6 +96,7 @@ export function RequirementRefinementReview({ chatId }: { chatId: string }) {
         />
       )}
       <RefinementReceipt event={last} />
+      <DiscussionHandoff key={chatId} review={state} chatId={chatId} />
       <Button
         disabled={!state.last_message_id || !state.basis.sources_current || pending}
         onClick={() => {
@@ -139,17 +140,54 @@ function RefinementReceipt({ event }: { event: RefinementEvent | undefined }) {
         {new Date(event.created_at).toLocaleString('ru-RU')}. Дополнение этой операцией не
         создаётся.
       </p>
-      {event.basis.sources
-        .filter((source) => source.version_id)
-        .map((source) => (
-          <TaskLink
-            className="text-link"
-            key={source.version_id}
-            to={`/documents?version=${source.version_id}&addendum=1#brd-addendums`}
-          >
-            Подготовить дополнение к BRD
-          </TaskLink>
-        ))}
+      {[
+        ...new Set(
+          event.basis.sources.flatMap((source) => (source.version_id ? [source.version_id] : [])),
+        ),
+      ].map((version) => (
+        <TaskLink
+          className="text-link"
+          key={version}
+          to={`/documents?version=${version}&addendum=1#brd-addendums`}
+        >
+          Подготовить дополнение к BRD
+        </TaskLink>
+      ))}
     </div>
+  );
+}
+
+function CommandStatus({
+  command,
+}: {
+  command: ReturnType<typeof usePersistedCommand<RefinementCommand, RefinementEvent>>;
+}) {
+  const { pending, recovery, mutation } = command;
+  if (recovery.isError)
+    return (
+      <div role="alert">
+        Не удалось проверить результат операции. Команда сохранена.
+        <Button disabled={recovery.isFetching} onClick={() => void recovery.refetch()}>
+          Повторить проверку результата
+        </Button>
+      </div>
+    );
+  return (
+    <>
+      {mutation.isError && <p role="alert">{mutation.error.message}</p>}
+      {pending && (
+        <div>
+          <p role="status">
+            Результат операции уточняется. Повтор использует прежний текст и ключ.
+          </p>
+          <Button
+            disabled={mutation.isPending || recovery.isFetching}
+            onClick={() => command.submit(pending)}
+          >
+            Повторить сохранённую команду
+          </Button>
+        </div>
+      )}
+    </>
   );
 }

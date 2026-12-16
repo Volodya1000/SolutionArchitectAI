@@ -155,6 +155,8 @@ class ProposalAcceptance:
         if replay is not None:
             return replay
         workspace_id: UUID = self.task.scope.workspace_id
+        if record.view.discussion is not None:
+            await store.chat(record.view.chat_id, lock=True)
         await store.architecture.publication.lock_task(workspace_id)
         current: ProposalRecord = await store.get(record.view.proposal_id, lock=True)
         require_review(current, command)
@@ -173,6 +175,8 @@ class ProposalAcceptance:
             verified,
             self.codec,
         )
+        if current.view.discussion is not None:
+            await self.preflight.discussions.verify_locked(store, current)
         if isinstance(current.command, StartFirstDesign | StartDialogue):
             await self.preflight.verify_first_design(
                 store.architecture, base.model, current.command

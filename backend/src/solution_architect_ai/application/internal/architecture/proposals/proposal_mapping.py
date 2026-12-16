@@ -10,6 +10,7 @@ from solution_architect_ai.application.internal.architecture.applicability.revie
 from solution_architect_ai.application.internal.architecture.design.design_explanations import (
     owner_constraint_explanation,
 )
+from solution_architect_ai.application.internal.architecture.dialogue.impact import reviewed_deltas
 from solution_architect_ai.application.internal.architecture.serialization import (
     JSON_ADAPTER,
     canonical_payload,
@@ -164,7 +165,9 @@ def preview_view(
         "candidate_digest": preview.candidate_digest,
         "review_digest": review_digest(view, preview, pins_json),
         **proposal_text_fields(result, preview, context),
-        "diff": tuple(
+        "diff": reviewed_deltas(context.model, preview)
+        if context.discussion is not None and preview.status == DesignPreviewStatus.READY
+        else tuple(
             ProposalDelta(path=delta.path, before=delta.before, after=delta.after)
             for delta in preview.diff
         ),

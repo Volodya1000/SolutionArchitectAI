@@ -199,3 +199,16 @@
     display: none;
   }
 }
+
+.mitigation-editor,
+.mitigation-editor fieldset {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.mitigation-editor dd,
+.mitigation-editor p {
+  white-space: pre-wrap;
+}
