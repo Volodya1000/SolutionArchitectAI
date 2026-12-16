@@ -5,6 +5,10 @@ from uuid import UUID
 
 from pydantic import Field, StringConstraints, field_validator, model_validator
 
+from solution_architect_ai.application.models.inbound.discussion_basis import (
+    DiscussionBasis,
+    DiscussionSelection,
+)
 from solution_architect_ai.application.models.inbound.first_design import (
     DialoguePlan,
     FirstDesignBasis,
@@ -34,6 +38,9 @@ type ProposalDigest = Annotated[str, StringConstraints(pattern="^[0-9a-f]{64}$")
 
 
 class StartProposal(ImmutableDTO):
+    discussion: DiscussionSelection | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     operation_id: UUID
     design_scope: Literal["component_responsibility", "data_flows", "interactions"] = (
         "component_responsibility"
@@ -62,6 +69,11 @@ class StartProposal(ImmutableDTO):
 
     @model_validator(mode="after")
     def revision_feedback(self) -> Self:
+        if self.discussion is not None and (
+            self.discussion.requirement_id != self.requirement_id
+            or self.design_scope != "component_responsibility"
+        ):
+            raise ValueError("Select the approved requirement for the component responsibility")
         if self.data_subject_id is not None and self.design_scope != "data_flows":
             raise ValueError("A data subject requires data_flows scope")
         if self.interaction_subject_id is not None and self.design_scope != "interactions":
@@ -213,6 +225,7 @@ class ProposalIdentity(ImmutableDTO):
 
 
 class ProposalBasis(ImmutableDTO):
+    discussion: DiscussionBasis | None = Field(default=None, exclude_if=lambda value: value is None)
     base_version: int
     base_digest: str
     base_head: str
@@ -245,6 +258,7 @@ class ProposalAcceptanceReceipt(ImmutableDTO):
 
 
 class ProposalView(ImmutableDTO):
+    discussion: DiscussionBasis | None = Field(default=None, exclude_if=lambda value: value is None)
     data_subject_id: UUID | None = None
     interaction_subject_id: UUID | None = None
     design_scope: Literal[
