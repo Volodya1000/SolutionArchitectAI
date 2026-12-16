@@ -7,6 +7,7 @@ from uuid import UUID
 from pydantic import Field
 
 from solution_architect_ai.application.models.inbound.diagram_models import DiagramSource
+from solution_architect_ai.application.models.inbound.discussion_basis import DiscussionBasis
 from solution_architect_ai.application.models.inbound.proposal_models import ProposalStatus
 from solution_architect_ai.application.models.inbound.sketch_graph_models import SketchGraph
 from solution_architect_ai.domain.architecture.analysis import AnalysisSourceVersion
@@ -115,6 +116,7 @@ class DesignContext:  # pylint: disable=too-many-instance-attributes
     input_digest: str
     coverage: tuple[str, ...]
     previous_proposal: PreviousProposal | None = None
+    discussion: DiscussionBasis | None = None
     design_scope: Literal["component_responsibility", "data_flows", "interactions"] = (
         "component_responsibility"
     )

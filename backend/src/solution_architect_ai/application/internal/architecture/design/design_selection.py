@@ -2,6 +2,9 @@ from dataclasses import replace
 from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
+from solution_architect_ai.application.internal.architecture.design.approved_requirement import (
+    approved_requirement,
+)
 from solution_architect_ai.application.internal.architecture.design.design_manifest import (
     MANIFEST_ADAPTER,
     DesignContextManifest,
@@ -13,6 +16,7 @@ from solution_architect_ai.application.internal.architecture.serialization impor
 from solution_architect_ai.application.internal.models.design_context_models import (
     DesignContext,
 )
+from solution_architect_ai.application.models.inbound.discussion_basis import DiscussionBasis
 from solution_architect_ai.domain.architecture.common import EntityRevision
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,
@@ -92,4 +96,12 @@ def focus_interaction_subject(context: DesignContext, identifier: UUID | None) -
         interaction_subject_id=identifier,
         manifest_json=encoded,
         input_digest=digest_text(encoded),
+    )
+
+
+def attach_discussion(context: DesignContext, basis: DiscussionBasis) -> DesignContext:
+    manifest: DesignContextManifest = MANIFEST_ADAPTER.validate_json(context.manifest_json)
+    encoded: str = serialize_manifest(replace(manifest, discussion=approved_requirement(basis)))
+    return replace(
+        context, discussion=basis, manifest_json=encoded, input_digest=digest_text(encoded)
     )

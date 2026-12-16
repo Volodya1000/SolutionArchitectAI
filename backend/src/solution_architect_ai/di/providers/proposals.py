@@ -9,6 +9,10 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from solution_architect_ai.application.internal.agents.architecture_design_agent import (
     ArchitectureDesignAgent,
 )
+from solution_architect_ai.application.internal.architecture.proposals.discussion_review import (
+    DiscussionFiles,
+    DiscussionReview,
+)
 from solution_architect_ai.application.internal.architecture.proposals.proposal_acceptance import (
     ProposalAcceptance,
 )
@@ -83,12 +87,14 @@ class ScopedProposalFactory:
         runtime: ProposalRuntime,
         codec: ArchitectureCodec,
         publication: PublicationRuntime,
+        discussion_files: DiscussionFiles,
     ) -> None:
         self._resolver: TaskContextResolver = resolver
         self._sessions: async_sessionmaker[AsyncSession] = sessions
         self._runtime: ProposalRuntime = runtime
         self._codec: ArchitectureCodec = codec
         self._publication: PublicationRuntime = publication
+        self._discussion_files: DiscussionFiles = discussion_files
 
     async def for_task(self, task_id: UUID, *, write: bool = False) -> ProposalService:
         task: ArchitectureTaskContext[ArchitectureProposalReader] = await self._resolver.resolve(
@@ -104,7 +110,14 @@ class ScopedProposalFactory:
             self._sessions, partial(SqlAlchemySketchStore, task_id=task.binding.task_id)
         )
         preflight: ProposalPreflight = ProposalPreflight(
-            task, self._codec, self._publication.repository, self._publication.sources, sketches
+            task,
+            self._codec,
+            self._publication.repository,
+            self._publication.sources,
+            sketches,
+            DiscussionReview(
+                context, self._discussion_files, task.scope.workspace_id, task.binding.task_id
+            ),
         )
         acceptance: ProposalAcceptance = ProposalAcceptance(
             context, preflight, task, self._codec, self._publication
@@ -123,6 +136,7 @@ class ScopedProposalFactory:
 
 
 class ProposalProvider(Provider):
+    discussion_files: CompositeDependencySource = provide(DiscussionFiles, scope=Scope.APP)
     proposal_factory: CompositeDependencySource = provide(
         ScopedProposalFactory, provides=TaskProposalFactory, scope=Scope.APP
     )

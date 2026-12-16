@@ -215,7 +215,10 @@ class SqlAlchemyProposalStore:
                 raise Missing("parent_proposal")
             # A rejected decision is terminal. A follow-up can cite it without replacing the audit.
             if not (
-                record.view.design_scope == "architecture_dialogue"
+                (
+                    record.view.design_scope == "architecture_dialogue"
+                    or record.view.discussion is not None
+                )
                 and parent.view.status == ProposalStatus.REJECTED
             ):
                 state: ProposalStatus = require_transition(

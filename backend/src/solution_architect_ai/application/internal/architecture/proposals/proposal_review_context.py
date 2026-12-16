@@ -11,6 +11,7 @@ from solution_architect_ai.application.internal.architecture.design.design_manif
     DesignContextManifest,
 )
 from solution_architect_ai.application.internal.architecture.design.design_selection import (
+    attach_discussion,
     focus_data_subject,
     focus_interaction_subject,
 )
@@ -44,6 +45,11 @@ def proposal_context(record: ProposalRecord, model: ArchitectureModel) -> Design
     )
     context = focus_data_subject(context, record.scoped_command.data_subject_id)
     context = focus_interaction_subject(context, record.scoped_command.interaction_subject_id)
+    basis = record.view.discussion
+    if record.scoped_command.discussion != (basis.selection if basis else None):
+        raise ArchitectureFailure("proposal_review_conflict", "Нарушена привязка редакции")
+    if basis is not None:
+        context = attach_discussion(context, basis)
     if manifest.previous_proposal is not None:
         context = attach_previous_proposal(context, manifest.previous_proposal)
     # The proposal journal freezes the task/chat-authorized sketch at admission.

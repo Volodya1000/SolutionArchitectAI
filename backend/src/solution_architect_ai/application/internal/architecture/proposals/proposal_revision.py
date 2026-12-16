@@ -39,6 +39,7 @@ from solution_architect_ai.application.internal.models.design_context_models imp
 )
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAction,
+    ProposalStatus,
     StartProposal,
 )
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
@@ -71,9 +72,11 @@ def require_revision_parent(parent: ProposalRecord, chat_id: UUID, command: Star
         or not isinstance(parent.command, StartProposal)
         or parent.command.requirement_id != command.requirement_id
         or parent.command.design_scope != command.design_scope
+        or parent.command.discussion != command.discussion
     ):
         raise Missing("parent_proposal")
-    require_transition(parent.view.status, ProposalAction.REVISE)
+    if command.discussion is None or parent.view.status != ProposalStatus.REJECTED:
+        require_transition(parent.view.status, ProposalAction.REVISE)
 
 
 def require_current_source_coverage(parent: ArchitectureModel, current: ArchitectureModel) -> None:

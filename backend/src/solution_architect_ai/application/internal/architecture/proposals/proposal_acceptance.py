@@ -5,6 +5,9 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
+from solution_architect_ai.application.internal.architecture.proposals.discussion_review import (
+    compare_discussion,
+)
 from solution_architect_ai.application.internal.architecture.proposals.proposal_acceptance_validation import (
     locked_base,
     require_review,
@@ -155,6 +158,8 @@ class ProposalAcceptance:
         if replay is not None:
             return replay
         workspace_id: UUID = self.task.scope.workspace_id
+        if record.view.discussion is not None:
+            await store.chat(record.view.chat_id, lock=True)
         await store.architecture.publication.lock_task(workspace_id)
         current: ProposalRecord = await store.get(record.view.proposal_id, lock=True)
         require_review(current, command)
@@ -173,6 +178,7 @@ class ProposalAcceptance:
             verified,
             self.codec,
         )
+        await compare_discussion(store, current, lock=True)
         if isinstance(current.command, StartFirstDesign | StartDialogue):
             await self.preflight.verify_first_design(
                 store.architecture, base.model, current.command

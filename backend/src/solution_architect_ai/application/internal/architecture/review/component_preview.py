@@ -195,6 +195,18 @@ def _build_decision(
 
 
 def assignment_statement(context: DesignContext, component: ArchitectureObject) -> str:
+    if context.discussion is not None:
+        refinement = context.discussion.refinement
+        content = refinement.content
+        return (
+            f"Компонент {component.name} [{component.id}] отвечает за требование "
+            f"[{context.requirement_ref.id}] по согласованной редакции №{refinement.revision} "
+            f"[{refinement.id}].\n{content.text}\n"
+            f"Область — {content.scope}\n"
+            f"Условия — {content.conditions}\n"
+            f"Отличия от BRD — {content.divergence}\n"
+            f"Открытые вопросы — {content.open_remainder}"
+        )
     requirement_text: str = next(
         item.normalized_text
         for item in context.model.requirements

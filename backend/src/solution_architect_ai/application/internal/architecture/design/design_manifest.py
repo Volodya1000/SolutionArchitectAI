@@ -4,6 +4,9 @@ from uuid import UUID
 
 from pydantic import Field, JsonValue, TypeAdapter
 
+from solution_architect_ai.application.internal.architecture.design.approved_requirement import (
+    ApprovedRequirement,
+)
 from solution_architect_ai.application.internal.architecture.serialization import (
     JSON_ADAPTER,
     canonical_json,
@@ -43,6 +46,9 @@ class DesignContextManifest:  # pylint: disable=too-many-instance-attributes
     ] = None
     previous_proposal: Annotated[
         PreviousProposal | None, Field(exclude_if=lambda value: value is None)
+    ] = None
+    discussion: Annotated[
+        ApprovedRequirement | None, Field(exclude_if=lambda value: value is None)
     ] = None
     source_sketch: Annotated[
         ProposalSketchContext | None, Field(exclude_if=lambda value: value is None)
