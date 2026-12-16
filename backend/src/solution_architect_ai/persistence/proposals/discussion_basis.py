@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from sqlalchemy import Select, select
+from sqlalchemy import Select, select, tuple_
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -30,6 +30,11 @@ from solution_architect_ai.application.models.inbound.extraction_models import S
 from solution_architect_ai.application.models.inbound.requirement_refinement import (
     RequirementRefinement,
 )
+from solution_architect_ai.persistence.clarifications.clarification_models import (
+    ClarificationRunRow,
+    QuestionLinkRow,
+    QuestionRow,
+)
 from solution_architect_ai.persistence.discussions.requirement_refinements import (
     SqlRequirementRefinementStore,
 )
@@ -50,6 +55,8 @@ class DiscussionBasisReader:
         )
         self.sources: list[SourceRef] = []
         self.versions: list[SourceVersion] = []
+        self.historical: list[SourceRef] = []
+        self.questions: set[tuple[UUID, UUID, int]] = set()
 
     async def read(
         self, chat_id: UUID, selection: DiscussionSelection, *, lock: bool
@@ -63,12 +70,15 @@ class DiscussionBasisReader:
             raise ArchitectureFailure(
                 "proposal_analysis_changed", "Основание обсуждения больше недоступно"
             ) from None
-        require_sources(self.sources, self.versions, await self._latest_versions())
+        await self._check_questions(lock=lock)
         return DiscussionBasis(
             selection=selection,
             refinement=approved,
             decisions=selected_decisions(selection, approved.basis.analysis),
             addendum=addendum,
+            source_versions=require_sources(
+                self.sources, self.versions, await self._latest_versions(), self.historical
+            ),
         )
 
     async def _approved(
@@ -102,7 +112,10 @@ class DiscussionBasisReader:
         if not sources or sources != approved.basis.sources or not approved.basis.sources_current:
             raise ArchitectureFailure("proposal_source_changed", "Изменились источники уточнения")
         self.sources.extend(sources)
-        self.sources.extend(source for q in analysis.questions for source in q.sources)
+        for question in analysis.questions:
+            self.questions.add((analysis.run_id, question.id, question.revision))
+            self.sources.extend(question.sources)
+            self.historical.extend(question.previous_sources)
         self.versions.extend(pin for d in analysis.decisions for pin in d.source_versions)
 
     async def _check_anchors(self, approved: RequirementRefinement) -> None:
@@ -153,13 +166,45 @@ class DiscussionBasisReader:
                 self.session, actor=self.actor
             )
             require_addendum_decisions(saved, await store.list_basis())
-            self.sources.extend(
-                source for basis in saved.basis for source in basis.question.sources
-            )
-            self.versions.extend(
-                pin for basis in saved.basis for pin in basis.decision.source_versions
-            )
+            for basis in saved.basis:
+                self.questions.add(
+                    (
+                        basis.decision.run_id,
+                        basis.decision.question_id,
+                        basis.decision.question_revision,
+                    )
+                )
+                self.sources.extend(basis.question.sources)
+                self.historical.extend(basis.question.previous_sources)
+                self.versions.extend(basis.decision.source_versions)
         return saved
+
+    async def _check_questions(self, *, lock: bool) -> None:
+        if not self.questions:
+            return
+        # Another analysis can advance the identity without updating this run's link.
+        # SHARE in UUID order protects that identity through acceptance.
+        query: Select[UUID, UUID, int] = (
+            select(QuestionLinkRow.run_id, QuestionRow.id, QuestionRow.revision)
+            .select_from(QuestionLinkRow)
+            .join(QuestionRow, QuestionRow.id == QuestionLinkRow.question_id)
+            .join(ClarificationRunRow, ClarificationRunRow.run_id == QuestionLinkRow.run_id)
+            .where(
+                QuestionRow.task_id == self.actor.task_id,
+                QuestionRow.history_id == ClarificationRunRow.history_id,
+                QuestionRow.revision == QuestionLinkRow.revision,
+                tuple_(QuestionLinkRow.run_id, QuestionRow.id, QuestionRow.revision).in_(
+                    self.questions
+                ),
+            )
+            .order_by(QuestionRow.id)
+        )
+        if lock:
+            query = query.with_for_update(read=True, of=QuestionRow)
+        if len((await self.session.execute(query)).all()) != len(self.questions):
+            raise ArchitectureFailure(
+                "proposal_decision_changed", "Изменилась редакция вопроса решения"
+            )
 
     async def _latest_versions(self) -> dict[UUID, tuple[UUID, str]]:
         ids: set[UUID] = {s.version_id for s in self.sources if s.version_id is not None}

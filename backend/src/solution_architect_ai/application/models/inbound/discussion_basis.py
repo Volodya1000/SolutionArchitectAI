@@ -7,7 +7,10 @@ from solution_architect_ai.application.models.inbound.brd_addendum_models import
     AddendumDecisionPin,
     BrdAddendumView,
 )
-from solution_architect_ai.application.models.inbound.clarification_models import DecisionResult
+from solution_architect_ai.application.models.inbound.clarification_models import (
+    DecisionResult,
+    SourceVersion,
+)
 from solution_architect_ai.application.models.inbound.immutable_dto import ImmutableDTO
 from solution_architect_ai.application.models.inbound.requirement_refinement import (
     RequirementRefinement,
@@ -37,3 +40,4 @@ class DiscussionBasis(ImmutableDTO):
     refinement: RequirementRefinement
     decisions: tuple[DecisionResult, ...]
     addendum: BrdAddendumView | None
+    source_versions: tuple[SourceVersion, ...] = ()

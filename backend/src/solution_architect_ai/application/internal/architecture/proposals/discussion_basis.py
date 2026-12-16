@@ -29,12 +29,10 @@ def require_refinement(
 ) -> RequirementRefinement:
     if (
         current is None
-        or current.id != selection.refinement_id
-        or current.revision != selection.revision
-        or current.chat_id != chat_id
-        or current.task_id != task_id
-        or current.basis.requirement_id != selection.requirement_id
-        or current.basis.analysis.run_id != selection.run_id
+        or (current.id, current.revision) != (selection.refinement_id, selection.revision)
+        or (current.task_id, current.chat_id) != (task_id, chat_id)
+        or (current.basis.analysis.run_id, current.basis.requirement_id)
+        != (selection.run_id, selection.requirement_id)
     ):
         raise ArchitectureFailure(
             "proposal_refinement_changed", "Согласованное уточнение изменилось или недоступно"
@@ -48,12 +46,10 @@ def require_anchor(
     if (
         current is None
         or current.task_id != task_id
-        or current.id != anchor.id
-        or current.revision != anchor.revision
-        or current.content != anchor.content
-        or current.basis.sources != anchor.source_versions
-        or current.basis.requirement_id != anchor.requirement_id
-        or current.basis.analysis.run_id != anchor.run_id
+        or (current.id, current.revision) != (anchor.id, anchor.revision)
+        or (current.content, current.basis.sources) != (anchor.content, anchor.source_versions)
+        or (current.basis.analysis.run_id, current.basis.requirement_id)
+        != (anchor.run_id, anchor.requirement_id)
     ):
         raise ArchitectureFailure(
             "proposal_related_refinement_changed", "Изменилось связанное уточнение требования"
@@ -128,17 +124,15 @@ def require_addendum(
 ) -> None:
     content: bytes = saved.text.encode()
     if (
-        saved.id != selection.addendum_id
+        (saved.id, saved.sha256) != (selection.addendum_id, selection.addendum_sha256)
         or saved.task_id != refinement.task_id
-        or saved.sha256 != selection.addendum_sha256
-        or saved.sha256 != sha256(content).hexdigest()
-        or saved.size != len(content)
+        or (saved.sha256, saved.size) != (sha256(content).hexdigest(), len(content))
         or saved.storage_key != f"{saved.task_id}/{saved.id}"
-        or not any(item.refinement == refinement for item in saved.refinements)
-        or not any(
-            source.version_id == saved.source_version_id and source.sha256 == saved.source_sha256
-            for source in refinement.basis.sources
-        )
+    ):
+        raise addendum_changed()
+    if not any(item.refinement == refinement for item in saved.refinements) or not any(
+        source.version_id == saved.source_version_id and source.sha256 == saved.source_sha256
+        for source in refinement.basis.sources
     ):
         raise addendum_changed()
 
@@ -153,8 +147,11 @@ def require_addendum_decisions(saved: BrdAddendumView, available: list[AddendumB
 
 
 def require_sources(
-    sources: list[SourceRef], versions: list[SourceVersion], latest: dict[UUID, tuple[UUID, str]]
-) -> None:
+    sources: list[SourceRef],
+    versions: list[SourceVersion],
+    latest: dict[UUID, tuple[UUID, str]],
+    historical: list[SourceRef],
+) -> tuple[SourceVersion, ...]:
     for source in sources:
         if source.version_id is None or latest.get(source.version_id) != (
             source.file_id,
@@ -165,3 +162,12 @@ def require_sources(
         metadata: tuple[UUID, str] | None = latest.get(pin.version_id)
         if metadata is None or metadata[1] != pin.sha256:
             raise ArchitectureFailure("proposal_source_changed", "Изменился источник решения")
+
+    # Prior question evidence remains verifiable against its own immutable file.
+    # A historical quote is never a requirement that this version still be latest.
+    pins: set[SourceVersion] = set(versions)
+    for source in (*sources, *historical):
+        if source.version_id is None or source.sha256 is None:
+            raise ArchitectureFailure("proposal_source_changed", "Недоступна версия источника")
+        pins.add(SourceVersion(version_id=source.version_id, sha256=source.sha256))
+    return tuple(sorted(pins, key=lambda item: (item.version_id, item.sha256)))
