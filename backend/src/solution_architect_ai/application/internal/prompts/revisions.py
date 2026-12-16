@@ -205,6 +205,14 @@ QUESTIONS: Final = (
         bind_result=True,
     ),
     QuestionRevision(
+        "clarify-24",
+        release_revisions.CLARIFICATION_24,
+        QuestionFormat.VERBATIM,
+        check_rows=True,
+        separate_conflicts=True,
+        bind_result=True,
+    ),
+    QuestionRevision(
         clarification_prompt.PROMPT_VERSION,
         clarification_prompt.SYSTEM_PROMPT,
         QuestionFormat.VERBATIM,
