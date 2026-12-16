@@ -89,6 +89,8 @@ DISCUSSION_PROMPT: Final[str] = (
     "Only original_sources are document quotations. Cite the original requirement alias exactly "
     "for traceability and distinguish the amendment in the rationale. Related revisions, "
     "selected decisions and optional addendum provide context only. Keep their scopes separate. "
+    "When citing the chosen component, quote the exact responsibility attribute value "
+    "without the attribute name or its separator in the citation. "
     "Honor verification status. Pending assumptions are unverified. Assign responsibility "
     "without claiming operational enforcement or closing open questions. If the requested change "
     "would exceed the approved scope, return needs_input."

@@ -19,6 +19,9 @@ from solution_architect_ai.application.models.outbound.proposal_models import (
     ProposalRecord,
     ProposalTermination,
 )
+from solution_architect_ai.application.protocols.inbound.document_protocols import (
+    DocumentVersionReader,
+)
 from solution_architect_ai.application.protocols.outbound.architecture_store_protocols import (
     ArchitectureModelRegistry,
     CurrentAnalysisReader,
@@ -39,6 +42,9 @@ class ProposalArchitectureStore(
 
 
 class ProposalStore(Protocol):
+    @property
+    def discussion_documents(self) -> DocumentVersionReader: ...
+
     @property
     def architecture(self) -> ProposalArchitectureStore: ...
 

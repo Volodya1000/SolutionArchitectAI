@@ -5,9 +5,6 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.application.internal.architecture.proposals.discussion_review import (
-    compare_discussion,
-)
 from solution_architect_ai.application.internal.architecture.proposals.proposal_acceptance_validation import (
     locked_base,
     require_review,
@@ -178,7 +175,8 @@ class ProposalAcceptance:
             verified,
             self.codec,
         )
-        await compare_discussion(store, current, lock=True)
+        if current.view.discussion is not None:
+            await self.preflight.discussions.verify_locked(store, current)
         if isinstance(current.command, StartFirstDesign | StartDialogue):
             await self.preflight.verify_first_design(
                 store.architecture, base.model, current.command

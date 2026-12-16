@@ -1,6 +1,6 @@
 """Admission and final comparison of the same approved discussion snapshot."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
@@ -18,6 +18,7 @@ from solution_architect_ai.application.models.inbound.requirement_refinement imp
 )
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
 from solution_architect_ai.application.protocols.inbound.document_protocols import (
+    DocumentVersionReader,
     WorkspaceDocumentReader,
 )
 from solution_architect_ai.application.protocols.outbound.document_protocols import FileStorage
@@ -25,8 +26,20 @@ from solution_architect_ai.application.protocols.outbound.proposal_protocols imp
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
 )
-from solution_architect_ai.domain.architecture.analysis import AnalysisRisk, AnalysisSnapshot
+from solution_architect_ai.domain.architecture.analysis import (
+    AnalysisAnswer,
+    AnalysisRisk,
+    AnalysisSnapshot,
+)
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
+
+
+def _canonical_answer(answer: AnalysisAnswer) -> AnalysisAnswer:
+    return replace(
+        answer,
+        requirement_ids=tuple(sorted(answer.requirement_ids)),
+        source_versions=tuple(sorted(answer.source_versions, key=lambda item: item.version_id)),
+    )
 
 
 def verify_import(snapshot: AnalysisSnapshot, approved: RequirementRefinement) -> None:
@@ -48,9 +61,9 @@ def verify_import(snapshot: AnalysisSnapshot, approved: RequirementRefinement) -
     if imported != {(q.id, q.revision, q.status) for q in analysis.questions}:
         raise ArchitectureFailure("proposal_analysis_changed", "Вопросы в модели устарели")
     questions: set[UUID] = {q.id for q in analysis.questions}
-    if {a.decision_id: a for a in snapshot.answers if a.question_id in questions} != {
-        d.decision_id: d.to_analysis_answer() for d in analysis.decisions
-    }:
+    if {
+        a.decision_id: _canonical_answer(a) for a in snapshot.answers if a.question_id in questions
+    } != {d.decision_id: _canonical_answer(d.to_analysis_answer()) for d in analysis.decisions}:
         raise ArchitectureFailure("proposal_decision_changed", "Обновите анализ решений в модели")
     for risk in analysis.risks:
         if (
@@ -72,15 +85,26 @@ class DiscussionFiles:
     documents: WorkspaceDocumentReader
     storage: FileStorage
 
-    async def verify(self, basis: DiscussionBasis, workspace_id: UUID, task_id: UUID) -> None:
+    async def verify(
+        self,
+        basis: DiscussionBasis,
+        workspace_id: UUID,
+        task_id: UUID,
+        *,
+        locked: DocumentVersionReader | None = None,
+    ) -> None:
         try:
             for source in basis.source_versions:
-                version: DocumentVersionView = await self.documents.get_version_in_workspace(
-                    source.version_id, workspace_id
+                version: DocumentVersionView = (
+                    await locked.get_version(source.version_id)
+                    if locked is not None
+                    else await self.documents.get_version_in_workspace(
+                        source.version_id, workspace_id
+                    )
                 )
                 if version.task_id != task_id or version.sha256 != source.sha256:
                     raise Missing("document_version")
-                await self.documents.read_in_workspace(source.version_id, workspace_id)
+                await self.storage.read(version.storage_key, version.size, source.sha256)
         except (Missing, DocumentFailure, StorageUnavailable, OSError):
             raise ArchitectureFailure(
                 "proposal_source_changed", "Не удалось проверить исходный документ редакции"
@@ -121,6 +145,17 @@ class DiscussionReview:
         verify_import(model.analysis, basis.refinement)
         await self.files.verify(basis, self.workspace_id, self.task_id)
         return basis
+
+    async def verify_locked(self, store: ProposalStore, record: ProposalRecord) -> None:
+        await compare_discussion(store, record, lock=True)
+        if record.view.discussion is not None:
+            # Recheck immutable bytes after waiting for writers, using the same SQL session.
+            await self.files.verify(
+                record.view.discussion,
+                self.workspace_id,
+                self.task_id,
+                locked=store.discussion_documents,
+            )
 
     async def check_current(self, record: ProposalRecord) -> None:
         store: ProposalStore
