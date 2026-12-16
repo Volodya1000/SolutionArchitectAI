@@ -105,14 +105,7 @@ class ProposalQueries:
         view: ProposalView = await verify_stale_view(
             record.view, self.preflight, self.task, self.codec
         )
-        if view.status == ProposalStatus.READY:
-            try:
-                current: VerifiedProposalBase = await self.preflight.current_base(record)
-                view = current_readiness_view(record, current, self.codec)
-            except ArchitectureFailure as error:
-                view = view.with_status(
-                    ProposalStatus.STALE, diagnostics=(*view.diagnostics, error.code)
-                )
+        view = await self._readiness(record, view)
         if isinstance(record.command, StartDialogue) and view.status == ProposalStatus.READY:
             reply: DialogueReview = DialogueReview.model_validate_json(record.response_json or "")
             if isinstance(reply.result, Change):
@@ -124,5 +117,33 @@ class ProposalQueries:
                     }
                 )
         return ProposalView.model_validate(
-            view.model_dump() | {"applicability_review_available": review_available(record, model)}
+            view.model_dump()
+            | {
+                "applicability_review_available": view.status != ProposalStatus.STALE
+                and review_available(record, model)
+            }
         )
+
+    async def _readiness(self, record: ProposalRecord, view: ProposalView) -> ProposalView:
+        if view.discussion is not None and view.status == ProposalStatus.NEEDS_INPUT:
+            try:
+                await self.preflight.current_base(record)
+            except ArchitectureFailure as error:
+                # This is a read projection. Keep the stored clarification and its journal intact.
+                return ProposalView.model_validate(
+                    view.model_dump()
+                    | {
+                        "status": ProposalStatus.STALE,
+                        "diagnostics": (*view.diagnostics, error.code),
+                        "applicability_review_available": False,
+                    }
+                )
+        if view.status == ProposalStatus.READY:
+            try:
+                current: VerifiedProposalBase = await self.preflight.current_base(record)
+                view = current_readiness_view(record, current, self.codec)
+            except ArchitectureFailure as error:
+                view = view.with_status(
+                    ProposalStatus.STALE, diagnostics=(*view.diagnostics, error.code)
+                )
+        return view

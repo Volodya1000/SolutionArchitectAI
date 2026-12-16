@@ -26,6 +26,7 @@ from solution_architect_ai.application.internal.models.applicability_models impo
     ApplicabilityReview,
 )
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
+from solution_architect_ai.application.models.inbound.discussion_basis import DiscussionBasis
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
 from solution_architect_ai.domain.architecture.common import EntityRevision
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
@@ -45,13 +46,25 @@ def proposal_context(record: ProposalRecord, model: ArchitectureModel) -> Design
     )
     context = focus_data_subject(context, record.scoped_command.data_subject_id)
     context = focus_interaction_subject(context, record.scoped_command.interaction_subject_id)
-    basis = record.view.discussion
+    context = _with_discussion(record, context)
+    if manifest.previous_proposal is not None:
+        context = attach_previous_proposal(context, manifest.previous_proposal)
+    # Reconstruct original attachments.
+    return _with_sketch(record, manifest, context)
+
+
+def _with_discussion(record: ProposalRecord, context: DesignContext) -> DesignContext:
+    basis: DiscussionBasis | None = record.view.discussion
     if record.scoped_command.discussion != (basis.selection if basis else None):
         raise ArchitectureFailure("proposal_review_conflict", "Нарушена привязка редакции")
     if basis is not None:
         context = attach_discussion(context, basis)
-    if manifest.previous_proposal is not None:
-        context = attach_previous_proposal(context, manifest.previous_proposal)
+    return context
+
+
+def _with_sketch(
+    record: ProposalRecord, manifest: DesignContextManifest, context: DesignContext
+) -> DesignContext:
     # The proposal journal freezes the task/chat-authorized sketch at admission.
     # Reuse that immutable snapshot rather than resolving a later chat selection.
     if (

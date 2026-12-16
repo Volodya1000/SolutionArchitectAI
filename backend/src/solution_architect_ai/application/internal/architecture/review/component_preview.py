@@ -34,6 +34,10 @@ from solution_architect_ai.application.internal.models.design_preview_models imp
     DesignBinding,
     DesignPreview,
 )
+from solution_architect_ai.application.models.inbound.requirement_refinement import (
+    RefinementContent,
+    RequirementRefinement,
+)
 from solution_architect_ai.application.protocols.outbound.architecture_codec_protocols import (
     ArchitectureCodec,
 )
@@ -196,8 +200,8 @@ def _build_decision(
 
 def assignment_statement(context: DesignContext, component: ArchitectureObject) -> str:
     if context.discussion is not None:
-        refinement = context.discussion.refinement
-        content = refinement.content
+        refinement: RequirementRefinement = context.discussion.refinement
+        content: RefinementContent = refinement.content
         return (
             f"Компонент {component.name} [{component.id}] отвечает за требование "
             f"[{context.requirement_ref.id}] по согласованной редакции №{refinement.revision} "

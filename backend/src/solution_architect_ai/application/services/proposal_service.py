@@ -95,6 +95,8 @@ class ProposalService:
         return await self._generation.start(chat_id, command)
 
     def _actions(self, view: ProposalView) -> ProposalView:
+        if view.discussion and view.status == ProposalStatus.STALE:
+            return view.with_actions(())
         if view.discussion and self.actor.can_write and view.status == ProposalStatus.REJECTED:
             return view.with_actions((ProposalAction.REVISE,))
         return view.with_actions(
