@@ -3,7 +3,7 @@ from collections.abc import AsyncGenerator, Awaitable, Callable
 from dataclasses import dataclass, replace
 from functools import partial
 from pathlib import Path
-from typing import Final
+from typing import Final, Protocol
 from uuid import UUID, uuid4
 
 import pytest
@@ -40,7 +40,13 @@ from solution_architect_ai.application.models.inbound.brd_addendum_models import
     SaveBrdAddendum,
 )
 from solution_architect_ai.application.models.inbound.chat_dto import ChatView, RunView, StartRun
-from solution_architect_ai.application.models.inbound.clarification_models import ClarificationView
+from solution_architect_ai.application.models.inbound.clarification_models import (
+    AnswerClarification,
+    ClarificationQuestion,
+    ClarificationView,
+    DecisionResult,
+    SourceVersion,
+)
 from solution_architect_ai.application.models.inbound.discussion_models import (
     CreateDiscussion,
     RequirementSubject,
@@ -50,6 +56,7 @@ from solution_architect_ai.application.models.inbound.requirement_refinement imp
     AcceptRefinement,
     PrepareRefinement,
     RefinementAction,
+    RefinementBasis,
     RefinementContent,
     RefinementEvent,
     RefineRequirement,
@@ -66,12 +73,16 @@ from solution_architect_ai.application.services.requirement_refinement_service i
 from solution_architect_ai.di.main import create_app
 from solution_architect_ai.domain.runs import RunStatus
 from solution_architect_ai.infrastructure.storage.local_files_storage import LocalFileStorage
+from solution_architect_ai.persistence.clarifications.clarification_store import (
+    SqlAlchemyClarificationStore,
+)
 from solution_architect_ai.persistence.discussions.requirement_refinements import (
     SqlRequirementRefinementStore,
 )
 from solution_architect_ai.persistence.documents.brd_addendum_store import (
     SqlAlchemyBrdAddendumStore,
 )
+from solution_architect_ai.persistence.models import TaskRow
 from solution_architect_ai.persistence.store import SqlAlchemyStore
 from solution_architect_ai.persistence.store_context import SqlAlchemyStoreContext
 
@@ -84,6 +95,12 @@ CONTENT: Final[RefinementContent] = RefinementContent(
     divergence="Publication is limited to the pilot.",
     open_remainder="The general rollout remains undecided.",
 )
+
+
+class ReadBasis(Protocol):
+    def __call__(
+        self, store: SqlRequirementRefinementStore, chat_id: UUID, /, *, lock: bool = False
+    ) -> Awaitable[RefinementBasis]: ...
 
 
 @dataclass(frozen=True)
@@ -618,3 +635,117 @@ async def test_related_approved_wording_is_pinned_and_changes_stale_proposal(cas
                 proposal_id=proposal.proposal_id,
             ),
         )
+
+
+async def test_foreign_task_cannot_read_or_accept_original_requirement(case: Case) -> None:
+    other_task: UUID = uuid4()
+    session: AsyncSession
+    async with case.resources.stores.sessions() as session, session.begin():
+        original: TaskRow | None = await session.get(TaskRow, case.resources.stores.actor.task_id)
+        assert original is not None
+        session.add(
+            TaskRow(
+                id=other_task,
+                project_id=original.project_id,
+                repository_id=original.repository_id,
+                branch_ref=f"refs/heads/task/{other_task}",
+                title="Other task",
+            )
+        )
+    actor: ActorContext = replace(case.resources.stores.actor, task_id=other_task)
+    foreign: RequirementRefinementService = RequirementRefinementService(
+        SqlAlchemyStoreContext(
+            case.resources.stores.sessions, partial(SqlRequirementRefinementStore, actor=actor)
+        ),
+        actor,
+        case.service.agent,
+        case.service.clarifications,
+    )
+    with pytest.raises(Missing):
+        await foreign.get(case.chat_id)
+    with pytest.raises(Missing):
+        await foreign.list_current(case.proposal.basis.analysis.run_id)
+    with pytest.raises(Missing):
+        await foreign.execute(case.chat_id, case.accept())
+    assert (await case.service.get(case.chat_id)).events == [case.proposal]
+
+
+async def test_manual_answer_transaction_invalidates_prepared_requirement_review(
+    case: Case, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run_id: UUID = case.proposal.basis.analysis.run_id
+    question: ClarificationQuestion = ClarificationQuestion(
+        id=uuid4(),
+        gap_key="manual-scope",
+        text="Which scope is approved?",
+        basis="Scope undecided",
+        dependent_decision="Rollout",
+        blocking=True,
+        requirement_ids=[case.proposal.basis.requirement_id],
+        sources=case.proposal.basis.sources,
+    )
+    store: SqlAlchemyClarificationStore
+    async with case.resources.clarifications.open() as store:
+        await store.save_questions(run_id, [question])
+    proposal: RefinementEvent = await case.service.execute(
+        case.chat_id,
+        PrepareRefinement(
+            action="prepare",
+            operation_id=uuid4(),
+            expected_version=1,
+            last_message_id=case.proposal.message_ids[-1],
+        ),
+    )
+    manual_written: asyncio.Event = asyncio.Event()
+    review_locking: asyncio.Event = asyncio.Event()
+    release_manual: asyncio.Event = asyncio.Event()
+    basis: ReadBasis = SqlRequirementRefinementStore.basis
+
+    async def observed_basis(
+        self: SqlRequirementRefinementStore, chat_id: UUID, *, lock: bool = False
+    ) -> RefinementBasis:
+        if lock:
+            review_locking.set()
+        return await basis(self, chat_id, lock=lock)
+
+    async def manual_answer() -> DecisionResult:
+        store: SqlAlchemyClarificationStore
+        command: AnswerClarification = AnswerClarification(
+            operation_id=uuid4(),
+            expected_question_revision=1,
+            kind="answer",
+            text="A separately reviewed manual answer",
+            basis="Manual form",
+            source_versions=[
+                SourceVersion(version_id=case.version.version_id, sha256=case.version.sha256)
+            ],
+        )
+        async with case.resources.clarifications.open() as store:
+            await store.preflight_answer(run_id, question.id, command)
+            receipt: DecisionResult = await store.answer(run_id, question.id, command)
+            manual_written.set()
+            await release_manual.wait()
+            return receipt
+
+    async def accept_old_proposal() -> None:
+        with pytest.raises(Conflict, match="refinement_basis_changed"):
+            await case.service.execute(
+                case.chat_id,
+                AcceptRefinement(
+                    action="accept",
+                    operation_id=uuid4(),
+                    expected_version=2,
+                    proposal_id=proposal.proposal_id,
+                ),
+            )
+
+    monkeypatch.setattr(SqlRequirementRefinementStore, "basis", observed_basis)
+    async with asyncio.timeout(10), asyncio.TaskGroup() as group:
+        manual: asyncio.Task[DecisionResult] = group.create_task(manual_answer())
+        await manual_written.wait()
+        group.create_task(accept_old_proposal())
+        await review_locking.wait()
+        release_manual.set()
+    state: ClarificationView = await case.service.clarifications.get(run_id)
+    assert state.decisions == [manual.result()]
+    assert await case.service.latest(run_id, case.proposal.basis.requirement_id) is None

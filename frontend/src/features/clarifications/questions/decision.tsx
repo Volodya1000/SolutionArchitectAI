@@ -1,4 +1,3 @@
-import { useClarifications } from '../../../shared/api/queries/use-clarifications';
 import { RevisionProvenance } from '../../../shared/ui/content/revision-provenance';
 import { DiscussButton } from '../discussion/discuss-button';
 import { displayText } from '../../../shared/ui/content/display-text';
@@ -19,10 +18,12 @@ export function HumanDecision({
   decision,
   tabbed = false,
   displayRunId,
+  requirementIds,
 }: {
   decision: Decision;
   tabbed?: boolean;
   displayRunId?: string;
+  requirementIds?: readonly string[];
 }) {
   return (
     <article className="human-decision" id={`decision-${decision.decision_id}`} tabIndex={-1}>
@@ -35,7 +36,11 @@ export function HumanDecision({
         reason={decision.revision_reason}
       />
       <AssumptionHistory decision={decision} displayRunId={displayRunId} />
-      <RefineDecisionRequirements decision={decision} runId={displayRunId ?? decision.run_id} />
+      <RefineDecisionRequirements
+        decision={decision}
+        runId={displayRunId ?? decision.run_id}
+        requirementIds={requirementIds}
+      />
       <dl className="metadata-grid">
         <dt>Первоначальный автор</dt>
         <dd>{decision.author}</dd>
@@ -255,13 +260,19 @@ function DecisionHeading({ decision }: { decision: Decision }) {
   );
 }
 
-function RefineDecisionRequirements({ decision, runId }: { decision: Decision; runId: string }) {
-  const state = useClarifications(runId);
-  const question = state.data?.questions.find((item) => item.id === decision.question_id);
-  if (decision.resolution === 'rejected') return null;
+function RefineDecisionRequirements({
+  decision,
+  runId,
+  requirementIds,
+}: {
+  decision: Decision;
+  runId: string;
+  requirementIds: readonly string[] | undefined;
+}) {
+  if (decision.resolution === 'rejected' || requirementIds === undefined) return null;
   return (
     <div>
-      {question?.requirement_ids.map((id) => (
+      {requirementIds.map((id) => (
         <section key={id}>
           <p>Обсудить редакцию связанного требования</p>
           <DiscussButton
