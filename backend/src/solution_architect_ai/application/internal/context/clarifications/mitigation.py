@@ -22,6 +22,7 @@ def review_mitigation(
     events: tuple[MitigationEvent, ...],
     *,
     current_question: bool,
+    can_write: bool,
 ) -> MitigationReview:
     available: bool = (
         current_question
@@ -33,7 +34,7 @@ def review_mitigation(
     return MitigationReview(
         current=current,
         events=events,
-        available=available,
+        available=available and can_write,
         stale=pending and (not available or events[-1].proposal.before != current),
     )
 

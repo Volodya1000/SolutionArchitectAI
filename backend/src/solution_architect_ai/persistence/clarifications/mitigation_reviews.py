@@ -141,6 +141,7 @@ class MitigationReviews:
             basis,
             tuple(read_event(item) for item in history),
             current_question=await self._current_question(row, lock=write),
+            can_write=self.queries.actor.can_write,
         ), risk
 
     async def get(self) -> MitigationReview:

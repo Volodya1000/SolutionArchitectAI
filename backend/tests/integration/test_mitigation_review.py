@@ -222,7 +222,9 @@ async def test_replay_requires_task_and_writer(
         decision_stores.sessions, replace(decision_stores.actor, can_write=False)
     )
     async with reader.open() as store:
-        assert (await store.mitigation_reviews(risk.id).get()).events[-1] == receipt
+        readonly: MitigationReview = await store.mitigation_reviews(risk.id).get()
+        assert readonly.events[-1] == receipt
+        assert not readonly.available
         with pytest.raises(PermissionDenied):
             await store.mitigation_reviews(risk.id).execute(command)
     foreign: Stores = clarification_store_setup(

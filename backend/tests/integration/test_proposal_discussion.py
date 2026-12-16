@@ -8,6 +8,8 @@ from uuid import UUID, uuid4
 
 import httpx
 import pytest
+from fastapi import FastAPI
+
 from backend.test_helpers.architecture_resources import PublicationResources, publication_resources
 from backend.test_helpers.proposal_refinement import (
     PreparedApproval,
@@ -17,8 +19,6 @@ from backend.test_helpers.proposal_refinement import (
 )
 from backend.test_helpers.publication_faults import run_crashing_backend
 from backend.test_helpers.transaction_barrier import TransactionBarrier
-from fastapi import FastAPI
-
 from solution_architect_ai.application.models.inbound.architecture_dto import DraftView
 from solution_architect_ai.application.models.inbound.brd_addendum_models import BrdAddendumView
 from solution_architect_ai.application.models.inbound.discussion_basis import (

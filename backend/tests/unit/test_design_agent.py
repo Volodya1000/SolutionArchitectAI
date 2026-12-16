@@ -6,9 +6,9 @@ from typing import Final
 from uuid import UUID, uuid4, uuid5
 
 import pytest
-from backend.test_helpers.data_flows import data_record
 from pydantic import BaseModel
 
+from backend.test_helpers.data_flows import data_record
 from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
     StructuredGenerationFailure,
