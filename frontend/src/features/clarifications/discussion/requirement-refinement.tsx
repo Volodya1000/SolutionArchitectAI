@@ -46,11 +46,12 @@ function useRefinementReview(chatId: string) {
     command.mutation.variables?.operation_id,
   ];
   const own = review.data?.events.findLast((event) => ownIds.includes(event.operation_id));
-  return { scope, review, command, own };
+  const pending = command.mutation.isPending || command.pending !== null || review.isError;
+  return { scope, review, command, own, pending };
 }
 
 export function RequirementRefinementReview({ chatId }: { chatId: string }) {
-  const { scope, review, command, own } = useRefinementReview(chatId);
+  const { scope, review, command, own, pending } = useRefinementReview(chatId);
   if (!review.data)
     return review.isError ? (
       <QueryError
@@ -62,7 +63,6 @@ export function RequirementRefinementReview({ chatId }: { chatId: string }) {
     ) : (
       <p role="status">Загружаем редакции требования…</p>
     );
-  const pending = command.mutation.isPending || command.pending !== null || review.isError;
   const state = review.data;
   const last = state.events.at(-1);
   const target = () => ({ operation_id: crypto.randomUUID(), expected_version: state.version });

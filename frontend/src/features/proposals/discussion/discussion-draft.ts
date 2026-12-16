@@ -28,13 +28,19 @@ export type ModelBase = z.infer<typeof baseSchema>;
 
 export function discussionDraft(key: string, refinement: Refinement, parent?: ProposalView) {
   const saved = readStoredCommand(key + ':basis', fields);
-  const original = parent?.discussion;
-  const discussion = original?.selection ?? saved?.discussion ?? initialSelection(refinement);
+  if (parent?.discussion) {
+    return {
+      discussion: parent.discussion.selection,
+      requirementId: refinement.basis.requirement_id,
+      viewId: saved?.viewId ?? parent.view_id,
+      base: baseSchema.parse(parent),
+    };
+  }
   return {
-    discussion,
+    discussion: saved?.discussion ?? initialSelection(refinement),
     requirementId: refinement.basis.requirement_id,
-    viewId: saved?.viewId ?? parent?.view_id ?? '',
-    base: parent ? baseSchema.parse(parent) : saved?.base,
+    viewId: saved?.viewId ?? '',
+    base: saved?.base,
   };
 }
 

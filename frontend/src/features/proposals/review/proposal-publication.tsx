@@ -54,9 +54,11 @@ function AcceptedPublication({
     ...architectureStatusOptions(scopeKey, taskId),
     retry: false,
   });
-  const receipt = publicationReceipt(state.outcome);
-  const publishedHead =
-    receipt?.commit_sha ?? publishedVersionHead(status.data, version, state.pending);
+  const { publishedHead, hasRecord, publishedDigest } = publicationRecord(
+    publicationReceipt(state.outcome),
+    status.data,
+    version,
+  );
   return (
     <section
       className="proposal-publication"
@@ -65,28 +67,27 @@ function AcceptedPublication({
       <AcceptedReceipt version={version} pending={Boolean(state.pending)} />
       <h4>Публикация черновика №{version}</h4>
       <a href={scope.href('/repository#publication')}>Публикации и история задачи</a>
-      {!publishedHead && (
+      {!hasRecord && (
         <p>
           Публикуется только принятый черновик №{version}. Принятие предложения сохраняет черновик;
           публикация создаёт Git commit отдельной командой.
         </p>
       )}
       <PublicationStatus status={status} />
-      {!publishedHead && (
+      {!hasRecord && !status.isError && (
         <PublicationForm
           taskId={taskId}
           proposalId={proposal.proposal_id}
           version={version}
           status={status.data}
           state={state}
-          published={Boolean(publishedHead)}
         />
       )}
       <PublicationOperationStatus state={state} />
-      {publishedHead && <p role="status">Черновик №{version} опубликован.</p>}
+      {hasRecord && <PublicationVerification {...{ state, status, version, publishedHead }} />}
       <PublicationDigests
         acceptedDigest={digest}
-        publishedDigest={receipt?.model_digest ?? null}
+        publishedDigest={publishedDigest}
         publishedHead={publishedHead}
         version={version}
       />
@@ -148,13 +149,60 @@ function PublicationDigests({
   );
 }
 
-function publishedVersionHead(
+function publicationRecord(
+  receipt: ReturnType<typeof publicationReceipt>,
   status: ArchitectureStatus | undefined,
   version: number,
-  pending: PublicationState['pending'],
-): string | null {
-  if (pending) return null;
-  return status?.published_draft_version === version ? status.published_head : null;
+) {
+  const recorded = status?.published_draft_version === version;
+  const publishedHead = receipt?.commit_sha ?? (recorded ? status.published_head : null);
+  return {
+    publishedHead,
+    hasRecord: recorded || Boolean(receipt),
+    publishedDigest: receipt?.model_digest ?? null,
+  };
+}
+function PublicationVerification({
+  state,
+  status,
+  version,
+  publishedHead,
+}: {
+  state: PublicationState;
+  status: UseQueryResult<ArchitectureStatus>;
+  version: number;
+  publishedHead: string | null;
+}) {
+  if (state.pending || status.isFetching) return <p role="status">Сверяем публикацию с Git…</p>;
+  if (
+    status.isSuccess &&
+    verifiedHead(status.data, version, publishedHead) &&
+    !needsReconciliation(state.outcome)
+  )
+    return <p role="status">Черновик №{version} опубликован.</p>;
+  return (
+    <p role="alert">
+      Требуется сверка публикации с Git. Сохранённые сведения о публикации черновика №{version} не
+      подтверждают текущее состояние ветки. Повторная публикация недоступна.
+    </p>
+  );
+}
+
+function verifiedHead(status: ArchitectureStatus, version: number, head: string | null) {
+  return (
+    Boolean(head) &&
+    status.observed_head === head &&
+    status.binding.head_sha === head &&
+    status.binding.git_state === 'ready' &&
+    status.published_draft_version === version &&
+    status.published_head === head
+  );
+}
+
+function needsReconciliation(outcome: PublicationState['outcome']) {
+  return (
+    outcome && 'recovery_status' in outcome && outcome.recovery_status === 'reconciliation_required'
+  );
 }
 
 function PublicationStatus({ status }: { status: UseQueryResult<ArchitectureStatus> }) {
@@ -187,20 +235,18 @@ function PublicationForm({
   version,
   status,
   state,
-  published,
 }: {
   taskId: string;
   proposalId: string;
   version: number;
   status: ArchitectureStatus | undefined;
   state: PublicationState;
-  published: boolean;
 }) {
   const key = `proposal-publication-reason:${taskId}:${proposalId}`;
   const [reason, setReason] = useState(() => sessionStore.get(key) ?? '');
   const block = status ? publicationBlock(status, version) : 'Проверяем состояние архитектуры.';
   const busy = state.mutation.isPending || Boolean(state.pending);
-  const disabled = busy || published || Boolean(block) || !reason.trim();
+  const disabled = busy || Boolean(block) || !reason.trim();
   const publish = () => {
     if (!status?.observed_head) return;
     state.mutation.mutate({
@@ -220,7 +266,7 @@ function PublicationForm({
         Причина публикации
         <textarea
           value={reason}
-          disabled={busy || published}
+          disabled={busy}
           onChange={(event) => {
             setReason(event.target.value);
             sessionStore.set(key, event.target.value);
