@@ -72,15 +72,19 @@ async def seed_analysis(
     resources: Resources,
     version: DocumentVersionView,
     answer: str | None,
+    *,
+    additional_sources: list[SourceRef] | None = None,
 ) -> tuple[UUID, UUID]:
     parsed: ParsedDocument = await resources.documents.get_parsed_document(version.version_id)
     source: SourceRef = await resources.discussions.source_reference(
         version.version_id, parsed.fragments[0].fragment_id
     )
+    sources: list[SourceRef] = [source, *(additional_sources or [])]
+    version_ids: list[UUID] = [item.version_id for item in sources if item.version_id]
     run_id: UUID = uuid4()
     requirement_id: UUID = uuid4()
     command: ExtractionStart = ExtractionStart(
-        operation_id=uuid4(), version_ids=[version.version_id], answer_history_mode="new"
+        operation_id=uuid4(), version_ids=version_ids, answer_history_mode="new"
     )
     settings: Settings = bootstrap()
     view: ExtractionView = ExtractionView(
@@ -90,7 +94,7 @@ async def seed_analysis(
         error_code=None,
         created_at=datetime.now(UTC),
         model="fake-chat",
-        version_ids=[version.version_id],
+        version_ids=version_ids,
         coverage=CoverageView(),
         model_profile=StoredModelProfile.model_validate(
             settings.llm.model_dump(mode="json", exclude={"api_key"})
@@ -103,7 +107,7 @@ async def seed_analysis(
                 category=RequirementCategory.FUNCTIONAL,
                 original_text="R03 Reports must be published.",
                 normalized_text="R03 Reports must be published.",
-                sources=[source],
+                sources=sources,
             )
         ],
     )

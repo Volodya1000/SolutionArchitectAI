@@ -1,19 +1,15 @@
-import { z } from 'zod';
-import { zRefinementContent } from '../../../shared/api/generated/zod.gen';
-import { savedValue } from '../commands/saved-command';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
 import { useTaskScope } from '../../../shared/api/scope/task-context';
 import {
   useRefinementApi,
   refinementCommandSchema,
   type RefinementEvent,
-  type RefinementReview,
 } from '../../../shared/api/resources/requirement-refinements';
 import { Button } from '../../../shared/ui/button';
 import { ReadableContent, OriginalText } from '../../../shared/ui/content/readable-content';
 import { QueryError } from '../../../shared/ui/feedback/query-error';
 import { TaskLink } from '../../../shared/ui/navigation/task-link';
+import { RefinementProposal } from './refinement-proposal';
 import { usePersistedCommand } from '../commands/use-persisted-command';
 
 export function RequirementRefinementReview({ chatId }: { chatId: string }) {
@@ -75,11 +71,24 @@ export function RequirementRefinementReview({ chatId }: { chatId: string }) {
         />
       )}
       {command.pending && (
-        <p role="status">Результат операции уточняется. Повтор использует прежний текст и ключ.</p>
+        <div>
+          <p role="status">
+            Результат операции уточняется. Повтор использует прежний текст и ключ.
+          </p>
+          <Button
+            disabled={command.mutation.isPending || command.recovery.isFetching}
+            onClick={() => {
+              if (command.pending) command.submit(command.pending);
+            }}
+          >
+            Повторить сохранённую команду
+          </Button>
+        </div>
       )}
-      {last?.status === 'proposed' && (
+      {last && (
         <RefinementProposal
-          key={last.proposal_id}
+          key={scope.key.join(':') + chatId}
+          chatId={chatId}
           event={last}
           state={state}
           disabled={pending}
@@ -118,150 +127,6 @@ export function RequirementRefinementReview({ chatId }: { chatId: string }) {
         ))}
       </details>
     </section>
-  );
-}
-
-type Content = RefinementEvent['content'];
-const draftSchema = z.object({
-  content: zRefinementContent,
-  reason: z.string(),
-  editing: z.boolean(),
-});
-type Draft = z.infer<typeof draftSchema>;
-const fields: { name: keyof Content; label: string }[] = [
-  { name: 'text', label: 'Предлагаемая формулировка со всеми условиями' },
-  { name: 'reason', label: 'Причина изменения' },
-  { name: 'scope', label: 'Принятая область' },
-  { name: 'conditions', label: 'Условия и исключения' },
-  { name: 'divergence', label: 'Расхождение с исходным правилом' },
-  { name: 'open_remainder', label: 'Что остаётся открытым' },
-];
-function RefinementProposal({
-  event,
-  state,
-  disabled,
-  submit,
-}: {
-  event: RefinementEvent;
-  state: RefinementReview;
-  disabled: boolean;
-  submit: (
-    command: import('../../../shared/api/resources/requirement-refinements').RefinementCommand,
-  ) => void;
-}) {
-  const { key } = useTaskScope();
-  const store = savedValue(`requirement-refinement-draft:${event.proposal_id}`, draftSchema, key);
-  const [draft, setDraft] = useState(
-    () => store.read() ?? { content: event.content, reason: '', editing: false },
-  );
-  const { content, reason, editing } = draft;
-  function update(next: Draft) {
-    setDraft(next);
-    store.save(next);
-  }
-  const target = () => ({
-    operation_id: crypto.randomUUID(),
-    expected_version: state.version,
-    proposal_id: event.proposal_id,
-  });
-  return (
-    <article className="clarification-form" aria-label="Предложение редакции требования">
-      {!state.current && (
-        <p role="alert">
-          Основание или обсуждение изменилось. Подготовьте новый вариант; прежний текст доступен для
-          копирования.
-        </p>
-      )}
-      <h3>Сравнение до / после</h3>
-      <p>До: {event.basis.previous_text}</p>
-      {fields.map(({ name, label }) =>
-        editing ? (
-          <label key={name}>
-            {label}
-            <textarea
-              value={content[name]}
-              readOnly={!state.current}
-              maxLength={10000}
-              onChange={(e) =>
-                update({ ...draft, content: { ...content, [name]: e.target.value } })
-              }
-            />
-          </label>
-        ) : (
-          <div key={name}>
-            <strong>{label}</strong>
-            <ReadableContent text={event.content[name]} />
-          </div>
-        ),
-      )}
-      <details>
-        <summary>Затронутые вопросы и основания</summary>
-        {event.basis.analysis.questions.map((question) => (
-          <p key={question.id}>
-            {question.text} · {question.status === 'open' ? 'Открыт' : 'Имеет решение'}
-          </p>
-        ))}
-        {(event.basis.related_refinements ?? []).map((anchor) => (
-          <article key={anchor.id}>
-            <TaskLink
-              to={`/requirements?run=${anchor.run_id}&requirement=${anchor.requirement_id}`}
-            >
-              Согласованное основание · редакция {anchor.revision}
-            </TaskLink>
-            <ReadableContent text={anchor.content.text} />
-            <p>Область: {anchor.content.scope}</p>
-            <p>Условия: {anchor.content.conditions}</p>
-          </article>
-        ))}
-        {event.basis.analysis.decisions.map((decision) => (
-          <p key={decision.decision_id}>
-            {decision.text} · редакция {decision.revision}
-          </p>
-        ))}
-      </details>
-      <div className="button-row">
-        {editing ? (
-          <Button
-            disabled={
-              disabled || !state.current || Object.values(content).some((value) => !value.trim())
-            }
-            onClick={() => submit({ ...target(), action: 'refine', content })}
-          >
-            Сохранить новый вариант для рассмотрения
-          </Button>
-        ) : (
-          <>
-            <Button
-              disabled={disabled || !state.current}
-              onClick={() => submit({ ...target(), action: 'accept' })}
-            >
-              Согласовать редакцию требования
-            </Button>
-            <Button variant="outline" onClick={() => update({ ...draft, editing: true })}>
-              Уточнить предложение
-            </Button>
-          </>
-        )}
-      </div>
-      <label>
-        Причина отказа
-        <textarea
-          value={reason}
-          maxLength={10000}
-          onChange={(e) => update({ ...draft, reason: e.target.value })}
-        />
-      </label>
-      <Button
-        variant="outline"
-        disabled={disabled || !reason.trim()}
-        onClick={() => submit({ ...target(), action: 'reject', reason })}
-      >
-        Отказаться с причиной
-      </Button>
-      <p className="notice">
-        Для уточнения через чат добавьте реплику и подготовьте новый вариант.
-      </p>
-    </article>
   );
 }
 

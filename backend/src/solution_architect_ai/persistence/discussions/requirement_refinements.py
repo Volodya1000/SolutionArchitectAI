@@ -211,6 +211,8 @@ class SqlRequirementRefinementStore:
     ) -> RefinementAnchor | None:
         if not any(source.version_id in versions for source in refinement.basis.sources):
             return None
+        if not await self._sources_current(refinement.basis.sources):
+            return None
         binding: DiscussionBinding | None = await SqlAlchemyDiscussionStore(
             self.session, self.actor
         ).get(refinement.chat_id)

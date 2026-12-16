@@ -1,4 +1,4 @@
-from typing import Literal, Self
+from typing import Final, Literal, Self
 from uuid import UUID, uuid4
 
 from pydantic import Field, model_validator
@@ -21,6 +21,11 @@ type ReviewIntent = Literal[
     "hypothesis",
     "clarification",
 ]
+
+
+UNSUPPORTED_REVIEW_INTENTS: Final[frozenset[ReviewIntent]] = frozenset(
+    {"ambiguous_agreement", "hypothesis", "clarification"}
+)
 
 
 class MessageEvidence(DTO):

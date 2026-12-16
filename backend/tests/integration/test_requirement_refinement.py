@@ -1,10 +1,11 @@
 import asyncio
+import hashlib
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from dataclasses import dataclass, replace
 from functools import partial
 from pathlib import Path
 from typing import Final, Protocol
-from uuid import UUID, uuid4
+from uuid import UUID, uuid4, uuid5
 
 import pytest
 from alembic import command as migrations
@@ -21,7 +22,6 @@ from solution_architect_ai.application.errors.chat_errors import Conflict, Missi
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
 from solution_architect_ai.application.errors.document_errors import DocumentFailure
 from solution_architect_ai.application.internal.agents.requirement_refinement_agent import (
-    RefinementInput,
     RequirementRefinementAgent,
 )
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
@@ -30,6 +30,9 @@ from solution_architect_ai.application.internal.context.discussion.discussion_co
 )
 from solution_architect_ai.application.internal.models.discussion_input_models import (
     DiscussionInput,
+)
+from solution_architect_ai.application.internal.models.requirement_refinement_models import (
+    RefinementInput,
 )
 from solution_architect_ai.application.models.inbound.brd_addendum_models import (
     AddendumDecisionPin,
@@ -52,6 +55,7 @@ from solution_architect_ai.application.models.inbound.discussion_models import (
     RequirementSubject,
 )
 from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
+from solution_architect_ai.application.models.inbound.extraction_models import SourceRef
 from solution_architect_ai.application.models.inbound.requirement_refinement import (
     AcceptRefinement,
     PrepareRefinement,
@@ -59,12 +63,14 @@ from solution_architect_ai.application.models.inbound.requirement_refinement imp
     RefinementBasis,
     RefinementContent,
     RefinementEvent,
+    RefinementReview,
     RefineRequirement,
     RejectRefinement,
 )
 from solution_architect_ai.application.models.outbound.discussion_context_models import (
     PreparedDiscussion,
 )
+from solution_architect_ai.application.models.outbound.document_models import StagedFile
 from solution_architect_ai.application.services.brd_addendum_service import BrdAddendumService
 from solution_architect_ai.application.services.clarification_service import ClarificationService
 from solution_architect_ai.application.services.requirement_refinement_service import (
@@ -748,3 +754,164 @@ async def test_manual_answer_transaction_invalidates_prepared_requirement_review
         release_manual.set()
     assert (await case.service.clarifications.get(run_id)).decisions == [manual.result()]
     assert await case.service.latest(run_id, case.proposal.basis.requirement_id) is None
+
+
+async def prepare_related_requirement(
+    case: Case, additional_sources: list[SourceRef]
+) -> tuple[UUID, RefinementEvent]:
+    run_id: UUID
+    requirement_id: UUID
+    run_id, requirement_id = await seed_analysis(
+        case.resources, case.version, None, additional_sources=additional_sources
+    )
+    chat: ChatView = await case.resources.discussions.create(
+        CreateDiscussion(
+            operation_id=uuid4(),
+            subject=RequirementSubject(
+                kind="requirement", run_id=run_id, requirement_id=requirement_id
+            ),
+        )
+    )
+    store: SqlAlchemyStore
+    async with chat_store_setup(case.resources.stores.sessions).open() as store:
+        run: RunView = await store.start(
+            chat.id,
+            StartRun(command_id=uuid4(), content="Review the dependent pilot rule."),
+            "test",
+            "test",
+        )
+        await store.set_status(run.id, RunStatus.RUNNING)
+        await store.append(run.id, "Ready for review.")
+        await store.set_status(run.id, RunStatus.COMPLETED)
+    proposal: RefinementEvent = await case.service.execute(
+        chat.id,
+        PrepareRefinement(
+            action="prepare",
+            operation_id=uuid4(),
+            expected_version=0,
+            last_message_id=run.assistant_message_id,
+        ),
+    )
+    return chat.id, proposal
+
+
+async def dependent_proposal(
+    case: Case,
+) -> tuple[DocumentVersionView, RefinementEvent, UUID, RefinementEvent]:
+    secondary: DocumentVersionView = await upload(case.resources)
+    source: SourceRef = await case.resources.discussions.source_reference(
+        secondary.version_id,
+        (await case.resources.documents.get_parsed_document(secondary.version_id))
+        .fragments[0]
+        .fragment_id,
+    )
+    chat_id: UUID
+    proposal: RefinementEvent
+    chat_id, proposal = await prepare_related_requirement(case, [source])
+    accepted: RefinementEvent = await case.service.execute(
+        chat_id,
+        AcceptRefinement(
+            action="accept",
+            operation_id=uuid4(),
+            expected_version=1,
+            proposal_id=proposal.proposal_id,
+        ),
+    )
+    assert accepted.receipt is not None
+    dependent_chat: UUID
+    dependent: RefinementEvent
+    dependent_chat, dependent = await prepare_related_requirement(case, [])
+    assert [anchor.id for anchor in dependent.basis.related_refinements] == [accepted.receipt.id]
+    assert {pin.version_id for pin in dependent.basis.related_refinements[0].source_versions} == {
+        case.version.version_id,
+        secondary.version_id,
+    }
+    return secondary, accepted, dependent_chat, dependent
+
+
+async def test_related_refinement_requires_every_source_before_acceptance(case: Case) -> None:
+    secondary: DocumentVersionView
+    accepted: RefinementEvent
+    chat_id: UUID
+    proposal: RefinementEvent
+    secondary, accepted, chat_id, proposal = await dependent_proposal(case)
+    await upload(case.resources, secondary.file_id)
+    with pytest.raises(Conflict, match="refinement_basis_changed"):
+        await case.service.execute(
+            chat_id,
+            AcceptRefinement(
+                action="accept",
+                operation_id=uuid4(),
+                expected_version=1,
+                proposal_id=proposal.proposal_id,
+            ),
+        )
+    state: RefinementReview = await case.service.get(chat_id)
+    assert not state.current
+    assert state.basis.related_refinements == []
+    assert state.events == [proposal]
+    assert accepted.receipt is not None
+    assert (await case.service.get(accepted.receipt.chat_id)).history[-1] == accepted
+
+
+async def test_related_source_change_between_publication_and_finalization_preserves_history(
+    case: Case, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    secondary: DocumentVersionView
+    source_accepted: RefinementEvent
+    chat_id: UUID
+    proposal: RefinementEvent
+    secondary, source_accepted, chat_id, proposal = await dependent_proposal(case)
+    historical_source: bytes = await case.resources.documents.read(secondary.version_id)
+    accept: AcceptRefinement = AcceptRefinement(
+        action="accept", operation_id=uuid4(), expected_version=1, proposal_id=proposal.proposal_id
+    )
+    accepted: RefinementEvent = await case.service.execute(chat_id, accept)
+    assert accepted.receipt is not None
+    completed: SaveBrdAddendum = SaveBrdAddendum(
+        operation_id=uuid4(),
+        decisions=[],
+        text="Completed dependent addendum.  ",
+        refinements=[AddendumRefinementPin(refinement_id=accepted.receipt.id, revision=1)],
+    )
+    saved: BrdAddendumView = await case.addendums.save(case.version.version_id, completed)
+    pending: SaveBrdAddendum = SaveBrdAddendum(
+        **{**completed.model_dump(), "operation_id": uuid4(), "text": "Pending dependent addendum"}
+    )
+    content_id: UUID = uuid5(
+        case.resources.stores.actor.task_id, f"brd-addendum/operation/{pending.operation_id}"
+    )
+    target: str = f"{case.resources.stores.actor.task_id}/{content_id}"
+    publish: Callable[[LocalFileStorage, StagedFile, str], Awaitable[None]] = (
+        LocalFileStorage.publish
+    )
+
+    async def publish_then_change(storage: LocalFileStorage, staged: StagedFile, key: str) -> None:
+        await publish(storage, staged, key)
+        if key == target:
+            await upload(case.resources, secondary.file_id)
+
+    monkeypatch.setattr(LocalFileStorage, "publish", publish_then_change)
+    with pytest.raises(BrdAddendumConflict, match="addendum_refinement_changed"):
+        await case.addendums.save(case.version.version_id, pending)
+    monkeypatch.setattr(LocalFileStorage, "publish", publish)
+    assert await case.addendums.candidates(case.version.version_id) == []
+    assert await case.addendums.list_addendums(case.version.version_id) == [saved]
+    assert await case.addendums.save(case.version.version_id, completed) == saved
+    assert await case.service.execute(chat_id, accept) == accepted
+    assert await case.resources.documents.read(secondary.version_id) == historical_source
+    assert (await case.service.get(chat_id)).events == [proposal, accepted]
+    assert (
+        saved.refinements[0].refinement.basis.related_refinements
+        == proposal.basis.related_refinements
+    )
+    assert source_accepted.receipt is not None
+    assert (await case.service.get(source_accepted.receipt.chat_id)).history[-1] == source_accepted
+    with pytest.raises(BrdAddendumConflict, match="addendum_refinement_changed"):
+        await case.addendums.save(case.version.version_id, pending)
+    assert (
+        await LocalFileStorage(case.resources.directory).read(
+            target, len(pending.text.encode()), hashlib.sha256(pending.text.encode()).hexdigest()
+        )
+        == pending.text.encode()
+    )

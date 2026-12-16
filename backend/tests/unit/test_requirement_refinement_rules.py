@@ -6,13 +6,15 @@ import pytest
 from pydantic import ValidationError
 
 from solution_architect_ai.application.errors.chat_errors import Conflict, DiscussionStateConflict
-from solution_architect_ai.application.internal.agents.requirement_refinement_agent import (
-    RefinementCandidate,
-    validate_refinement_support,
-)
 from solution_architect_ai.application.internal.models.answer_review_models import (
     MessageEvidence,
     ReviewIntent,
+)
+from solution_architect_ai.application.internal.models.requirement_refinement_models import (
+    RefinementCandidate,
+)
+from solution_architect_ai.application.internal.validation.requirement_refinement_validation import (
+    validate_refinement_support,
 )
 from solution_architect_ai.application.models.inbound.chat_dto import MessageView
 from solution_architect_ai.application.models.inbound.clarification_models import ClarificationView

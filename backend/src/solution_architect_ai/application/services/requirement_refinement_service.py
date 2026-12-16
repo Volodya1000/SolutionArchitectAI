@@ -3,8 +3,10 @@ from typing import Literal
 from uuid import UUID, uuid4
 
 from solution_architect_ai.application.errors.chat_errors import DiscussionStateConflict
+from solution_architect_ai.application.errors.requirement_refinement_errors import (
+    RefinementConflictCode,
+)
 from solution_architect_ai.application.internal.agents.requirement_refinement_agent import (
-    RefinementInput,
     RequirementRefinementAgent,
 )
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
@@ -13,6 +15,9 @@ from solution_architect_ai.application.internal.context.clarifications.answer_va
 )
 from solution_architect_ai.application.internal.context.discussion.question_scope import (
     source_versions,
+)
+from solution_architect_ai.application.internal.models.requirement_refinement_models import (
+    RefinementInput,
 )
 from solution_architect_ai.application.models.inbound.chat_dto import MessageView
 from solution_architect_ai.application.models.inbound.requirement_refinement import (
@@ -38,16 +43,16 @@ from solution_architect_ai.application.services.clarification_service import Cla
 
 def selected_refinement(review: RefinementReview, proposal_id: UUID) -> RefinementEvent:
     if not review.events:
-        raise DiscussionStateConflict("refinement_review_changed")
+        raise DiscussionStateConflict(RefinementConflictCode.REVIEW_CHANGED)
     last: RefinementEvent = review.events[-1]
     if last.status != "proposed" or last.proposal_id != proposal_id:
-        raise DiscussionStateConflict("refinement_review_changed")
+        raise DiscussionStateConflict(RefinementConflictCode.REVIEW_CHANGED)
     return last
 
 
 def check_refinement(review: RefinementReview, command: RefinementAction) -> None:
     if review.version != command.expected_version:
-        raise DiscussionStateConflict("refinement_review_changed")
+        raise DiscussionStateConflict(RefinementConflictCode.REVIEW_CHANGED)
     if isinstance(command, PrepareRefinement):
         check_preparation(review, command)
         return
@@ -55,14 +60,14 @@ def check_refinement(review: RefinementReview, command: RefinementAction) -> Non
     if isinstance(command, RejectRefinement):
         return
     if not review.current or not review.basis.sources_current:
-        raise DiscussionStateConflict("refinement_basis_changed")
+        raise DiscussionStateConflict(RefinementConflictCode.BASIS_CHANGED)
 
 
 def check_preparation(review: RefinementReview, command: PrepareRefinement) -> None:
     if review.last_message_id is None or command.last_message_id != review.last_message_id:
         raise DiscussionStateConflict("discussion_changed")
     if not review.basis.sources_current:
-        raise DiscussionStateConflict("refinement_basis_changed")
+        raise DiscussionStateConflict(RefinementConflictCode.BASIS_CHANGED)
 
 
 def proposed_content(
@@ -70,7 +75,7 @@ def proposed_content(
 ) -> RefinementContent:
     if isinstance(command, PrepareRefinement):
         if generated is None:
-            raise DiscussionStateConflict("refinement_generation_failed")
+            raise DiscussionStateConflict(RefinementConflictCode.GENERATION_FAILED)
         return generated
     if isinstance(command, RefineRequirement):
         return command.content
@@ -145,7 +150,18 @@ class RequirementRefinementService:
             initial, messages = await self._review(store, chat_id)
             check_refinement(initial, command)
         if not isinstance(command, RejectRefinement):
-            await self.clarifications.verify_versions(source_versions(initial.basis.sources))
+            await self.clarifications.verify_versions(
+                source_versions(
+                    [
+                        *initial.basis.sources,
+                        *(
+                            source
+                            for anchor in initial.basis.related_refinements
+                            for source in anchor.source_versions
+                        ),
+                    ]
+                )
+            )
         content: RefinementContent | None = None
         if isinstance(command, PrepareRefinement):
             content = await self.agent.prepare(
@@ -161,7 +177,7 @@ class RequirementRefinementService:
             if not isinstance(command, RejectRefinement) and (
                 review.basis != initial.basis or current_messages != messages
             ):
-                raise DiscussionStateConflict("refinement_basis_changed")
+                raise DiscussionStateConflict(RefinementConflictCode.BASIS_CHANGED)
             event: RefinementEvent = await self._transition(
                 store, chat_id, review, messages, command, content
             )
