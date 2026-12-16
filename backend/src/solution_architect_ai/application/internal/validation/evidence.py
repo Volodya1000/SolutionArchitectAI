@@ -29,7 +29,12 @@ def verify_evidence(evidence: Evidence, part: ContextPart) -> SourceRef:
         selected: ContextFragment | None = source_selection_bindings(part).get(evidence.fragment_id)
         if selected is not None:
             fragments = [selected]
-    if not fragments:
+    # Windows may repeat slices of one physical fragment. Distinct pins must
+    # never collapse into one citation when a provider returns a bare ID.
+    ambiguous: bool = (
+        len({(item.file_id, item.version_id, item.sha256, item.locator) for item in fragments}) > 1
+    )
+    if not fragments or ambiguous:
         return SourceRef(
             file_id=None,
             version_id=None,
@@ -38,7 +43,7 @@ def verify_evidence(evidence: Evidence, part: ContextPart) -> SourceRef:
             locator=None,
             quote=evidence.quote,
             status=EvidenceStatus.UNVERIFIED,
-            reason="fragment_not_in_context",
+            reason="ambiguous_source" if ambiguous else "fragment_not_in_context",
         )
     matching: list[ContextFragment] = [
         item for item in fragments if evidence.quote.strip() and evidence.quote in item.text

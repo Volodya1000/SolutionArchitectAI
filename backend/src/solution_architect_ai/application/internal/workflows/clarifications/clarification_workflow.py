@@ -22,9 +22,10 @@ from solution_architect_ai.application.internal.models.clarification_review_mode
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.policies.extraction_policy import ExtractionPolicy
 from solution_architect_ai.application.internal.prompts.revisions import (
-    clarification_revision,
-    conflict_assessment_revision,
-    source_review_revision,
+    ReviewOutput,
+    conflict_contract,
+    questions_contract,
+    review_contract,
 )
 from solution_architect_ai.application.internal.workflows.clarifications.clarification_review import (
     ClarificationReview,
@@ -144,9 +145,7 @@ class ClarificationWorkflow:
         decision: DecisionResult,
         budget: ExecutionBudget,
     ) -> list[ClarificationContext]:
-        if context.pipeline_versions is not None and (
-            context.pipeline_versions.clarification_review_prompt_version == "clarify-review-2"
-        ):
+        if review_contract(context.pipeline_versions).output == ReviewOutput.VERDICT:
             return await ClarificationContextPlanner(
                 self.clarification_agent.structured_output_generator, budget.correction_retries
             ).plan(context)
@@ -179,24 +178,12 @@ class ClarificationWorkflow:
                 if context.pipeline_versions
                 else "clarification-1"
             ),
-            prompt_version=clarification_revision(
-                context.pipeline_versions.clarification_prompt_version
-                if context.pipeline_versions
-                else None
-            ).version,
-            review_prompt_version=source_review_revision(
-                context.pipeline_versions.clarification_review_prompt_version
-                if context.pipeline_versions
-                else None
-            ).version,
+            prompt_version=questions_contract(context.pipeline_versions).version,
+            review_prompt_version=review_contract(context.pipeline_versions).version,
             context_digest=sha256(context.part.messages[-1].content.encode()).hexdigest(),
             model_profile=context.profile,
             review_start_requests=usage.requests,
-            conflict_assessment_prompt_version=conflict_assessment_revision(
-                context.pipeline_versions.conflict_assessment_prompt_version
-                if context.pipeline_versions
-                else None
-            ).version,
+            conflict_assessment_prompt_version=conflict_contract(context.pipeline_versions).version,
         )
 
         if (

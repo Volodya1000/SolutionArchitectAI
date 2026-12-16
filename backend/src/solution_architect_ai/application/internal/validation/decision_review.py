@@ -25,6 +25,10 @@ from solution_architect_ai.application.internal.models.decision_review_selection
     DecisionReassessmentSelection,
     DecisionReviewSelection,
 )
+from solution_architect_ai.application.internal.prompts.revisions import (
+    ConflictOrder,
+    review_contract,
+)
 from solution_architect_ai.application.internal.validation.clarification_review_validation import (
     validate_source_review,
 )
@@ -204,16 +208,8 @@ def validate_need_authority(
 
 
 def coherent_review(context: ClarificationContext) -> bool:
-    return (
-        context.pipeline_versions is not None
-        and context.pipeline_versions.clarification_review_prompt_version
-        in {"clarify-review-15", "clarify-review-16", "clarify-review-17"}
-    )
+    return review_contract(context.pipeline_versions).order != ConflictOrder.AFTER
 
 
 def decision_diagnostics(context: ClarificationContext) -> bool:
-    return (
-        context.pipeline_versions is not None
-        and context.pipeline_versions.clarification_review_prompt_version
-        in {"clarify-review-16", "clarify-review-17"}
-    )
+    return review_contract(context.pipeline_versions).diagnostics

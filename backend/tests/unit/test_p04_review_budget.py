@@ -38,6 +38,7 @@ from solution_architect_ai.application.internal.models.decision_review_selection
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
 from solution_architect_ai.application.internal.prompts.extraction_pipeline import (
+    HISTORICAL,
     current_extraction_pipeline_versions,
 )
 from solution_architect_ai.application.internal.workflows.clarifications.clarification_review import (
@@ -267,9 +268,7 @@ async def test_saved_B_multi_norm_review_fits_without_losing_governing_clauses(
     assert context.pipeline_versions is not None
     legacy: ClarificationContext = replace(
         context,
-        pipeline_versions=context.pipeline_versions.model_copy(
-            update={"clarification_review_prompt_version": "clarify-review-13"}
-        ),
+        pipeline_versions=next(r.versions() for r in HISTORICAL if r.review == "clarify-review-13"),
     )
     with pytest.raises(StructuredGenerationFailure, match="context_too_large"):
         await ClarificationReview(ClarificationAgent(generator)).source_review_windows(

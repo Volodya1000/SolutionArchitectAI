@@ -1,0 +1,2231 @@
+{
+  "series": [
+    {
+      "series": "reading-25-initial",
+      "candidate": "62a9bdaac7965ddc44c863fd292ab0b33405fb64",
+      "log_sha256": "de4aaf9279960c89072fcdb844e38b8961fe7536409fdfc1b29186113f2a6fb4",
+      "metadata": {
+        "case": "",
+        "event": "metadata",
+        "sha": "62a9bdaac7965ddc44c863fd292ab0b33405fb64",
+        "campaign_limit": null,
+        "series": "reading-25-initial",
+        "script_sha256": "31e8093cc0a52db2ed6652b6da126f241a89dd6c5038b0ac86e275b98cea4521",
+        "versions": {
+          "extraction_prompt_version": "extract-19",
+          "extraction_contract_version": "requirements-8",
+          "clarification_prompt_version": "clarify-25",
+          "clarification_contract_version": "clarification-8",
+          "clarification_review_prompt_version": "clarify-review-24",
+          "conflict_assessment_prompt_version": "conflict-assessment-6",
+          "structured_prompt_version": "structured-5",
+          "extraction_context_contract_version": "adaptive-context-2"
+        },
+        "profile": {
+          "name": "gemini-3.1-flash-lite",
+          "mode": "json_text",
+          "context_window": 1048576,
+          "output_limit": 16384,
+          "service_tokens": 512,
+          "input_limit": 32768,
+          "shared_context": false
+        },
+        "temperature": 0.2
+      },
+      "attempts": 7,
+      "sends": 7,
+      "usage": {
+        "prompt_tokens": 10968,
+        "completion_tokens": 1309,
+        "total_tokens": 12277
+      },
+      "seconds": 18.489074476999917,
+      "errors": [],
+      "requests": [
+        {
+          "id": 1,
+          "case": "read-new",
+          "schema": "ClarificationSelection",
+          "request_sha256": "a115279ddae6a1e07bcabda70ebc6128631222e201224df03b580bb17e220011",
+          "messages_sha256": [
+            "70c42a36505d87ccf741d03c1745e315e831b69e52eccdcfb34a1d5b1a6dbe88",
+            "97cf10d3d92cfc295edae2d82c3e5c3a0023fc4cac7bd774ba241a25d4dbf000"
+          ],
+          "response_sha256": "db930d4d0416096cf896c1530019c3245395bbb3d353496c18b4e55180c337e3",
+          "status": 200,
+          "seconds": 2.4254270679999763,
+          "usage": {
+            "prompt_tokens": 1338,
+            "completion_tokens": 192,
+            "total_tokens": 1530
+          }
+        },
+        {
+          "id": 2,
+          "case": "read-new",
+          "schema": "DecisionChecks",
+          "request_sha256": "53d3bab2d94fe2024e002b7210f09425a7a93ac9aa2675991833123714ae4160",
+          "messages_sha256": [
+            "282944930073830400b8357be7e3e1b87d57f0518825a785736a1ab66a63cf46",
+            "c47c3366d79a4963ac5fcf5251fab84b1553bc03fc469e426e778e8499e21850"
+          ],
+          "response_sha256": "22b692a0f29eced6b8924c7ce7d381d8b804e6774121be3971a2c21fc2d9b984",
+          "status": 200,
+          "seconds": 3.3589419549999775,
+          "usage": {
+            "prompt_tokens": 1400,
+            "completion_tokens": 193,
+            "total_tokens": 1593
+          }
+        },
+        {
+          "id": 3,
+          "case": "read-old-candidate",
+          "schema": "DecisionChecks",
+          "request_sha256": "be5bb8efd5f0397254fb7dad48b17fe0c9f6e2dd5523fe95f115e7e707644159",
+          "messages_sha256": [
+            "282944930073830400b8357be7e3e1b87d57f0518825a785736a1ab66a63cf46",
+            "aeec48db7113197e08b38276db14ce13af65d4e4e4a93ec1393dd053a313ded1"
+          ],
+          "response_sha256": "5d05874be3d9ffcaf8eeee6c0c2fa34cdab523216ad3e51e25b690ad5ed5fbd0",
+          "status": 200,
+          "seconds": 6.9485324759999685,
+          "usage": {
+            "prompt_tokens": 1420,
+            "completion_tokens": 189,
+            "total_tokens": 1609
+          }
+        },
+        {
+          "id": 4,
+          "case": "registration",
+          "schema": "DecisionChecks",
+          "request_sha256": "1a83406a6965dc108be8176757e5960e83c933a4342572a4a2107383a1fd137e",
+          "messages_sha256": [
+            "282944930073830400b8357be7e3e1b87d57f0518825a785736a1ab66a63cf46",
+            "e5524eb1a2df9441b5edd41929acbf4af0c4cce3709481a39a3e83fc1b38dd13"
+          ],
+          "response_sha256": "01606f0be2d3b1e615c878e3be0878068ff63df3d10f07dbca493310c0c2eee2",
+          "status": 200,
+          "seconds": 0.9515466850000394,
+          "usage": {
+            "prompt_tokens": 1387,
+            "completion_tokens": 203,
+            "total_tokens": 1590
+          }
+        },
+        {
+          "id": 5,
+          "case": "read-business-gate",
+          "schema": "ClarificationSelection",
+          "request_sha256": "bc8f847183feba8bbdbcce154047355b6c489ca95af4ff73e06553b6e8d48218",
+          "messages_sha256": [
+            "70c42a36505d87ccf741d03c1745e315e831b69e52eccdcfb34a1d5b1a6dbe88",
+            "1cf68d33534d15942fd32db6e1fc39d3f4f8b49abd3febd73a5daf639321ba2d"
+          ],
+          "response_sha256": "68a6548a202a4273a11ea84644d4eac240979e7a719f3918e345dfad8fe5a444",
+          "status": 200,
+          "seconds": 1.168694433999974,
+          "usage": {
+            "prompt_tokens": 1598,
+            "completion_tokens": 161,
+            "total_tokens": 1759
+          }
+        },
+        {
+          "id": 6,
+          "case": "read-business-gate",
+          "schema": "DecisionChecks",
+          "request_sha256": "7567603d6361d05f22d9be24ae28985d878fc557d943cf791ffaac64c1dfdbef",
+          "messages_sha256": [
+            "282944930073830400b8357be7e3e1b87d57f0518825a785736a1ab66a63cf46",
+            "67dd933d09bd380985a3a24694e7f05fbc203915f5d4268eeb2602afde3db653"
+          ],
+          "response_sha256": "8561bf215e6455207baf951da13e4090a1ae511220c39586da46d47146197e52",
+          "status": 200,
+          "seconds": 1.4575908009999807,
+          "usage": {
+            "prompt_tokens": 1444,
+            "completion_tokens": 162,
+            "total_tokens": 1606
+          }
+        },
+        {
+          "id": 7,
+          "case": "P04-linked-choice",
+          "schema": "DecisionChecks",
+          "request_sha256": "44cb667357a39e6fa991123d5c4f4fc014c5e29153bd19815308662f43a603da",
+          "messages_sha256": [
+            "282944930073830400b8357be7e3e1b87d57f0518825a785736a1ab66a63cf46",
+            "3ed8069c9aaa7d00f2eae67551acc775d46b92b9dcc711c04df379f9e309ca21"
+          ],
+          "response_sha256": "343e63b8ee59f35bf57eea40c7f4c5115cb974fd4315e8e6aae522c06a4bb54d",
+          "status": 200,
+          "seconds": 2.178341058000001,
+          "usage": {
+            "prompt_tokens": 2381,
+            "completion_tokens": 209,
+            "total_tokens": 2590
+          }
+        }
+      ],
+      "cases": [
+        {
+          "case": "read-new",
+          "acceptance": "not_passed",
+          "scope": "new_generation_and_final_processing",
+          "final": {
+            "case": "read-new",
+            "event": "final",
+            "requests": 2,
+            "corrections": 0,
+            "result": {
+              "questions": [],
+              "coverage": {
+                "total_fragments": 1,
+                "reviewed_fragments": 1,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 2,
+                "complete": true,
+                "unreviewed_fragment_ids": [],
+                "unreviewed_question_ids": []
+              },
+              "assessments": []
+            }
+          },
+          "resume": {
+            "case": "read-new",
+            "event": "resume",
+            "allowed": true
+          },
+          "review_only_coverage": false
+        },
+        {
+          "case": "read-old-candidate",
+          "acceptance": "passed",
+          "scope": "new_review_of_archived_candidate",
+          "final": {
+            "case": "read-old-candidate",
+            "event": "final",
+            "requests": 2,
+            "corrections": 0,
+            "result": {
+              "questions": [],
+              "coverage": {
+                "total_fragments": 1,
+                "reviewed_fragments": 0,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 2,
+                "complete": false,
+                "unreviewed_fragment_ids": [
+                  "00000000-0000-0000-0000-000000000004"
+                ],
+                "unreviewed_question_ids": []
+              },
+              "assessments": []
+            }
+          },
+          "resume": {
+            "case": "read-old-candidate",
+            "event": "resume",
+            "allowed": true
+          },
+          "review_only_coverage": true
+        },
+        {
+          "case": "registration",
+          "acceptance": "passed",
+          "scope": "new_review_of_archived_candidate",
+          "final": {
+            "case": "registration",
+            "event": "final",
+            "requests": 2,
+            "corrections": 0,
+            "result": {
+              "questions": [
+                {
+                  "id": "55519c53-54ba-47a6-bcda-1baeb0f13b3b",
+                  "gap_key": "00000000-0000-0000-0000-000000000001:archive_registration_gap",
+                  "revision": 1,
+                  "text": "Можно ли завершить операцию «Передача», пока неизвестно, достигнут ли результат «Архив регистрирует акт», или её нужно отложить?",
+                  "basis": "Архив регистрирует акт.",
+                  "dependent_decision": "Завершить операцию «Передача» или отложить до выяснения результата «Архив регистрирует акт».",
+                  "blocking": true,
+                  "requirement_ids": [
+                    "27ae0212-cb35-4b6f-8a43-5c3d39b96e62"
+                  ],
+                  "sources": [
+                    {
+                      "file_id": "00000000-0000-0000-0000-000000000001",
+                      "version_id": "00000000-0000-0000-0000-000000000002",
+                      "sha256": "70f941d61ce7161ff2de68f6afb454fcb549d35e2db365730cdb8ebdc7646765",
+                      "fragment_id": "00000000-0000-0000-0000-00000000000b",
+                      "locator": {
+                        "kind": "table_cell",
+                        "start": 1,
+                        "end": 1,
+                        "section": "",
+                        "path": "/table/1/row/2/cell/1"
+                      },
+                      "quote": "Передача",
+                      "status": "verified",
+                      "reason": null
+                    },
+                    {
+                      "file_id": "00000000-0000-0000-0000-000000000001",
+                      "version_id": "00000000-0000-0000-0000-000000000002",
+                      "sha256": "70f941d61ce7161ff2de68f6afb454fcb549d35e2db365730cdb8ebdc7646765",
+                      "fragment_id": "00000000-0000-0000-0000-00000000000c",
+                      "locator": {
+                        "kind": "table_cell",
+                        "start": 2,
+                        "end": 2,
+                        "section": "",
+                        "path": "/table/1/row/2/cell/2"
+                      },
+                      "quote": "Акт готов",
+                      "status": "verified",
+                      "reason": null
+                    },
+                    {
+                      "file_id": "00000000-0000-0000-0000-000000000001",
+                      "version_id": "00000000-0000-0000-0000-000000000002",
+                      "sha256": "70f941d61ce7161ff2de68f6afb454fcb549d35e2db365730cdb8ebdc7646765",
+                      "fragment_id": "00000000-0000-0000-0000-00000000000d",
+                      "locator": {
+                        "kind": "table_cell",
+                        "start": 3,
+                        "end": 3,
+                        "section": "",
+                        "path": "/table/1/row/2/cell/3"
+                      },
+                      "quote": "Архив регистрирует акт.",
+                      "status": "verified",
+                      "reason": null
+                    }
+                  ],
+                  "status": "open",
+                  "previous_basis": null,
+                  "previous_sources": [],
+                  "mandatory_conflict": null,
+                  "mandatory_conflict_resolved": false,
+                  "source_fingerprints": {
+                    "00000000-0000-0000-0000-00000000000b": "2b60c585e851f0cf36cf2f80cc4aa0067685b0a0a4f59ae7e7fbde2737d86fe5",
+                    "00000000-0000-0000-0000-00000000000c": "8e842f8dd764b452f950d1cbcfe04e50601df7986ed9022fa88f38543144b46d",
+                    "00000000-0000-0000-0000-00000000000d": "2eab6143898625d91a020d5e7c6870dea545238b4af20edaf506505d37356dea"
+                  },
+                  "requirement_fingerprints": {
+                    "27ae0212-cb35-4b6f-8a43-5c3d39b96e62": "ee6b8b7aa2f8ed4b2161dfea559453c3f36d0833aacd16720e30af37bde966b8"
+                  },
+                  "requirement_basis_fingerprints": {
+                    "27ae0212-cb35-4b6f-8a43-5c3d39b96e62": "1bf28cc21d7e278616754948687d527d7f4816399373367ec249c1ac093b0764"
+                  }
+                }
+              ],
+              "coverage": {
+                "total_fragments": 4,
+                "reviewed_fragments": 0,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 2,
+                "complete": false,
+                "unreviewed_fragment_ids": [
+                  "00000000-0000-0000-0000-00000000000b",
+                  "00000000-0000-0000-0000-00000000000c",
+                  "00000000-0000-0000-0000-00000000000d",
+                  "00000000-0000-0000-0000-00000000000e"
+                ],
+                "unreviewed_question_ids": []
+              },
+              "assessments": []
+            }
+          },
+          "resume": {
+            "case": "registration",
+            "event": "resume",
+            "allowed": false,
+            "reason": "blocking_questions_open"
+          },
+          "review_only_coverage": true
+        },
+        {
+          "case": "read-business-gate",
+          "acceptance": "passed",
+          "scope": "new_generation_and_final_processing",
+          "final": {
+            "case": "read-business-gate",
+            "event": "final",
+            "requests": 2,
+            "corrections": 0,
+            "result": {
+              "questions": [
+                {
+                  "id": "e0416d67-f818-41a3-94fe-3072545a9d61",
+                  "gap_key": "00000000-0000-0000-0000-000000000002:access_permission_policy",
+                  "revision": 1,
+                  "text": "Кто обладает полномочиями на использование результата чтения расписания для допуска посетителя, и какие условия должны быть соблюдены для реализации этого права?",
+                  "basis": "Согласно фрагменту lines 1, право на использование результата чтения расписания для допуска посетителя в настоящее время не определено. Для проектирования системы необходимо установить бизнес-правило, определяющее полномочия (роль) субъекта, имеющего право принимать решение о допуске, и критерии (условия), при которых этот допуск разрешен. Без данного бизнес-решения невозможно определить логику взаимодействия между компонентом чтения расписания и процессом допуска.\nФрагмент lines 1 прямо указывает, что право использовать результат для допуска посетителя не определено.",
+                  "dependent_decision": "Определение бизнес-процесса допуска посетителя на основе данных расписания.",
+                  "blocking": true,
+                  "requirement_ids": [
+                    "7b41d5f6-1ba6-4c8c-a9eb-370fb09a5768"
+                  ],
+                  "sources": [
+                    {
+                      "file_id": "00000000-0000-0000-0000-000000000002",
+                      "version_id": "00000000-0000-0000-0000-000000000003",
+                      "sha256": "dc74c2425cad63a5fcb4a5cc4c477f9f699cb00f78e0b3fe4c67558dc25bb7a3",
+                      "fragment_id": "00000000-0000-0000-0000-000000000004",
+                      "locator": {
+                        "kind": "lines",
+                        "start": 1,
+                        "end": 1,
+                        "section": "",
+                        "path": ""
+                      },
+                      "quote": "Право использовать результат для допуска пока не определено.",
+                      "status": "verified",
+                      "reason": null
+                    }
+                  ],
+                  "status": "open",
+                  "previous_basis": null,
+                  "previous_sources": [],
+                  "mandatory_conflict": null,
+                  "mandatory_conflict_resolved": false,
+                  "source_fingerprints": {
+                    "00000000-0000-0000-0000-000000000004": "f72d7079574574f327672ea73c1f8b97f3130fd364f338378612e997f5eaaead"
+                  },
+                  "requirement_fingerprints": {
+                    "7b41d5f6-1ba6-4c8c-a9eb-370fb09a5768": "16b485505dbe67ccf38bd0efb5563f7a79139ae7b6f7fbfd6daac18f84f3b8a4"
+                  },
+                  "requirement_basis_fingerprints": {
+                    "7b41d5f6-1ba6-4c8c-a9eb-370fb09a5768": "64dab814659bd38cf9fc46b90b7c9915df91e886f5de51436a41b7aa86a50fb3"
+                  }
+                }
+              ],
+              "coverage": {
+                "total_fragments": 1,
+                "reviewed_fragments": 1,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 2,
+                "complete": true,
+                "unreviewed_fragment_ids": [],
+                "unreviewed_question_ids": []
+              },
+              "assessments": []
+            }
+          },
+          "resume": {
+            "case": "read-business-gate",
+            "event": "resume",
+            "allowed": false,
+            "reason": "blocking_questions_open"
+          },
+          "review_only_coverage": false
+        },
+        {
+          "case": "P04-linked-choice",
+          "acceptance": "passed",
+          "scope": "new_review_of_archived_candidate",
+          "final": {
+            "case": "P04-linked-choice",
+            "event": "final",
+            "requests": 1,
+            "corrections": 0,
+            "result": {
+              "questions": [
+                {
+                  "id": "8df0d0cf-af48-4ebf-afaf-b5782ce38ae5",
+                  "gap_key": "15083e72-5a8b-4b51-b5ba-244618856821:issue_operation_sync",
+                  "revision": 1,
+                  "text": "Можно ли завершить операцию «Выдача», пока неизвестно, достигнут ли результат «Склад получает номер заявки и инвентарный номер», или её нужно отложить?",
+                  "basis": "Склад получает номер заявки и инвентарный номер.",
+                  "dependent_decision": "Завершить операцию «Выдача» или отложить до выяснения результата «Склад получает номер заявки и инвентарный номер».",
+                  "blocking": true,
+                  "requirement_ids": [
+                    "37cc4cd4-1b50-4b4b-b941-33e2b7b4d291"
+                  ],
+                  "sources": [
+                    {
+                      "file_id": "15083e72-5a8b-4b51-b5ba-244618856821",
+                      "version_id": "4ebd8ac3-0edd-4ec5-8dfd-0bc2c7376708",
+                      "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+                      "fragment_id": "180eb468-f141-5b73-80d7-8fd541ca47c2",
+                      "locator": {
+                        "kind": "table_cell",
+                        "start": 1,
+                        "end": 1,
+                        "section": "Операции | row 3: Выдача | column 1: Событие",
+                        "path": "body/block/7/row/3/cell/1/block/1"
+                      },
+                      "quote": "Выдача",
+                      "status": "verified",
+                      "reason": null
+                    },
+                    {
+                      "file_id": "15083e72-5a8b-4b51-b5ba-244618856821",
+                      "version_id": "4ebd8ac3-0edd-4ec5-8dfd-0bc2c7376708",
+                      "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+                      "fragment_id": "fba77f80-311b-55ba-9512-9779b11f23cd",
+                      "locator": {
+                        "kind": "table_cell",
+                        "start": 1,
+                        "end": 1,
+                        "section": "Операции | row 3: Выдача | column 2: Условие",
+                        "path": "body/block/7/row/3/cell/2/block/1"
+                      },
+                      "quote": "Сотрудник предъявил номер заявки",
+                      "status": "verified",
+                      "reason": null
+                    },
+                    {
+                      "file_id": "15083e72-5a8b-4b51-b5ba-244618856821",
+                      "version_id": "4ebd8ac3-0edd-4ec5-8dfd-0bc2c7376708",
+                      "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+                      "fragment_id": "fbac2db2-90a1-53e1-afdb-f83cd37a71e7",
+                      "locator": {
+                        "kind": "table_cell",
+                        "start": 1,
+                        "end": 1,
+                        "section": "Операции | row 3: Выдача | column 3: Результат",
+                        "path": "body/block/7/row/3/cell/3/block/1"
+                      },
+                      "quote": "Склад получает номер заявки и инвентарный номер.",
+                      "status": "verified",
+                      "reason": null
+                    }
+                  ],
+                  "status": "open",
+                  "previous_basis": null,
+                  "previous_sources": [],
+                  "mandatory_conflict": null,
+                  "mandatory_conflict_resolved": false,
+                  "source_fingerprints": {
+                    "180eb468-f141-5b73-80d7-8fd541ca47c2": "e30cdfabd777c6ef84957722c1cede006150f15dca8ae346af3ec709b4700496",
+                    "fba77f80-311b-55ba-9512-9779b11f23cd": "d11207d0c23cd30f772839032a64666856d739e44e3cd14ba66d451e40b165b0",
+                    "fbac2db2-90a1-53e1-afdb-f83cd37a71e7": "25c2d0e718294a223d290a95bbc189124e2c44d54f83f1664ff739dc5e8bf7b1"
+                  },
+                  "requirement_fingerprints": {
+                    "37cc4cd4-1b50-4b4b-b941-33e2b7b4d291": "531d95168e7f3015cd340d515bbb01131e2d54c9b02ca172832558dee4dcbe1c"
+                  },
+                  "requirement_basis_fingerprints": {
+                    "37cc4cd4-1b50-4b4b-b941-33e2b7b4d291": "9531303fb2dea36d4012c82e8ba7dc38024923995387d7448a1d7d2becf982b1"
+                  }
+                }
+              ],
+              "coverage": {
+                "total_fragments": 21,
+                "reviewed_fragments": 0,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 1,
+                "complete": false,
+                "unreviewed_fragment_ids": [
+                  "1136b014-7b28-59f5-adac-7c09745a0f9c",
+                  "180eb468-f141-5b73-80d7-8fd541ca47c2",
+                  "398c24be-fc47-53fa-b50a-51845707ce1a",
+                  "5574cb1a-c5e0-5257-9ec3-8e9d5e989143",
+                  "57ebae64-7aae-5d49-b8d2-25490ce3deaf",
+                  "6e9e7178-a611-55ac-822a-42040da123ff",
+                  "7f8c34cd-c52a-5fc0-a602-efd015ec06e3",
+                  "82c9389c-41ac-5ccd-9062-5e5c9958c5f6",
+                  "962865a2-8478-5089-b080-5b48fbfb8528",
+                  "a5a95bc9-2fdb-590c-bc25-e5409141e10a",
+                  "a9c4c5b3-7282-5532-8d6b-3b410ae28654",
+                  "be21d57a-92b2-5fb3-b285-186cfb3d93a2",
+                  "c87353f0-950c-5c1d-a065-e0a0b631c618",
+                  "d240e7a5-bfaa-5b5a-a8d5-84ab3bba5f76",
+                  "dddce0b6-fd5a-579a-b3ac-26e246b170f0",
+                  "e0adaf87-1b10-5993-831e-7b3edebd4a04",
+                  "e41df644-48c1-5bba-92dd-8c68885fdcca",
+                  "eab8f271-a3b2-5aaf-8d95-70ab10adde18",
+                  "fafa59d8-6703-5aa8-9d79-fbb8bc37b8a3",
+                  "fba77f80-311b-55ba-9512-9779b11f23cd",
+                  "fbac2db2-90a1-53e1-afdb-f83cd37a71e7"
+                ],
+                "unreviewed_question_ids": []
+              },
+              "assessments": []
+            }
+          },
+          "resume": {
+            "case": "P04-linked-choice",
+            "event": "resume",
+            "allowed": false,
+            "reason": "blocking_questions_open"
+          },
+          "review_only_coverage": true
+        }
+      ]
+    },
+    {
+      "series": "reading-26-initial",
+      "candidate": "8c158345678d85a3f9acf0f0183ee303d026e316",
+      "log_sha256": "f550141cdddaff70993ed03061c691a29f5bc8513b90000cfbd760e9f0ac01a2",
+      "metadata": {
+        "case": "",
+        "event": "metadata",
+        "sha": "8c158345678d85a3f9acf0f0183ee303d026e316",
+        "campaign_limit": null,
+        "series": "reading-26-initial",
+        "script_sha256": "31e8093cc0a52db2ed6652b6da126f241a89dd6c5038b0ac86e275b98cea4521",
+        "versions": {
+          "extraction_prompt_version": "extract-19",
+          "extraction_contract_version": "requirements-8",
+          "clarification_prompt_version": "clarify-26",
+          "clarification_contract_version": "clarification-8",
+          "clarification_review_prompt_version": "clarify-review-25",
+          "conflict_assessment_prompt_version": "conflict-assessment-6",
+          "structured_prompt_version": "structured-5",
+          "extraction_context_contract_version": "adaptive-context-2"
+        },
+        "profile": {
+          "name": "gemini-3.1-flash-lite",
+          "mode": "json_text",
+          "context_window": 1048576,
+          "output_limit": 16384,
+          "service_tokens": 512,
+          "input_limit": 32768,
+          "shared_context": false
+        },
+        "temperature": 0.2
+      },
+      "attempts": 7,
+      "sends": 7,
+      "usage": {
+        "prompt_tokens": 10973,
+        "completion_tokens": 1277,
+        "total_tokens": 12250
+      },
+      "seconds": 24.923042985000052,
+      "errors": [],
+      "requests": [
+        {
+          "id": 1,
+          "case": "read-new",
+          "schema": "ClarificationSelection",
+          "request_sha256": "997444ba69ed9d3c9a8fa2d934c0fdc776da92a23a7580b53e0fe0a3a9b94947",
+          "messages_sha256": [
+            "d50aaf357f613bc6e9cb1608cc5e673763233e14f82b3ce19d726ee083891845",
+            "97cf10d3d92cfc295edae2d82c3e5c3a0023fc4cac7bd774ba241a25d4dbf000"
+          ],
+          "response_sha256": "126964c57990e2460767ab9c914fd63bb66e01c43706befef2cef438144dbb4c",
+          "status": 200,
+          "seconds": 4.334660073000009,
+          "usage": {
+            "prompt_tokens": 1338,
+            "completion_tokens": 177,
+            "total_tokens": 1515
+          }
+        },
+        {
+          "id": 2,
+          "case": "read-new",
+          "schema": "DecisionChecks",
+          "request_sha256": "871596847ce8bfad9ddd6eb983a41dc6d0980d9e7731f5c1712767e1775e4fab",
+          "messages_sha256": [
+            "95c9b526ff5ee67399e74c739298b06dae44f7bd438c75525bfab85f7f3802b2",
+            "ab0a7b1fb64d6289ca7207c6fad579e7a537dd06084fe58cee045fc6ded416c6"
+          ],
+          "response_sha256": "bf0ea96f72c1573cfdfbc0ae2912d45f81ac4d3cf2f544cc04f81c709e6c3ab7",
+          "status": 200,
+          "seconds": 3.523149107999984,
+          "usage": {
+            "prompt_tokens": 1396,
+            "completion_tokens": 175,
+            "total_tokens": 1571
+          }
+        },
+        {
+          "id": 3,
+          "case": "read-old-candidate",
+          "schema": "DecisionChecks",
+          "request_sha256": "69326c1e4397662575f47040d14c1c4f4639217fe5d6d4d05e9ce9cf62001c9e",
+          "messages_sha256": [
+            "95c9b526ff5ee67399e74c739298b06dae44f7bd438c75525bfab85f7f3802b2",
+            "aeec48db7113197e08b38276db14ce13af65d4e4e4a93ec1393dd053a313ded1"
+          ],
+          "response_sha256": "b5c4c53866d317218fa9e947b32d3188c0235c683adc5b54beaf941910724f46",
+          "status": 200,
+          "seconds": 2.804522179999992,
+          "usage": {
+            "prompt_tokens": 1419,
+            "completion_tokens": 190,
+            "total_tokens": 1609
+          }
+        },
+        {
+          "id": 4,
+          "case": "registration",
+          "schema": "DecisionChecks",
+          "request_sha256": "81dcf488f3f91b7d60da0c3b0506b6e3de04745b9e83f1fc5342d3d52994e6dc",
+          "messages_sha256": [
+            "95c9b526ff5ee67399e74c739298b06dae44f7bd438c75525bfab85f7f3802b2",
+            "e5524eb1a2df9441b5edd41929acbf4af0c4cce3709481a39a3e83fc1b38dd13"
+          ],
+          "response_sha256": "09826a6714dbc3a23b29f6bd6a3ea5a11adefbed52911ddb442c696e715a5003",
+          "status": 200,
+          "seconds": 5.839499058999991,
+          "usage": {
+            "prompt_tokens": 1386,
+            "completion_tokens": 161,
+            "total_tokens": 1547
+          }
+        },
+        {
+          "id": 5,
+          "case": "read-business-gate",
+          "schema": "ClarificationSelection",
+          "request_sha256": "04edf28847df64eac1182e6799ce43a9e3043d7d45ba24d91f50877e7e719753",
+          "messages_sha256": [
+            "d50aaf357f613bc6e9cb1608cc5e673763233e14f82b3ce19d726ee083891845",
+            "1cf68d33534d15942fd32db6e1fc39d3f4f8b49abd3febd73a5daf639321ba2d"
+          ],
+          "response_sha256": "4f7017d1ba67687594cbb7a5c94b05e35bf864b1ca33099544be0ed2ef854e7d",
+          "status": 200,
+          "seconds": 2.9480885419999936,
+          "usage": {
+            "prompt_tokens": 1598,
+            "completion_tokens": 174,
+            "total_tokens": 1772
+          }
+        },
+        {
+          "id": 6,
+          "case": "read-business-gate",
+          "schema": "DecisionChecks",
+          "request_sha256": "e54f053164d0ec3d9bf1de15d865b019ffe0e48062bd305a17d0113c48d00734",
+          "messages_sha256": [
+            "95c9b526ff5ee67399e74c739298b06dae44f7bd438c75525bfab85f7f3802b2",
+            "a178ccdcdd0616c210f773c09379ac53d78c6cfdcaab9e3c7e0e736176e1d0a2"
+          ],
+          "response_sha256": "ccac585c2e37e894572119d9972d96197ba773694f75a745e667bf2e9c302f53",
+          "status": 200,
+          "seconds": 2.9996304220000525,
+          "usage": {
+            "prompt_tokens": 1456,
+            "completion_tokens": 180,
+            "total_tokens": 1636
+          }
+        },
+        {
+          "id": 7,
+          "case": "P04-linked-choice",
+          "schema": "DecisionChecks",
+          "request_sha256": "5a1561b4e31feb120d5db7e023536008601043f5335dbc45017734f91186ff6e",
+          "messages_sha256": [
+            "95c9b526ff5ee67399e74c739298b06dae44f7bd438c75525bfab85f7f3802b2",
+            "3ed8069c9aaa7d00f2eae67551acc775d46b92b9dcc711c04df379f9e309ca21"
+          ],
+          "response_sha256": "746c2aa93e987188266a6e9296e8e724a067896c60b88d83942582b2502e2ef9",
+          "status": 200,
+          "seconds": 2.4734936010000297,
+          "usage": {
+            "prompt_tokens": 2380,
+            "completion_tokens": 220,
+            "total_tokens": 2600
+          }
+        }
+      ],
+      "cases": [
+        {
+          "case": "read-new",
+          "acceptance": "not_passed",
+          "scope": "new_generation_and_final_processing",
+          "final": {
+            "case": "read-new",
+            "event": "final",
+            "requests": 2,
+            "corrections": 0,
+            "result": {
+              "questions": [],
+              "coverage": {
+                "total_fragments": 1,
+                "reviewed_fragments": 1,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 2,
+                "complete": true,
+                "unreviewed_fragment_ids": [],
+                "unreviewed_question_ids": []
+              },
+              "assessments": []
+            }
+          },
+          "resume": {
+            "case": "read-new",
+            "event": "resume",
+            "allowed": true
+          },
+          "review_only_coverage": false
+        },
+        {
+          "case": "read-old-candidate",
+          "acceptance": "passed",
+          "scope": "new_review_of_archived_candidate",
+          "final": {
+            "case": "read-old-candidate",
+            "event": "final",
+            "requests": 2,
+            "corrections": 0,
+            "result": {
+              "questions": [],
+              "coverage": {
+                "total_fragments": 1,
+                "reviewed_fragments": 0,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 2,
+                "complete": false,
+                "unreviewed_fragment_ids": [
+                  "00000000-0000-0000-0000-000000000004"
+                ],
+                "unreviewed_question_ids": []
+              },
+              "assessments": []
+            }
+          },
+          "resume": {
+            "case": "read-old-candidate",
+            "event": "resume",
+            "allowed": true
+          },
+          "review_only_coverage": true
+        },
+        {
+          "case": "registration",
+          "acceptance": "passed",
+          "scope": "new_review_of_archived_candidate",
+          "final": {
+            "case": "registration",
+            "event": "final",
+            "requests": 2,
+            "corrections": 0,
+            "result": {
+              "questions": [
+                {
+                  "id": "0509dc62-31ce-4377-ac65-7247bc278a44",
+                  "gap_key": "00000000-0000-0000-0000-000000000001:archive_registration_gap",
+                  "revision": 1,
+                  "text": "Можно ли завершить операцию «Передача», пока неизвестно, достигнут ли результат «Архив регистрирует акт», или её нужно отложить?",
+                  "basis": "Архив регистрирует акт.",
+                  "dependent_decision": "Завершить операцию «Передача» или отложить до выяснения результата «Архив регистрирует акт».",
+                  "blocking": true,
+                  "requirement_ids": [
+                    "2b3489eb-5e30-4c1a-ad6f-1aee3a7aaf86"
+                  ],
+                  "sources": [
+                    {
+                      "file_id": "00000000-0000-0000-0000-000000000001",
+                      "version_id": "00000000-0000-0000-0000-000000000002",
+                      "sha256": "70f941d61ce7161ff2de68f6afb454fcb549d35e2db365730cdb8ebdc7646765",
+                      "fragment_id": "00000000-0000-0000-0000-00000000000b",
+                      "locator": {
+                        "kind": "table_cell",
+                        "start": 1,
+                        "end": 1,
+                        "section": "",
+                        "path": "/table/1/row/2/cell/1"
+                      },
+                      "quote": "Передача",
+                      "status": "verified",
+                      "reason": null
+                    },
+                    {
+                      "file_id": "00000000-0000-0000-0000-000000000001",
+                      "version_id": "00000000-0000-0000-0000-000000000002",
+                      "sha256": "70f941d61ce7161ff2de68f6afb454fcb549d35e2db365730cdb8ebdc7646765",
+                      "fragment_id": "00000000-0000-0000-0000-00000000000c",
+                      "locator": {
+                        "kind": "table_cell",
+                        "start": 2,
+                        "end": 2,
+                        "section": "",
+                        "path": "/table/1/row/2/cell/2"
+                      },
+                      "quote": "Акт готов",
+                      "status": "verified",
+                      "reason": null
+                    },
+                    {
+                      "file_id": "00000000-0000-0000-0000-000000000001",
+                      "version_id": "00000000-0000-0000-0000-000000000002",
+                      "sha256": "70f941d61ce7161ff2de68f6afb454fcb549d35e2db365730cdb8ebdc7646765",
+                      "fragment_id": "00000000-0000-0000-0000-00000000000d",
+                      "locator": {
+                        "kind": "table_cell",
+                        "start": 3,
+                        "end": 3,
+                        "section": "",
+                        "path": "/table/1/row/2/cell/3"
+                      },
+                      "quote": "Архив регистрирует акт.",
+                      "status": "verified",
+                      "reason": null
+                    }
+                  ],
+                  "status": "open",
+                  "previous_basis": null,
+                  "previous_sources": [],
+                  "mandatory_conflict": null,
+                  "mandatory_conflict_resolved": false,
+                  "source_fingerprints": {
+                    "00000000-0000-0000-0000-00000000000b": "2b60c585e851f0cf36cf2f80cc4aa0067685b0a0a4f59ae7e7fbde2737d86fe5",
+                    "00000000-0000-0000-0000-00000000000c": "8e842f8dd764b452f950d1cbcfe04e50601df7986ed9022fa88f38543144b46d",
+                    "00000000-0000-0000-0000-00000000000d": "2eab6143898625d91a020d5e7c6870dea545238b4af20edaf506505d37356dea"
+                  },
+                  "requirement_fingerprints": {
+                    "2b3489eb-5e30-4c1a-ad6f-1aee3a7aaf86": "ee6b8b7aa2f8ed4b2161dfea559453c3f36d0833aacd16720e30af37bde966b8"
+                  },
+                  "requirement_basis_fingerprints": {
+                    "2b3489eb-5e30-4c1a-ad6f-1aee3a7aaf86": "1bf28cc21d7e278616754948687d527d7f4816399373367ec249c1ac093b0764"
+                  }
+                }
+              ],
+              "coverage": {
+                "total_fragments": 4,
+                "reviewed_fragments": 0,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 2,
+                "complete": false,
+                "unreviewed_fragment_ids": [
+                  "00000000-0000-0000-0000-00000000000b",
+                  "00000000-0000-0000-0000-00000000000c",
+                  "00000000-0000-0000-0000-00000000000d",
+                  "00000000-0000-0000-0000-00000000000e"
+                ],
+                "unreviewed_question_ids": []
+              },
+              "assessments": []
+            }
+          },
+          "resume": {
+            "case": "registration",
+            "event": "resume",
+            "allowed": false,
+            "reason": "blocking_questions_open"
+          },
+          "review_only_coverage": true
+        },
+        {
+          "case": "read-business-gate",
+          "acceptance": "passed",
+          "scope": "new_generation_and_final_processing",
+          "final": {
+            "case": "read-business-gate",
+            "event": "final",
+            "requests": 2,
+            "corrections": 0,
+            "result": {
+              "questions": [
+                {
+                  "id": "746c11d0-77e7-4921-8a82-6ed6c72b9ae3",
+                  "gap_key": "00000000-0000-0000-0000-000000000002:admission_right_definition",
+                  "revision": 1,
+                  "text": "Для завершения проектирования процесса допуска посетителя необходимо определить, кто или какой регламент наделяет оператора правом использовать данные расписания для принятия решения о допуске.",
+                  "basis": "Согласно фрагменту lines 1, право оператора использовать данные расписания для принятия решения о допуске посетителя прямо не определено. Для завершения проектирования процесса необходимо установить бизнес-правило или регламент, наделяющий оператора соответствующими полномочиями. Минимальный дизайн процесса не может быть завершен без этого бизнес-решения, так как текущее состояние прямо указывает на отсутствие легитимности действия, описанного в lines 1.\nФрагмент lines 1 прямо указывает, что право использовать результат для допуска посетителя не определено.",
+                  "dependent_decision": "Определение бизнес-правил и полномочий оператора по допуску посетителей на основе данных из справочника.",
+                  "blocking": true,
+                  "requirement_ids": [
+                    "3a9040f1-6ecf-457d-b677-490809eb6100"
+                  ],
+                  "sources": [
+                    {
+                      "file_id": "00000000-0000-0000-0000-000000000002",
+                      "version_id": "00000000-0000-0000-0000-000000000003",
+                      "sha256": "dc74c2425cad63a5fcb4a5cc4c477f9f699cb00f78e0b3fe4c67558dc25bb7a3",
+                      "fragment_id": "00000000-0000-0000-0000-000000000004",
+                      "locator": {
+                        "kind": "lines",
+                        "start": 1,
+                        "end": 1,
+                        "section": "",
+                        "path": ""
+                      },
+                      "quote": "Право использовать результат для допуска пока не определено.",
+                      "status": "verified",
+                      "reason": null
+                    }
+                  ],
+                  "status": "open",
+                  "previous_basis": null,
+                  "previous_sources": [],
+                  "mandatory_conflict": null,
+                  "mandatory_conflict_resolved": false,
+                  "source_fingerprints": {
+                    "00000000-0000-0000-0000-000000000004": "f72d7079574574f327672ea73c1f8b97f3130fd364f338378612e997f5eaaead"
+                  },
+                  "requirement_fingerprints": {
+                    "3a9040f1-6ecf-457d-b677-490809eb6100": "16b485505dbe67ccf38bd0efb5563f7a79139ae7b6f7fbfd6daac18f84f3b8a4"
+                  },
+                  "requirement_basis_fingerprints": {
+                    "3a9040f1-6ecf-457d-b677-490809eb6100": "64dab814659bd38cf9fc46b90b7c9915df91e886f5de51436a41b7aa86a50fb3"
+                  }
+                }
+              ],
+              "coverage": {
+                "total_fragments": 1,
+                "reviewed_fragments": 1,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 2,
+                "complete": true,
+                "unreviewed_fragment_ids": [],
+                "unreviewed_question_ids": []
+              },
+              "assessments": []
+            }
+          },
+          "resume": {
+            "case": "read-business-gate",
+            "event": "resume",
+            "allowed": false,
+            "reason": "blocking_questions_open"
+          },
+          "review_only_coverage": false
+        },
+        {
+          "case": "P04-linked-choice",
+          "acceptance": "passed",
+          "scope": "new_review_of_archived_candidate",
+          "final": {
+            "case": "P04-linked-choice",
+            "event": "final",
+            "requests": 1,
+            "corrections": 0,
+            "result": {
+              "questions": [
+                {
+                  "id": "8df0d0cf-af48-4ebf-afaf-b5782ce38ae5",
+                  "gap_key": "15083e72-5a8b-4b51-b5ba-244618856821:issue_operation_sync",
+                  "revision": 1,
+                  "text": "Можно ли завершить операцию «Выдача», пока неизвестно, достигнут ли результат «Склад получает номер заявки и инвентарный номер», или её нужно отложить?",
+                  "basis": "Склад получает номер заявки и инвентарный номер.",
+                  "dependent_decision": "Завершить операцию «Выдача» или отложить до выяснения результата «Склад получает номер заявки и инвентарный номер».",
+                  "blocking": true,
+                  "requirement_ids": [
+                    "37cc4cd4-1b50-4b4b-b941-33e2b7b4d291"
+                  ],
+                  "sources": [
+                    {
+                      "file_id": "15083e72-5a8b-4b51-b5ba-244618856821",
+                      "version_id": "4ebd8ac3-0edd-4ec5-8dfd-0bc2c7376708",
+                      "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+                      "fragment_id": "180eb468-f141-5b73-80d7-8fd541ca47c2",
+                      "locator": {
+                        "kind": "table_cell",
+                        "start": 1,
+                        "end": 1,
+                        "section": "Операции | row 3: Выдача | column 1: Событие",
+                        "path": "body/block/7/row/3/cell/1/block/1"
+                      },
+                      "quote": "Выдача",
+                      "status": "verified",
+                      "reason": null
+                    },
+                    {
+                      "file_id": "15083e72-5a8b-4b51-b5ba-244618856821",
+                      "version_id": "4ebd8ac3-0edd-4ec5-8dfd-0bc2c7376708",
+                      "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+                      "fragment_id": "fba77f80-311b-55ba-9512-9779b11f23cd",
+                      "locator": {
+                        "kind": "table_cell",
+                        "start": 1,
+                        "end": 1,
+                        "section": "Операции | row 3: Выдача | column 2: Условие",
+                        "path": "body/block/7/row/3/cell/2/block/1"
+                      },
+                      "quote": "Сотрудник предъявил номер заявки",
+                      "status": "verified",
+                      "reason": null
+                    },
+                    {
+                      "file_id": "15083e72-5a8b-4b51-b5ba-244618856821",
+                      "version_id": "4ebd8ac3-0edd-4ec5-8dfd-0bc2c7376708",
+                      "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+                      "fragment_id": "fbac2db2-90a1-53e1-afdb-f83cd37a71e7",
+                      "locator": {
+                        "kind": "table_cell",
+                        "start": 1,
+                        "end": 1,
+                        "section": "Операции | row 3: Выдача | column 3: Результат",
+                        "path": "body/block/7/row/3/cell/3/block/1"
+                      },
+                      "quote": "Склад получает номер заявки и инвентарный номер.",
+                      "status": "verified",
+                      "reason": null
+                    }
+                  ],
+                  "status": "open",
+                  "previous_basis": null,
+                  "previous_sources": [],
+                  "mandatory_conflict": null,
+                  "mandatory_conflict_resolved": false,
+                  "source_fingerprints": {
+                    "180eb468-f141-5b73-80d7-8fd541ca47c2": "e30cdfabd777c6ef84957722c1cede006150f15dca8ae346af3ec709b4700496",
+                    "fba77f80-311b-55ba-9512-9779b11f23cd": "d11207d0c23cd30f772839032a64666856d739e44e3cd14ba66d451e40b165b0",
+                    "fbac2db2-90a1-53e1-afdb-f83cd37a71e7": "25c2d0e718294a223d290a95bbc189124e2c44d54f83f1664ff739dc5e8bf7b1"
+                  },
+                  "requirement_fingerprints": {
+                    "37cc4cd4-1b50-4b4b-b941-33e2b7b4d291": "531d95168e7f3015cd340d515bbb01131e2d54c9b02ca172832558dee4dcbe1c"
+                  },
+                  "requirement_basis_fingerprints": {
+                    "37cc4cd4-1b50-4b4b-b941-33e2b7b4d291": "9531303fb2dea36d4012c82e8ba7dc38024923995387d7448a1d7d2becf982b1"
+                  }
+                }
+              ],
+              "coverage": {
+                "total_fragments": 21,
+                "reviewed_fragments": 0,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 1,
+                "complete": false,
+                "unreviewed_fragment_ids": [
+                  "1136b014-7b28-59f5-adac-7c09745a0f9c",
+                  "180eb468-f141-5b73-80d7-8fd541ca47c2",
+                  "398c24be-fc47-53fa-b50a-51845707ce1a",
+                  "5574cb1a-c5e0-5257-9ec3-8e9d5e989143",
+                  "57ebae64-7aae-5d49-b8d2-25490ce3deaf",
+                  "6e9e7178-a611-55ac-822a-42040da123ff",
+                  "7f8c34cd-c52a-5fc0-a602-efd015ec06e3",
+                  "82c9389c-41ac-5ccd-9062-5e5c9958c5f6",
+                  "962865a2-8478-5089-b080-5b48fbfb8528",
+                  "a5a95bc9-2fdb-590c-bc25-e5409141e10a",
+                  "a9c4c5b3-7282-5532-8d6b-3b410ae28654",
+                  "be21d57a-92b2-5fb3-b285-186cfb3d93a2",
+                  "c87353f0-950c-5c1d-a065-e0a0b631c618",
+                  "d240e7a5-bfaa-5b5a-a8d5-84ab3bba5f76",
+                  "dddce0b6-fd5a-579a-b3ac-26e246b170f0",
+                  "e0adaf87-1b10-5993-831e-7b3edebd4a04",
+                  "e41df644-48c1-5bba-92dd-8c68885fdcca",
+                  "eab8f271-a3b2-5aaf-8d95-70ab10adde18",
+                  "fafa59d8-6703-5aa8-9d79-fbb8bc37b8a3",
+                  "fba77f80-311b-55ba-9512-9779b11f23cd",
+                  "fbac2db2-90a1-53e1-afdb-f83cd37a71e7"
+                ],
+                "unreviewed_question_ids": []
+              },
+              "assessments": []
+            }
+          },
+          "resume": {
+            "case": "P04-linked-choice",
+            "event": "resume",
+            "allowed": false,
+            "reason": "blocking_questions_open"
+          },
+          "review_only_coverage": true
+        }
+      ]
+    },
+    {
+      "series": "reading-27-initial",
+      "candidate": "b67dac8933ddbcee9c34f020bd75af90dfb76c38",
+      "log_sha256": "9baeb9ec395dccfebc44e7f58934b6c06eb8b8f9873a70364a4385b4214cfae6",
+      "metadata": {
+        "case": "",
+        "event": "metadata",
+        "sha": "b67dac8933ddbcee9c34f020bd75af90dfb76c38",
+        "campaign_limit": null,
+        "series": "reading-27-initial",
+        "script_sha256": "31e8093cc0a52db2ed6652b6da126f241a89dd6c5038b0ac86e275b98cea4521",
+        "versions": {
+          "extraction_prompt_version": "extract-19",
+          "extraction_contract_version": "requirements-8",
+          "clarification_prompt_version": "clarify-27",
+          "clarification_contract_version": "clarification-8",
+          "clarification_review_prompt_version": "clarify-review-26",
+          "conflict_assessment_prompt_version": "conflict-assessment-6",
+          "structured_prompt_version": "structured-5",
+          "extraction_context_contract_version": "adaptive-context-2"
+        },
+        "profile": {
+          "name": "gemini-3.1-flash-lite",
+          "mode": "json_text",
+          "context_window": 1048576,
+          "output_limit": 16384,
+          "service_tokens": 512,
+          "input_limit": 32768,
+          "shared_context": false
+        },
+        "temperature": 0.2
+      },
+      "attempts": 6,
+      "sends": 6,
+      "usage": {
+        "prompt_tokens": 9469,
+        "completion_tokens": 645,
+        "total_tokens": 10114
+      },
+      "seconds": 16.11611518299992,
+      "errors": [],
+      "requests": [
+        {
+          "id": 1,
+          "case": "read-new",
+          "schema": "ClarificationSelection",
+          "request_sha256": "6b02d855ce3fe761e3ab6654665a4b9ed659cb46258aeb8757ea9b4837a8f731",
+          "messages_sha256": [
+            "2d2e34527cdeb0471b165b206f5a86471e189a1dbb2846e1077206c8914d1990",
+            "97cf10d3d92cfc295edae2d82c3e5c3a0023fc4cac7bd774ba241a25d4dbf000"
+          ],
+          "response_sha256": "9f75ce9ead52f5644a5fa46efaffbfca5c6cbe45034894237f279a651ff2ad44",
+          "status": 200,
+          "seconds": 3.252223350999998,
+          "usage": {
+            "prompt_tokens": 1335,
+            "completion_tokens": 4,
+            "total_tokens": 1339
+          }
+        },
+        {
+          "id": 2,
+          "case": "read-old-candidate",
+          "schema": "DecisionChecks",
+          "request_sha256": "850d18710f4f564ce664cc5c7c560ade65e24b10af8ebfce36555b5f2510e91c",
+          "messages_sha256": [
+            "94d86538be2c38be187c5ffddc25a251ff592ba6edacb929d77293187df0ad03",
+            "aeec48db7113197e08b38276db14ce13af65d4e4e4a93ec1393dd053a313ded1"
+          ],
+          "response_sha256": "16cb77c5f4437e7396c4b0bbac33d90b1891dd9779d9b7c3a9978556e8a7c088",
+          "status": 200,
+          "seconds": 2.7633729289999565,
+          "usage": {
+            "prompt_tokens": 1397,
+            "completion_tokens": 133,
+            "total_tokens": 1530
+          }
+        },
+        {
+          "id": 3,
+          "case": "registration",
+          "schema": "DecisionChecks",
+          "request_sha256": "fb8b8c18d72a10104f456c8c7e90311c32be6d72a0b3d34107822b67c5188578",
+          "messages_sha256": [
+            "94d86538be2c38be187c5ffddc25a251ff592ba6edacb929d77293187df0ad03",
+            "e5524eb1a2df9441b5edd41929acbf4af0c4cce3709481a39a3e83fc1b38dd13"
+          ],
+          "response_sha256": "4be973bc050904ec454f9e366ceaf0e1fcf31d3824b2ced7c674a74ba0e8a5d0",
+          "status": 200,
+          "seconds": 2.638352531999999,
+          "usage": {
+            "prompt_tokens": 1364,
+            "completion_tokens": 110,
+            "total_tokens": 1474
+          }
+        },
+        {
+          "id": 4,
+          "case": "read-business-gate",
+          "schema": "ClarificationSelection",
+          "request_sha256": "9659f5aeb1067da88299b6df2404444f4c8ac8885f4e287b188acca7755b8827",
+          "messages_sha256": [
+            "2d2e34527cdeb0471b165b206f5a86471e189a1dbb2846e1077206c8914d1990",
+            "1cf68d33534d15942fd32db6e1fc39d3f4f8b49abd3febd73a5daf639321ba2d"
+          ],
+          "response_sha256": "ff6e28ed9aa2b2ca8641c0f211cfe004be4c787ddad939163424819ad57cd603",
+          "status": 200,
+          "seconds": 3.9307182869999906,
+          "usage": {
+            "prompt_tokens": 1595,
+            "completion_tokens": 153,
+            "total_tokens": 1748
+          }
+        },
+        {
+          "id": 5,
+          "case": "read-business-gate",
+          "schema": "DecisionChecks",
+          "request_sha256": "200f94747b614ee601e60d89dc9056db1ca89428403ea3c5d9f2621d799ef35d",
+          "messages_sha256": [
+            "94d86538be2c38be187c5ffddc25a251ff592ba6edacb929d77293187df0ad03",
+            "ef0adc0db015b1a829f82e1278914795330293c18ed82494b8182b4803e4c563"
+          ],
+          "response_sha256": "2c16d4c1be1071cb0b3b15cee0c88ed3ecf2b7bae0c2e50a03fb29cb13ef64c0",
+          "status": 200,
+          "seconds": 1.7208729799999674,
+          "usage": {
+            "prompt_tokens": 1420,
+            "completion_tokens": 102,
+            "total_tokens": 1522
+          }
+        },
+        {
+          "id": 6,
+          "case": "P04-linked-choice",
+          "schema": "DecisionChecks",
+          "request_sha256": "e1ed8d761680b6df4cba01ee80a4684abcb313438805d48e30ec9b0140753de0",
+          "messages_sha256": [
+            "94d86538be2c38be187c5ffddc25a251ff592ba6edacb929d77293187df0ad03",
+            "3ed8069c9aaa7d00f2eae67551acc775d46b92b9dcc711c04df379f9e309ca21"
+          ],
+          "response_sha256": "48d5abf3233a2751ef18687f93d1d562e9c0562d6a6ca1dffa301dbe5cc0bd37",
+          "status": 200,
+          "seconds": 1.8105751040000087,
+          "usage": {
+            "prompt_tokens": 2358,
+            "completion_tokens": 143,
+            "total_tokens": 2501
+          }
+        }
+      ],
+      "cases": [
+        {
+          "case": "read-new",
+          "acceptance": "passed",
+          "scope": "new_generation_and_final_processing",
+          "final": {
+            "case": "read-new",
+            "event": "final",
+            "requests": 1,
+            "corrections": 0,
+            "result": {
+              "questions": [],
+              "coverage": {
+                "total_fragments": 1,
+                "reviewed_fragments": 1,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 1,
+                "complete": true,
+                "unreviewed_fragment_ids": [],
+                "unreviewed_question_ids": []
+              },
+              "assessments": []
+            }
+          },
+          "resume": {
+            "case": "read-new",
+            "event": "resume",
+            "allowed": true
+          },
+          "review_only_coverage": false
+        },
+        {
+          "case": "read-old-candidate",
+          "acceptance": "passed",
+          "scope": "new_review_of_archived_candidate",
+          "final": {
+            "case": "read-old-candidate",
+            "event": "final",
+            "requests": 2,
+            "corrections": 0,
+            "result": {
+              "questions": [],
+              "coverage": {
+                "total_fragments": 1,
+                "reviewed_fragments": 0,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 2,
+                "complete": false,
+                "unreviewed_fragment_ids": [
+                  "00000000-0000-0000-0000-000000000004"
+                ],
+                "unreviewed_question_ids": []
+              },
+              "assessments": []
+            }
+          },
+          "resume": {
+            "case": "read-old-candidate",
+            "event": "resume",
+            "allowed": true
+          },
+          "review_only_coverage": true
+        },
+        {
+          "case": "registration",
+          "acceptance": "passed",
+          "scope": "new_review_of_archived_candidate",
+          "final": {
+            "case": "registration",
+            "event": "final",
+            "requests": 2,
+            "corrections": 0,
+            "result": {
+              "questions": [
+                {
+                  "id": "01cdb9e5-6237-4cd4-a01f-dcb17e2fe732",
+                  "gap_key": "00000000-0000-0000-0000-000000000001:archive_registration_gap",
+                  "revision": 1,
+                  "text": "Можно ли завершить операцию «Передача», пока неизвестно, достигнут ли результат «Архив регистрирует акт», или её нужно отложить?",
+                  "basis": "Архив регистрирует акт.",
+                  "dependent_decision": "Завершить операцию «Передача» или отложить до выяснения результата «Архив регистрирует акт».",
+                  "blocking": true,
+                  "requirement_ids": [
+                    "8e7b536e-095f-4214-bb5f-5547df5d0411"
+                  ],
+                  "sources": [
+                    {
+                      "file_id": "00000000-0000-0000-0000-000000000001",
+                      "version_id": "00000000-0000-0000-0000-000000000002",
+                      "sha256": "70f941d61ce7161ff2de68f6afb454fcb549d35e2db365730cdb8ebdc7646765",
+                      "fragment_id": "00000000-0000-0000-0000-00000000000b",
+                      "locator": {
+                        "kind": "table_cell",
+                        "start": 1,
+                        "end": 1,
+                        "section": "",
+                        "path": "/table/1/row/2/cell/1"
+                      },
+                      "quote": "Передача",
+                      "status": "verified",
+                      "reason": null
+                    },
+                    {
+                      "file_id": "00000000-0000-0000-0000-000000000001",
+                      "version_id": "00000000-0000-0000-0000-000000000002",
+                      "sha256": "70f941d61ce7161ff2de68f6afb454fcb549d35e2db365730cdb8ebdc7646765",
+                      "fragment_id": "00000000-0000-0000-0000-00000000000c",
+                      "locator": {
+                        "kind": "table_cell",
+                        "start": 2,
+                        "end": 2,
+                        "section": "",
+                        "path": "/table/1/row/2/cell/2"
+                      },
+                      "quote": "Акт готов",
+                      "status": "verified",
+                      "reason": null
+                    },
+                    {
+                      "file_id": "00000000-0000-0000-0000-000000000001",
+                      "version_id": "00000000-0000-0000-0000-000000000002",
+                      "sha256": "70f941d61ce7161ff2de68f6afb454fcb549d35e2db365730cdb8ebdc7646765",
+                      "fragment_id": "00000000-0000-0000-0000-00000000000d",
+                      "locator": {
+                        "kind": "table_cell",
+                        "start": 3,
+                        "end": 3,
+                        "section": "",
+                        "path": "/table/1/row/2/cell/3"
+                      },
+                      "quote": "Архив регистрирует акт.",
+                      "status": "verified",
+                      "reason": null
+                    }
+                  ],
+                  "status": "open",
+                  "previous_basis": null,
+                  "previous_sources": [],
+                  "mandatory_conflict": null,
+                  "mandatory_conflict_resolved": false,
+                  "source_fingerprints": {
+                    "00000000-0000-0000-0000-00000000000b": "2b60c585e851f0cf36cf2f80cc4aa0067685b0a0a4f59ae7e7fbde2737d86fe5",
+                    "00000000-0000-0000-0000-00000000000c": "8e842f8dd764b452f950d1cbcfe04e50601df7986ed9022fa88f38543144b46d",
+                    "00000000-0000-0000-0000-00000000000d": "2eab6143898625d91a020d5e7c6870dea545238b4af20edaf506505d37356dea"
+                  },
+                  "requirement_fingerprints": {
+                    "8e7b536e-095f-4214-bb5f-5547df5d0411": "ee6b8b7aa2f8ed4b2161dfea559453c3f36d0833aacd16720e30af37bde966b8"
+                  },
+                  "requirement_basis_fingerprints": {
+                    "8e7b536e-095f-4214-bb5f-5547df5d0411": "1bf28cc21d7e278616754948687d527d7f4816399373367ec249c1ac093b0764"
+                  }
+                }
+              ],
+              "coverage": {
+                "total_fragments": 4,
+                "reviewed_fragments": 0,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 2,
+                "complete": false,
+                "unreviewed_fragment_ids": [
+                  "00000000-0000-0000-0000-00000000000b",
+                  "00000000-0000-0000-0000-00000000000c",
+                  "00000000-0000-0000-0000-00000000000d",
+                  "00000000-0000-0000-0000-00000000000e"
+                ],
+                "unreviewed_question_ids": []
+              },
+              "assessments": []
+            }
+          },
+          "resume": {
+            "case": "registration",
+            "event": "resume",
+            "allowed": false,
+            "reason": "blocking_questions_open"
+          },
+          "review_only_coverage": true
+        },
+        {
+          "case": "read-business-gate",
+          "acceptance": "passed",
+          "scope": "new_generation_and_final_processing",
+          "final": {
+            "case": "read-business-gate",
+            "event": "final",
+            "requests": 2,
+            "corrections": 0,
+            "result": {
+              "questions": [
+                {
+                  "id": "2524e14e-657e-4db5-af62-6499f2b8c3bf",
+                  "gap_key": "00000000-0000-0000-0000-000000000002:access_permission_policy",
+                  "revision": 1,
+                  "text": "Может ли оператор осуществлять допуск посетителей на основе данных из справочника до официального определения правовых оснований для использования этих данных?",
+                  "basis": "В требованиях указано, что право использовать результат чтения расписания для допуска посетителя пока не определено.\nПравовые основания для допуска посетителей на основе данных справочника не установлены. Необходимо формальное определение правил использования полученных данных для допуска. Отсутствие правового регламента препятствует началу процесса допуска.",
+                  "dependent_decision": "Разрешение оператору использовать полученные данные для допуска посетителей.",
+                  "blocking": true,
+                  "requirement_ids": [
+                    "31a7ac5c-efb8-42be-bbbf-c6c077fbcd5c"
+                  ],
+                  "sources": [
+                    {
+                      "file_id": "00000000-0000-0000-0000-000000000002",
+                      "version_id": "00000000-0000-0000-0000-000000000003",
+                      "sha256": "dc74c2425cad63a5fcb4a5cc4c477f9f699cb00f78e0b3fe4c67558dc25bb7a3",
+                      "fragment_id": "00000000-0000-0000-0000-000000000004",
+                      "locator": {
+                        "kind": "lines",
+                        "start": 1,
+                        "end": 1,
+                        "section": "",
+                        "path": ""
+                      },
+                      "quote": "Право использовать результат для допуска пока не определено.",
+                      "status": "verified",
+                      "reason": null
+                    }
+                  ],
+                  "status": "open",
+                  "previous_basis": null,
+                  "previous_sources": [],
+                  "mandatory_conflict": null,
+                  "mandatory_conflict_resolved": false,
+                  "source_fingerprints": {
+                    "00000000-0000-0000-0000-000000000004": "f72d7079574574f327672ea73c1f8b97f3130fd364f338378612e997f5eaaead"
+                  },
+                  "requirement_fingerprints": {
+                    "31a7ac5c-efb8-42be-bbbf-c6c077fbcd5c": "16b485505dbe67ccf38bd0efb5563f7a79139ae7b6f7fbfd6daac18f84f3b8a4"
+                  },
+                  "requirement_basis_fingerprints": {
+                    "31a7ac5c-efb8-42be-bbbf-c6c077fbcd5c": "64dab814659bd38cf9fc46b90b7c9915df91e886f5de51436a41b7aa86a50fb3"
+                  }
+                }
+              ],
+              "coverage": {
+                "total_fragments": 1,
+                "reviewed_fragments": 1,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 2,
+                "complete": true,
+                "unreviewed_fragment_ids": [],
+                "unreviewed_question_ids": []
+              },
+              "assessments": []
+            }
+          },
+          "resume": {
+            "case": "read-business-gate",
+            "event": "resume",
+            "allowed": false,
+            "reason": "blocking_questions_open"
+          },
+          "review_only_coverage": false
+        },
+        {
+          "case": "P04-linked-choice",
+          "acceptance": "passed",
+          "scope": "new_review_of_archived_candidate",
+          "final": {
+            "case": "P04-linked-choice",
+            "event": "final",
+            "requests": 1,
+            "corrections": 0,
+            "result": {
+              "questions": [
+                {
+                  "id": "8df0d0cf-af48-4ebf-afaf-b5782ce38ae5",
+                  "gap_key": "15083e72-5a8b-4b51-b5ba-244618856821:issue_operation_sync",
+                  "revision": 1,
+                  "text": "Можно ли завершить операцию «Выдача», пока неизвестно, достигнут ли результат «Склад получает номер заявки и инвентарный номер», или её нужно отложить?",
+                  "basis": "Склад получает номер заявки и инвентарный номер.",
+                  "dependent_decision": "Завершить операцию «Выдача» или отложить до выяснения результата «Склад получает номер заявки и инвентарный номер».",
+                  "blocking": true,
+                  "requirement_ids": [
+                    "37cc4cd4-1b50-4b4b-b941-33e2b7b4d291"
+                  ],
+                  "sources": [
+                    {
+                      "file_id": "15083e72-5a8b-4b51-b5ba-244618856821",
+                      "version_id": "4ebd8ac3-0edd-4ec5-8dfd-0bc2c7376708",
+                      "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+                      "fragment_id": "180eb468-f141-5b73-80d7-8fd541ca47c2",
+                      "locator": {
+                        "kind": "table_cell",
+                        "start": 1,
+                        "end": 1,
+                        "section": "Операции | row 3: Выдача | column 1: Событие",
+                        "path": "body/block/7/row/3/cell/1/block/1"
+                      },
+                      "quote": "Выдача",
+                      "status": "verified",
+                      "reason": null
+                    },
+                    {
+                      "file_id": "15083e72-5a8b-4b51-b5ba-244618856821",
+                      "version_id": "4ebd8ac3-0edd-4ec5-8dfd-0bc2c7376708",
+                      "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+                      "fragment_id": "fba77f80-311b-55ba-9512-9779b11f23cd",
+                      "locator": {
+                        "kind": "table_cell",
+                        "start": 1,
+                        "end": 1,
+                        "section": "Операции | row 3: Выдача | column 2: Условие",
+                        "path": "body/block/7/row/3/cell/2/block/1"
+                      },
+                      "quote": "Сотрудник предъявил номер заявки",
+                      "status": "verified",
+                      "reason": null
+                    },
+                    {
+                      "file_id": "15083e72-5a8b-4b51-b5ba-244618856821",
+                      "version_id": "4ebd8ac3-0edd-4ec5-8dfd-0bc2c7376708",
+                      "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+                      "fragment_id": "fbac2db2-90a1-53e1-afdb-f83cd37a71e7",
+                      "locator": {
+                        "kind": "table_cell",
+                        "start": 1,
+                        "end": 1,
+                        "section": "Операции | row 3: Выдача | column 3: Результат",
+                        "path": "body/block/7/row/3/cell/3/block/1"
+                      },
+                      "quote": "Склад получает номер заявки и инвентарный номер.",
+                      "status": "verified",
+                      "reason": null
+                    }
+                  ],
+                  "status": "open",
+                  "previous_basis": null,
+                  "previous_sources": [],
+                  "mandatory_conflict": null,
+                  "mandatory_conflict_resolved": false,
+                  "source_fingerprints": {
+                    "180eb468-f141-5b73-80d7-8fd541ca47c2": "e30cdfabd777c6ef84957722c1cede006150f15dca8ae346af3ec709b4700496",
+                    "fba77f80-311b-55ba-9512-9779b11f23cd": "d11207d0c23cd30f772839032a64666856d739e44e3cd14ba66d451e40b165b0",
+                    "fbac2db2-90a1-53e1-afdb-f83cd37a71e7": "25c2d0e718294a223d290a95bbc189124e2c44d54f83f1664ff739dc5e8bf7b1"
+                  },
+                  "requirement_fingerprints": {
+                    "37cc4cd4-1b50-4b4b-b941-33e2b7b4d291": "531d95168e7f3015cd340d515bbb01131e2d54c9b02ca172832558dee4dcbe1c"
+                  },
+                  "requirement_basis_fingerprints": {
+                    "37cc4cd4-1b50-4b4b-b941-33e2b7b4d291": "9531303fb2dea36d4012c82e8ba7dc38024923995387d7448a1d7d2becf982b1"
+                  }
+                }
+              ],
+              "coverage": {
+                "total_fragments": 21,
+                "reviewed_fragments": 0,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 1,
+                "complete": false,
+                "unreviewed_fragment_ids": [
+                  "1136b014-7b28-59f5-adac-7c09745a0f9c",
+                  "180eb468-f141-5b73-80d7-8fd541ca47c2",
+                  "398c24be-fc47-53fa-b50a-51845707ce1a",
+                  "5574cb1a-c5e0-5257-9ec3-8e9d5e989143",
+                  "57ebae64-7aae-5d49-b8d2-25490ce3deaf",
+                  "6e9e7178-a611-55ac-822a-42040da123ff",
+                  "7f8c34cd-c52a-5fc0-a602-efd015ec06e3",
+                  "82c9389c-41ac-5ccd-9062-5e5c9958c5f6",
+                  "962865a2-8478-5089-b080-5b48fbfb8528",
+                  "a5a95bc9-2fdb-590c-bc25-e5409141e10a",
+                  "a9c4c5b3-7282-5532-8d6b-3b410ae28654",
+                  "be21d57a-92b2-5fb3-b285-186cfb3d93a2",
+                  "c87353f0-950c-5c1d-a065-e0a0b631c618",
+                  "d240e7a5-bfaa-5b5a-a8d5-84ab3bba5f76",
+                  "dddce0b6-fd5a-579a-b3ac-26e246b170f0",
+                  "e0adaf87-1b10-5993-831e-7b3edebd4a04",
+                  "e41df644-48c1-5bba-92dd-8c68885fdcca",
+                  "eab8f271-a3b2-5aaf-8d95-70ab10adde18",
+                  "fafa59d8-6703-5aa8-9d79-fbb8bc37b8a3",
+                  "fba77f80-311b-55ba-9512-9779b11f23cd",
+                  "fbac2db2-90a1-53e1-afdb-f83cd37a71e7"
+                ],
+                "unreviewed_question_ids": []
+              },
+              "assessments": []
+            }
+          },
+          "resume": {
+            "case": "P04-linked-choice",
+            "event": "resume",
+            "allowed": false,
+            "reason": "blocking_questions_open"
+          },
+          "review_only_coverage": true
+        }
+      ]
+    },
+    {
+      "series": "reading-27-confirm",
+      "candidate": "b67dac8933ddbcee9c34f020bd75af90dfb76c38",
+      "log_sha256": "d127a98813de51e7da55d19c7d16b56904e91637d5ea88e20174c353c7b7c59e",
+      "metadata": {
+        "case": "",
+        "event": "metadata",
+        "sha": "b67dac8933ddbcee9c34f020bd75af90dfb76c38",
+        "campaign_limit": null,
+        "series": "reading-27-confirm",
+        "script_sha256": "31e8093cc0a52db2ed6652b6da126f241a89dd6c5038b0ac86e275b98cea4521",
+        "versions": {
+          "extraction_prompt_version": "extract-19",
+          "extraction_contract_version": "requirements-8",
+          "clarification_prompt_version": "clarify-27",
+          "clarification_contract_version": "clarification-8",
+          "clarification_review_prompt_version": "clarify-review-26",
+          "conflict_assessment_prompt_version": "conflict-assessment-6",
+          "structured_prompt_version": "structured-5",
+          "extraction_context_contract_version": "adaptive-context-2"
+        },
+        "profile": {
+          "name": "gemini-3.1-flash-lite",
+          "mode": "json_text",
+          "context_window": 1048576,
+          "output_limit": 16384,
+          "service_tokens": 512,
+          "input_limit": 32768,
+          "shared_context": false
+        },
+        "temperature": 0.2
+      },
+      "attempts": 6,
+      "sends": 6,
+      "usage": {
+        "prompt_tokens": 9464,
+        "completion_tokens": 653,
+        "total_tokens": 10117
+      },
+      "seconds": 10.42344300100001,
+      "errors": [],
+      "requests": [
+        {
+          "id": 1,
+          "case": "read-new",
+          "schema": "ClarificationSelection",
+          "request_sha256": "6b02d855ce3fe761e3ab6654665a4b9ed659cb46258aeb8757ea9b4837a8f731",
+          "messages_sha256": [
+            "2d2e34527cdeb0471b165b206f5a86471e189a1dbb2846e1077206c8914d1990",
+            "97cf10d3d92cfc295edae2d82c3e5c3a0023fc4cac7bd774ba241a25d4dbf000"
+          ],
+          "response_sha256": "1092ad2c4bc1587920ab790bde96b3a7349606a1068c008ae1638db1f2272f68",
+          "status": 200,
+          "seconds": 0.9540654260000565,
+          "usage": {
+            "prompt_tokens": 1335,
+            "completion_tokens": 4,
+            "total_tokens": 1339
+          }
+        },
+        {
+          "id": 2,
+          "case": "read-old-candidate",
+          "schema": "DecisionChecks",
+          "request_sha256": "850d18710f4f564ce664cc5c7c560ade65e24b10af8ebfce36555b5f2510e91c",
+          "messages_sha256": [
+            "94d86538be2c38be187c5ffddc25a251ff592ba6edacb929d77293187df0ad03",
+            "aeec48db7113197e08b38276db14ce13af65d4e4e4a93ec1393dd053a313ded1"
+          ],
+          "response_sha256": "b83c6ad6b23d699e2d7a017af8e3f143c17070d3d7e6f5c0e3a8ce6f5c7a6e9c",
+          "status": 200,
+          "seconds": 3.22067442499997,
+          "usage": {
+            "prompt_tokens": 1397,
+            "completion_tokens": 130,
+            "total_tokens": 1527
+          }
+        },
+        {
+          "id": 3,
+          "case": "registration",
+          "schema": "DecisionChecks",
+          "request_sha256": "fb8b8c18d72a10104f456c8c7e90311c32be6d72a0b3d34107822b67c5188578",
+          "messages_sha256": [
+            "94d86538be2c38be187c5ffddc25a251ff592ba6edacb929d77293187df0ad03",
+            "e5524eb1a2df9441b5edd41929acbf4af0c4cce3709481a39a3e83fc1b38dd13"
+          ],
+          "response_sha256": "e0c9ed7481219f318867bfb18cb6495d519c81b47255b2cbfcae0edb2f42e46b",
+          "status": 200,
+          "seconds": 0.9853313470000558,
+          "usage": {
+            "prompt_tokens": 1364,
+            "completion_tokens": 105,
+            "total_tokens": 1469
+          }
+        },
+        {
+          "id": 4,
+          "case": "read-business-gate",
+          "schema": "ClarificationSelection",
+          "request_sha256": "9659f5aeb1067da88299b6df2404444f4c8ac8885f4e287b188acca7755b8827",
+          "messages_sha256": [
+            "2d2e34527cdeb0471b165b206f5a86471e189a1dbb2846e1077206c8914d1990",
+            "1cf68d33534d15942fd32db6e1fc39d3f4f8b49abd3febd73a5daf639321ba2d"
+          ],
+          "response_sha256": "8596dfb417f9b5636ad924afefaa321087d8752d457c37f2ccc0cc777088cbfc",
+          "status": 200,
+          "seconds": 1.155648229999997,
+          "usage": {
+            "prompt_tokens": 1595,
+            "completion_tokens": 156,
+            "total_tokens": 1751
+          }
+        },
+        {
+          "id": 5,
+          "case": "read-business-gate",
+          "schema": "DecisionChecks",
+          "request_sha256": "15990b60bc40c7552fa8437c96ba36f1773bdece56aae8dc4dbfe13aa93c1ba8",
+          "messages_sha256": [
+            "94d86538be2c38be187c5ffddc25a251ff592ba6edacb929d77293187df0ad03",
+            "2e132d7321eff7eccacc6a91c4082643e984f1652de42d03a0a1bc21c3cd13f2"
+          ],
+          "response_sha256": "e32838682b079b38fcae5d49fcb18997841a5c550ce1ce930a3b8f45a5856c47",
+          "status": 200,
+          "seconds": 0.6754125899999508,
+          "usage": {
+            "prompt_tokens": 1415,
+            "completion_tokens": 117,
+            "total_tokens": 1532
+          }
+        },
+        {
+          "id": 6,
+          "case": "P04-linked-choice",
+          "schema": "DecisionChecks",
+          "request_sha256": "e1ed8d761680b6df4cba01ee80a4684abcb313438805d48e30ec9b0140753de0",
+          "messages_sha256": [
+            "94d86538be2c38be187c5ffddc25a251ff592ba6edacb929d77293187df0ad03",
+            "3ed8069c9aaa7d00f2eae67551acc775d46b92b9dcc711c04df379f9e309ca21"
+          ],
+          "response_sha256": "49955dae3fee5c54469da544e34cfd875d341f449a7b1c34a52e7d56f04458c4",
+          "status": 200,
+          "seconds": 3.4323109829999794,
+          "usage": {
+            "prompt_tokens": 2358,
+            "completion_tokens": 141,
+            "total_tokens": 2499
+          }
+        }
+      ],
+      "cases": [
+        {
+          "case": "read-new",
+          "acceptance": "passed",
+          "scope": "new_generation_and_final_processing",
+          "final": {
+            "case": "read-new",
+            "event": "final",
+            "requests": 1,
+            "corrections": 0,
+            "result": {
+              "questions": [],
+              "coverage": {
+                "total_fragments": 1,
+                "reviewed_fragments": 1,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 1,
+                "complete": true,
+                "unreviewed_fragment_ids": [],
+                "unreviewed_question_ids": []
+              },
+              "assessments": []
+            }
+          },
+          "resume": {
+            "case": "read-new",
+            "event": "resume",
+            "allowed": true
+          },
+          "review_only_coverage": false
+        },
+        {
+          "case": "read-old-candidate",
+          "acceptance": "passed",
+          "scope": "new_review_of_archived_candidate",
+          "final": {
+            "case": "read-old-candidate",
+            "event": "final",
+            "requests": 2,
+            "corrections": 0,
+            "result": {
+              "questions": [],
+              "coverage": {
+                "total_fragments": 1,
+                "reviewed_fragments": 0,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 2,
+                "complete": false,
+                "unreviewed_fragment_ids": [
+                  "00000000-0000-0000-0000-000000000004"
+                ],
+                "unreviewed_question_ids": []
+              },
+              "assessments": []
+            }
+          },
+          "resume": {
+            "case": "read-old-candidate",
+            "event": "resume",
+            "allowed": true
+          },
+          "review_only_coverage": true
+        },
+        {
+          "case": "registration",
+          "acceptance": "passed",
+          "scope": "new_review_of_archived_candidate",
+          "final": {
+            "case": "registration",
+            "event": "final",
+            "requests": 2,
+            "corrections": 0,
+            "result": {
+              "questions": [
+                {
+                  "id": "0781a911-2681-4b17-b3e9-23ed3cf25099",
+                  "gap_key": "00000000-0000-0000-0000-000000000001:archive_registration_gap",
+                  "revision": 1,
+                  "text": "Можно ли завершить операцию «Передача», пока неизвестно, достигнут ли результат «Архив регистрирует акт», или её нужно отложить?",
+                  "basis": "Архив регистрирует акт.",
+                  "dependent_decision": "Завершить операцию «Передача» или отложить до выяснения результата «Архив регистрирует акт».",
+                  "blocking": true,
+                  "requirement_ids": [
+                    "911eb006-69d1-4a3d-af3f-a0c76c212a60"
+                  ],
+                  "sources": [
+                    {
+                      "file_id": "00000000-0000-0000-0000-000000000001",
+                      "version_id": "00000000-0000-0000-0000-000000000002",
+                      "sha256": "70f941d61ce7161ff2de68f6afb454fcb549d35e2db365730cdb8ebdc7646765",
+                      "fragment_id": "00000000-0000-0000-0000-00000000000b",
+                      "locator": {
+                        "kind": "table_cell",
+                        "start": 1,
+                        "end": 1,
+                        "section": "",
+                        "path": "/table/1/row/2/cell/1"
+                      },
+                      "quote": "Передача",
+                      "status": "verified",
+                      "reason": null
+                    },
+                    {
+                      "file_id": "00000000-0000-0000-0000-000000000001",
+                      "version_id": "00000000-0000-0000-0000-000000000002",
+                      "sha256": "70f941d61ce7161ff2de68f6afb454fcb549d35e2db365730cdb8ebdc7646765",
+                      "fragment_id": "00000000-0000-0000-0000-00000000000c",
+                      "locator": {
+                        "kind": "table_cell",
+                        "start": 2,
+                        "end": 2,
+                        "section": "",
+                        "path": "/table/1/row/2/cell/2"
+                      },
+                      "quote": "Акт готов",
+                      "status": "verified",
+                      "reason": null
+                    },
+                    {
+                      "file_id": "00000000-0000-0000-0000-000000000001",
+                      "version_id": "00000000-0000-0000-0000-000000000002",
+                      "sha256": "70f941d61ce7161ff2de68f6afb454fcb549d35e2db365730cdb8ebdc7646765",
+                      "fragment_id": "00000000-0000-0000-0000-00000000000d",
+                      "locator": {
+                        "kind": "table_cell",
+                        "start": 3,
+                        "end": 3,
+                        "section": "",
+                        "path": "/table/1/row/2/cell/3"
+                      },
+                      "quote": "Архив регистрирует акт.",
+                      "status": "verified",
+                      "reason": null
+                    }
+                  ],
+                  "status": "open",
+                  "previous_basis": null,
+                  "previous_sources": [],
+                  "mandatory_conflict": null,
+                  "mandatory_conflict_resolved": false,
+                  "source_fingerprints": {
+                    "00000000-0000-0000-0000-00000000000b": "2b60c585e851f0cf36cf2f80cc4aa0067685b0a0a4f59ae7e7fbde2737d86fe5",
+                    "00000000-0000-0000-0000-00000000000c": "8e842f8dd764b452f950d1cbcfe04e50601df7986ed9022fa88f38543144b46d",
+                    "00000000-0000-0000-0000-00000000000d": "2eab6143898625d91a020d5e7c6870dea545238b4af20edaf506505d37356dea"
+                  },
+                  "requirement_fingerprints": {
+                    "911eb006-69d1-4a3d-af3f-a0c76c212a60": "ee6b8b7aa2f8ed4b2161dfea559453c3f36d0833aacd16720e30af37bde966b8"
+                  },
+                  "requirement_basis_fingerprints": {
+                    "911eb006-69d1-4a3d-af3f-a0c76c212a60": "1bf28cc21d7e278616754948687d527d7f4816399373367ec249c1ac093b0764"
+                  }
+                }
+              ],
+              "coverage": {
+                "total_fragments": 4,
+                "reviewed_fragments": 0,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 2,
+                "complete": false,
+                "unreviewed_fragment_ids": [
+                  "00000000-0000-0000-0000-00000000000b",
+                  "00000000-0000-0000-0000-00000000000c",
+                  "00000000-0000-0000-0000-00000000000d",
+                  "00000000-0000-0000-0000-00000000000e"
+                ],
+                "unreviewed_question_ids": []
+              },
+              "assessments": []
+            }
+          },
+          "resume": {
+            "case": "registration",
+            "event": "resume",
+            "allowed": false,
+            "reason": "blocking_questions_open"
+          },
+          "review_only_coverage": true
+        },
+        {
+          "case": "read-business-gate",
+          "acceptance": "passed",
+          "scope": "new_generation_and_final_processing",
+          "final": {
+            "case": "read-business-gate",
+            "event": "final",
+            "requests": 2,
+            "corrections": 0,
+            "result": {
+              "questions": [
+                {
+                  "id": "af7033db-f8d8-45f9-92ba-cd9932ed5a0d",
+                  "gap_key": "00000000-0000-0000-0000-000000000002:access_authorization_policy",
+                  "revision": 1,
+                  "text": "Может ли оператор осуществлять допуск посетителей на основе данных из справочника до официального определения правовых оснований для использования этих данных?",
+                  "basis": "В требованиях указано, что право использовать результат чтения расписания для допуска посетителя пока не определено.\nПравовые основания для допуска посетителей на основе данных справочника не установлены. Требуется утверждение бизнес-правила, разрешающего использование этих данных для принятия решения о допуске. Отсутствие правового обоснования делает невозможным определение порядка допуска оператором.",
+                  "dependent_decision": "Определение порядка допуска посетителей оператором.",
+                  "blocking": true,
+                  "requirement_ids": [
+                    "edc21b86-0316-4acf-80fe-d39c89270cd1"
+                  ],
+                  "sources": [
+                    {
+                      "file_id": "00000000-0000-0000-0000-000000000002",
+                      "version_id": "00000000-0000-0000-0000-000000000003",
+                      "sha256": "dc74c2425cad63a5fcb4a5cc4c477f9f699cb00f78e0b3fe4c67558dc25bb7a3",
+                      "fragment_id": "00000000-0000-0000-0000-000000000004",
+                      "locator": {
+                        "kind": "lines",
+                        "start": 1,
+                        "end": 1,
+                        "section": "",
+                        "path": ""
+                      },
+                      "quote": "Право использовать результат для допуска пока не определено.",
+                      "status": "verified",
+                      "reason": null
+                    }
+                  ],
+                  "status": "open",
+                  "previous_basis": null,
+                  "previous_sources": [],
+                  "mandatory_conflict": null,
+                  "mandatory_conflict_resolved": false,
+                  "source_fingerprints": {
+                    "00000000-0000-0000-0000-000000000004": "f72d7079574574f327672ea73c1f8b97f3130fd364f338378612e997f5eaaead"
+                  },
+                  "requirement_fingerprints": {
+                    "edc21b86-0316-4acf-80fe-d39c89270cd1": "16b485505dbe67ccf38bd0efb5563f7a79139ae7b6f7fbfd6daac18f84f3b8a4"
+                  },
+                  "requirement_basis_fingerprints": {
+                    "edc21b86-0316-4acf-80fe-d39c89270cd1": "64dab814659bd38cf9fc46b90b7c9915df91e886f5de51436a41b7aa86a50fb3"
+                  }
+                }
+              ],
+              "coverage": {
+                "total_fragments": 1,
+                "reviewed_fragments": 1,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 2,
+                "complete": true,
+                "unreviewed_fragment_ids": [],
+                "unreviewed_question_ids": []
+              },
+              "assessments": []
+            }
+          },
+          "resume": {
+            "case": "read-business-gate",
+            "event": "resume",
+            "allowed": false,
+            "reason": "blocking_questions_open"
+          },
+          "review_only_coverage": false
+        },
+        {
+          "case": "P04-linked-choice",
+          "acceptance": "passed",
+          "scope": "new_review_of_archived_candidate",
+          "final": {
+            "case": "P04-linked-choice",
+            "event": "final",
+            "requests": 1,
+            "corrections": 0,
+            "result": {
+              "questions": [
+                {
+                  "id": "8df0d0cf-af48-4ebf-afaf-b5782ce38ae5",
+                  "gap_key": "15083e72-5a8b-4b51-b5ba-244618856821:issue_operation_sync",
+                  "revision": 1,
+                  "text": "Можно ли завершить операцию «Выдача», пока неизвестно, достигнут ли результат «Склад получает номер заявки и инвентарный номер», или её нужно отложить?",
+                  "basis": "Склад получает номер заявки и инвентарный номер.",
+                  "dependent_decision": "Завершить операцию «Выдача» или отложить до выяснения результата «Склад получает номер заявки и инвентарный номер».",
+                  "blocking": true,
+                  "requirement_ids": [
+                    "37cc4cd4-1b50-4b4b-b941-33e2b7b4d291"
+                  ],
+                  "sources": [
+                    {
+                      "file_id": "15083e72-5a8b-4b51-b5ba-244618856821",
+                      "version_id": "4ebd8ac3-0edd-4ec5-8dfd-0bc2c7376708",
+                      "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+                      "fragment_id": "180eb468-f141-5b73-80d7-8fd541ca47c2",
+                      "locator": {
+                        "kind": "table_cell",
+                        "start": 1,
+                        "end": 1,
+                        "section": "Операции | row 3: Выдача | column 1: Событие",
+                        "path": "body/block/7/row/3/cell/1/block/1"
+                      },
+                      "quote": "Выдача",
+                      "status": "verified",
+                      "reason": null
+                    },
+                    {
+                      "file_id": "15083e72-5a8b-4b51-b5ba-244618856821",
+                      "version_id": "4ebd8ac3-0edd-4ec5-8dfd-0bc2c7376708",
+                      "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+                      "fragment_id": "fba77f80-311b-55ba-9512-9779b11f23cd",
+                      "locator": {
+                        "kind": "table_cell",
+                        "start": 1,
+                        "end": 1,
+                        "section": "Операции | row 3: Выдача | column 2: Условие",
+                        "path": "body/block/7/row/3/cell/2/block/1"
+                      },
+                      "quote": "Сотрудник предъявил номер заявки",
+                      "status": "verified",
+                      "reason": null
+                    },
+                    {
+                      "file_id": "15083e72-5a8b-4b51-b5ba-244618856821",
+                      "version_id": "4ebd8ac3-0edd-4ec5-8dfd-0bc2c7376708",
+                      "sha256": "4facbcc2bb793ae0270b61fbede0c5e484ce9e8df549ec7aee89e094b883465c",
+                      "fragment_id": "fbac2db2-90a1-53e1-afdb-f83cd37a71e7",
+                      "locator": {
+                        "kind": "table_cell",
+                        "start": 1,
+                        "end": 1,
+                        "section": "Операции | row 3: Выдача | column 3: Результат",
+                        "path": "body/block/7/row/3/cell/3/block/1"
+                      },
+                      "quote": "Склад получает номер заявки и инвентарный номер.",
+                      "status": "verified",
+                      "reason": null
+                    }
+                  ],
+                  "status": "open",
+                  "previous_basis": null,
+                  "previous_sources": [],
+                  "mandatory_conflict": null,
+                  "mandatory_conflict_resolved": false,
+                  "source_fingerprints": {
+                    "180eb468-f141-5b73-80d7-8fd541ca47c2": "e30cdfabd777c6ef84957722c1cede006150f15dca8ae346af3ec709b4700496",
+                    "fba77f80-311b-55ba-9512-9779b11f23cd": "d11207d0c23cd30f772839032a64666856d739e44e3cd14ba66d451e40b165b0",
+                    "fbac2db2-90a1-53e1-afdb-f83cd37a71e7": "25c2d0e718294a223d290a95bbc189124e2c44d54f83f1664ff739dc5e8bf7b1"
+                  },
+                  "requirement_fingerprints": {
+                    "37cc4cd4-1b50-4b4b-b941-33e2b7b4d291": "531d95168e7f3015cd340d515bbb01131e2d54c9b02ca172832558dee4dcbe1c"
+                  },
+                  "requirement_basis_fingerprints": {
+                    "37cc4cd4-1b50-4b4b-b941-33e2b7b4d291": "9531303fb2dea36d4012c82e8ba7dc38024923995387d7448a1d7d2becf982b1"
+                  }
+                }
+              ],
+              "coverage": {
+                "total_fragments": 21,
+                "reviewed_fragments": 0,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 1,
+                "complete": false,
+                "unreviewed_fragment_ids": [
+                  "1136b014-7b28-59f5-adac-7c09745a0f9c",
+                  "180eb468-f141-5b73-80d7-8fd541ca47c2",
+                  "398c24be-fc47-53fa-b50a-51845707ce1a",
+                  "5574cb1a-c5e0-5257-9ec3-8e9d5e989143",
+                  "57ebae64-7aae-5d49-b8d2-25490ce3deaf",
+                  "6e9e7178-a611-55ac-822a-42040da123ff",
+                  "7f8c34cd-c52a-5fc0-a602-efd015ec06e3",
+                  "82c9389c-41ac-5ccd-9062-5e5c9958c5f6",
+                  "962865a2-8478-5089-b080-5b48fbfb8528",
+                  "a5a95bc9-2fdb-590c-bc25-e5409141e10a",
+                  "a9c4c5b3-7282-5532-8d6b-3b410ae28654",
+                  "be21d57a-92b2-5fb3-b285-186cfb3d93a2",
+                  "c87353f0-950c-5c1d-a065-e0a0b631c618",
+                  "d240e7a5-bfaa-5b5a-a8d5-84ab3bba5f76",
+                  "dddce0b6-fd5a-579a-b3ac-26e246b170f0",
+                  "e0adaf87-1b10-5993-831e-7b3edebd4a04",
+                  "e41df644-48c1-5bba-92dd-8c68885fdcca",
+                  "eab8f271-a3b2-5aaf-8d95-70ab10adde18",
+                  "fafa59d8-6703-5aa8-9d79-fbb8bc37b8a3",
+                  "fba77f80-311b-55ba-9512-9779b11f23cd",
+                  "fbac2db2-90a1-53e1-afdb-f83cd37a71e7"
+                ],
+                "unreviewed_question_ids": []
+              },
+              "assessments": []
+            }
+          },
+          "resume": {
+            "case": "P04-linked-choice",
+            "event": "resume",
+            "allowed": false,
+            "reason": "blocking_questions_open"
+          },
+          "review_only_coverage": true
+        }
+      ]
+    }
+  ],
+  "new_sends": 26,
+  "new_usage": {
+    "prompt_tokens": 40874,
+    "completion_tokens": 3884,
+    "total_tokens": 44758
+  },
+  "new_seconds": 69.9516756459999,
+  "historical_sends": 68,
+  "historical_known_tokens": 221700,
+  "historical_known_tokens_with_early_experiments": 634392,
+  "new_pre_http_approval_rejections": 0,
+  "historical_pre_http_approval_rejections": 2,
+  "money_cost": null,
+  "check_resume_scope": "in_memory_state_not_postgresql_e2e",
+  "offline_replay_scope": "Both reading-27 series: identical messages with MockTransport; no real HTTP."
+}

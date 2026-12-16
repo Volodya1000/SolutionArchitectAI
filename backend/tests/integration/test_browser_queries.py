@@ -27,6 +27,7 @@ from solution_architect_ai.application.errors.extraction_errors import StoredExt
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
 from solution_architect_ai.application.internal.prompts.extraction_pipeline import (
     current_extraction_pipeline_versions,
+    supports_pipeline_resume,
 )
 from solution_architect_ai.application.internal.prompts.extraction_prompt import (
     CONTRACT_VERSION,
@@ -627,6 +628,45 @@ async def test_recorded_clarification_versions_override_start_pipeline(
     assert detail.status_code == 200
     assert detail.json()["configuration_current"] is False
     assert detail.json()["pipeline_versions"] == response.json()["pipeline_versions"]
+
+
+@pytest.mark.parametrize("saved_review", ["clarify-review-18", None])
+async def test_current_metadata_cannot_repair_an_incompatible_start_snapshot(
+    session: AsyncSession, saved_review: str | None
+) -> None:
+    task_id: UUID = await create_task(session)
+    row: ExtractionRow = extraction_row(task_id, datetime.now(UTC))
+    row.status = RunStatus.COMPLETED.value
+    snapshot: dict[str, object] = json.loads(row.snapshot_json)
+    pipeline: dict[str, str | None] = current_extraction_pipeline_versions().model_dump()
+    snapshot["pipeline_versions"] = {
+        **pipeline,
+        "clarification_review_prompt_version": saved_review,
+    }
+    row.snapshot_json = json.dumps(snapshot)
+    session.add(row)
+    await session.flush()
+    metadata: dict[str, str | None] = {
+        "prompt_version": pipeline["clarification_prompt_version"],
+        "contract_version": pipeline["clarification_contract_version"],
+        "review_prompt_version": pipeline["clarification_review_prompt_version"],
+        "conflict_assessment_prompt_version": pipeline["conflict_assessment_prompt_version"],
+    }
+    session.add(
+        ClarificationRunRow(run_id=row.id, history_id=task_id, metadata_json=json.dumps(metadata))
+    )
+    await session.flush()
+
+    store: SqlAlchemyExtractionStore = SqlAlchemyExtractionStore(session, task_id=task_id)
+    command: ExtractionStart = ExtractionStart.model_validate_json(row.command_json)
+    matches: StoredExtractionMatches = await store.get_matching(
+        command.version_ids, command.analysis_scope, PROFILE
+    )
+
+    assert matches.latest_completed is not None
+    assert matches.latest_completed.id == row.id
+    assert matches.current_completed is None
+    assert not supports_pipeline_resume((await store.get_status(row.id)).pipeline_versions)
 
 
 async def test_documents_select_latest_completed_version_in_one_query(

@@ -1,0 +1,1044 @@
+{
+  "archive-A": {
+    "run": {
+      "id": "95d0e3c2-55b2-5cbc-95ac-9100c4c324ec",
+      "created_at": "2026-12-15T17:19:52.615184Z",
+      "model": "gemini-3.1-flash-lite",
+      "status": "completed",
+      "coverage": {
+        "complete": true,
+        "total_fragments": 5,
+        "processed_fragments": 5
+      },
+      "progress": {
+        "completed_parts": 1,
+        "total_parts": 1
+      },
+      "requirements": [
+        {
+          "id": "5e9a8e83-00e2-5380-a8d5-2749dfe460b6",
+          "sources": [
+            {
+              "status": "verified"
+            }
+          ]
+        },
+        {
+          "id": "ea2cfb4a-13e4-5bd9-a10f-3794f0967fe7",
+          "sources": [
+            {
+              "status": "verified"
+            }
+          ]
+        },
+        {
+          "id": "483a40aa-23e7-59ef-93d5-65a6ad670889",
+          "sources": [
+            {
+              "status": "verified"
+            }
+          ]
+        },
+        {
+          "id": "35c3822c-4480-5ad7-b8ef-36de1b61259f",
+          "sources": [
+            {
+              "status": "verified"
+            }
+          ]
+        },
+        {
+          "id": "10673955-0db6-5369-a764-b8ec12ff026a",
+          "sources": [
+            {
+              "status": "verified"
+            }
+          ]
+        }
+      ],
+      "requests": 1,
+      "elapsed_seconds": 1.934,
+      "validated_responses": 1,
+      "network_failures": 0,
+      "corrections": 0
+    },
+    "gold": {
+      "source": "archive",
+      "annotation_status": "provisional",
+      "requirements": [
+        {
+          "id": "0",
+          "category": "functional",
+          "description": "The sound archive must delete every unlicensed recording exactly 48 hours after ingestion.",
+          "quotes": [
+            "The sound archive must delete every unlicensed recording exactly 48 hours after ingestion."
+          ]
+        },
+        {
+          "id": "1",
+          "category": "functional",
+          "description": "Every unlicensed recording must be deleted exactly 72 hours after ingestion.",
+          "quotes": [
+            "Every unlicensed recording must be deleted exactly 72 hours after ingestion."
+          ]
+        },
+        {
+          "id": "2",
+          "category": "constraint",
+          "description": "Licensed recordings must be kept for 30 days.",
+          "quotes": [
+            "Licensed recordings must be kept for 30 days."
+          ]
+        },
+        {
+          "id": "3",
+          "category": "functional",
+          "description": "An operator reads the licence status from RightsHub. The wire contract is unspecified.",
+          "quotes": [
+            "An operator reads the licence status from RightsHub. The wire contract is unspecified."
+          ]
+        }
+      ]
+    },
+    "mapping": {
+      "5e9a8e83-00e2-5380-a8d5-2749dfe460b6": [
+        "0"
+      ],
+      "ea2cfb4a-13e4-5bd9-a10f-3794f0967fe7": [
+        "1"
+      ],
+      "483a40aa-23e7-59ef-93d5-65a6ad670889": [
+        "2"
+      ],
+      "35c3822c-4480-5ad7-b8ef-36de1b61259f": [
+        "3"
+      ],
+      "10673955-0db6-5369-a764-b8ec12ff026a": []
+    },
+    "score": {
+      "schema_version": "pr2-evaluation-1",
+      "run_id": "95d0e3c2-55b2-5cbc-95ac-9100c4c324ec",
+      "run_created_at": "2026-12-15T17:19:52.615184Z",
+      "measured_at": "2026-12-15T17:41:27.928210Z",
+      "model": "gemini-3.1-flash-lite",
+      "status": "completed",
+      "gold_source": "archive",
+      "annotation_status": "provisional",
+      "metrics": {
+        "precision": {
+          "numerator": 4,
+          "denominator": 5,
+          "value": 0.8
+        },
+        "recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0
+        },
+        "f1": {
+          "numerator": 32,
+          "denominator": 36,
+          "value": 0.8888888888888888
+        },
+        "technical_source_validity": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1.0
+        },
+        "fragment_coverage": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1.0
+        },
+        "part_coverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0
+        },
+        "structural_validation": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0
+        }
+      },
+      "false_positive_predictions": [
+        "10673955-0db6-5369-a764-b8ec12ff026a"
+      ],
+      "unmatched_gold": [],
+      "duplicate_gold_assignments": 0,
+      "reserved_requests": 1,
+      "network_failures": 0,
+      "corrections": 0,
+      "elapsed_seconds": 1.934,
+      "validation_rate_basis": "response_counter",
+      "coverage_complete": true,
+      "notes": [
+        "Precision counts reviewed candidates with any gold match; recall counts distinct gold IDs. Duplicate mappings are reported separately; no automatic semantic matching is performed.",
+        "Source validity checks technical provenance, not whether a quote semantically supports a claim.",
+        "When validated_responses is absent, structural_validation uses saved valid parts as a lower bound. Reserved requests can include cancellation or crash before an HTTP response.",
+        "Zero denominator is null. Provisional annotations are not architect approval."
+      ]
+    }
+  },
+  "archive-B": {
+    "run": {
+      "id": "01a21467-856d-58f7-94e0-938e27f277d2",
+      "created_at": "2026-12-15T17:19:59.763379Z",
+      "model": "gemini-3.1-flash-lite",
+      "status": "completed",
+      "coverage": {
+        "complete": true,
+        "total_fragments": 5,
+        "processed_fragments": 5
+      },
+      "progress": {
+        "completed_parts": 1,
+        "total_parts": 1
+      },
+      "requirements": [
+        {
+          "id": "cd051c0d-827b-5e67-a7c3-84c10a015d38",
+          "sources": [
+            {
+              "status": "verified"
+            }
+          ]
+        },
+        {
+          "id": "bd9a0faf-beef-5207-821a-802463f037fe",
+          "sources": [
+            {
+              "status": "verified"
+            }
+          ]
+        },
+        {
+          "id": "157052a4-d551-571f-b5f0-2e3f6765b0ba",
+          "sources": [
+            {
+              "status": "verified"
+            }
+          ]
+        },
+        {
+          "id": "e0a52841-6de0-5108-8379-a893906868eb",
+          "sources": [
+            {
+              "status": "verified"
+            }
+          ]
+        },
+        {
+          "id": "34a65fa2-1975-5970-b551-2f02779dc2a4",
+          "sources": [
+            {
+              "status": "verified"
+            }
+          ]
+        }
+      ],
+      "requests": 1,
+      "elapsed_seconds": 3.074,
+      "validated_responses": 1,
+      "network_failures": 0,
+      "corrections": 0
+    },
+    "gold": {
+      "source": "archive",
+      "annotation_status": "provisional",
+      "requirements": [
+        {
+          "id": "0",
+          "category": "functional",
+          "description": "The sound archive must delete every unlicensed recording exactly 48 hours after ingestion.",
+          "quotes": [
+            "The sound archive must delete every unlicensed recording exactly 48 hours after ingestion."
+          ]
+        },
+        {
+          "id": "1",
+          "category": "functional",
+          "description": "Every unlicensed recording must be deleted exactly 72 hours after ingestion.",
+          "quotes": [
+            "Every unlicensed recording must be deleted exactly 72 hours after ingestion."
+          ]
+        },
+        {
+          "id": "2",
+          "category": "constraint",
+          "description": "Licensed recordings must be kept for 30 days.",
+          "quotes": [
+            "Licensed recordings must be kept for 30 days."
+          ]
+        },
+        {
+          "id": "3",
+          "category": "functional",
+          "description": "An operator reads the licence status from RightsHub. The wire contract is unspecified.",
+          "quotes": [
+            "An operator reads the licence status from RightsHub. The wire contract is unspecified."
+          ]
+        }
+      ]
+    },
+    "mapping": {
+      "cd051c0d-827b-5e67-a7c3-84c10a015d38": [
+        "0"
+      ],
+      "bd9a0faf-beef-5207-821a-802463f037fe": [
+        "1"
+      ],
+      "157052a4-d551-571f-b5f0-2e3f6765b0ba": [
+        "2"
+      ],
+      "e0a52841-6de0-5108-8379-a893906868eb": [
+        "3"
+      ],
+      "34a65fa2-1975-5970-b551-2f02779dc2a4": []
+    },
+    "score": {
+      "schema_version": "pr2-evaluation-1",
+      "run_id": "01a21467-856d-58f7-94e0-938e27f277d2",
+      "run_created_at": "2026-12-15T17:19:59.763379Z",
+      "measured_at": "2026-12-15T17:41:27.929049Z",
+      "model": "gemini-3.1-flash-lite",
+      "status": "completed",
+      "gold_source": "archive",
+      "annotation_status": "provisional",
+      "metrics": {
+        "precision": {
+          "numerator": 4,
+          "denominator": 5,
+          "value": 0.8
+        },
+        "recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0
+        },
+        "f1": {
+          "numerator": 32,
+          "denominator": 36,
+          "value": 0.8888888888888888
+        },
+        "technical_source_validity": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1.0
+        },
+        "fragment_coverage": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1.0
+        },
+        "part_coverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0
+        },
+        "structural_validation": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0
+        }
+      },
+      "false_positive_predictions": [
+        "34a65fa2-1975-5970-b551-2f02779dc2a4"
+      ],
+      "unmatched_gold": [],
+      "duplicate_gold_assignments": 0,
+      "reserved_requests": 1,
+      "network_failures": 0,
+      "corrections": 0,
+      "elapsed_seconds": 3.074,
+      "validation_rate_basis": "response_counter",
+      "coverage_complete": true,
+      "notes": [
+        "Precision counts reviewed candidates with any gold match; recall counts distinct gold IDs. Duplicate mappings are reported separately; no automatic semantic matching is performed.",
+        "Source validity checks technical provenance, not whether a quote semantically supports a claim.",
+        "When validated_responses is absent, structural_validation uses saved valid parts as a lower bound. Reserved requests can include cancellation or crash before an HTTP response.",
+        "Zero denominator is null. Provisional annotations are not architect approval."
+      ]
+    }
+  },
+  "seed-bank-A": {
+    "run": {
+      "id": "68338c0e-fa0e-5488-8a8a-6b58ad4f461b",
+      "created_at": "2026-12-15T17:19:39.700975Z",
+      "model": "gemini-3.1-flash-lite",
+      "status": "completed",
+      "coverage": {
+        "complete": true,
+        "total_fragments": 5,
+        "processed_fragments": 5
+      },
+      "progress": {
+        "completed_parts": 1,
+        "total_parts": 1
+      },
+      "requirements": [
+        {
+          "id": "0bda3daf-f9f1-54d8-b6a3-4f5295870d85",
+          "sources": [
+            {
+              "status": "verified"
+            }
+          ]
+        },
+        {
+          "id": "92f1dc23-f90a-57a7-bb39-25e4e334793c",
+          "sources": [
+            {
+              "status": "verified"
+            }
+          ]
+        },
+        {
+          "id": "f9eaeb88-618b-509e-8894-e333f7c73756",
+          "sources": [
+            {
+              "status": "verified"
+            }
+          ]
+        },
+        {
+          "id": "a58d0659-2a24-5e56-9e03-995140628245",
+          "sources": [
+            {
+              "status": "verified"
+            }
+          ]
+        }
+      ],
+      "requests": 1,
+      "elapsed_seconds": 1.065,
+      "validated_responses": 1,
+      "network_failures": 0,
+      "corrections": 0
+    },
+    "gold": {
+      "source": "seed-bank",
+      "annotation_status": "provisional",
+      "requirements": [
+        {
+          "id": "1",
+          "category": "functional",
+          "description": "| Передача партии | Получен протокол качества | Банк обязан зарегистрировать передачу во внешнем реестре через шлюз «Кедр». |",
+          "quotes": [
+            "| Передача партии | Получен протокол качества | Банк обязан зарегистрировать передачу во внешнем реестре через шлюз «Кедр». |"
+          ]
+        },
+        {
+          "id": "2",
+          "category": "constraint",
+          "description": "Шлюз подтверждает только приём сообщения в очередь.",
+          "quotes": [
+            "Шлюз подтверждает только приём сообщения в очередь."
+          ]
+        },
+        {
+          "id": "3",
+          "category": "constraint",
+          "description": "Чтение статуса партии разрешено через тот же шлюз только аудитору.",
+          "quotes": [
+            "Чтение статуса партии разрешено через тот же шлюз только аудитору."
+          ]
+        },
+        {
+          "id": "4",
+          "category": "functional",
+          "description": "Если реестр недоступен, чтение прекращается до восстановления.",
+          "quotes": [
+            "Если реестр недоступен, чтение прекращается до восстановления."
+          ]
+        }
+      ]
+    },
+    "mapping": {
+      "0bda3daf-f9f1-54d8-b6a3-4f5295870d85": [
+        "1"
+      ],
+      "92f1dc23-f90a-57a7-bb39-25e4e334793c": [
+        "2"
+      ],
+      "f9eaeb88-618b-509e-8894-e333f7c73756": [
+        "3"
+      ],
+      "a58d0659-2a24-5e56-9e03-995140628245": [
+        "4"
+      ]
+    },
+    "score": {
+      "schema_version": "pr2-evaluation-1",
+      "run_id": "68338c0e-fa0e-5488-8a8a-6b58ad4f461b",
+      "run_created_at": "2026-12-15T17:19:39.700975Z",
+      "measured_at": "2026-12-15T17:41:27.932079Z",
+      "model": "gemini-3.1-flash-lite",
+      "status": "completed",
+      "gold_source": "seed-bank",
+      "annotation_status": "provisional",
+      "metrics": {
+        "precision": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0
+        },
+        "recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0
+        },
+        "f1": {
+          "numerator": 32,
+          "denominator": 32,
+          "value": 1.0
+        },
+        "technical_source_validity": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0
+        },
+        "fragment_coverage": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1.0
+        },
+        "part_coverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0
+        },
+        "structural_validation": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0
+        }
+      },
+      "false_positive_predictions": [],
+      "unmatched_gold": [],
+      "duplicate_gold_assignments": 0,
+      "reserved_requests": 1,
+      "network_failures": 0,
+      "corrections": 0,
+      "elapsed_seconds": 1.065,
+      "validation_rate_basis": "response_counter",
+      "coverage_complete": true,
+      "notes": [
+        "Precision counts reviewed candidates with any gold match; recall counts distinct gold IDs. Duplicate mappings are reported separately; no automatic semantic matching is performed.",
+        "Source validity checks technical provenance, not whether a quote semantically supports a claim.",
+        "When validated_responses is absent, structural_validation uses saved valid parts as a lower bound. Reserved requests can include cancellation or crash before an HTTP response.",
+        "Zero denominator is null. Provisional annotations are not architect approval."
+      ]
+    }
+  },
+  "seed-bank-B": {
+    "run": {
+      "id": "1dc0e341-6603-5598-8618-74d86a2df2c4",
+      "created_at": "2026-12-15T17:19:46.265976Z",
+      "model": "gemini-3.1-flash-lite",
+      "status": "completed",
+      "coverage": {
+        "complete": true,
+        "total_fragments": 5,
+        "processed_fragments": 5
+      },
+      "progress": {
+        "completed_parts": 1,
+        "total_parts": 1
+      },
+      "requirements": [
+        {
+          "id": "b5d0a2d0-7a41-5f97-850e-acd1283ac769",
+          "sources": [
+            {
+              "status": "verified"
+            }
+          ]
+        },
+        {
+          "id": "bb4f6f0b-71bc-537d-9e19-847b24ae51d0",
+          "sources": [
+            {
+              "status": "verified"
+            }
+          ]
+        },
+        {
+          "id": "574ec8e2-03f8-53c5-8474-dd86b6fcdc5c",
+          "sources": [
+            {
+              "status": "verified"
+            }
+          ]
+        },
+        {
+          "id": "2c5164d3-a8cd-58ba-aa2c-6483e2b5ad30",
+          "sources": [
+            {
+              "status": "verified"
+            }
+          ]
+        }
+      ],
+      "requests": 1,
+      "elapsed_seconds": 1.594,
+      "validated_responses": 1,
+      "network_failures": 0,
+      "corrections": 0
+    },
+    "gold": {
+      "source": "seed-bank",
+      "annotation_status": "provisional",
+      "requirements": [
+        {
+          "id": "1",
+          "category": "functional",
+          "description": "| Передача партии | Получен протокол качества | Банк обязан зарегистрировать передачу во внешнем реестре через шлюз «Кедр». |",
+          "quotes": [
+            "| Передача партии | Получен протокол качества | Банк обязан зарегистрировать передачу во внешнем реестре через шлюз «Кедр». |"
+          ]
+        },
+        {
+          "id": "2",
+          "category": "constraint",
+          "description": "Шлюз подтверждает только приём сообщения в очередь.",
+          "quotes": [
+            "Шлюз подтверждает только приём сообщения в очередь."
+          ]
+        },
+        {
+          "id": "3",
+          "category": "constraint",
+          "description": "Чтение статуса партии разрешено через тот же шлюз только аудитору.",
+          "quotes": [
+            "Чтение статуса партии разрешено через тот же шлюз только аудитору."
+          ]
+        },
+        {
+          "id": "4",
+          "category": "functional",
+          "description": "Если реестр недоступен, чтение прекращается до восстановления.",
+          "quotes": [
+            "Если реестр недоступен, чтение прекращается до восстановления."
+          ]
+        }
+      ]
+    },
+    "mapping": {
+      "b5d0a2d0-7a41-5f97-850e-acd1283ac769": [
+        "1"
+      ],
+      "bb4f6f0b-71bc-537d-9e19-847b24ae51d0": [
+        "2"
+      ],
+      "574ec8e2-03f8-53c5-8474-dd86b6fcdc5c": [
+        "3"
+      ],
+      "2c5164d3-a8cd-58ba-aa2c-6483e2b5ad30": [
+        "4"
+      ]
+    },
+    "score": {
+      "schema_version": "pr2-evaluation-1",
+      "run_id": "1dc0e341-6603-5598-8618-74d86a2df2c4",
+      "run_created_at": "2026-12-15T17:19:46.265976Z",
+      "measured_at": "2026-12-15T17:41:27.932629Z",
+      "model": "gemini-3.1-flash-lite",
+      "status": "completed",
+      "gold_source": "seed-bank",
+      "annotation_status": "provisional",
+      "metrics": {
+        "precision": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0
+        },
+        "recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0
+        },
+        "f1": {
+          "numerator": 32,
+          "denominator": 32,
+          "value": 1.0
+        },
+        "technical_source_validity": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0
+        },
+        "fragment_coverage": {
+          "numerator": 5,
+          "denominator": 5,
+          "value": 1.0
+        },
+        "part_coverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0
+        },
+        "structural_validation": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0
+        }
+      },
+      "false_positive_predictions": [],
+      "unmatched_gold": [],
+      "duplicate_gold_assignments": 0,
+      "reserved_requests": 1,
+      "network_failures": 0,
+      "corrections": 0,
+      "elapsed_seconds": 1.594,
+      "validation_rate_basis": "response_counter",
+      "coverage_complete": true,
+      "notes": [
+        "Precision counts reviewed candidates with any gold match; recall counts distinct gold IDs. Duplicate mappings are reported separately; no automatic semantic matching is performed.",
+        "Source validity checks technical provenance, not whether a quote semantically supports a claim.",
+        "When validated_responses is absent, structural_validation uses saved valid parts as a lower bound. Reserved requests can include cancellation or crash before an HTTP response.",
+        "Zero denominator is null. Provisional annotations are not architect approval."
+      ]
+    }
+  },
+  "weather-A": {
+    "run": {
+      "id": "f1b38bd9-6243-5f94-a80d-4bf49393830d",
+      "created_at": "2026-12-15T17:20:04.270706Z",
+      "model": "gemini-3.1-flash-lite",
+      "status": "completed",
+      "coverage": {
+        "complete": true,
+        "total_fragments": 4,
+        "processed_fragments": 4
+      },
+      "progress": {
+        "completed_parts": 1,
+        "total_parts": 1
+      },
+      "requirements": [
+        {
+          "id": "ea227b83-9e66-5454-aa5b-cccdbe4c1c97",
+          "sources": [
+            {
+              "status": "verified"
+            }
+          ]
+        },
+        {
+          "id": "805ad094-30e1-5126-9d40-10489f6cbdd1",
+          "sources": [
+            {
+              "status": "verified"
+            }
+          ]
+        },
+        {
+          "id": "05d1127e-33cd-5308-876b-2bbeeee610a0",
+          "sources": [
+            {
+              "status": "verified"
+            }
+          ]
+        },
+        {
+          "id": "8296628b-f55e-5fe8-818c-a9c695e14b2f",
+          "sources": [
+            {
+              "status": "verified"
+            }
+          ]
+        }
+      ],
+      "requests": 1,
+      "elapsed_seconds": 1.571,
+      "validated_responses": 1,
+      "network_failures": 0,
+      "corrections": 0
+    },
+    "gold": {
+      "source": "weather",
+      "annotation_status": "provisional",
+      "requirements": [
+        {
+          "id": "0",
+          "category": "functional",
+          "description": "Датчик AX-7 отправляет telemetry через Relay API в журнал каждые 5 минут.",
+          "quotes": [
+            "Датчик AX-7 отправляет telemetry через Relay API в журнал каждые 5 минут."
+          ]
+        },
+        {
+          "id": "1",
+          "category": "functional",
+          "description": "During a link failure buffer samples locally. Replay in timestamp order on recovery.",
+          "quotes": [
+            "During a link failure buffer samples locally. Replay in timestamp order on recovery."
+          ]
+        },
+        {
+          "id": "2",
+          "category": "data",
+          "description": "URL\tβ\t  m/s",
+          "quotes": [
+            "URL\tβ\t  m/s"
+          ]
+        },
+        {
+          "id": "3",
+          "category": "functional",
+          "description": "A station can pause collection if necessary.",
+          "quotes": [
+            "A station can pause collection if necessary."
+          ]
+        }
+      ]
+    },
+    "mapping": {
+      "ea227b83-9e66-5454-aa5b-cccdbe4c1c97": [
+        "0"
+      ],
+      "805ad094-30e1-5126-9d40-10489f6cbdd1": [
+        "1"
+      ],
+      "05d1127e-33cd-5308-876b-2bbeeee610a0": [
+        "2"
+      ],
+      "8296628b-f55e-5fe8-818c-a9c695e14b2f": [
+        "3"
+      ]
+    },
+    "score": {
+      "schema_version": "pr2-evaluation-1",
+      "run_id": "f1b38bd9-6243-5f94-a80d-4bf49393830d",
+      "run_created_at": "2026-12-15T17:20:04.270706Z",
+      "measured_at": "2026-12-15T17:41:27.933687Z",
+      "model": "gemini-3.1-flash-lite",
+      "status": "completed",
+      "gold_source": "weather",
+      "annotation_status": "provisional",
+      "metrics": {
+        "precision": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0
+        },
+        "recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0
+        },
+        "f1": {
+          "numerator": 32,
+          "denominator": 32,
+          "value": 1.0
+        },
+        "technical_source_validity": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0
+        },
+        "fragment_coverage": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0
+        },
+        "part_coverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0
+        },
+        "structural_validation": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0
+        }
+      },
+      "false_positive_predictions": [],
+      "unmatched_gold": [],
+      "duplicate_gold_assignments": 0,
+      "reserved_requests": 1,
+      "network_failures": 0,
+      "corrections": 0,
+      "elapsed_seconds": 1.571,
+      "validation_rate_basis": "response_counter",
+      "coverage_complete": true,
+      "notes": [
+        "Precision counts reviewed candidates with any gold match; recall counts distinct gold IDs. Duplicate mappings are reported separately; no automatic semantic matching is performed.",
+        "Source validity checks technical provenance, not whether a quote semantically supports a claim.",
+        "When validated_responses is absent, structural_validation uses saved valid parts as a lower bound. Reserved requests can include cancellation or crash before an HTTP response.",
+        "Zero denominator is null. Provisional annotations are not architect approval."
+      ]
+    }
+  },
+  "weather-B": {
+    "run": {
+      "id": "31b370e1-81cb-5fe0-96b6-1b3d60688901",
+      "created_at": "2026-12-15T17:20:10.912718Z",
+      "model": "gemini-3.1-flash-lite",
+      "status": "completed",
+      "coverage": {
+        "complete": true,
+        "total_fragments": 4,
+        "processed_fragments": 4
+      },
+      "progress": {
+        "completed_parts": 1,
+        "total_parts": 1
+      },
+      "requirements": [
+        {
+          "id": "db18204e-30cb-5ee3-8fb2-6e6bcb2a0206",
+          "sources": [
+            {
+              "status": "verified"
+            }
+          ]
+        },
+        {
+          "id": "ef587c2f-9a47-5076-8f89-a950720971b9",
+          "sources": [
+            {
+              "status": "verified"
+            }
+          ]
+        },
+        {
+          "id": "7af71436-da01-5932-aea9-b0506973bb97",
+          "sources": [
+            {
+              "status": "verified"
+            }
+          ]
+        },
+        {
+          "id": "1cf06552-5c44-5ecc-8bb3-a7e9884ab5cd",
+          "sources": [
+            {
+              "status": "verified"
+            }
+          ]
+        }
+      ],
+      "requests": 1,
+      "elapsed_seconds": 2.206,
+      "validated_responses": 1,
+      "network_failures": 0,
+      "corrections": 0
+    },
+    "gold": {
+      "source": "weather",
+      "annotation_status": "provisional",
+      "requirements": [
+        {
+          "id": "0",
+          "category": "functional",
+          "description": "Датчик AX-7 отправляет telemetry через Relay API в журнал каждые 5 минут.",
+          "quotes": [
+            "Датчик AX-7 отправляет telemetry через Relay API в журнал каждые 5 минут."
+          ]
+        },
+        {
+          "id": "1",
+          "category": "functional",
+          "description": "During a link failure buffer samples locally. Replay in timestamp order on recovery.",
+          "quotes": [
+            "During a link failure buffer samples locally. Replay in timestamp order on recovery."
+          ]
+        },
+        {
+          "id": "2",
+          "category": "data",
+          "description": "URL\tβ\t  m/s",
+          "quotes": [
+            "URL\tβ\t  m/s"
+          ]
+        },
+        {
+          "id": "3",
+          "category": "functional",
+          "description": "A station can pause collection if necessary.",
+          "quotes": [
+            "A station can pause collection if necessary."
+          ]
+        }
+      ]
+    },
+    "mapping": {
+      "db18204e-30cb-5ee3-8fb2-6e6bcb2a0206": [
+        "0"
+      ],
+      "ef587c2f-9a47-5076-8f89-a950720971b9": [
+        "1"
+      ],
+      "7af71436-da01-5932-aea9-b0506973bb97": [
+        "2"
+      ],
+      "1cf06552-5c44-5ecc-8bb3-a7e9884ab5cd": [
+        "3"
+      ]
+    },
+    "score": {
+      "schema_version": "pr2-evaluation-1",
+      "run_id": "31b370e1-81cb-5fe0-96b6-1b3d60688901",
+      "run_created_at": "2026-12-15T17:20:10.912718Z",
+      "measured_at": "2026-12-15T17:41:27.934183Z",
+      "model": "gemini-3.1-flash-lite",
+      "status": "completed",
+      "gold_source": "weather",
+      "annotation_status": "provisional",
+      "metrics": {
+        "precision": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0
+        },
+        "recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0
+        },
+        "f1": {
+          "numerator": 32,
+          "denominator": 32,
+          "value": 1.0
+        },
+        "technical_source_validity": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0
+        },
+        "fragment_coverage": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0
+        },
+        "part_coverage": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0
+        },
+        "structural_validation": {
+          "numerator": 1,
+          "denominator": 1,
+          "value": 1.0
+        }
+      },
+      "false_positive_predictions": [],
+      "unmatched_gold": [],
+      "duplicate_gold_assignments": 0,
+      "reserved_requests": 1,
+      "network_failures": 0,
+      "corrections": 0,
+      "elapsed_seconds": 2.206,
+      "validation_rate_basis": "response_counter",
+      "coverage_complete": true,
+      "notes": [
+        "Precision counts reviewed candidates with any gold match; recall counts distinct gold IDs. Duplicate mappings are reported separately; no automatic semantic matching is performed.",
+        "Source validity checks technical provenance, not whether a quote semantically supports a claim.",
+        "When validated_responses is absent, structural_validation uses saved valid parts as a lower bound. Reserved requests can include cancellation or crash before an HTTP response.",
+        "Zero denominator is null. Provisional annotations are not architect approval."
+      ]
+    }
+  }
+}

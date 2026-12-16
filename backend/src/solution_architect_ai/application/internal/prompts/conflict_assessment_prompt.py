@@ -1,6 +1,6 @@
 from typing import Final
 
-CONFLICT_ASSESSMENT_PROMPT_VERSION: Final[str] = "conflict-assessment-4"
+CONFLICT_ASSESSMENT_PROMPT_VERSION: Final[str] = "conflict-assessment-6"
 
 CONFLICT_ASSESSMENT_PROMPT: Final[str] = (
     "Assess ONLY the supplied candidate, whose authentic grounds are candidate_fragment_ids. "
@@ -14,5 +14,7 @@ CONFLICT_ASSESSMENT_PROMPT: Final[str] = (
     "Select offered fragment IDs only. The server binds authentic text; do not write quotes. "
     "Active decisions govern their own source ranges. A factual correction replacing a disputed "
     "value resolves that choice. Distinguish historical wording from current obligations. "
-    "Preserve the source language in reason. Never invent a rule, scope, condition or chosen value."
+    "Status evaluates the claim THAT A CONFLICT EXISTS. If your reason says mutually exclusive, "
+    "the conflict is confirmed. For refuted explain how both can hold together. "
+    "Write reason in the language of the disputed source. Never invent a rule, scope, condition or chosen value."
 )

@@ -13,8 +13,8 @@ from solution_architect_ai.application.errors.structured_errors import (
 )
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.prompts.correction import CORRECTION_RESERVATION
 from solution_architect_ai.application.internal.prompts.structured_prompt import (
-    CORRECTION_RESERVATION,
     correction_response_data,
     render_messages,
     token_messages,

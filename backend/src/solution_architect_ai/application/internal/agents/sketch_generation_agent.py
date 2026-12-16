@@ -12,6 +12,7 @@ from solution_architect_ai.application.internal.models.sketch_agent_models impor
     SketchResponse,
 )
 from solution_architect_ai.application.internal.policies.sketch_policy import SketchGenerationPolicy
+from solution_architect_ai.application.internal.prompts.correction import SKETCH_GUIDANCE
 from solution_architect_ai.application.internal.prompts.sketch_prompt import sketch_messages
 from solution_architect_ai.application.internal.validation.sketch_validation import validated_sketch
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
@@ -64,10 +65,7 @@ class SketchGenerationAgent:
             StructuredRequest(
                 sketch_messages(context, kind, instruction, sources, previous_graph),
                 self.model_profile,
-                correction_guidance=(
-                    "Use a short exact quote from a single cited fragment. If evidence spans fragments, "
-                    "cite each separately. Correct invalid directions, preserve correct fields, and return the complete graph."
-                ),
+                correction_guidance=SKETCH_GUIDANCE,
                 retain_last_response=True,
             ),
             schema,

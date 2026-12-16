@@ -23,7 +23,6 @@ from solution_architect_ai.application.internal.validation.extractive_inventory 
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
 )
-from solution_architect_ai.application.models.outbound.structured_models import StructuredRequest
 
 
 class RequirementsExtractionAgent:
@@ -51,7 +50,7 @@ class RequirementsExtractionAgent:
                 validate_primary_inventory(payload, request.part)
 
         result: RequirementsExtraction = await self.structured_output_generator.generate(
-            StructuredRequest(request.part.messages, request.profile),
+            request.part.request(request.profile),
             schema,
             budget,
             validator=validate,
@@ -66,7 +65,7 @@ class RequirementsExtractionAgent:
             result = bind_inventory(selection.inventory(), request.part)
 
         await self.structured_output_generator.generate(
-            StructuredRequest(request.part.messages, request.profile),
+            request.part.request(request.profile),
             ClassifiedInventory,
             budget,
             validator=validate,
@@ -93,7 +92,7 @@ class RequirementsExtractionAgent:
             )
 
         selection: ExtractiveInventory = await self.structured_output_generator.generate(
-            StructuredRequest(request.part.messages, request.profile),
+            request.part.request(request.profile),
             ExtractiveInventory,
             budget,
             validator=validate,

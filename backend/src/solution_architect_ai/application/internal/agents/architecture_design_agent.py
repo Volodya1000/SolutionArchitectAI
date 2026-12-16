@@ -36,13 +36,23 @@ from solution_architect_ai.application.internal.models.design_agent_models impor
     InteractionDesignResponse,
 )
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
-from solution_architect_ai.application.internal.models.dialogue import DialogueResponse
+from solution_architect_ai.application.internal.models.design_routes import RoutedResponse
+from solution_architect_ai.application.internal.models.dialogue import (
+    ChangeResponse,
+    DialogueResponse,
+    ExplanationResponse,
+)
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
-from solution_architect_ai.application.internal.models.first_design_models import (
-    FirstDesignResponse,
+from solution_architect_ai.application.internal.prompts.correction import (
+    DESIGN_GUIDANCE,
+    DIALOGUE_GUIDANCE,
+    INITIAL_GUIDANCE,
 )
 from solution_architect_ai.application.internal.prompts.design_prompt import design_messages
-from solution_architect_ai.application.internal.prompts.dialogue_prompt import dialogue_messages
+from solution_architect_ai.application.internal.prompts.dialogue_prompt import (
+    dialogue_messages,
+    dialogue_schema,
+)
 from solution_architect_ai.application.internal.prompts.first_design_prompt import first_messages
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
@@ -58,29 +68,32 @@ class ArchitectureDesignAgent:
     async def dialogue(
         self, context: DialogueContext, profile: ModelProfile, budget: ExecutionBudget
     ) -> DialogueResponse:
-        return await self.structured_output_generator.generate(
+        response: (
+            ExplanationResponse | ChangeResponse
+        ) = await self.structured_output_generator.generate(
             StructuredRequest(
                 dialogue_messages(context),
                 profile,
-                correction_guidance="Return the complete corrected result. Use exact keys from this snapshot.",
+                correction_guidance=DIALOGUE_GUIDANCE,
                 retain_last_response=True,
             ),
-            DialogueResponse,
+            dialogue_schema(context.command.intent),
             budget,
             validator=partial(validate_reply, context=context),
         )
+        return DialogueResponse(result=response.result)
 
     async def first_design(
         self, context: FirstDesignContext, profile: ModelProfile, budget: ExecutionBudget
-    ) -> FirstDesignResponse:
+    ) -> RoutedResponse:
         return await self.structured_output_generator.generate(
             StructuredRequest(
                 first_messages(context),
                 profile,
-                correction_guidance="Return the entire corrected packet. Use participant keys in exchanges. Keep verified decisions in refs. Do not add undocumented capabilities.",
+                correction_guidance=INITIAL_GUIDANCE,
                 retain_last_response=True,
             ),
-            FirstDesignResponse,
+            RoutedResponse,
             budget,
             validator=partial(validate_response, context=context),
         )
@@ -102,7 +115,7 @@ class ArchitectureDesignAgent:
         request: StructuredRequest = StructuredRequest(
             design_messages(context),
             design_profile(context, profile),
-            correction_guidance="Preserve all other correct fields and their types. Return the corrected full object.",
+            correction_guidance=DESIGN_GUIDANCE,
             retain_last_response=True,
         )
         if context.design_scope == "interactions":

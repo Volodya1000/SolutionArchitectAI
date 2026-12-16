@@ -18,6 +18,7 @@ from solution_architect_ai.application.internal.context.source_selections import
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
 )
+from solution_architect_ai.application.internal.prompts.revisions import review_contract
 from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
 )
@@ -30,18 +31,7 @@ def with_question_sources(
 ) -> ClarificationContext:
     """Every audit window retains the complete norm whose decision is being judged."""
     sources: list[SourceRef] = [*question.sources]
-    if (
-        context.pipeline_versions is not None
-        and context.pipeline_versions.clarification_review_prompt_version
-        in {
-            "clarify-review-13",
-            "clarify-review-14",
-            "clarify-review-15",
-            "clarify-review-16",
-            "clarify-review-17",
-            "clarify-review-18",
-        }
-    ):
+    if review_contract(context.pipeline_versions).subject:
         sources.extend(
             source
             for requirement in context.requirements
@@ -64,18 +54,7 @@ def with_question_sources(
     fragments: tuple[ContextFragment, ...] = tuple(
         dict.fromkeys((*missing, *context.part.fragments))
     )
-    if (
-        context.pipeline_versions is not None
-        and context.pipeline_versions.clarification_review_prompt_version
-        in {
-            "clarify-review-13",
-            "clarify-review-14",
-            "clarify-review-15",
-            "clarify-review-16",
-            "clarify-review-17",
-            "clarify-review-18",
-        }
-    ):
+    if review_contract(context.pipeline_versions).subject:
         fragments = canonical_fragments(fragments)
     part: ContextPart = replace(context.part, fragments=fragments)
     return replace(

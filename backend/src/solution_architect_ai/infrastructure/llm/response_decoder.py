@@ -1,6 +1,5 @@
 import json
 import logging
-import re
 from math import isfinite
 from typing import Final, Never, get_args
 
@@ -81,7 +80,7 @@ def decode_response[T: BaseModel](response: StructuredResponse[T], schema: type[
         raise StructuredGenerationFailure(
             StructuredErrorCode.SCHEMA_INVALID,
             retryable=True,
-            diagnostic=schema_validation_diagnostic(error),
+            diagnostic=schema_validation_diagnostic(error, schema),
         ) from None
 
 
@@ -116,13 +115,10 @@ def schema_field_names(schema: type[BaseModel]) -> set[str]:
     return names
 
 
-def schema_validation_diagnostic(error: ValidationError) -> str:
+def schema_validation_diagnostic(error: ValidationError, schema: type[BaseModel]) -> str:
     first: ErrorDetails = error.errors(include_input=False, include_url=False)[0]
     cause: object = first.get("ctx", {}).get("error")
     if isinstance(cause, SourceLanguageValidationFailure):
         return cause.diagnostic
-    path: str = ".".join(
-        str(segment) if re.fullmatch(r"[A-Za-z_0-9]+", str(segment)) else "field"
-        for segment in first["loc"]
-    )[:100]
-    return f"{path or '$'}: {first['type']}"
+    path: str = schema_validation_path(first["loc"], schema)
+    return f"{path}: {first['type']}"

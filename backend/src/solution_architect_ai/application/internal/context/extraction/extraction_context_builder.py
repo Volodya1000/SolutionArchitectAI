@@ -33,14 +33,18 @@ from solution_architect_ai.application.internal.context.source_selections import
 )
 from solution_architect_ai.application.internal.models.extraction_output import (
     RequirementsExtraction,
-    extraction_output_schema,
+    RequirementsInventory,
 )
 from solution_architect_ai.application.internal.models.extractive_inventory import (
     ClassifiedInventory,
     ExtractiveInventory,
 )
+from solution_architect_ai.application.internal.prompts.extraction_pipeline import (
+    extraction_renderer,
+)
 from solution_architect_ai.application.internal.prompts.revisions import (
-    PromptRevision,
+    ExtractionRevision,
+    FragmentFormat,
     extraction_revision,
 )
 from solution_architect_ai.application.internal.prompts.structured_prompt import (
@@ -58,6 +62,7 @@ from solution_architect_ai.application.internal.validation.markdown_structure im
 )
 from solution_architect_ai.application.models.inbound.model_profile import ModelProfile
 from solution_architect_ai.application.models.outbound.structured_models import (
+    Renderer,
     StructuredMessage,
     StructuredRequest,
 )
@@ -90,11 +95,13 @@ class ExtractionContextBuilder:
         token_counter: TokenCounter,
         context_policy: ContextPolicy,
         *,
-        prompt: PromptRevision | None = None,
+        prompt: ExtractionRevision | None = None,
+        renderer: Renderer | None = None,
     ) -> None:
         self.token_counter: TokenCounter = token_counter
         self.context_policy: ContextPolicy = context_policy
-        self.prompt: PromptRevision = prompt or extraction_revision()
+        self.prompt: ExtractionRevision = prompt or extraction_revision()
+        self.renderer: Renderer = renderer or extraction_renderer(self.prompt.version)
         self.profile: ModelProfile = ModelProfile(
             "context",
             context_policy.mode,
@@ -108,20 +115,29 @@ class ExtractionContextBuilder:
             RequirementsExtraction | ExtractiveInventory | ClassifiedInventory
         ] = (
             ClassifiedInventory
-            if self.prompt.version in {"extract-17", "extract-18"}
+            if self.prompt.output == "requirements-8"
             else ExtractiveInventory
-            if self.prompt.version in {"extract-13", "extract-14", "extract-15", "extract-16"}
-            else extraction_output_schema(self.prompt.version)
+            if self.prompt.output in {"requirements-5", "requirements-6", "requirements-7"}
+            else RequirementsInventory
+            if self.prompt.output == "requirements-4"
+            else RequirementsExtraction
         )
         self.schema: str = json.dumps(
             self.response_schema.model_json_schema(), sort_keys=True, separators=(",", ":")
         )
 
-    def for_prompt_version(self, version: str) -> "ExtractionContextBuilder":
-        if version == self.prompt.version:
+    def for_prompt_version(
+        self, version: str, renderer: Renderer | None = None
+    ) -> "ExtractionContextBuilder":
+        if renderer is None:
+            renderer = extraction_renderer(version)
+        if version == self.prompt.version and renderer == self.renderer:
             return self
         return ExtractionContextBuilder(
-            self.token_counter, self.context_policy, prompt=extraction_revision(version)
+            self.token_counter,
+            self.context_policy,
+            prompt=extraction_revision(version),
+            renderer=renderer,
         )
 
     def messages(
@@ -144,7 +160,7 @@ class ExtractionContextBuilder:
         )
         if (
             self.response_schema in {ExtractiveInventory, ClassifiedInventory}
-            or self.prompt.version == "extract-12"
+            or self.prompt.fragments == FragmentFormat.PRIMARY
         ):
             payload = InventoryContextPayload(
                 payload.analysis_scope,
@@ -152,7 +168,7 @@ class ExtractionContextBuilder:
                 [item.fragment_id for item in payload.fragments if not item.context_only],
             )
         body: dict[str, object] = asdict(payload)
-        if self.prompt.version == "extract-18" and (groups := line_groups(bindings)):
+        if self.prompt.fragments == FragmentFormat.LINES and (groups := line_groups(bindings)):
             body["line_groups"] = groups
         return (
             StructuredMessage(MessageRole.SYSTEM, self.prompt.text),
@@ -171,13 +187,7 @@ class ExtractionContextBuilder:
             fragment.locator.path,
             primary is not None and str(fragment.fragment_id) not in primary,
         )
-        if self.prompt.version not in {
-            "extract-14",
-            "extract-15",
-            "extract-16",
-            "extract-17",
-            "extract-18",
-        }:
+        if self.prompt.fragments not in {FragmentFormat.HEADING, FragmentFormat.LINES}:
             return PromptFragment(*values)
         heading: bool | None = (
             not contradicts_parser_heading(fragment)
@@ -207,14 +217,14 @@ class ExtractionContextBuilder:
             fragments, scope, primary_fragment_ids
         )
         return render_messages(
-            StructuredRequest(messages, self.profile),
+            StructuredRequest(messages, self.profile, renderer=self.renderer),
             self.response_schema,
             reserve_corrections=self.context_policy.correction_retries,
             include_native_schema=True,
         )
 
     def response_estimate(self, fragments: tuple[ContextFragment, ...]) -> int:
-        if self.prompt.version in {"extract-17", "extract-18"}:
+        if self.prompt.output == "requirements-8":
             return estimate_inventory_tokens(fragments, self.context_policy.response_expansion)
         return estimate_response_tokens(
             fragments, self.token_counter, self.context_policy.response_expansion
@@ -316,7 +326,7 @@ class ExtractionContextBuilder:
             scope,
             self.schema,
             self.context_policy,
-            ContextRendering(self.prompt, self.rendered((), scope)),
+            ContextRendering(self.prompt, self.rendered((), scope), self.renderer),
         )
         warnings: tuple[str, ...] = tuple(warning for doc in documents for warning in doc.warnings)
         if len(parts) > 1:
@@ -349,7 +359,7 @@ class ExtractionContextBuilder:
                     table_header(document, fragment),
                 )
                 pieces.append(source)
-        if self.prompt.version in {"extract-17", "extract-18"} and self.fits(tuple(pieces), scope):
+        if self.prompt.output == "requirements-8" and self.fits(tuple(pieces), scope):
             return pieces
         return [
             item
@@ -430,13 +440,6 @@ class ExtractionContextBuilder:
             self.estimate(fragments, scope, primary_fragment_ids),
             structural_ids.intersection(str(fragment.fragment_id) for fragment in fragments),
             primary_fragment_ids,
-            {
-                "extract-12": "requirements-4",
-                "extract-13": "requirements-5",
-                "extract-14": "requirements-5",
-                "extract-15": "requirements-6",
-                "extract-16": "requirements-7",
-                "extract-17": "requirements-8",
-                "extract-18": "requirements-8",
-            }.get(self.prompt.version, "requirements-1"),
+            self.prompt.output,
+            self.renderer,
         )

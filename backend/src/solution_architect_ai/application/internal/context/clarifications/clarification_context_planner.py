@@ -32,8 +32,12 @@ from solution_architect_ai.application.internal.models.clarification_agent_model
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
 )
-from solution_architect_ai.application.internal.prompts.structured_prompt import (
-    CORRECTION_RESERVATION,
+from solution_architect_ai.application.internal.prompts.correction import (
+    reserved_corrections,
+)
+from solution_architect_ai.application.internal.prompts.revisions import (
+    QuestionFormat,
+    questions_contract,
 )
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
@@ -72,13 +76,13 @@ class ClarificationContextPlanner:
         )
 
     async def fits(self, context: ClarificationContext) -> bool:
-        corrections: tuple[StructuredMessage, ...] = (
-            StructuredMessage(MessageRole.USER, CORRECTION_RESERVATION),
-        ) * self.correction_retries
         request: StructuredRequest = (
             self.request_builder(context)
             if self.request_builder is not None
-            else StructuredRequest(context.part.messages, context.profile)
+            else context.part.request(context.profile)
+        )
+        corrections: tuple[StructuredMessage, ...] = reserved_corrections(
+            request, self.correction_retries
         )
         try:
             await self.structured_output_generator.check_context(
@@ -368,12 +372,9 @@ class ClarificationContextPlanner:
     async def plan(
         self, original: ClarificationContext, *, include_requirements: bool = True
     ) -> list[ClarificationContext]:
-        if (
-            original.pipeline_versions is not None
-            and original.pipeline_versions.clarification_prompt_version
-            in {"clarify-14", "clarify-15"}
-            and await self.fits(original)
-        ):
+        if questions_contract(
+            original.pipeline_versions
+        ).inputs == QuestionFormat.VERBATIM and await self.fits(original):
             return [original]
         windows: list[ClarificationContext] = await self.source_windows(
             original,

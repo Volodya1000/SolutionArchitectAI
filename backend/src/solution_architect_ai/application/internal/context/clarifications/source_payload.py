@@ -22,7 +22,7 @@ def review_prompt_fragments(
             ContextSource(
                 fragment_id=alias,
                 text=fragment.text,
-                location=source_location(fragment.locator)
+                location=source_location(fragment.locator, context.pipeline_versions)
                 if locations and (not dense or fragment.locator.section)
                 else "",
             )
@@ -76,7 +76,12 @@ def requirement_payload_exclusions(
 
 
 def source_review_payload_json(
-    payload: SourceReviewPayload, *, selections: bool, compact: bool, dense: bool = False
+    payload: SourceReviewPayload,
+    *,
+    selections: bool,
+    compact: bool,
+    dense: bool = False,
+    include_choice: bool = False,
 ) -> str:
     if not selections:
         return payload.model_dump_json(exclude={"fragments": {"__all__": {"location"}}})
@@ -90,7 +95,7 @@ def source_review_payload_json(
                 index: fields | {"context_only"} | ({"table_header"} if dense else set())
                 for index, fields in compact_source_exclusions(payload.fragments).items()
             },
-            "question": {"basis", "dependent_decision"}
+            "question": (set() if include_choice else {"basis", "dependent_decision"})
             | ({"text"} if payload.components else set()),
             "components": {"__all__": {"basis", "dependent_decision", "mandatory_conflict"}},
         }

@@ -10,6 +10,7 @@ from solution_architect_ai.application.errors.proposal_errors import (
     ProposalBaseChanged,
     ProposalFailure,
 )
+from solution_architect_ai.application.errors.structured_errors import StructuredGenerationFailure
 from solution_architect_ai.application.internal.architecture.initial.context import (
     FirstDesignContext,
     first_context,
@@ -17,6 +18,7 @@ from solution_architect_ai.application.internal.architecture.initial.context imp
 from solution_architect_ai.application.internal.architecture.initial.validation import (
     selected_design,
     validate_design,
+    validate_response,
 )
 from solution_architect_ai.application.internal.models.first_design_models import (
     DesignPacket,
@@ -26,6 +28,9 @@ from solution_architect_ai.application.internal.models.first_design_models impor
     Initiation,
 )
 from solution_architect_ai.application.internal.prompts.first_design_prompt import first_messages
+from solution_architect_ai.application.internal.validation.structured_response_validator import (
+    validate_value,
+)
 from solution_architect_ai.application.internal.validation.validation_errors import (
     EvidenceValidationFailure,
 )
@@ -330,3 +335,77 @@ def test_selection_names_both_ends_of_broken_dependency() -> None:
     )
     with pytest.raises(ProposalFailure, match=r"Передача поручения.*Архив поручений"):
         selected_design(design, selection, context())
+
+
+def test_only_historical_reviews_allow_normalized_existence_quotes() -> None:
+    request: FirstDesignResponse = FirstDesignResponse.model_validate(initial_answer(), strict=True)
+    packet: DesignPacket | FirstDesignQuestion = request.result
+    assert isinstance(packet, DesignPacket)
+    packet = packet.model_copy(
+        update={
+            "participants": (
+                *packet.participants[:2],
+                packet.participants[2].model_copy(
+                    update={"origin": "documented_existing", "existence_quote": "Retain  sales"}
+                ),
+            )
+        }
+    )
+    response: FirstDesignResponse = FirstDesignResponse(result=packet)
+    basis: FirstDesignContext = context()
+    validate_design(packet.design(), basis)
+    with pytest.raises(StructuredGenerationFailure) as failed:
+        validate_value(response, lambda value: validate_response(value, basis))
+    assert failed.value.diagnostic is not None
+    assert failed.value.diagnostic.isascii()
+
+
+def test_requested_data_crosses_bridge_without_moving_ownership_or_reversing_writes() -> None:
+    response: FirstDesignResponse = FirstDesignResponse.model_validate(
+        initial_answer(), strict=True
+    )
+    packet: DesignPacket | FirstDesignQuestion = response.result
+    assert isinstance(packet, DesignPacket)
+    push: Exchange = packet.exchanges[0]
+    assert push.invocation
+    fetch: Exchange = push.model_copy(
+        update={
+            "key": "fetch",
+            "name": "Read stored record",
+            "source": "archive",
+            "target": "intake",
+            "access": "read",
+            "invocation": push.invocation.model_copy(
+                update={"initiator": "target", "key": "get", "name": "Fetch record"}
+            ),
+        }
+    )
+    forward: Exchange = fetch.model_copy(
+        update={
+            "key": "return_record",
+            "name": "Return record",
+            "source": "intake",
+            "target": "operator",
+            "invocation": push.invocation.model_copy(
+                update={"initiator": "target", "key": "query", "name": "Query via intake"}
+            ),
+        }
+    )
+    updated: FirstDesignResponse = FirstDesignResponse(
+        result=packet.model_copy(update={"exchanges": [push, fetch, forward]})
+    )
+    validate_response(updated, context())
+    design: FirstDesign | FirstDesignQuestion = updated.unpack()
+    assert isinstance(design, FirstDesign)
+    assert [(f.source, f.target, f.access, f.call) for f in design.flows] == [
+        ("intake", "archive", "write", "save"),
+        ("archive", "intake", "read", "get"),
+        ("intake", "operator", "read", "query"),
+    ]
+    assert [(c.caller, c.target) for c in design.calls] == [
+        ("intake", "archive"),
+        ("intake", "archive"),
+        ("operator", "intake"),
+    ]
+    assert design.datasets[0].owner == "intake"
+    assert design.constraints == packet.constraints

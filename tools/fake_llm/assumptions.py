@@ -26,20 +26,23 @@ def assumption_candidate(payload: dict[str, object], conversation: list[object])
         question = "Кто отвечает за проверку допущения и каковы её условия?"
     return json.dumps(
         {
-            "intent": "clarification" if question else "substantive",
-            "references": []
-            if question
-            else [
-                {"message_id": item["id"], "quote": item["content"]}
-                for item in conversation
-                if isinstance(item, dict) and item.get("role") == "user"
-            ],
-            "kind": kind,
-            "assumption": assumption,
-            "verification": verification,
-            "question": question,
-            "reason": "Уточнение области применения" if not question else None,
-            "support": content if not question else None,
+            "output_language": "Russian",
+            "candidate": {
+                "intent": "clarification" if question else "substantive",
+                "references": []
+                if question
+                else [
+                    {"message_id": item["id"], "quote": item["content"]}
+                    for item in conversation
+                    if isinstance(item, dict) and item.get("role") == "user"
+                ],
+                "kind": kind,
+                "assumption": assumption,
+                "verification": verification,
+                "question": question,
+                "reason": "Уточнение области применения" if not question else None,
+                "support": content if not question else None,
+            },
         },
         ensure_ascii=False,
     )

@@ -119,6 +119,7 @@ class ClarificationPayload(DTO):
     requirements: list[RequirementContext]
     history: list[QuestionHistoryContext]
     decisions: list[DecisionHistoryContext]
+    review_rows: list[str] = Field(default_factory=list, exclude_if=lambda rows: not rows)
     coverage: ContextCoverage
 
 

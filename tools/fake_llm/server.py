@@ -551,7 +551,7 @@ def structured_answer(body: object) -> str:
 def clarification_questions(body: object, payload: dict[str, object]) -> str:
     fragments: list[dict[str, str]] = document_fragments(body)
     if any(MANDATORY_CONFLICT_MARKER in fragment["text"] for fragment in fragments):
-        return json.dumps({"questions": []})
+        return table_answer(body, payload, {"questions": []})
     generated: str = source_questions(fragments, payload)
     if not schema_field_requested(body, "subject_fragment_ids"):
         return generated
@@ -564,6 +564,35 @@ def clarification_questions(body: object, payload: dict[str, object]) -> str:
             if isinstance(evidence, list)
             else []
         )
+    return table_answer(body, payload, answer)
+
+
+def table_answer(
+    body: object, payload: dict[str, object], answer: dict[str, list[dict[str, object]]]
+) -> str:
+    rows: object = payload.get("review_rows")
+    if isinstance(rows, list) and rows:
+        answer["conflicts"] = []
+        bound: bool = schema_field_requested(body, "result_fragment_id")
+        answer["outcomes"] = [
+            {
+                "requirement_id": row,
+                "result_kind": "other",
+                "external": None,
+                "reason": "Fixture row",
+            }
+            if bound
+            else {
+                "requirement_id": row,
+                "operation": "Fixture",
+                "result_kind": "other",
+                "completion": "Fixture state",
+                "pending_rule_ids": [],
+                "reason": "Fixture row",
+                "pending_question": None,
+            }
+            for row in rows
+        ]
     return json.dumps(answer, ensure_ascii=False)
 
 

@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from enum import StrEnum
 
 from pydantic import BaseModel
 
@@ -12,12 +13,18 @@ class StructuredMessage:
     content: str
 
 
+class Renderer(StrEnum):
+    LEGACY = "structured-4"
+    CURRENT = "structured-5"
+
+
 @dataclass(frozen=True)
 class StructuredRequest:
     messages: tuple[StructuredMessage, ...]
     profile: ModelProfile
     correction_guidance: str | None = None
     retain_last_response: bool = False
+    renderer: Renderer = Renderer.CURRENT
 
 
 @dataclass(frozen=True)

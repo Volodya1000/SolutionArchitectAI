@@ -2,6 +2,7 @@
 
 from collections import Counter
 from copy import deepcopy
+from dataclasses import replace
 from typing import Final
 from uuid import UUID
 
@@ -146,3 +147,21 @@ def test_actual_payload_aliases_keep_source_identity_and_primary_ownership() -> 
         owned.extend(sorted(part_owned))
     assert Counter(owned) == Counter(str(fragment.fragment_id) for fragment in original)
     assert source.fragments == original
+
+
+def test_identical_fragment_ids_and_quotes_from_different_versions_are_ambiguous() -> None:
+    source: ParsedDocument = source_document(("Доступ к API запрещён.",))
+    part: ContextPart = (
+        ExtractionContextBuilder(CharacterCounter(), ContextPolicy(20000, 4096, 64))
+        .build((source,), "")
+        .parts[0]
+    )
+    first: ContextFragment = part.fragments[0]
+    other: ContextFragment = replace(first, version_id=UUID(int=42))
+    mixed: ContextPart = replace(part, fragments=(first, other))
+    result: SourceRef = verify_evidence(
+        Evidence(fragment_id=str(first.fragment_id), quote=first.text), mixed
+    )
+    assert result.status == "unverified"
+    assert result.version_id is None
+    assert result.reason == "ambiguous_source"

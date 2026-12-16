@@ -469,7 +469,7 @@ def design_answer(body: object) -> str | None:
     if payload.get("contract") == "architecture-dialogue/v3":
         return json.dumps({"result": dialogue_answer(payload)}, ensure_ascii=False)
     if payload.get("contract") == "initial-design/v1":
-        return json.dumps(initial_answer(), ensure_ascii=False)
+        return json.dumps(initial_answer(routed=True), ensure_ascii=False)
     return design_from_manifest(payload)
 
 

@@ -28,6 +28,11 @@ from solution_architect_ai.application.internal.models.clarification_context_mod
     ClarificationContext,
 )
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
+from solution_architect_ai.application.internal.prompts.revisions import (
+    ConflictOrder,
+    ReviewOutput,
+    review_contract,
+)
 from solution_architect_ai.application.internal.validation.clarification_validation import (
     resolve_evidence,
 )
@@ -155,10 +160,7 @@ class ClarificationConflictReview:
         progress: ClarificationReviewProgress,
         proposed: list[ClarificationQuestion] | None = None,
     ) -> list[ConflictAssessment]:
-        current: bool = (
-            context.pipeline_versions is not None
-            and context.pipeline_versions.clarification_review_prompt_version == "clarify-review-18"
-        )
+        current: bool = review_contract(context.pipeline_versions).output == ReviewOutput.CHECKS
         established: set[UUID] = {
             identifier
             for question in context.history
@@ -184,11 +186,7 @@ class ClarificationConflictReview:
         ]
         candidates: list[ClarificationQuestion] = proposed or []
         if not current:
-            if (
-                context.pipeline_versions is None
-                or context.pipeline_versions.clarification_review_prompt_version
-                not in {"clarify-review-15", "clarify-review-16", "clarify-review-17"}
-            ):
+            if review_contract(context.pipeline_versions).order == ConflictOrder.AFTER:
                 return assessments
             # Replay only: pre-18 checkpoints have no explicit conflict disposition.
             candidates = [

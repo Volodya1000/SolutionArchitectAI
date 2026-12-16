@@ -20,10 +20,13 @@ from solution_architect_ai.application.internal.models.design_context_models imp
 from solution_architect_ai.domain.architecture.common import SubjectKind
 
 
-def interaction_prompt(context: DesignContext) -> str:
-    payload: JsonValue = JSON_ADAPTER.validate_json(context.manifest_json)
+def interaction_prompt(context: DesignContext, manifest: JsonValue = None) -> str:
+    payload: JsonValue = (
+        JSON_ADAPTER.validate_json(context.manifest_json) if manifest is None else manifest
+    )
     if not isinstance(payload, dict):
         raise ValueError("An interaction prompt must remain an object")
+    payload = payload.copy()
     aliases: JsonValue = payload.get("aliases")
     identity: dict[str, str] = {
         str(alias.ref.id): alias.alias for alias in context.aliases if alias.analysis_ref is None

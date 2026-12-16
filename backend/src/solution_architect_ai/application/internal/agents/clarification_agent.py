@@ -16,8 +16,13 @@ from solution_architect_ai.application.internal.context.clarifications.selected_
     uses_question_selection,
 )
 from solution_architect_ai.application.internal.models.clarification_agent_models import (
+    BoundOperationSelection,
     ClarificationSelection,
     ClarificationSet,
+    OperationSelection,
+    RowSelection,
+    SelectedQuestions,
+    TableSelection,
 )
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
@@ -26,6 +31,7 @@ from solution_architect_ai.application.internal.models.evidence_recovery import 
     ClarificationEvidenceFailure,
 )
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
+from solution_architect_ai.application.internal.prompts.revisions import questions_contract
 from solution_architect_ai.application.internal.validation.clarification_validation import (
     validate_clarifications,
 )
@@ -35,7 +41,22 @@ from solution_architect_ai.application.internal.workflows.structured_output_gene
 from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
 )
-from solution_architect_ai.application.models.outbound.structured_models import StructuredRequest
+
+
+def selection_schema(
+    context: ClarificationContext,
+) -> type[SelectedQuestions]:
+    if not context.payload.review_rows:
+        return ClarificationSelection
+    if questions_contract(context.pipeline_versions).bind_result:
+        return BoundOperationSelection
+    if questions_contract(context.pipeline_versions).classify_result:
+        return OperationSelection
+    return (
+        TableSelection
+        if questions_contract(context.pipeline_versions).separate_conflicts
+        else RowSelection
+    )
 
 
 class ClarificationAgent:
@@ -60,7 +81,7 @@ class ClarificationAgent:
 
         try:
             payload: ClarificationSet = await self.structured_output_generator.generate(
-                StructuredRequest(context.part.messages, context.profile),
+                context.part.request(context.profile),
                 ClarificationSet,
                 budget,
                 validator=validate,
@@ -72,8 +93,10 @@ class ClarificationAgent:
         return map_clarification_questions(payload, context)
 
     @staticmethod
-    def schema(context: ClarificationContext) -> type[ClarificationSet | ClarificationSelection]:
-        return ClarificationSelection if uses_question_selection(context) else ClarificationSet
+    def schema(
+        context: ClarificationContext,
+    ) -> type[ClarificationSet | SelectedQuestions]:
+        return selection_schema(context) if uses_question_selection(context) else ClarificationSet
 
     async def clarify_selection(
         self, context: ClarificationContext, budget: ExecutionBudget
@@ -82,12 +105,12 @@ class ClarificationAgent:
             context, requirement_ids=frozenset(str(item.id) for item in context.requirements)
         )
 
-        def validate(selection: ClarificationSelection) -> None:
+        def validate(selection: SelectedQuestions) -> None:
             validate_clarifications(bind_clarification_selection(selection, context), context)
 
-        selection: ClarificationSelection = await self.structured_output_generator.generate(
-            StructuredRequest(context.part.messages, context.profile),
-            ClarificationSelection,
+        selection: SelectedQuestions = await self.structured_output_generator.generate(
+            context.part.request(context.profile),
+            selection_schema(context),
             budget,
             validator=validate,
         )

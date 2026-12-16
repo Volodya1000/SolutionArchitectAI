@@ -13,11 +13,15 @@ from urllib.parse import urlsplit
 import httpx
 from pydantic import BaseModel, Field, ValidationError
 
-from solution_architect_ai.application.internal.context.context_models import ContextFragment
+from solution_architect_ai.application.internal.context.context_models import (
+    ContextFragment,
+)
 from solution_architect_ai.application.internal.models.extraction_output import (
     RequirementsExtraction,
 )
-from solution_architect_ai.application.internal.prompts.structured_prompt import CORRECTION_PROMPT
+from solution_architect_ai.application.internal.prompts.correction import (
+    LEGACY_CORRECTION as CORRECTION_PROMPT,
+)
 
 
 class RequestPlan(BaseModel):

@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.prompts import chat_prompts, discussion_prompt
 from solution_architect_ai.application.internal.prompts.discussion_prompt import (
     PROMPT_VERSION as DISCUSSION_PROMPT_VERSION,
 )
@@ -191,6 +192,13 @@ class AppProvider(Provider):
     ) -> ChatService:
         profile: dict[str, object] = settings.llm.model_dump(mode="json", exclude={"api_key"})
         profile["discussion_prompt_version"] = DISCUSSION_PROMPT_VERSION
+        profile["chat_prompt_version"] = chat_prompts.PROMPT_VERSION
+        profile["memory_version"] = chat_prompts.MEMORY_VERSION
+        profile["instructions"] = [
+            chat_prompts.SYSTEM_PROMPT,
+            discussion_prompt.INSTRUCTIONS,
+            chat_prompts.MEMORY_INSTRUCTIONS,
+        ]
         config_digest: str = sha256(json.dumps(profile, sort_keys=True).encode()).hexdigest()
         return ChatService(
             chat_store_context, settings.llm.model, config_digest, resource_probe, llm

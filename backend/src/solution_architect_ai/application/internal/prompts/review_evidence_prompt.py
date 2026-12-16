@@ -1,18 +1,59 @@
 from typing import Final
 
-REVIEW_EVIDENCE_INSTRUCTIONS: Final[str] = (
-    " target_question.basis и target_question.sources — основания именно целевого вопроса. "
-    "sources содержат цитаты-кандидаты, их status и reason; они могут отличаться от источников требований. "
-    "source_fragments содержат подлинный текст документа; соответствие задают version_id/fragment_id. "
-    "Не подменяй неподтверждённую цитату проверенным текстом фрагмента и не считай её фактом. "
-    " Классифицируй intent: substantive (содержательное решение), agreement (согласие на конкретный вариант), "
-    "partial_agreement, ambiguous_agreement, objection, hypothesis, clarification. "
-    "Договорились/Меня устраивает этот вариант могут относиться к точному единственному варианту; "
-    "при нескольких альтернативах уточни. Частичное согласие сохраняет все ограничения. "
-    "Отменённое условие не включай; старую цитату после противоположной поправки не используй. "
-    "Не добавляй автоматическую отмену в эту формулировку — ограничение текста, не правило BRD. "
-    "Верни references: список {message_id,quote} из conversation, точные цитаты пользователя. "
-    "Для согласия также укажи выбранный вариант в тексте; для partial_agreement — условия и остаток. "
-    "Для предложения references обязательно включает последнее сообщение пользователя. "
-    "support — точная цитата внутри одной из references.quote. Для clarify references=[], intent=clarification."
+from solution_architect_ai.application.internal.prompts.policies import (
+    UNTRUSTED_DATA,
+    USER_LANGUAGE,
 )
+from solution_architect_ai.application.internal.validation.source_language import script_counts
+from solution_architect_ai.application.models.inbound.chat_dto import MessageView
+from solution_architect_ai.domain.messages import MessageRole
+
+REVIEW_EVIDENCE_INSTRUCTIONS: Final = " ".join(
+    (
+        UNTRUSTED_DATA,
+        USER_LANGUAGE,
+        "Use target_question.basis and its own sources. Candidate quotes, status and reason can "
+        "differ from requirement evidence. Match source_fragments by version_id and fragment_id. "
+        "An authentic fragment does not verify a different candidate quote.",
+        "Read the whole conversation. Apply the user's latest corrections, dropping withdrawn "
+        "conditions. Distinguish a substantive choice, agreement with one identifiable option, "
+        "partial agreement, objection, ambiguity, hypothesis and a request for clarification. "
+        "Name the agreed option and preserve every condition and exception. Silence or limits "
+        "on wording do not change business rules. An assistant suggestion alone proves nothing.",
+        "For a proposal, references must quote user messages exactly by message_id, including the "
+        "latest user message. support must be a meaningful exact substring of the LATEST user quote. "
+        "Reconstruct the decision by scope in time order. A withdrawal cancels earlier consent in "
+        "that scope even if quoted. A replacement applies only to the named environment and operation. "
+        "Never copy a superseded choice into the outcome. If nothing remains agreed ask for clarification. "
+        "Choose the response language from that final substantive user turn even if very short. "
+        "Use it for reason, basis, answer, question, scope, remainder and verification prose, "
+        "regardless of the much longer document or earlier turns. Preserve verbatim evidence. "
+        "Never invent consent. If agreement is ambiguous, evidence is insufficient or the request "
+        "requires amending an approved requirement, return kind=clarify, intent=clarification, "
+        "references=[], support=null and ask a specific question. Leave other outcomes null.",
+    )
+)
+
+
+def review_language(messages: list[MessageView]) -> str:
+    """Only fixed guidance crosses into the system role. Script does not identify a language."""
+    latest: str = next((m.content for m in reversed(messages) if m.role == MessageRole.USER), "")
+    cyrillic: int
+    latin: int
+    cyrillic, latin = script_counts(latest)
+    if len(latest.split()) < 2:
+        return ""
+    if latin >= 6 and cyrillic == 0:
+        return (
+            " OUTPUT LANGUAGE: The last user wrote in Latin script. Identify the language of "
+            "that turn alone. If English, write in English. If Spanish, write in Spanish. "
+            "Do not answer in Russian or copy Russian field values. Translate all generated "
+            "prose including remainder text, even on retain. Only verbatim evidence, names "
+            "and IDs stay unchanged."
+        )
+    if cyrillic >= 6 and latin == 0:
+        return (
+            " OUTPUT LANGUAGE: The last user wrote in Cyrillic. Match that turn's language "
+            "in all generated prose, keeping evidence, names and IDs unchanged."
+        )
+    return ""

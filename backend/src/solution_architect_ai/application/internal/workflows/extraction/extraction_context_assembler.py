@@ -14,10 +14,17 @@ from solution_architect_ai.application.internal.context.extraction.extraction_co
     ExtractionContextBuilder,
 )
 from solution_architect_ai.application.internal.policies.extraction_policy import ExtractionPolicy
+from solution_architect_ai.application.internal.prompts.extraction_pipeline import (
+    supports_pipeline_resume,
+)
 from solution_architect_ai.application.models.inbound.extraction_models import (
     ExtractionStart,
     StoredExtractionSummary,
 )
+from solution_architect_ai.application.models.inbound.extraction_pipeline_models import (
+    ExtractionPipelineVersions,
+)
+from solution_architect_ai.application.models.outbound.structured_models import Renderer
 from solution_architect_ai.application.protocols.inbound.document_protocols import DocumentReader
 from solution_architect_ai.application.protocols.outbound.extraction_protocols import (
     ExtractionStore,
@@ -53,15 +60,24 @@ class ExtractionContextAssembler:
             summary: StoredExtractionSummary = await store.get_status(run_id)
             if await store.config_digest(run_id) != self.extraction_policy.config_digest:
                 raise Conflict("model_profile_changed")
+        versions: ExtractionPipelineVersions | None = summary.pipeline_versions
+        if (
+            versions is None
+            or versions.structured_prompt_version is None
+            or not supports_pipeline_resume(versions)
+            or versions.extraction_prompt_version != summary.prompt_version
+            or versions.extraction_contract_version != summary.contract_version
+        ):
+            raise Conflict("context_changed")
         try:
             builder: ExtractionContextBuilder = self.extraction_context_builder.for_prompt_version(
-                summary.prompt_version
+                summary.prompt_version, Renderer(versions.structured_prompt_version)
             )
         except ValueError:
             raise Conflict("context_changed") from None
         signature: tuple[str, str, str, ContextPolicy] = (
             self.extraction_policy.config_digest,
-            builder.prompt.version,
+            versions.model_dump_json() + builder.prompt.text_hash,
             builder.schema,
             builder.context_policy,
         )

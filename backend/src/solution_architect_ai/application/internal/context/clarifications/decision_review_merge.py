@@ -14,6 +14,8 @@ from solution_architect_ai.application.models.outbound.clarification_review_mode
 
 def retain_necessary_decisions(
     verdicts: list[DecisionReviewVerdict],
+    *,
+    preserve_table_quotes: bool = False,
 ) -> list[ClarificationQuestion]:
     if any(item.resolved for item in verdicts):
         return []
@@ -28,10 +30,12 @@ def retain_necessary_decisions(
     for verdict in verdicts:
         for item in verdict.decisions:
             groups.setdefault(item.component_index, []).append(item)
-    return retain_groups(groups)
+    return retain_groups(groups, preserve_table_quotes=preserve_table_quotes)
 
 
-def retain_groups(groups: dict[int, list[ReviewedQuestionDecision]]) -> list[ClarificationQuestion]:
+def retain_groups(
+    groups: dict[int, list[ReviewedQuestionDecision]], *, preserve_table_quotes: bool
+) -> list[ClarificationQuestion]:
     retained: list[ClarificationQuestion] = []
     for index in sorted(groups):
         reviews: list[ReviewedQuestionDecision] = groups[index]
@@ -41,9 +45,21 @@ def retain_groups(groups: dict[int, list[ReviewedQuestionDecision]]) -> list[Cla
         question: ClarificationQuestion = decision.question.model_copy(deep=True)
         if decision.outcome != DecisionOutcome.UNCERTAIN:
             question.blocking = decision.design_dependency == "blocking"
-        question.basis += "\n" + decision.reason
+        # The verdict retains the reviewer's interpretation for audit. It is not
+        # an additional requirement when the basis is a verbatim table result.
+        if not (preserve_table_quotes and is_table_quote(question)):
+            question.basis += "\n" + decision.reason
         retained.append(question)
     return retained
+
+
+def is_table_quote(question: ClarificationQuestion) -> bool:
+    return any(
+        source.locator is not None
+        and source.locator.kind == "table_cell"
+        and source.quote.strip() == question.basis
+        for source in question.sources
+    )
 
 
 def decisive_review(reviews: list[ReviewedQuestionDecision]) -> ReviewedQuestionDecision | None:

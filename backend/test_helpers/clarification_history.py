@@ -14,6 +14,9 @@ from solution_architect_ai.application.internal.models.clarification_context_mod
 )
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.prompts.extraction_pipeline import (
+    current_extraction_pipeline_versions,
+)
 from solution_architect_ai.application.internal.prompts.extraction_prompt import (
     CONTRACT_VERSION,
     PROMPT_VERSION,
@@ -84,6 +87,7 @@ async def seed_analysis(
         coverage=CoverageView(),
         contract_version=CONTRACT_VERSION,
         prompt_version=PROMPT_VERSION,
+        pipeline_versions=current_extraction_pipeline_versions(),
         requirements=[requirement],
         version_ids=[source.version_id],
     )

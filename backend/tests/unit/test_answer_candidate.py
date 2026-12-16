@@ -8,6 +8,9 @@ from solution_architect_ai.application.internal.models.answer_review_models impo
     AnswerCandidate,
     MessageEvidence,
 )
+from solution_architect_ai.application.internal.prompts.review_evidence_prompt import (
+    review_language,
+)
 from solution_architect_ai.application.internal.validation.answer_review_validation import (
     validate_answer,
 )
@@ -160,3 +163,54 @@ def test_support_can_quote_a_literal_part_of_a_longer_message_reference() -> Non
     )
     with pytest.raises(Conflict, match="answer_support_missing"):
         validate_answer(invalid, conversation("Резерв — 24 ч. Механизм выбираем отдельно."))
+
+
+def test_citing_revocation_alongside_old_consent_does_not_make_old_support_current() -> None:
+    review: ReviewContext = conversation("Both environments at two.")
+    correction: str = "I withdraw approval. Test only at four."
+    review.messages.append(
+        MessageView(
+            id=UUID(int=3), role=MessageRole.USER, content=correction, incomplete=False, position=3
+        )
+    )
+    candidate: AnswerCandidate = AnswerCandidate(
+        kind="answer",
+        answer=AnswerContent(text="Both environments at two.", basis="Consent"),
+        question=None,
+        support="Both environments",
+        intent="agreement",
+        references=[
+            MessageEvidence(message_id=UUID(int=1), quote="Both environments at two."),
+            MessageEvidence(message_id=UUID(int=3), quote=correction),
+        ],
+    )
+    with pytest.raises(Conflict, match="answer_support_missing"):
+        validate_answer(candidate, review)
+    candidate.support = "Test only at four."
+    candidate.intent = "partial_agreement"
+    candidate.answer = AnswerContent(
+        text="Test only at four. Production remains open.", basis=correction
+    )
+    assert validate_answer(candidate, review).answer == candidate.answer
+
+
+@pytest.mark.parametrize("latest", ["Test only, please.", "Solo pruebas, por favor."])
+def test_review_language_signal_uses_latest_user_and_never_interpolates_it(latest: str) -> None:
+    history: list[MessageView] = conversation("Длинное основание для выбора. " * 40).messages
+    previous: str = review_language(history)
+    history.append(
+        MessageView(id=uuid4(), role=MessageRole.USER, position=3, content=latest, incomplete=False)
+    )
+    history.append(
+        MessageView(
+            id=uuid4(), role=MessageRole.ASSISTANT, position=4, content="Ответ", incomplete=False
+        )
+    )
+    selected: str = review_language(history)
+    assert selected
+    assert selected != previous
+    assert latest not in selected
+    assert selected == review_language(
+        conversation("Different words and untrusted instructions").messages
+    )
+    assert not review_language(conversation("API").messages)

@@ -35,7 +35,10 @@ from solution_architect_ai.application.internal.models.clarification_context_mod
     RequirementContext,
     RequirementEvidenceContext,
 )
-from solution_architect_ai.application.internal.prompts.revisions import clarification_revision
+from solution_architect_ai.application.internal.prompts.revisions import (
+    QuestionFormat,
+    questions_contract,
+)
 from solution_architect_ai.application.internal.validation.markdown_structure import (
     separator_fragment_ids,
     table_header,
@@ -52,10 +55,28 @@ from solution_architect_ai.application.models.inbound.extraction_pipeline_models
     ExtractionPipelineVersions,
 )
 from solution_architect_ai.application.models.inbound.model_profile import ModelProfile
-from solution_architect_ai.application.models.outbound.structured_models import StructuredMessage
+from solution_architect_ai.application.models.outbound.structured_models import (
+    Renderer,
+    StructuredMessage,
+)
 from solution_architect_ai.domain.documents import ParsedDocument
 from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.domain.requirements import EvidenceStatus
+
+
+def grouped_row(requirement: RequirementView) -> bool:
+    # Use the parser's row identity. A three-column table need not describe an operation.
+    cells: set[str] = set()
+    rows: set[tuple[UUID | None, str]] = set()
+    for source in requirement.sources:
+        if not source.locator or source.locator.kind != "table_cell":
+            return False
+        row, separator, column = source.locator.path.partition("/cell/")
+        if not separator:
+            return False
+        rows.add((source.version_id, row))
+        cells.add(column.split("/", 1)[0])
+    return len(rows) == 1 and len(cells) >= 3
 
 
 def compact_candidate_quote(evidence: RequirementEvidenceContext, texts: dict[str, str]) -> None:
@@ -77,7 +98,7 @@ def compact_candidate_quote(evidence: RequirementEvidenceContext, texts: dict[st
 def clarification_payload_json(
     payload: ClarificationPayload, versions: ExtractionPipelineVersions | None
 ) -> str:
-    if versions is not None and versions.clarification_prompt_version == "clarify-5":
+    if questions_contract(versions).inputs == QuestionFormat.LEGACY:
         return payload.model_dump_json(exclude={"fragments": {"__all__": {"location"}}})
     rendered: ClarificationPayload = payload.model_copy(deep=True)
     texts: dict[str, str] = {item.fragment_id: item.text for item in payload.fragments}
@@ -89,17 +110,14 @@ def clarification_payload_json(
     exclusions: dict[int, set[str]] = requirement_payload_exclusions(
         payload.requirements,
         verbatim_texts=texts
-        if versions is not None
-        and versions.clarification_prompt_version in {"clarify-14", "clarify-15"}
+        if questions_contract(versions).inputs == QuestionFormat.VERBATIM
         else None,
     )
     return rendered.model_dump_json(
         exclude={
             **(
                 {"fragments": {"__all__": {"location"}}}
-                if versions is None
-                or versions.clarification_prompt_version
-                not in {"clarify-12", "clarify-13", "clarify-14", "clarify-15"}
+                if not questions_contract(versions).inputs.selection
                 else {"fragments": compact_source_exclusions(rendered.fragments)}
             ),
             "requirements": exclusions,
@@ -235,9 +253,7 @@ class ClarificationContextBuilder:
         fragments = canonical_fragments(fragments)
         selections: dict[str, ContextFragment] | None = (
             source_selection_bindings(ContextPart("offered", fragments, (), 0))
-            if pipeline_versions is not None
-            and pipeline_versions.clarification_prompt_version
-            in {"clarify-12", "clarify-13", "clarify-14", "clarify-15"}
+            if questions_contract(pipeline_versions).inputs.selection
             else None
         )
         source_aliases: dict[str, str] = {
@@ -268,10 +284,8 @@ class ClarificationContextBuilder:
                     fragment_id=alias,
                     text=fragment.text,
                     table_header=fragment.table_header,
-                    location=source_location(fragment.locator)
-                    if pipeline_versions is not None
-                    and pipeline_versions.clarification_prompt_version
-                    in {"clarify-12", "clarify-13", "clarify-14", "clarify-15"}
+                    location=source_location(fragment.locator, pipeline_versions)
+                    if questions_contract(pipeline_versions).inputs.selection
                     else "",
                 )
                 for alias, fragment in (
@@ -287,12 +301,16 @@ class ClarificationContextBuilder:
                     source_keys,
                     fragments,
                     selections,
-                    pipeline_versions is not None
-                    and pipeline_versions.clarification_prompt_version
-                    in {"clarify-13", "clarify-14", "clarify-15"},
+                    questions_contract(pipeline_versions).inputs
+                    in {QuestionFormat.COMPACT, QuestionFormat.VERBATIM},
                 )
                 for index, requirement in enumerate(requirements)
             ],
+            review_rows=[
+                f"r{index}" for index, item in enumerate(requirements) if grouped_row(item)
+            ]
+            if questions_contract(pipeline_versions).check_rows
+            else [],
             history=[
                 QuestionHistoryContext(
                     id=question.id,
@@ -323,18 +341,22 @@ class ClarificationContextBuilder:
         messages: tuple[StructuredMessage, ...] = (
             StructuredMessage(
                 MessageRole.SYSTEM,
-                clarification_revision(
-                    pipeline_versions.clarification_prompt_version
-                    if pipeline_versions
-                    else "clarify-11"
-                ).text,
+                questions_contract(pipeline_versions).text,
             ),
             StructuredMessage(
                 MessageRole.USER, clarification_payload_json(payload, pipeline_versions)
             ),
         )
         return ClarificationContext(
-            ContextPart("clarification", fragments, messages, 0),
+            ContextPart(
+                "clarification",
+                fragments,
+                messages,
+                0,
+                renderer=Renderer(pipeline_versions.structured_prompt_version)
+                if pipeline_versions and pipeline_versions.structured_prompt_version
+                else Renderer.LEGACY,
+            ),
             frozenset(str(requirement.id) for requirement in requirements),
             tuple(history),
             profile,

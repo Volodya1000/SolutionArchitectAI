@@ -27,9 +27,12 @@ from solution_architect_ai.application.internal.models.design_agent_models impor
     InteractionDesignResponse,
 )
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
-from solution_architect_ai.application.internal.models.dialogue import DialogueResponse
-from solution_architect_ai.application.internal.models.first_design_models import (
-    FirstDesignResponse,
+from solution_architect_ai.application.internal.models.design_routes import RoutedResponse
+from solution_architect_ai.application.internal.prompts.correction import (
+    CORRECTION_HASH,
+    DESIGN_GUIDANCE,
+    DIALOGUE_GUIDANCE,
+    INITIAL_GUIDANCE,
 )
 from solution_architect_ai.application.internal.prompts.design_prompt import (
     CONTRACT_VERSION,
@@ -39,6 +42,7 @@ from solution_architect_ai.application.internal.prompts.design_prompt import (
 from solution_architect_ai.application.internal.prompts.dialogue_prompt import (
     DIALOGUE_VERSION,
     dialogue_messages,
+    dialogue_schema,
 )
 from solution_architect_ai.application.internal.prompts.first_design_prompt import (
     FIRST_PROMPT_VERSION,
@@ -78,11 +82,11 @@ def generation_snapshot(
     prompt: str
     contract: str
     if isinstance(context, DialogueContext):
-        schema, inputs = DialogueResponse, dialogue_messages(context)
+        schema, inputs = dialogue_schema(context.command.intent), dialogue_messages(context)
         prompt, contract = DIALOGUE_VERSION, "architecture-dialogue/v3"
     elif isinstance(context, FirstDesignContext):
-        schema, inputs = FirstDesignResponse, first_messages(context)
-        prompt, contract = FIRST_PROMPT_VERSION, "initial-design/v1"
+        schema, inputs = RoutedResponse, first_messages(context)
+        prompt, contract = FIRST_PROMPT_VERSION, "initial-design/v5"
     else:
         schema = {"interactions": InteractionDesignResponse, "data_flows": DataDesignResponse}.get(
             context.design_scope, ComponentDesignResponse
@@ -95,6 +99,17 @@ def generation_snapshot(
     snapshot: dict[str, JsonValue] = {
         "version": SNAPSHOT_VERSION,
         "prompt_version": prompt,
+        "prompt_hash": digest_text(inputs[0].content),
+        "rendered_system_hash": digest_text(messages[0].content),
+        "output_contract": schema.__name__,
+        "correction_hash": CORRECTION_HASH,
+        "correction_guidance": DIALOGUE_GUIDANCE
+        if isinstance(context, DialogueContext)
+        else INITIAL_GUIDANCE
+        if isinstance(context, FirstDesignContext)
+        else DESIGN_GUIDANCE,
+        "input_limit": profile.input_limit,
+        "shared_context": profile.shared_context,
         "contract_version": contract,
         "structured_prompt_version": STRUCTURED_PROMPT_VERSION,
         "input_digest": context.input_digest,

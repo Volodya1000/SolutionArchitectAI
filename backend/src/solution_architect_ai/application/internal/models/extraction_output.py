@@ -107,7 +107,3 @@ class RequirementsInventory(RequirementsExtraction):
             "Only titles, headings, author/revision; facts, exclusions and table data are requirements."
         ),
     )
-
-
-def extraction_output_schema(prompt_version: str) -> type[RequirementsExtraction]:
-    return RequirementsInventory if prompt_version == "extract-12" else RequirementsExtraction

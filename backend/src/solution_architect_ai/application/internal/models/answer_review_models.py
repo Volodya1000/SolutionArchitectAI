@@ -76,6 +76,11 @@ class AssumptionCandidate(CandidateEvidence):
         return self
 
 
+class AssumptionDraft(DTO):
+    output_language: Text
+    candidate: AssumptionCandidate
+
+
 class ProposalMetadata(ReviewEvent):
     proposal_id: UUID = Field(default_factory=uuid4)
     previous_id: UUID | None
