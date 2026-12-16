@@ -70,5 +70,6 @@ export const responses: Readonly<Record<string, unknown>> = {
   [extractionPath]: run,
   [`${extractionPath}/status`]: run,
   [`${extractionPath}/clarifications`]: clarifications,
+  [`${extractionPath}/requirement-refinements`]: [],
   [`${extractionPath}/retry`]: retryAvailable,
 };

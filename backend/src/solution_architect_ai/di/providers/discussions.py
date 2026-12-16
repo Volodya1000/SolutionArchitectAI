@@ -29,6 +29,7 @@ from solution_architect_ai.application.protocols.outbound.store_context_protocol
     StoreContext,
 )
 from solution_architect_ai.application.services.answer_review_service import AnswerReviewService
+from solution_architect_ai.application.services.clarification_service import ClarificationService
 from solution_architect_ai.application.services.decision_memory_service import DecisionMemoryService
 from solution_architect_ai.application.services.discussion_service import DiscussionService
 from solution_architect_ai.application.services.requirement_refinement_service import (
@@ -83,9 +84,22 @@ class DiscussionProvider(Provider):
 
     discussion_service: CompositeDependencySource = provide(DiscussionService, scope=Scope.APP)
 
-    discussion_context: CompositeDependencySource = provide(
-        DiscussionContextBuilder, provides=DiscussionContext, scope=Scope.APP
-    )
+    @provide(scope=Scope.APP)
+    def discussion_context(
+        self,
+        discussion_service: DiscussionService,
+        discussion_store_context: StoreContext[DiscussionStore],
+        clarification_service: ClarificationService,
+        decision_memory: DecisionMemoryService | None,
+        refinements: StoreContext[RequirementRefinementStore],
+    ) -> DiscussionContext:
+        return DiscussionContextBuilder(
+            discussion_service,
+            discussion_store_context,
+            clarification_service,
+            decision_memory,
+            refinements,
+        )
 
     @provide(scope=Scope.APP)
     def review_store(

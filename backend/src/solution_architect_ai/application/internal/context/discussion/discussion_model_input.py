@@ -208,6 +208,7 @@ class DiscussionInputBuilder:
         if self.context.model_data is not None:
             self.references["m0"] = self.context.subject.backlink
         payload: DiscussionInput = DiscussionInput(
+            approved_refinements=self.context.approved_refinements,
             model_data=self.context.model_data,
             subject=DiscussionInputSubject(
                 kind=self.context.subject.kind,

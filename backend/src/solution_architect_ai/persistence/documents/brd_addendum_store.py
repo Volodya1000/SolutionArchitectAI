@@ -210,7 +210,15 @@ class SqlAlchemyBrdAddendumStore:
             current: RefinementBasis = await SqlRequirementRefinementStore(
                 self.session, self.actor
             ).basis(refinement.chat_id)
-            if current.sources_current and current.analysis == refinement.basis.analysis:
+            anchors_current: bool = all(
+                anchor in current.related_refinements
+                for anchor in refinement.basis.related_refinements
+            )
+            if (
+                current.sources_current
+                and current.analysis == refinement.basis.analysis
+                and anchors_current
+            ):
                 eligible.append(AddendumRefinementBasis(refinement=refinement))
         return eligible
 

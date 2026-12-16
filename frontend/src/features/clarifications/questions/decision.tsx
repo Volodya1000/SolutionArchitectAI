@@ -264,7 +264,10 @@ function RefineDecisionRequirements({ decision, runId }: { decision: Decision; r
       {question?.requirement_ids.map((id) => (
         <section key={id}>
           <p>Обсудить редакцию связанного требования</p>
-          <DiscussButton subject={{ kind: 'requirement', run_id: runId, requirement_id: id }} />
+          <DiscussButton
+            label="Обсудить редакцию требования"
+            subject={{ kind: 'requirement', run_id: runId, requirement_id: id }}
+          />
         </section>
       ))}
     </div>

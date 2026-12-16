@@ -78,7 +78,14 @@ afterEach(() => {
   sessionStore.clear();
 });
 function show(current = true) {
-  state = { version: 1, current, basis, events: [proposal], history: [proposal], last_message_id: fixtureId('reply') };
+  state = {
+    version: 1,
+    current,
+    basis,
+    events: [proposal],
+    history: [proposal],
+    last_message_id: fixtureId('reply'),
+  };
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>

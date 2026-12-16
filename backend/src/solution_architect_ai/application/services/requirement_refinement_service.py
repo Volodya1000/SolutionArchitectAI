@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from typing import Literal
 from uuid import UUID, uuid4
 
 from solution_architect_ai.application.errors.chat_errors import DiscussionStateConflict
@@ -35,25 +36,53 @@ from solution_architect_ai.application.protocols.outbound.store_context_protocol
 from solution_architect_ai.application.services.clarification_service import ClarificationService
 
 
+def selected_refinement(review: RefinementReview, proposal_id: UUID) -> RefinementEvent:
+    if not review.events:
+        raise DiscussionStateConflict("refinement_review_changed")
+    last: RefinementEvent = review.events[-1]
+    if last.status != "proposed" or last.proposal_id != proposal_id:
+        raise DiscussionStateConflict("refinement_review_changed")
+    return last
+
+
 def check_refinement(review: RefinementReview, command: RefinementAction) -> None:
     if review.version != command.expected_version:
         raise DiscussionStateConflict("refinement_review_changed")
     if isinstance(command, PrepareRefinement):
-        if review.last_message_id is None or command.last_message_id != review.last_message_id:
-            raise DiscussionStateConflict("discussion_changed")
-    else:
-        if (
-            not review.events
-            or review.events[-1].status != "proposed"
-            or review.events[-1].proposal_id != command.proposal_id
-        ):
-            raise DiscussionStateConflict("refinement_review_changed")
-        if isinstance(command, RejectRefinement):
-            return
-        if not review.current:
-            raise DiscussionStateConflict("refinement_basis_changed")
+        check_preparation(review, command)
+        return
+    selected_refinement(review, command.proposal_id)
+    if isinstance(command, RejectRefinement):
+        return
+    if not review.current or not review.basis.sources_current:
+        raise DiscussionStateConflict("refinement_basis_changed")
+
+
+def check_preparation(review: RefinementReview, command: PrepareRefinement) -> None:
+    if review.last_message_id is None or command.last_message_id != review.last_message_id:
+        raise DiscussionStateConflict("discussion_changed")
     if not review.basis.sources_current:
         raise DiscussionStateConflict("refinement_basis_changed")
+
+
+def proposed_content(
+    review: RefinementReview, command: RefinementAction, generated: RefinementContent | None
+) -> RefinementContent:
+    if isinstance(command, PrepareRefinement):
+        if generated is None:
+            raise DiscussionStateConflict("refinement_generation_failed")
+        return generated
+    if isinstance(command, RefineRequirement):
+        return command.content
+    return selected_refinement(review, command.proposal_id).content
+
+
+def review_status(command: RefinementAction) -> Literal["proposed", "accepted", "rejected"]:
+    if isinstance(command, AcceptRefinement):
+        return "accepted"
+    if isinstance(command, RejectRefinement):
+        return "rejected"
+    return "proposed"
 
 
 class RequirementRefinementService:
@@ -93,6 +122,11 @@ class RequirementRefinementService:
             review: RefinementReview
             review, _messages = await self._review(store, chat_id)
             return review
+
+    async def list_current(self, run_id: UUID) -> list[RequirementRefinement]:
+        store: RequirementRefinementStore
+        async with self.refinements.open() as store:
+            return await store.list_current(run_id)
 
     async def latest(self, run_id: UUID, requirement_id: UUID) -> RequirementRefinement | None:
         store: RequirementRefinementStore
@@ -144,35 +178,19 @@ class RequirementRefinementService:
         generated: RefinementContent | None,
     ) -> RefinementEvent:
         last: RefinementEvent | None = review.events[-1] if review.events else None
-        content: RefinementContent
-        if isinstance(command, PrepareRefinement):
-            if generated is None:
-                raise DiscussionStateConflict("refinement_generation_failed")
-            content = generated
-        elif isinstance(command, RefineRequirement):
-            content = command.content
-        elif last is not None:
-            content = last.content
-        else:
-            raise DiscussionStateConflict("refinement_review_changed")
+        content: RefinementContent = proposed_content(review, command, generated)
         at: datetime = datetime.now(UTC)
         receipt: RequirementRefinement | None = None
         if isinstance(command, AcceptRefinement):
-            previous: RequirementRefinement | None = await store.latest(
-                review.basis.analysis.run_id, review.basis.requirement_id
-            )
-            receipt = RequirementRefinement(
-                id=uuid4(),
-                task_id=self.actor.task_id,
-                chat_id=chat_id,
-                revision=previous.revision + 1 if previous else 1,
-                basis=review.basis,
-                content=content,
-                operation_id=command.operation_id,
-                author_id=self.actor.id,
-                author=self.actor.name,
-                created_at=at,
-            )
+            receipt = await self._receipt(store, chat_id, review, command, content, at)
+        origin: Literal["model", "architect"] = "architect"
+        model_name: str | None = None
+        if last is not None:
+            origin, model_name = last.origin, last.model_name
+        if isinstance(command, PrepareRefinement):
+            origin, model_name = "model", self.agent.generation.model_name
+        if isinstance(command, RefineRequirement):
+            origin, model_name = "architect", None
         return RefinementEvent(
             operation_id=command.operation_id,
             author_id=self.actor.id,
@@ -182,24 +200,37 @@ class RequirementRefinementService:
             proposal_id=uuid4()
             if isinstance(command, (PrepareRefinement, RefineRequirement))
             else command.proposal_id,
-            status="accepted"
-            if receipt
-            else "rejected"
-            if isinstance(command, RejectRefinement)
-            else "proposed",
+            status=review_status(command),
             basis=last.basis if isinstance(command, RejectRefinement) and last else review.basis,
             message_ids=tuple(message.id for message in messages),
             content=content,
             reason=command.reason if isinstance(command, RejectRefinement) else None,
             receipt=receipt,
-            origin="model"
-            if isinstance(command, PrepareRefinement)
-            else "architect"
-            if isinstance(command, RefineRequirement)
-            else last.origin
-            if last
-            else "architect",
-            model_name=self.agent.generation.model_name
-            if isinstance(command, PrepareRefinement)
-            else None,
+            origin=origin,
+            model_name=model_name,
+        )
+
+    async def _receipt(
+        self,
+        store: RequirementRefinementStore,
+        chat_id: UUID,
+        review: RefinementReview,
+        command: AcceptRefinement,
+        content: RefinementContent,
+        at: datetime,
+    ) -> RequirementRefinement:
+        previous: RequirementRefinement | None = await store.latest(
+            review.basis.analysis.run_id, review.basis.requirement_id
+        )
+        return RequirementRefinement(
+            id=uuid4(),
+            task_id=self.actor.task_id,
+            chat_id=chat_id,
+            revision=previous.revision + 1 if previous else 1,
+            basis=review.basis,
+            content=content,
+            operation_id=command.operation_id,
+            author_id=self.actor.id,
+            author=self.actor.name,
+            created_at=at,
         )

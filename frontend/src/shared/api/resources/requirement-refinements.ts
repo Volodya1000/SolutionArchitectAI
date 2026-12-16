@@ -23,6 +23,11 @@ function createApi(scope: TaskScope) {
         body: JSON.stringify(command),
         headers: { 'Content-Type': 'application/json' },
       }),
+    list: (runId: string) =>
+      scope.resource(
+        `/extractions/${runId}/requirement-refinements`,
+        z.array(zRequirementRefinement),
+      ),
     latest: (runId: string, requirementId: string) =>
       scope.resource(
         `/extractions/${runId}/requirements/${requirementId}/refinement`,

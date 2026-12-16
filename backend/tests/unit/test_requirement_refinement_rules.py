@@ -5,7 +5,16 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from solution_architect_ai.application.errors.chat_errors import Conflict
+from solution_architect_ai.application.errors.chat_errors import Conflict, DiscussionStateConflict
+from solution_architect_ai.application.internal.agents.requirement_refinement_agent import (
+    RefinementCandidate,
+    validate_refinement_support,
+)
+from solution_architect_ai.application.internal.models.answer_review_models import (
+    MessageEvidence,
+    ReviewIntent,
+)
+from solution_architect_ai.application.models.inbound.chat_dto import MessageView
 from solution_architect_ai.application.models.inbound.clarification_models import ClarificationView
 from solution_architect_ai.application.models.inbound.requirement_refinement import (
     AcceptRefinement,
@@ -19,6 +28,7 @@ from solution_architect_ai.application.models.inbound.requirement_refinement imp
 from solution_architect_ai.application.services.requirement_refinement_service import (
     check_refinement,
 )
+from solution_architect_ai.domain.messages import MessageRole
 
 CONTENT: Final[RefinementContent] = RefinementContent(
     text="Pilot rule",
@@ -120,3 +130,76 @@ def test_prepare_requires_completed_last_message() -> None:
 def test_content_requires_explicit_conditions_scope_and_open_remainder() -> None:
     with pytest.raises(ValidationError, match="open_remainder"):
         RefinementContent(**{**CONTENT.model_dump(), "open_remainder": "   "})
+
+
+@pytest.mark.parametrize(
+    "reference_kind", ["missing", "assistant", "invented_quote", "earlier_user", "foreign_message"]
+)
+def test_refinement_support_requires_exact_latest_user_evidence(reference_kind: str) -> None:
+    latest: MessageView = MessageView(
+        id=uuid4(),
+        role=MessageRole.USER,
+        content="Narrow only the pilot scope; preserve the remaining original rule.",
+        position=3,
+        incomplete=False,
+    )
+    earlier: MessageView = MessageView(
+        id=uuid4(),
+        role=MessageRole.USER,
+        content="The initial suggestion.",
+        position=1,
+        incomplete=False,
+    )
+    assistant: MessageView = MessageView(
+        id=uuid4(),
+        role=MessageRole.ASSISTANT,
+        content="An assistant suggestion.",
+        position=2,
+        incomplete=False,
+    )
+    references: dict[str, list[MessageEvidence]] = {
+        "missing": [],
+        "assistant": [MessageEvidence(message_id=assistant.id, quote=assistant.content)],
+        "invented_quote": [MessageEvidence(message_id=latest.id, quote="A different rule")],
+        "earlier_user": [MessageEvidence(message_id=earlier.id, quote=earlier.content)],
+        "foreign_message": [MessageEvidence(message_id=uuid4(), quote=latest.content)],
+    }
+    candidate: RefinementCandidate = RefinementCandidate(
+        intent="substantive", content=CONTENT, references=references[reference_kind]
+    )
+    with pytest.raises(DiscussionStateConflict, match="refinement_support_missing"):
+        validate_refinement_support(candidate, [earlier, assistant, latest])
+
+
+@pytest.mark.parametrize("intent", ["ambiguous_agreement", "hypothesis", "clarification"])
+def test_uncertain_intent_does_not_become_a_proposal(intent: ReviewIntent) -> None:
+    message: MessageView = MessageView(
+        id=uuid4(),
+        role=MessageRole.USER,
+        content="Could this alternative apply?",
+        position=1,
+        incomplete=False,
+    )
+    candidate: RefinementCandidate = RefinementCandidate(
+        intent=intent,
+        content=CONTENT,
+        references=[MessageEvidence(message_id=message.id, quote=message.content)],
+    )
+    with pytest.raises(DiscussionStateConflict, match="refinement_support_missing"):
+        validate_refinement_support(candidate, [message])
+
+
+def test_partial_scope_with_real_user_provenance_remains_exact() -> None:
+    message: MessageView = MessageView(
+        id=uuid4(),
+        role=MessageRole.USER,
+        content="Apply this only to the pilot; the rest is undecided.",
+        position=1,
+        incomplete=False,
+    )
+    candidate: RefinementCandidate = RefinementCandidate(
+        intent="partial_agreement",
+        content=CONTENT,
+        references=[MessageEvidence(message_id=message.id, quote=message.content)],
+    )
+    assert validate_refinement_support(candidate, [message]) == CONTENT

@@ -9,13 +9,13 @@ from uuid import UUID, uuid4
 import pytest
 from alembic import command as migrations
 from alembic.config import Config
-from backend.test_helpers.discussion_resources import Resources, seed_analysis, upload
-from backend.test_helpers.sql_store_setup import chat_store_setup
 from fastapi import FastAPI
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 
+from backend.test_helpers.discussion_resources import Resources, seed_analysis, upload
+from backend.test_helpers.sql_store_setup import chat_store_setup
 from solution_architect_ai.application.errors.brd_addendum_errors import BrdAddendumConflict
 from solution_architect_ai.application.errors.chat_errors import Conflict, Missing
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
@@ -25,6 +25,12 @@ from solution_architect_ai.application.internal.agents.requirement_refinement_ag
     RequirementRefinementAgent,
 )
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
+from solution_architect_ai.application.internal.context.discussion.discussion_context_builder import (
+    DiscussionContextBuilder,
+)
+from solution_architect_ai.application.internal.models.discussion_input_models import (
+    DiscussionInput,
+)
 from solution_architect_ai.application.models.inbound.brd_addendum_models import (
     AddendumDecisionPin,
     AddendumRefinementPin,
@@ -48,6 +54,9 @@ from solution_architect_ai.application.models.inbound.requirement_refinement imp
     RefinementEvent,
     RefineRequirement,
     RejectRefinement,
+)
+from solution_architect_ai.application.models.outbound.discussion_context_models import (
+    PreparedDiscussion,
 )
 from solution_architect_ai.application.services.brd_addendum_service import BrdAddendumService
 from solution_architect_ai.application.services.clarification_service import ClarificationService
@@ -187,6 +196,7 @@ async def test_two_confirmations_keep_source_and_cancelled_draft(case: Case) -> 
     assert accepted.receipt is not None
     assert accepted.receipt.content == CONTENT
     assert accepted.receipt.author_id == case.resources.stores.actor.id
+    assert await case.service.list_current(state.run_id) == [accepted.receipt]
     assert await case.addendums.list_addendums(case.version.version_id) == []
     draft: PreparedBrdAddendum = await case.addendums.prepare(
         case.version.version_id,
@@ -296,7 +306,13 @@ async def test_published_file_sql_failure_recovers_exact_intent(
     )
     assert await case.addendums.list_addendums(case.version.version_id) == []
     monkeypatch.setattr(SqlAlchemyBrdAddendumStore, "install", install)
-    saved: BrdAddendumView = await case.addendums.save(case.version.version_id, command)
+    reopened: BrdAddendumService = BrdAddendumService(
+        case.addendums.store_context,
+        case.resources.documents,
+        LocalFileStorage(case.resources.directory),
+        case.resources.stores.actor,
+    )
+    saved: BrdAddendumView = await reopened.save(case.version.version_id, command)
     assert saved.text == command.text
     assert await case.addendums.save(case.version.version_id, command) == saved
     assert await case.addendums.list_addendums(case.version.version_id) == [saved]
@@ -518,3 +534,87 @@ async def test_migration_preserves_populated_legacy_addendum_and_source(case: Ca
     assert await case.addendums.list_addendums(case.version.version_id) == [saved]
     assert await case.resources.documents.read(case.version.version_id) == original
     assert await case.service.clarifications.get(legacy_run) == state
+
+
+async def test_related_approved_wording_is_pinned_and_changes_stale_proposal(case: Case) -> None:
+    accepted: RefinementEvent = await case.service.execute(case.chat_id, case.accept())
+    assert accepted.receipt is not None
+    run_id: UUID
+    requirement_id: UUID
+    run_id, requirement_id = await seed_analysis(case.resources, case.version, None)
+    other: ChatView = await case.resources.discussions.create(
+        CreateDiscussion(
+            operation_id=uuid4(),
+            subject=RequirementSubject(
+                kind="requirement", run_id=run_id, requirement_id=requirement_id
+            ),
+        )
+    )
+    store: SqlAlchemyStore
+    async with chat_store_setup(case.resources.stores.sessions).open() as store:
+        run: RunView = await store.start(
+            other.id,
+            StartRun(command_id=uuid4(), content="Discuss a related rule separately."),
+            "test",
+            "test",
+        )
+        await store.set_status(run.id, RunStatus.RUNNING)
+        await store.append(run.id, "Ready for independent review.")
+        await store.set_status(run.id, RunStatus.COMPLETED)
+    proposal: RefinementEvent = await case.service.execute(
+        other.id,
+        PrepareRefinement(
+            action="prepare",
+            operation_id=uuid4(),
+            expected_version=0,
+            last_message_id=run.assistant_message_id,
+        ),
+    )
+    assert len(proposal.basis.related_refinements) == 1
+    assert proposal.basis.related_refinements[0].id == accepted.receipt.id
+    assert proposal.basis.related_refinements[0].content == CONTENT
+    assert proposal.basis.related_refinements[0].source_versions == case.proposal.basis.sources
+    builder: DiscussionContextBuilder = DiscussionContextBuilder(
+        case.resources.discussions,
+        case.resources.stores,
+        case.service.clarifications,
+        None,
+        case.service.refinements,
+    )
+    prepared: PreparedDiscussion | None = await builder.prepare(other.id)
+    assert prepared is not None
+    payload: DiscussionInput = DiscussionInput.model_validate_json(prepared.messages[1].content)
+    assert payload.approved_refinements[0].id == accepted.receipt.id
+    assert payload.approved_refinements[0].content == CONTENT
+    assert payload.analysis is not None
+    assert payload.analysis.requirements[0].original_text == "R03 Reports must be published."
+
+    changed: RefinementEvent = await case.service.execute(
+        case.chat_id,
+        PrepareRefinement(
+            action="prepare",
+            operation_id=uuid4(),
+            expected_version=2,
+            last_message_id=case.proposal.message_ids[-1],
+        ),
+    )
+    await case.service.execute(
+        case.chat_id,
+        AcceptRefinement(
+            action="accept",
+            operation_id=uuid4(),
+            expected_version=3,
+            proposal_id=changed.proposal_id,
+        ),
+    )
+    assert not (await case.service.get(other.id)).current
+    with pytest.raises(Conflict, match="refinement_basis_changed"):
+        await case.service.execute(
+            other.id,
+            AcceptRefinement(
+                action="accept",
+                operation_id=uuid4(),
+                expected_version=1,
+                proposal_id=proposal.proposal_id,
+            ),
+        )

@@ -1,5 +1,7 @@
 from uuid import UUID
 
+from pydantic import Field
+
 from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
@@ -12,6 +14,7 @@ from solution_architect_ai.application.models.inbound.extraction_models import (
     RequirementView,
     SourceRef,
 )
+from solution_architect_ai.application.models.inbound.requirement_refinement import RefinementAnchor
 
 
 class DiscussionContextManifest(DTO):
@@ -34,6 +37,9 @@ class DiscussionAnalysisContext(DTO):
 
 
 class DiscussionModelContext(DTO):
+    approved_refinements: list[RefinementAnchor] = Field(
+        default_factory=list, exclude_if=lambda value: not value
+    )
     subject: DiscussionView
     candidate_sources: list[SourceRef]
     source_fragments: list[SourceRef]

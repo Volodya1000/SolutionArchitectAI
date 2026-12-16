@@ -1,3 +1,4 @@
+import { QueryError } from '../../shared/ui/feedback/query-error';
 import { useQuery } from '@tanstack/react-query';
 import { useTaskScope } from '../../shared/api/scope/task-context';
 import { useRefinementApi } from '../../shared/api/resources/requirement-refinements';
@@ -13,20 +14,30 @@ export function EffectiveRequirement({
   const scope = useTaskScope();
   const api = useRefinementApi();
   const query = useQuery({
-    queryKey: [...scope.key, 'effective-requirement', runId, requirementId],
-    queryFn: () => api.latest(runId, requirementId),
+    queryKey: [...scope.key, 'effective-requirements', runId],
+    queryFn: () => api.list(runId),
     retry: false,
     refetchInterval: 5000,
   });
-  if (!query.data) return null;
+  if (query.isError)
+    return (
+      <QueryError
+        error={query.error}
+        retry={() => {
+          void query.refetch();
+        }}
+      />
+    );
+  const refinement = query.data?.find((item) => item.basis.requirement_id === requirementId);
+  if (!refinement) return null;
   return (
     <section aria-label="Согласованная редакция">
-      <strong>Согласованная редакция · {query.data.revision}</strong>
-      <ReadableContent text={query.data.content.text} />
+      <strong>Согласованная редакция · {refinement.revision}</strong>
+      <ReadableContent text={refinement.content.text} />
       <p>
-        {query.data.author} · {new Date(query.data.created_at).toLocaleString('ru-RU')}
+        {refinement.author} · {new Date(refinement.created_at).toLocaleString('ru-RU')}
       </p>
-      <p>Остаётся открытым: {query.data.content.open_remainder}</p>
+      <p>Остаётся открытым: {refinement.content.open_remainder}</p>
     </section>
   );
 }

@@ -95,6 +95,7 @@ export function RequirementTable({
               </td>
               <td>
                 <EffectiveRequirement runId={runId} requirementId={requirement.id} />
+                <small>Исходное требование выбранного анализа</small>
                 <ReadableContent
                   className="requirement-text readable-content"
                   text={requirement.normalized_text}

@@ -1,0 +1,130 @@
+{
+  "real_requests": 11,
+  "real_responses": 11,
+  "provider_failures": [],
+  "calls": [
+    {
+      "number": 1,
+      "at": "2026-12-16T06:54:34.248406+00:00",
+      "status": 200,
+      "stream": false,
+      "usage": {
+        "completion_tokens": 153,
+        "prompt_tokens": 1033,
+        "total_tokens": 1186
+      }
+    },
+    {
+      "number": 2,
+      "at": "2026-12-16T06:54:41.273071+00:00",
+      "status": 200,
+      "stream": false,
+      "usage": {
+        "completion_tokens": 157,
+        "prompt_tokens": 1341,
+        "total_tokens": 1498
+      }
+    },
+    {
+      "number": 3,
+      "at": "2026-12-16T06:54:51.233504+00:00",
+      "status": 200,
+      "stream": false,
+      "usage": {
+        "completion_tokens": 124,
+        "prompt_tokens": 1456,
+        "total_tokens": 1580
+      }
+    },
+    {
+      "number": 4,
+      "at": "2026-12-16T06:56:17.933231+00:00",
+      "status": 200,
+      "stream": true,
+      "usage": null
+    },
+    {
+      "number": 5,
+      "at": "2026-12-16T06:56:24.219920+00:00",
+      "status": 200,
+      "stream": false,
+      "usage": {
+        "completion_tokens": 342,
+        "prompt_tokens": 3173,
+        "total_tokens": 3515
+      }
+    },
+    {
+      "number": 6,
+      "at": "2026-12-16T07:01:39.250717+00:00",
+      "status": 200,
+      "stream": true,
+      "usage": null
+    },
+    {
+      "number": 7,
+      "at": "2026-12-16T07:01:45.120756+00:00",
+      "status": 200,
+      "stream": false,
+      "usage": {
+        "completion_tokens": 452,
+        "prompt_tokens": 8798,
+        "total_tokens": 9250
+      }
+    },
+    {
+      "number": 8,
+      "at": "2026-12-16T07:04:28.417438+00:00",
+      "status": 200,
+      "stream": true,
+      "usage": null
+    },
+    {
+      "number": 9,
+      "at": "2026-12-16T07:04:32.439870+00:00",
+      "status": 200,
+      "stream": false,
+      "usage": {
+        "completion_tokens": 374,
+        "prompt_tokens": 2703,
+        "total_tokens": 3077
+      }
+    },
+    {
+      "number": 10,
+      "at": "2026-12-16T07:12:24.496067+00:00",
+      "status": 200,
+      "stream": true,
+      "usage": null
+    },
+    {
+      "number": 11,
+      "at": "2026-12-16T07:13:23.788047+00:00",
+      "status": 200,
+      "stream": false,
+      "usage": {
+        "completion_tokens": 360,
+        "prompt_tokens": 8476,
+        "total_tokens": 8836
+      }
+    }
+  ],
+  "known_prompt_tokens": 26980,
+  "known_completion_tokens": 1962,
+  "usage_unavailable_calls": [
+    4,
+    6,
+    8,
+    10
+  ],
+  "monetary_cost": null,
+  "monetary_cost_reason": "No verified billing tariff supplied; streaming usage unavailable. These are incomplete observed token totals, not total spend.",
+  "model_replay_requests": 0,
+  "successful_addendum_operation_replays_after_restart": 2,
+  "review_rejected_before_provider": [
+    {
+      "code": "discussion_changed",
+      "file": "backup-review-conflict.json"
+    }
+  ]
+}

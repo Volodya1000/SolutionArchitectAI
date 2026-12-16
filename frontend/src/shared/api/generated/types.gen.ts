@@ -6277,6 +6277,33 @@ export type RefineVerification = {
 };
 
 /**
+ * RefinementAnchor
+ */
+export type RefinementAnchor = {
+  content: RefinementContent;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Requirement Id
+   */
+  requirement_id: string;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Run Id
+   */
+  run_id: string;
+  /**
+   * Source Versions
+   */
+  source_versions: Array<SourceRef>;
+};
+
+/**
  * RefinementBasis
  */
 export type RefinementBasis = {
@@ -6289,6 +6316,10 @@ export type RefinementBasis = {
    * Previous Text
    */
   previous_text: string;
+  /**
+   * Related Refinements
+   */
+  related_refinements?: Array<RefinementAnchor>;
   /**
    * Requirement Id
    */
@@ -12117,6 +12148,94 @@ export type AnswerApiExtractionsRunIdQuestionsQuestionIdAnswersPostResponses = {
 
 export type AnswerApiExtractionsRunIdQuestionsQuestionIdAnswersPostResponse =
   AnswerApiExtractionsRunIdQuestionsQuestionIdAnswersPostResponses[keyof AnswerApiExtractionsRunIdQuestionsQuestionIdAnswersPostResponses];
+
+export type CurrentRefinementsApiExtractionsRunIdRequirementRefinementsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+  };
+  query?: never;
+  url: '/api/extractions/{run_id}/requirement-refinements';
+};
+
+export type CurrentRefinementsApiExtractionsRunIdRequirementRefinementsGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Current Refinements Api Extractions  Run Id  Requirement Refinements Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type CurrentRefinementsApiExtractionsRunIdRequirementRefinementsGetError =
+  CurrentRefinementsApiExtractionsRunIdRequirementRefinementsGetErrors[keyof CurrentRefinementsApiExtractionsRunIdRequirementRefinementsGetErrors];
+
+export type CurrentRefinementsApiExtractionsRunIdRequirementRefinementsGetResponses = {
+  /**
+   * Response Current Refinements Api Extractions  Run Id  Requirement Refinements Get
+   *
+   * Successful Response
+   */
+  200: Array<RequirementRefinement>;
+};
+
+export type CurrentRefinementsApiExtractionsRunIdRequirementRefinementsGetResponse =
+  CurrentRefinementsApiExtractionsRunIdRequirementRefinementsGetResponses[keyof CurrentRefinementsApiExtractionsRunIdRequirementRefinementsGetResponses];
 
 export type EffectiveRefinementApiExtractionsRunIdRequirementsRequirementIdRefinementGetData = {
   body?: never;
@@ -21000,6 +21119,98 @@ export type AnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPostRe
 
 export type AnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPostResponse =
   AnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPostResponses[keyof AnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPostResponses];
+
+export type CurrentRefinementsApiTasksTaskIdExtractionsRunIdRequirementRefinementsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/extractions/{run_id}/requirement-refinements';
+};
+
+export type CurrentRefinementsApiTasksTaskIdExtractionsRunIdRequirementRefinementsGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Current Refinements Api Tasks  Task Id  Extractions  Run Id  Requirement Refinements Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type CurrentRefinementsApiTasksTaskIdExtractionsRunIdRequirementRefinementsGetError =
+  CurrentRefinementsApiTasksTaskIdExtractionsRunIdRequirementRefinementsGetErrors[keyof CurrentRefinementsApiTasksTaskIdExtractionsRunIdRequirementRefinementsGetErrors];
+
+export type CurrentRefinementsApiTasksTaskIdExtractionsRunIdRequirementRefinementsGetResponses = {
+  /**
+   * Response Current Refinements Api Tasks  Task Id  Extractions  Run Id  Requirement Refinements Get
+   *
+   * Successful Response
+   */
+  200: Array<RequirementRefinement>;
+};
+
+export type CurrentRefinementsApiTasksTaskIdExtractionsRunIdRequirementRefinementsGetResponse =
+  CurrentRefinementsApiTasksTaskIdExtractionsRunIdRequirementRefinementsGetResponses[keyof CurrentRefinementsApiTasksTaskIdExtractionsRunIdRequirementRefinementsGetResponses];
 
 export type EffectiveRefinementApiTasksTaskIdExtractionsRunIdRequirementsRequirementIdRefinementGetData =
   {

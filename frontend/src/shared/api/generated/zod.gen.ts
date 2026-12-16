@@ -2544,6 +2544,18 @@ export const zExtractionRetryAvailability = z.object({
 });
 
 /**
+ * RefinementAnchor
+ */
+export const zRefinementAnchor = z.object({
+  content: zRefinementContent,
+  id: z.uuid(),
+  requirement_id: z.uuid(),
+  revision: z.int(),
+  run_id: z.uuid(),
+  source_versions: z.array(zSourceRef),
+});
+
+/**
  * RequirementView
  */
 export const zRequirementView = z.object({
@@ -3576,6 +3588,7 @@ export const zRefinementBasis = z.object({
   analysis: zClarificationView,
   previous_id: z.uuid().nullable(),
   previous_text: z.string(),
+  related_refinements: z.array(zRefinementAnchor).optional(),
   requirement_id: z.uuid(),
   sources: z.array(zSourceRef),
   sources_current: z.boolean(),
@@ -4618,6 +4631,18 @@ export const zAnswerApiExtractionsRunIdQuestionsQuestionIdAnswersPostPath = z.ob
  * Successful Response
  */
 export const zAnswerApiExtractionsRunIdQuestionsQuestionIdAnswersPostResponse = zDecisionResult;
+
+export const zCurrentRefinementsApiExtractionsRunIdRequirementRefinementsGetPath = z.object({
+  run_id: z.uuid(),
+});
+
+/**
+ * Response Current Refinements Api Extractions  Run Id  Requirement Refinements Get
+ *
+ * Successful Response
+ */
+export const zCurrentRefinementsApiExtractionsRunIdRequirementRefinementsGetResponse =
+  z.array(zRequirementRefinement);
 
 export const zEffectiveRefinementApiExtractionsRunIdRequirementsRequirementIdRefinementGetPath =
   z.object({
@@ -5774,6 +5799,20 @@ export const zAnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPost
  */
 export const zAnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPostResponse =
   zDecisionResult;
+
+export const zCurrentRefinementsApiTasksTaskIdExtractionsRunIdRequirementRefinementsGetPath =
+  z.object({
+    run_id: z.uuid(),
+    task_id: z.uuid(),
+  });
+
+/**
+ * Response Current Refinements Api Tasks  Task Id  Extractions  Run Id  Requirement Refinements Get
+ *
+ * Successful Response
+ */
+export const zCurrentRefinementsApiTasksTaskIdExtractionsRunIdRequirementRefinementsGetResponse =
+  z.array(zRequirementRefinement);
 
 export const zEffectiveRefinementApiTasksTaskIdExtractionsRunIdRequirementsRequirementIdRefinementGetPath =
   z.object({

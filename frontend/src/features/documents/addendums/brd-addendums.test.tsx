@@ -181,7 +181,7 @@ it('replays the same authored command after a lost response and shows durable ev
     { decision_id: basis.decision.decision_id, revision: 1 },
   ]);
   expect(screen.getAllByText(receipt.text, { selector: '.addendum-text p' })).toHaveLength(1);
-  await user.click(screen.getByText('Ответы и источники', { exact: true }));
+  await user.click(screen.getByText('Редакции, решения и источники', { exact: true }));
   expect(screen.getByRole('link', { name: 'Ответ · Как долго хранить?' })).toHaveAttribute(
     'href',
     `/questions?run=${basis.decision.run_id}&question=${basis.decision.question_id}&questions=all#decision-${basis.decision.decision_id}`,

@@ -201,6 +201,18 @@ function RefinementProposal({
             {question.text} · {question.status === 'open' ? 'Открыт' : 'Имеет решение'}
           </p>
         ))}
+        {(event.basis.related_refinements ?? []).map((anchor) => (
+          <article key={anchor.id}>
+            <TaskLink
+              to={`/requirements?run=${anchor.run_id}&requirement=${anchor.requirement_id}`}
+            >
+              Согласованное основание · редакция {anchor.revision}
+            </TaskLink>
+            <ReadableContent text={anchor.content.text} />
+            <p>Область: {anchor.content.scope}</p>
+            <p>Условия: {anchor.content.conditions}</p>
+          </article>
+        ))}
         {event.basis.analysis.decisions.map((decision) => (
           <p key={decision.decision_id}>
             {decision.text} · редакция {decision.revision}

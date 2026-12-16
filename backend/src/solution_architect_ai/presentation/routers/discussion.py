@@ -98,6 +98,13 @@ async def refinement_action(
     return await service.execute(chat_id, body)
 
 
+@routes.get("/extractions/{run_id}/requirement-refinements")
+async def current_refinements(
+    run_id: UUID, service: Annotated[RequirementRefinementService, Depends(requirement_refinements)]
+) -> list[RequirementRefinement]:
+    return await service.list_current(run_id)
+
+
 @routes.get("/extractions/{run_id}/requirements/{requirement_id}/refinement")
 async def effective_refinement(
     run_id: UUID,

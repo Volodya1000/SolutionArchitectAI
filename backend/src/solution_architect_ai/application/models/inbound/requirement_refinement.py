@@ -22,6 +22,15 @@ class RefinementContent(DTO):
     open_remainder: RefinementText
 
 
+class RefinementAnchor(DTO):
+    id: UUID
+    run_id: UUID
+    requirement_id: UUID
+    revision: int
+    content: RefinementContent
+    source_versions: list[SourceRef]
+
+
 class RefinementBasis(DTO):
     analysis: ClarificationView
     requirement_id: UUID
@@ -29,6 +38,9 @@ class RefinementBasis(DTO):
     previous_id: UUID | None
     previous_text: str
     sources_current: bool
+    related_refinements: list[RefinementAnchor] = Field(
+        default_factory=list, exclude_if=lambda value: not value
+    )
 
 
 class RefinementAudit(DTO):

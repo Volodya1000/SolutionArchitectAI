@@ -17,8 +17,10 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     ClarificationQuestion,
     ClarificationView,
 )
+from solution_architect_ai.application.models.inbound.extraction_models import SourceRef
 from solution_architect_ai.application.models.inbound.requirement_refinement import (
     RefinementAction,
+    RefinementAnchor,
     RefinementBasis,
     RefinementEvent,
     RequirementRefinement,
@@ -39,6 +41,7 @@ from solution_architect_ai.persistence.discussions.requirement_refinement_models
 )
 from solution_architect_ai.persistence.discussions.store import SqlAlchemyDiscussionStore
 from solution_architect_ai.persistence.documents.document_models import DocumentVersionRow
+from solution_architect_ai.persistence.extractions.extraction_models import ExtractionRow
 from solution_architect_ai.persistence.models import ChatRow, TaskRow
 from solution_architect_ai.persistence.operation_scope import guard_operation_scope
 from solution_architect_ai.persistence.stored_data import read_stored_json
@@ -79,17 +82,22 @@ class SqlRequirementRefinementStore:
             )
         )
         if row is not None:
-            event: RefinementEvent = read_stored_json(
-                RefinementEvent, row.event_json, failure=StoredDataCorrupt("refinement_corrupt")
-            )
-            if event.author_id != self.actor.id:
-                raise Missing("refinement_operation")
-            if row.digest != command_digest("requirement-refinement", chat_id, command):
-                raise DiscussionStateConflict("operation_payload_changed")
-            return event
+            return self._replay_event(chat_id, command, row)
         if chat.state != DiscussionState.OPEN:
             raise DiscussionStateConflict("discussion_closed")
         return None
+
+    def _replay_event(
+        self, chat_id: UUID, command: RefinementAction, row: RequirementRefinementReviewRow
+    ) -> RefinementEvent:
+        event: RefinementEvent = read_stored_json(
+            RefinementEvent, row.event_json, failure=StoredDataCorrupt("refinement_corrupt")
+        )
+        if event.author_id != self.actor.id:
+            raise Missing("refinement_operation")
+        if row.digest != command_digest("requirement-refinement", chat_id, command):
+            raise DiscussionStateConflict("operation_payload_changed")
+        return event
 
     async def basis(self, chat_id: UUID, *, lock: bool = False) -> RefinementBasis:
         discussion: SqlAlchemyDiscussionStore = SqlAlchemyDiscussionStore(self.session, self.actor)
@@ -102,29 +110,11 @@ class SqlRequirementRefinementStore:
             or binding.view.requirement_id is None
         ):
             raise Missing("requirement_discussion")
-        if lock:
-            # Serialize uploads and requirement changes across chats before taking run locks.
-            await self.session.scalar(
-                select(TaskRow).where(TaskRow.id == self.actor.task_id).with_for_update(read=True)
-            )
         clarifications: SqlAlchemyClarificationStore = SqlAlchemyClarificationStore(
             self.session, self.actor
         )
         if lock:
-            scope: ClarificationView = select_discussion_scope(
-                binding, await clarifications.get(binding.view.analysis_id)
-            )
-            if scope.questions:
-                target: ClarificationQuestion = scope.questions[0]
-                await ClarificationCommands(clarifications).lock_question_runs(
-                    target.id,
-                    target.revision,
-                    scope.run_id,
-                    require_resumable=False,
-                    related_revisions=tuple(
-                        (question.id, question.revision) for question in scope.questions[1:]
-                    ),
-                )
+            await self._lock_scope(binding, binding.view.analysis_id)
         await clarifications.run(binding.view.analysis_id, lock=lock)
         state: ClarificationView = select_discussion_scope(
             binding, await clarifications.get(binding.view.analysis_id)
@@ -132,8 +122,51 @@ class SqlRequirementRefinementStore:
         previous: RequirementRefinement | None = await self.latest(
             state.run_id, binding.view.requirement_id
         )
-        sources_current: bool = True
-        for source in binding.sources:
+        return RefinementBasis(
+            analysis=state,
+            requirement_id=binding.view.requirement_id,
+            sources=binding.sources,
+            previous_id=previous.id if previous else None,
+            previous_text=previous.content.text
+            if previous
+            else state.requirements[0].normalized_text,
+            sources_current=await self._sources_current(binding.sources),
+            related_refinements=await self._related(
+                state.run_id, binding.view.requirement_id, binding.sources
+            ),
+        )
+
+    async def _lock_scope(self, binding: DiscussionBinding, run_id: UUID) -> None:
+        await self.session.scalar(
+            select(TaskRow).where(TaskRow.id == self.actor.task_id).with_for_update(read=True)
+        )
+        await self.session.scalars(
+            select(ExtractionRow)
+            .where(ExtractionRow.task_id == self.actor.task_id)
+            .order_by(ExtractionRow.id)
+            .with_for_update()
+        )
+        clarifications: SqlAlchemyClarificationStore = SqlAlchemyClarificationStore(
+            self.session, self.actor
+        )
+        scope: ClarificationView = select_discussion_scope(
+            binding, await clarifications.get(run_id)
+        )
+        if not scope.questions:
+            return
+        target: ClarificationQuestion = scope.questions[0]
+        await ClarificationCommands(clarifications).lock_question_runs(
+            target.id,
+            target.revision,
+            scope.run_id,
+            require_resumable=False,
+            related_revisions=tuple(
+                (question.id, question.revision) for question in scope.questions[1:]
+            ),
+        )
+
+    async def _sources_current(self, sources: list[SourceRef]) -> bool:
+        for source in sources:
             latest: DocumentVersionRow | None = await self.session.scalar(
                 select(DocumentVersionRow)
                 .where(
@@ -147,17 +180,78 @@ class SqlRequirementRefinementStore:
                 source.version_id,
                 source.sha256,
             ):
-                sources_current = False
-        return RefinementBasis(
-            analysis=state,
-            requirement_id=binding.view.requirement_id,
-            sources=binding.sources,
-            previous_id=previous.id if previous else None,
-            previous_text=previous.content.text
-            if previous
-            else state.requirements[0].normalized_text,
-            sources_current=sources_current,
+                return False
+        return True
+
+    async def _related(
+        self, run_id: UUID, requirement_id: UUID, sources: list[SourceRef]
+    ) -> list[RefinementAnchor]:
+        versions: set[UUID | None] = {source.version_id for source in sources}
+        rows: list[RequirementRefinementRow] = list(
+            await self.session.scalars(
+                select(RequirementRefinementRow)
+                .where(RequirementRefinementRow.task_id == self.actor.task_id)
+                .order_by(RequirementRefinementRow.revision)
+            )
         )
+        latest: dict[tuple[UUID, UUID], RequirementRefinement] = {}
+        for row in rows:
+            latest[(row.run_id, row.requirement_id)] = refinement_view(row)
+        anchors: list[RefinementAnchor] = []
+        for key, refinement in latest.items():
+            if key == (run_id, requirement_id):
+                continue
+            anchor: RefinementAnchor | None = await self._anchor(refinement, versions)
+            if anchor is not None:
+                anchors.append(anchor)
+        return sorted(anchors, key=lambda anchor: str(anchor.id))
+
+    async def _anchor(
+        self, refinement: RequirementRefinement, versions: set[UUID | None]
+    ) -> RefinementAnchor | None:
+        if not any(source.version_id in versions for source in refinement.basis.sources):
+            return None
+        binding: DiscussionBinding | None = await SqlAlchemyDiscussionStore(
+            self.session, self.actor
+        ).get(refinement.chat_id)
+        if binding is None:
+            return None
+        state: ClarificationView = select_discussion_scope(
+            binding,
+            await SqlAlchemyClarificationStore(self.session, self.actor).get(
+                refinement.basis.analysis.run_id
+            ),
+        )
+        if state != refinement.basis.analysis:
+            return None
+        return RefinementAnchor(
+            id=refinement.id,
+            run_id=refinement.basis.analysis.run_id,
+            requirement_id=refinement.basis.requirement_id,
+            revision=refinement.revision,
+            content=refinement.content,
+            source_versions=refinement.basis.sources,
+        )
+
+    async def list_current(self, run_id: UUID) -> list[RequirementRefinement]:
+        await SqlAlchemyDiscussionStore(self.session, self.actor).authorize_question()
+        await SqlAlchemyDiscussionStore(self.session, self.actor).analysis(run_id)
+        rows: list[RequirementRefinementRow] = list(
+            await self.session.scalars(
+                select(RequirementRefinementRow)
+                .where(
+                    RequirementRefinementRow.task_id == self.actor.task_id,
+                    RequirementRefinementRow.run_id == run_id,
+                )
+                .order_by(
+                    RequirementRefinementRow.requirement_id, RequirementRefinementRow.revision
+                )
+            )
+        )
+        latest: dict[UUID, RequirementRefinement] = {}
+        for row in rows:
+            latest[row.requirement_id] = refinement_view(row)
+        return list(latest.values())
 
     async def latest(self, run_id: UUID, requirement_id: UUID) -> RequirementRefinement | None:
         await SqlAlchemyDiscussionStore(self.session, self.actor).authorize_question()

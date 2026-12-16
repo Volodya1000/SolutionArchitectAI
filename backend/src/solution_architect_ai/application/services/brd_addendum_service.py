@@ -95,6 +95,16 @@ class BrdAddendumService:
             f"{version_id}/{normalized.model_dump_json()}".encode()
         ).hexdigest()
         view: BrdAddendumView
+        installed: bool
+        view, installed = await self._reserve(version, normalized, digest)
+        if not installed:
+            await self._publish(view)
+            await self._install(version, normalized, digest)
+        return await self._verified(view)
+
+    async def _reserve(
+        self, version: DocumentVersionView, command: SaveBrdAddendum, digest: str
+    ) -> tuple[BrdAddendumView, bool]:
         store: BrdAddendumStore
         async with self.store_context.open() as store:
             await store.lock_task()
@@ -104,32 +114,36 @@ class BrdAddendumService:
             if existing is not None and existing.author_id != self.actor.id:
                 raise BrdAddendumConflict("addendum_author_mismatch")
             if existing is not None and await store.installed(command.operation_id):
-                return await self._verified(existing)
+                return existing, True
             basis: list[AddendumBasis]
             refinements: list[AddendumRefinementBasis]
-            basis, refinements = await self._select(store, version, normalized)
-            view = existing or self._snapshot(version, normalized, basis, refinements)
-            if existing is not None and (
-                existing.basis != basis or existing.refinements != refinements
-            ):
-                raise BrdAddendumConflict("addendum_basis_changed")
-            if existing is None:
-                await store.save(view, digest)
-        # The immutable intent commits before publication. A failed final SQL transaction
-        # leaves a retryable intent and the same deterministic file address.
-        await self._publish(view)
+            basis, refinements = await self._select(store, version, command)
+            if existing is not None:
+                check_addendum_basis(existing, basis, refinements)
+                return existing, False
+            view: BrdAddendumView = self._snapshot(version, command, basis, refinements)
+            await store.save(view, digest)
+            return view, False
+
+    async def _install(
+        self, version: DocumentVersionView, command: SaveBrdAddendum, digest: str
+    ) -> None:
+        store: BrdAddendumStore
         async with self.store_context.open() as store:
             await store.lock_task()
-            existing = await store.get_operation(command.operation_id, digest)
+            existing: BrdAddendumView | None = await store.get_operation(
+                command.operation_id, digest
+            )
             if existing is None:
                 raise BrdAddendumConflict("addendum_operation_missing")
-            if not await store.installed(command.operation_id):
-                basis, refinements = await self._select(store, version, normalized)
-                if existing.basis != basis or existing.refinements != refinements:
-                    raise BrdAddendumConflict("addendum_basis_changed")
-                await self._verified(existing)
-                await store.install(command.operation_id)
-        return await self._verified(existing)
+            if await store.installed(command.operation_id):
+                return
+            basis: list[AddendumBasis]
+            refinements: list[AddendumRefinementBasis]
+            basis, refinements = await self._select(store, version, command)
+            check_addendum_basis(existing, basis, refinements)
+            await self._verified(existing)
+            await store.install(command.operation_id)
 
     async def _select(
         self, store: BrdAddendumStore, version: DocumentVersionView, command: SaveBrdAddendum
@@ -194,3 +208,10 @@ class BrdAddendumService:
         if content != view.text.encode("utf-8"):
             raise DocumentFailure(DocumentErrorCode.CORRUPT_METADATA)
         return view
+
+
+def check_addendum_basis(
+    view: BrdAddendumView, basis: list[AddendumBasis], refinements: list[AddendumRefinementBasis]
+) -> None:
+    if view.basis != basis or view.refinements != refinements:
+        raise BrdAddendumConflict("addendum_basis_changed")

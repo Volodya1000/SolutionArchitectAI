@@ -1,0 +1,2010 @@
+{
+  "version": 5,
+  "current": false,
+  "basis": {
+    "analysis": {
+      "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+      "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+      "cycle": 0,
+      "initialized": true,
+      "resume_pending": false,
+      "resume_version": 0,
+      "metadata": {
+        "prompt_version": "clarify-27",
+        "review_prompt_version": "clarify-review-26",
+        "contract_version": "clarification-8",
+        "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+        "model_profile": {
+          "name": "gemini-3.1-flash-lite",
+          "mode": "json_text",
+          "context_window": 1048576,
+          "output_limit": 16384,
+          "service_tokens": 512,
+          "input_limit": 32768,
+          "shared_context": false
+        },
+        "coverage": {
+          "total_fragments": 4,
+          "reviewed_fragments": 4,
+          "total_history": 0,
+          "reviewed_history": 0,
+          "model_requests": 2,
+          "complete": true,
+          "unreviewed_fragment_ids": [],
+          "unreviewed_question_ids": []
+        },
+        "review_start_requests": 1,
+        "conflict_assessment_prompt_version": "conflict-assessment-6"
+      },
+      "questions": [],
+      "decisions": [],
+      "risks": [],
+      "requirements": [
+        {
+          "id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+          "category": "constraint",
+          "original_text": "Срок хранения резервных копий ещё не согласован.",
+          "normalized_text": "Срок хранения резервных копий ещё не согласован.",
+          "sources": [
+            {
+              "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+              "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+              "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+              "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+              "locator": {
+                "kind": "lines",
+                "start": 7,
+                "end": 7,
+                "section": "Пилот ежедневной сводки",
+                "path": ""
+              },
+              "quote": "Срок хранения резервных копий ещё не согласован.",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "status": "needs_review"
+        }
+      ],
+      "completed_cycles": [],
+      "conflict_assessments": []
+    },
+    "requirement_id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+    "sources": [
+      {
+        "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+        "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+        "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+        "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+        "locator": {
+          "kind": "lines",
+          "start": 7,
+          "end": 7,
+          "section": "Пилот ежедневной сводки",
+          "path": ""
+        },
+        "quote": "Срок хранения резервных копий ещё не согласован.",
+        "status": "verified",
+        "reason": null
+      }
+    ],
+    "previous_id": "ef4c9c14-f16f-410f-983a-33133a603818",
+    "previous_text": "Срок хранения резервных копий составляет 7 суток с момента создания каждой копии. Срок хранения резервных копий не подлежит продлению при перезаписи рабочих данных. Данное правило распространяется исключительно на резервные копии.",
+    "sources_current": true,
+    "related_refinements": [
+      {
+        "id": "63048daa-c0e2-46cd-aa3b-70112e29917d",
+        "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+        "requirement_id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+        "revision": 1,
+        "content": {
+          "text": "Рабочие данные, относящиеся к пилотному контуру, хранятся 30 календарных дней. Прочие рабочие данные хранятся 90 календарных дней. Настоящее требование не распространяется на резервные копии.",
+          "reason": "Дифференциация сроков хранения данных в соответствии с уточненным запросом пользователя для пилотного проекта.",
+          "scope": "Срок хранения рабочих данных, разделенный по признаку принадлежности к пилотному контуру.",
+          "conditions": "Применимо к рабочим данным; резервные копии исключены из области действия.",
+          "divergence": "Замена единого срока хранения (90 дней) на дифференцированный: 30 дней для данных пилотного контура и 90 дней для прочих рабочих данных.",
+          "open_remainder": "Не определены технические критерии идентификации данных, относящихся к «пилотному контуру». Срок хранения резервных копий остается несогласованным."
+        },
+        "source_versions": [
+          {
+            "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+            "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+            "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+            "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+            "locator": {
+              "kind": "lines",
+              "start": 5,
+              "end": 5,
+              "section": "Пилот ежедневной сводки",
+              "path": ""
+            },
+            "quote": "Рабочие данные хранятся 90 календарных дней.",
+            "status": "verified",
+            "reason": null
+          }
+        ]
+      }
+    ]
+  },
+  "events": [
+    {
+      "operation_id": "622c2dfb-e52f-495f-b386-de1ed14e62a6",
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-16T07:04:34.122391Z",
+      "version": 1,
+      "proposal_id": "20c6718e-c75e-45da-8332-dc265790fb88",
+      "status": "proposed",
+      "basis": {
+        "analysis": {
+          "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "cycle": 0,
+          "initialized": true,
+          "resume_pending": false,
+          "resume_version": 0,
+          "metadata": {
+            "prompt_version": "clarify-27",
+            "review_prompt_version": "clarify-review-26",
+            "contract_version": "clarification-8",
+            "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+            "model_profile": {
+              "name": "gemini-3.1-flash-lite",
+              "mode": "json_text",
+              "context_window": 1048576,
+              "output_limit": 16384,
+              "service_tokens": 512,
+              "input_limit": 32768,
+              "shared_context": false
+            },
+            "coverage": {
+              "total_fragments": 4,
+              "reviewed_fragments": 4,
+              "total_history": 0,
+              "reviewed_history": 0,
+              "model_requests": 2,
+              "complete": true,
+              "unreviewed_fragment_ids": [],
+              "unreviewed_question_ids": []
+            },
+            "review_start_requests": 1,
+            "conflict_assessment_prompt_version": "conflict-assessment-6"
+          },
+          "questions": [],
+          "decisions": [],
+          "risks": [],
+          "requirements": [
+            {
+              "id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+              "category": "constraint",
+              "original_text": "Срок хранения резервных копий ещё не согласован.",
+              "normalized_text": "Срок хранения резервных копий ещё не согласован.",
+              "sources": [
+                {
+                  "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                  "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                  "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                  "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+                  "locator": {
+                    "kind": "lines",
+                    "start": 7,
+                    "end": 7,
+                    "section": "Пилот ежедневной сводки",
+                    "path": ""
+                  },
+                  "quote": "Срок хранения резервных копий ещё не согласован.",
+                  "status": "verified",
+                  "reason": null
+                }
+              ],
+              "status": "needs_review"
+            }
+          ],
+          "completed_cycles": [],
+          "conflict_assessments": []
+        },
+        "requirement_id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+        "sources": [
+          {
+            "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+            "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+            "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+            "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+            "locator": {
+              "kind": "lines",
+              "start": 7,
+              "end": 7,
+              "section": "Пилот ежедневной сводки",
+              "path": ""
+            },
+            "quote": "Срок хранения резервных копий ещё не согласован.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "previous_id": null,
+        "previous_text": "Срок хранения резервных копий ещё не согласован.",
+        "sources_current": true
+      },
+      "message_ids": [
+        "baffda1e-a994-4fa5-9eb9-a4d7a4880bce",
+        "3bc0f6a8-dd45-4016-9668-5fb2bdb41f23"
+      ],
+      "content": {
+        "text": "Срок хранения резервных копий составляет 7 суток с момента создания каждой копии. Срок хранения резервных копий не подлежит продлению при перезаписи рабочих данных. Данное правило распространяется исключительно на резервные копии.",
+        "reason": "Замена неопределенного статуса хранения резервных копий на конкретный регламент, установленный пользователем.",
+        "scope": "Требование к сроку хранения резервных копий.",
+        "conditions": "Применимо только к резервным копиям; исключает продление срока при обновлении рабочих данных.",
+        "divergence": "Заменяет исходное утверждение о несогласованности срока на конкретный регламент (7 суток с запретом на продление).",
+        "open_remainder": "Необходимо формальное подтверждение от пользователя, следует ли также вносить в документацию разделение сроков хранения рабочих данных (30 дней для пилотного контура и 90 дней для прочих данных), упомянутое в сообщении пользователя, так как текущая документация содержит только общее правило (90 дней)."
+      },
+      "origin": "model",
+      "model_name": "gemini-3.1-flash-lite",
+      "reason": null,
+      "receipt": null
+    },
+    {
+      "operation_id": "b02d5be6-2a9a-4fa3-b011-12ed52066fc3",
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-16T07:04:35.158476Z",
+      "version": 2,
+      "proposal_id": "20c6718e-c75e-45da-8332-dc265790fb88",
+      "status": "accepted",
+      "basis": {
+        "analysis": {
+          "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "cycle": 0,
+          "initialized": true,
+          "resume_pending": false,
+          "resume_version": 0,
+          "metadata": {
+            "prompt_version": "clarify-27",
+            "review_prompt_version": "clarify-review-26",
+            "contract_version": "clarification-8",
+            "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+            "model_profile": {
+              "name": "gemini-3.1-flash-lite",
+              "mode": "json_text",
+              "context_window": 1048576,
+              "output_limit": 16384,
+              "service_tokens": 512,
+              "input_limit": 32768,
+              "shared_context": false
+            },
+            "coverage": {
+              "total_fragments": 4,
+              "reviewed_fragments": 4,
+              "total_history": 0,
+              "reviewed_history": 0,
+              "model_requests": 2,
+              "complete": true,
+              "unreviewed_fragment_ids": [],
+              "unreviewed_question_ids": []
+            },
+            "review_start_requests": 1,
+            "conflict_assessment_prompt_version": "conflict-assessment-6"
+          },
+          "questions": [],
+          "decisions": [],
+          "risks": [],
+          "requirements": [
+            {
+              "id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+              "category": "constraint",
+              "original_text": "Срок хранения резервных копий ещё не согласован.",
+              "normalized_text": "Срок хранения резервных копий ещё не согласован.",
+              "sources": [
+                {
+                  "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                  "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                  "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                  "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+                  "locator": {
+                    "kind": "lines",
+                    "start": 7,
+                    "end": 7,
+                    "section": "Пилот ежедневной сводки",
+                    "path": ""
+                  },
+                  "quote": "Срок хранения резервных копий ещё не согласован.",
+                  "status": "verified",
+                  "reason": null
+                }
+              ],
+              "status": "needs_review"
+            }
+          ],
+          "completed_cycles": [],
+          "conflict_assessments": []
+        },
+        "requirement_id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+        "sources": [
+          {
+            "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+            "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+            "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+            "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+            "locator": {
+              "kind": "lines",
+              "start": 7,
+              "end": 7,
+              "section": "Пилот ежедневной сводки",
+              "path": ""
+            },
+            "quote": "Срок хранения резервных копий ещё не согласован.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "previous_id": null,
+        "previous_text": "Срок хранения резервных копий ещё не согласован.",
+        "sources_current": true
+      },
+      "message_ids": [
+        "baffda1e-a994-4fa5-9eb9-a4d7a4880bce",
+        "3bc0f6a8-dd45-4016-9668-5fb2bdb41f23"
+      ],
+      "content": {
+        "text": "Срок хранения резервных копий составляет 7 суток с момента создания каждой копии. Срок хранения резервных копий не подлежит продлению при перезаписи рабочих данных. Данное правило распространяется исключительно на резервные копии.",
+        "reason": "Замена неопределенного статуса хранения резервных копий на конкретный регламент, установленный пользователем.",
+        "scope": "Требование к сроку хранения резервных копий.",
+        "conditions": "Применимо только к резервным копиям; исключает продление срока при обновлении рабочих данных.",
+        "divergence": "Заменяет исходное утверждение о несогласованности срока на конкретный регламент (7 суток с запретом на продление).",
+        "open_remainder": "Необходимо формальное подтверждение от пользователя, следует ли также вносить в документацию разделение сроков хранения рабочих данных (30 дней для пилотного контура и 90 дней для прочих данных), упомянутое в сообщении пользователя, так как текущая документация содержит только общее правило (90 дней)."
+      },
+      "origin": "model",
+      "model_name": null,
+      "reason": null,
+      "receipt": {
+        "operation_id": "b02d5be6-2a9a-4fa3-b011-12ed52066fc3",
+        "author_id": "10000000-0000-4000-8000-000000000003",
+        "author": "Локальный архитектор",
+        "created_at": "2026-12-16T07:04:35.158476Z",
+        "id": "99ba500e-5653-4323-9744-bb3e64e0d7e3",
+        "task_id": "3774d66a-09f8-4d22-b105-2ab7ab4c910d",
+        "chat_id": "57dc0c8e-086e-43a9-a48e-ef15953c9f72",
+        "revision": 1,
+        "basis": {
+          "analysis": {
+            "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+            "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+            "cycle": 0,
+            "initialized": true,
+            "resume_pending": false,
+            "resume_version": 0,
+            "metadata": {
+              "prompt_version": "clarify-27",
+              "review_prompt_version": "clarify-review-26",
+              "contract_version": "clarification-8",
+              "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+              "model_profile": {
+                "name": "gemini-3.1-flash-lite",
+                "mode": "json_text",
+                "context_window": 1048576,
+                "output_limit": 16384,
+                "service_tokens": 512,
+                "input_limit": 32768,
+                "shared_context": false
+              },
+              "coverage": {
+                "total_fragments": 4,
+                "reviewed_fragments": 4,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 2,
+                "complete": true,
+                "unreviewed_fragment_ids": [],
+                "unreviewed_question_ids": []
+              },
+              "review_start_requests": 1,
+              "conflict_assessment_prompt_version": "conflict-assessment-6"
+            },
+            "questions": [],
+            "decisions": [],
+            "risks": [],
+            "requirements": [
+              {
+                "id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+                "category": "constraint",
+                "original_text": "Срок хранения резервных копий ещё не согласован.",
+                "normalized_text": "Срок хранения резервных копий ещё не согласован.",
+                "sources": [
+                  {
+                    "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                    "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                    "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                    "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+                    "locator": {
+                      "kind": "lines",
+                      "start": 7,
+                      "end": 7,
+                      "section": "Пилот ежедневной сводки",
+                      "path": ""
+                    },
+                    "quote": "Срок хранения резервных копий ещё не согласован.",
+                    "status": "verified",
+                    "reason": null
+                  }
+                ],
+                "status": "needs_review"
+              }
+            ],
+            "completed_cycles": [],
+            "conflict_assessments": []
+          },
+          "requirement_id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+          "sources": [
+            {
+              "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+              "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+              "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+              "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+              "locator": {
+                "kind": "lines",
+                "start": 7,
+                "end": 7,
+                "section": "Пилот ежедневной сводки",
+                "path": ""
+              },
+              "quote": "Срок хранения резервных копий ещё не согласован.",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "previous_id": null,
+          "previous_text": "Срок хранения резервных копий ещё не согласован.",
+          "sources_current": true
+        },
+        "content": {
+          "text": "Срок хранения резервных копий составляет 7 суток с момента создания каждой копии. Срок хранения резервных копий не подлежит продлению при перезаписи рабочих данных. Данное правило распространяется исключительно на резервные копии.",
+          "reason": "Замена неопределенного статуса хранения резервных копий на конкретный регламент, установленный пользователем.",
+          "scope": "Требование к сроку хранения резервных копий.",
+          "conditions": "Применимо только к резервным копиям; исключает продление срока при обновлении рабочих данных.",
+          "divergence": "Заменяет исходное утверждение о несогласованности срока на конкретный регламент (7 суток с запретом на продление).",
+          "open_remainder": "Необходимо формальное подтверждение от пользователя, следует ли также вносить в документацию разделение сроков хранения рабочих данных (30 дней для пилотного контура и 90 дней для прочих данных), упомянутое в сообщении пользователя, так как текущая документация содержит только общее правило (90 дней)."
+        }
+      }
+    },
+    {
+      "operation_id": "1784893b-fee5-4f70-8d9b-a6bc28f6413c",
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-16T07:13:33.691419Z",
+      "version": 3,
+      "proposal_id": "33c74933-c29f-4f8d-94a5-08e9aa41f83e",
+      "status": "proposed",
+      "basis": {
+        "analysis": {
+          "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "cycle": 0,
+          "initialized": true,
+          "resume_pending": false,
+          "resume_version": 0,
+          "metadata": {
+            "prompt_version": "clarify-27",
+            "review_prompt_version": "clarify-review-26",
+            "contract_version": "clarification-8",
+            "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+            "model_profile": {
+              "name": "gemini-3.1-flash-lite",
+              "mode": "json_text",
+              "context_window": 1048576,
+              "output_limit": 16384,
+              "service_tokens": 512,
+              "input_limit": 32768,
+              "shared_context": false
+            },
+            "coverage": {
+              "total_fragments": 4,
+              "reviewed_fragments": 4,
+              "total_history": 0,
+              "reviewed_history": 0,
+              "model_requests": 2,
+              "complete": true,
+              "unreviewed_fragment_ids": [],
+              "unreviewed_question_ids": []
+            },
+            "review_start_requests": 1,
+            "conflict_assessment_prompt_version": "conflict-assessment-6"
+          },
+          "questions": [],
+          "decisions": [],
+          "risks": [],
+          "requirements": [
+            {
+              "id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+              "category": "constraint",
+              "original_text": "Срок хранения резервных копий ещё не согласован.",
+              "normalized_text": "Срок хранения резервных копий ещё не согласован.",
+              "sources": [
+                {
+                  "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                  "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                  "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                  "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+                  "locator": {
+                    "kind": "lines",
+                    "start": 7,
+                    "end": 7,
+                    "section": "Пилот ежедневной сводки",
+                    "path": ""
+                  },
+                  "quote": "Срок хранения резервных копий ещё не согласован.",
+                  "status": "verified",
+                  "reason": null
+                }
+              ],
+              "status": "needs_review"
+            }
+          ],
+          "completed_cycles": [],
+          "conflict_assessments": []
+        },
+        "requirement_id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+        "sources": [
+          {
+            "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+            "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+            "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+            "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+            "locator": {
+              "kind": "lines",
+              "start": 7,
+              "end": 7,
+              "section": "Пилот ежедневной сводки",
+              "path": ""
+            },
+            "quote": "Срок хранения резервных копий ещё не согласован.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "previous_id": "99ba500e-5653-4323-9744-bb3e64e0d7e3",
+        "previous_text": "Срок хранения резервных копий составляет 7 суток с момента создания каждой копии. Срок хранения резервных копий не подлежит продлению при перезаписи рабочих данных. Данное правило распространяется исключительно на резервные копии.",
+        "sources_current": true,
+        "related_refinements": [
+          {
+            "id": "63048daa-c0e2-46cd-aa3b-70112e29917d",
+            "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+            "requirement_id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+            "revision": 1,
+            "content": {
+              "text": "Рабочие данные, относящиеся к пилотному контуру, хранятся 30 календарных дней. Прочие рабочие данные хранятся 90 календарных дней. Настоящее требование не распространяется на резервные копии.",
+              "reason": "Дифференциация сроков хранения данных в соответствии с уточненным запросом пользователя для пилотного проекта.",
+              "scope": "Срок хранения рабочих данных, разделенный по признаку принадлежности к пилотному контуру.",
+              "conditions": "Применимо к рабочим данным; резервные копии исключены из области действия.",
+              "divergence": "Замена единого срока хранения (90 дней) на дифференцированный: 30 дней для данных пилотного контура и 90 дней для прочих рабочих данных.",
+              "open_remainder": "Не определены технические критерии идентификации данных, относящихся к «пилотному контуру». Срок хранения резервных копий остается несогласованным."
+            },
+            "source_versions": [
+              {
+                "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+                "locator": {
+                  "kind": "lines",
+                  "start": 5,
+                  "end": 5,
+                  "section": "Пилот ежедневной сводки",
+                  "path": ""
+                },
+                "quote": "Рабочие данные хранятся 90 календарных дней.",
+                "status": "verified",
+                "reason": null
+              }
+            ]
+          }
+        ]
+      },
+      "message_ids": [
+        "baffda1e-a994-4fa5-9eb9-a4d7a4880bce",
+        "3bc0f6a8-dd45-4016-9668-5fb2bdb41f23",
+        "cd3e8870-378d-4dd3-9070-ca5a3885d493",
+        "55eb147d-cad5-4294-a6c7-e2029ccf40ce"
+      ],
+      "content": {
+        "text": "Срок хранения резервных копий составляет 7 суток с момента создания каждой копии. Срок хранения резервных копий не подлежит продлению при перезаписи рабочих данных. Данное правило распространяется исключительно на резервные копии.",
+        "reason": "Установление конкретного регламента хранения резервных копий согласно подтверждению пользователя.",
+        "scope": "Срок хранения резервных копий.",
+        "conditions": "Применимо исключительно к резервным копиям; запрещено продление срока при перезаписи рабочих данных.",
+        "divergence": "Замена исходного статуса «не согласован» на конкретный регламент (7 суток с запретом на продление).",
+        "open_remainder": "Вопрос о разделении сроков хранения рабочих данных (30 дней для пилотного контура и 90 дней для прочих) закрыт на основании подтверждения пользователя о том, что данное правило уже принято. Технические способы очистки и идентификации контуров остаются для проектирования."
+      },
+      "origin": "model",
+      "model_name": "gemini-3.1-flash-lite",
+      "reason": null,
+      "receipt": null
+    },
+    {
+      "operation_id": "ca97bb29-e8d5-4416-be99-60cb3a3c9f9d",
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-16T07:13:35.019912Z",
+      "version": 4,
+      "proposal_id": "0df1d25f-60ab-49c7-81bc-511eccc06696",
+      "status": "proposed",
+      "basis": {
+        "analysis": {
+          "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "cycle": 0,
+          "initialized": true,
+          "resume_pending": false,
+          "resume_version": 0,
+          "metadata": {
+            "prompt_version": "clarify-27",
+            "review_prompt_version": "clarify-review-26",
+            "contract_version": "clarification-8",
+            "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+            "model_profile": {
+              "name": "gemini-3.1-flash-lite",
+              "mode": "json_text",
+              "context_window": 1048576,
+              "output_limit": 16384,
+              "service_tokens": 512,
+              "input_limit": 32768,
+              "shared_context": false
+            },
+            "coverage": {
+              "total_fragments": 4,
+              "reviewed_fragments": 4,
+              "total_history": 0,
+              "reviewed_history": 0,
+              "model_requests": 2,
+              "complete": true,
+              "unreviewed_fragment_ids": [],
+              "unreviewed_question_ids": []
+            },
+            "review_start_requests": 1,
+            "conflict_assessment_prompt_version": "conflict-assessment-6"
+          },
+          "questions": [],
+          "decisions": [],
+          "risks": [],
+          "requirements": [
+            {
+              "id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+              "category": "constraint",
+              "original_text": "Срок хранения резервных копий ещё не согласован.",
+              "normalized_text": "Срок хранения резервных копий ещё не согласован.",
+              "sources": [
+                {
+                  "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                  "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                  "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                  "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+                  "locator": {
+                    "kind": "lines",
+                    "start": 7,
+                    "end": 7,
+                    "section": "Пилот ежедневной сводки",
+                    "path": ""
+                  },
+                  "quote": "Срок хранения резервных копий ещё не согласован.",
+                  "status": "verified",
+                  "reason": null
+                }
+              ],
+              "status": "needs_review"
+            }
+          ],
+          "completed_cycles": [],
+          "conflict_assessments": []
+        },
+        "requirement_id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+        "sources": [
+          {
+            "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+            "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+            "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+            "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+            "locator": {
+              "kind": "lines",
+              "start": 7,
+              "end": 7,
+              "section": "Пилот ежедневной сводки",
+              "path": ""
+            },
+            "quote": "Срок хранения резервных копий ещё не согласован.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "previous_id": "99ba500e-5653-4323-9744-bb3e64e0d7e3",
+        "previous_text": "Срок хранения резервных копий составляет 7 суток с момента создания каждой копии. Срок хранения резервных копий не подлежит продлению при перезаписи рабочих данных. Данное правило распространяется исключительно на резервные копии.",
+        "sources_current": true,
+        "related_refinements": [
+          {
+            "id": "63048daa-c0e2-46cd-aa3b-70112e29917d",
+            "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+            "requirement_id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+            "revision": 1,
+            "content": {
+              "text": "Рабочие данные, относящиеся к пилотному контуру, хранятся 30 календарных дней. Прочие рабочие данные хранятся 90 календарных дней. Настоящее требование не распространяется на резервные копии.",
+              "reason": "Дифференциация сроков хранения данных в соответствии с уточненным запросом пользователя для пилотного проекта.",
+              "scope": "Срок хранения рабочих данных, разделенный по признаку принадлежности к пилотному контуру.",
+              "conditions": "Применимо к рабочим данным; резервные копии исключены из области действия.",
+              "divergence": "Замена единого срока хранения (90 дней) на дифференцированный: 30 дней для данных пилотного контура и 90 дней для прочих рабочих данных.",
+              "open_remainder": "Не определены технические критерии идентификации данных, относящихся к «пилотному контуру». Срок хранения резервных копий остается несогласованным."
+            },
+            "source_versions": [
+              {
+                "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+                "locator": {
+                  "kind": "lines",
+                  "start": 5,
+                  "end": 5,
+                  "section": "Пилот ежедневной сводки",
+                  "path": ""
+                },
+                "quote": "Рабочие данные хранятся 90 календарных дней.",
+                "status": "verified",
+                "reason": null
+              }
+            ]
+          }
+        ]
+      },
+      "message_ids": [
+        "baffda1e-a994-4fa5-9eb9-a4d7a4880bce",
+        "3bc0f6a8-dd45-4016-9668-5fb2bdb41f23",
+        "cd3e8870-378d-4dd3-9070-ca5a3885d493",
+        "55eb147d-cad5-4294-a6c7-e2029ccf40ce"
+      ],
+      "content": {
+        "text": "Срок хранения резервных копий составляет 7 суток с момента создания каждой копии. Срок хранения резервных копий не подлежит продлению при перезаписи рабочих данных. Данное правило распространяется исключительно на резервные копии.",
+        "reason": "Установление конкретного регламента хранения резервных копий согласно подтверждению пользователя.",
+        "scope": "Срок хранения резервных копий.",
+        "conditions": "Применимо исключительно к резервным копиям; запрещено продление срока при перезаписи рабочих данных.",
+        "divergence": "Замена исходного статуса «не согласован» на конкретный регламент (7 суток с запретом на продление).",
+        "open_remainder": "Способы очистки резервных копий и технические критерии идентификации пилотного контура требуют проектирования. Согласованные рабочие сроки 30 и 90 календарных дней не пересматриваются. Готовность сводки к 07:00 UTC сохраняется."
+      },
+      "origin": "architect",
+      "model_name": null,
+      "reason": null,
+      "receipt": null
+    },
+    {
+      "operation_id": "e346eb16-765e-4509-a056-7d2910c9d1ea",
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-16T07:13:36.135734Z",
+      "version": 5,
+      "proposal_id": "0df1d25f-60ab-49c7-81bc-511eccc06696",
+      "status": "accepted",
+      "basis": {
+        "analysis": {
+          "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "cycle": 0,
+          "initialized": true,
+          "resume_pending": false,
+          "resume_version": 0,
+          "metadata": {
+            "prompt_version": "clarify-27",
+            "review_prompt_version": "clarify-review-26",
+            "contract_version": "clarification-8",
+            "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+            "model_profile": {
+              "name": "gemini-3.1-flash-lite",
+              "mode": "json_text",
+              "context_window": 1048576,
+              "output_limit": 16384,
+              "service_tokens": 512,
+              "input_limit": 32768,
+              "shared_context": false
+            },
+            "coverage": {
+              "total_fragments": 4,
+              "reviewed_fragments": 4,
+              "total_history": 0,
+              "reviewed_history": 0,
+              "model_requests": 2,
+              "complete": true,
+              "unreviewed_fragment_ids": [],
+              "unreviewed_question_ids": []
+            },
+            "review_start_requests": 1,
+            "conflict_assessment_prompt_version": "conflict-assessment-6"
+          },
+          "questions": [],
+          "decisions": [],
+          "risks": [],
+          "requirements": [
+            {
+              "id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+              "category": "constraint",
+              "original_text": "Срок хранения резервных копий ещё не согласован.",
+              "normalized_text": "Срок хранения резервных копий ещё не согласован.",
+              "sources": [
+                {
+                  "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                  "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                  "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                  "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+                  "locator": {
+                    "kind": "lines",
+                    "start": 7,
+                    "end": 7,
+                    "section": "Пилот ежедневной сводки",
+                    "path": ""
+                  },
+                  "quote": "Срок хранения резервных копий ещё не согласован.",
+                  "status": "verified",
+                  "reason": null
+                }
+              ],
+              "status": "needs_review"
+            }
+          ],
+          "completed_cycles": [],
+          "conflict_assessments": []
+        },
+        "requirement_id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+        "sources": [
+          {
+            "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+            "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+            "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+            "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+            "locator": {
+              "kind": "lines",
+              "start": 7,
+              "end": 7,
+              "section": "Пилот ежедневной сводки",
+              "path": ""
+            },
+            "quote": "Срок хранения резервных копий ещё не согласован.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "previous_id": "99ba500e-5653-4323-9744-bb3e64e0d7e3",
+        "previous_text": "Срок хранения резервных копий составляет 7 суток с момента создания каждой копии. Срок хранения резервных копий не подлежит продлению при перезаписи рабочих данных. Данное правило распространяется исключительно на резервные копии.",
+        "sources_current": true,
+        "related_refinements": [
+          {
+            "id": "63048daa-c0e2-46cd-aa3b-70112e29917d",
+            "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+            "requirement_id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+            "revision": 1,
+            "content": {
+              "text": "Рабочие данные, относящиеся к пилотному контуру, хранятся 30 календарных дней. Прочие рабочие данные хранятся 90 календарных дней. Настоящее требование не распространяется на резервные копии.",
+              "reason": "Дифференциация сроков хранения данных в соответствии с уточненным запросом пользователя для пилотного проекта.",
+              "scope": "Срок хранения рабочих данных, разделенный по признаку принадлежности к пилотному контуру.",
+              "conditions": "Применимо к рабочим данным; резервные копии исключены из области действия.",
+              "divergence": "Замена единого срока хранения (90 дней) на дифференцированный: 30 дней для данных пилотного контура и 90 дней для прочих рабочих данных.",
+              "open_remainder": "Не определены технические критерии идентификации данных, относящихся к «пилотному контуру». Срок хранения резервных копий остается несогласованным."
+            },
+            "source_versions": [
+              {
+                "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+                "locator": {
+                  "kind": "lines",
+                  "start": 5,
+                  "end": 5,
+                  "section": "Пилот ежедневной сводки",
+                  "path": ""
+                },
+                "quote": "Рабочие данные хранятся 90 календарных дней.",
+                "status": "verified",
+                "reason": null
+              }
+            ]
+          }
+        ]
+      },
+      "message_ids": [
+        "baffda1e-a994-4fa5-9eb9-a4d7a4880bce",
+        "3bc0f6a8-dd45-4016-9668-5fb2bdb41f23",
+        "cd3e8870-378d-4dd3-9070-ca5a3885d493",
+        "55eb147d-cad5-4294-a6c7-e2029ccf40ce"
+      ],
+      "content": {
+        "text": "Срок хранения резервных копий составляет 7 суток с момента создания каждой копии. Срок хранения резервных копий не подлежит продлению при перезаписи рабочих данных. Данное правило распространяется исключительно на резервные копии.",
+        "reason": "Установление конкретного регламента хранения резервных копий согласно подтверждению пользователя.",
+        "scope": "Срок хранения резервных копий.",
+        "conditions": "Применимо исключительно к резервным копиям; запрещено продление срока при перезаписи рабочих данных.",
+        "divergence": "Замена исходного статуса «не согласован» на конкретный регламент (7 суток с запретом на продление).",
+        "open_remainder": "Способы очистки резервных копий и технические критерии идентификации пилотного контура требуют проектирования. Согласованные рабочие сроки 30 и 90 календарных дней не пересматриваются. Готовность сводки к 07:00 UTC сохраняется."
+      },
+      "origin": "architect",
+      "model_name": null,
+      "reason": null,
+      "receipt": {
+        "operation_id": "e346eb16-765e-4509-a056-7d2910c9d1ea",
+        "author_id": "10000000-0000-4000-8000-000000000003",
+        "author": "Локальный архитектор",
+        "created_at": "2026-12-16T07:13:36.135734Z",
+        "id": "ef4c9c14-f16f-410f-983a-33133a603818",
+        "task_id": "3774d66a-09f8-4d22-b105-2ab7ab4c910d",
+        "chat_id": "57dc0c8e-086e-43a9-a48e-ef15953c9f72",
+        "revision": 2,
+        "basis": {
+          "analysis": {
+            "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+            "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+            "cycle": 0,
+            "initialized": true,
+            "resume_pending": false,
+            "resume_version": 0,
+            "metadata": {
+              "prompt_version": "clarify-27",
+              "review_prompt_version": "clarify-review-26",
+              "contract_version": "clarification-8",
+              "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+              "model_profile": {
+                "name": "gemini-3.1-flash-lite",
+                "mode": "json_text",
+                "context_window": 1048576,
+                "output_limit": 16384,
+                "service_tokens": 512,
+                "input_limit": 32768,
+                "shared_context": false
+              },
+              "coverage": {
+                "total_fragments": 4,
+                "reviewed_fragments": 4,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 2,
+                "complete": true,
+                "unreviewed_fragment_ids": [],
+                "unreviewed_question_ids": []
+              },
+              "review_start_requests": 1,
+              "conflict_assessment_prompt_version": "conflict-assessment-6"
+            },
+            "questions": [],
+            "decisions": [],
+            "risks": [],
+            "requirements": [
+              {
+                "id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+                "category": "constraint",
+                "original_text": "Срок хранения резервных копий ещё не согласован.",
+                "normalized_text": "Срок хранения резервных копий ещё не согласован.",
+                "sources": [
+                  {
+                    "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                    "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                    "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                    "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+                    "locator": {
+                      "kind": "lines",
+                      "start": 7,
+                      "end": 7,
+                      "section": "Пилот ежедневной сводки",
+                      "path": ""
+                    },
+                    "quote": "Срок хранения резервных копий ещё не согласован.",
+                    "status": "verified",
+                    "reason": null
+                  }
+                ],
+                "status": "needs_review"
+              }
+            ],
+            "completed_cycles": [],
+            "conflict_assessments": []
+          },
+          "requirement_id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+          "sources": [
+            {
+              "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+              "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+              "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+              "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+              "locator": {
+                "kind": "lines",
+                "start": 7,
+                "end": 7,
+                "section": "Пилот ежедневной сводки",
+                "path": ""
+              },
+              "quote": "Срок хранения резервных копий ещё не согласован.",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "previous_id": "99ba500e-5653-4323-9744-bb3e64e0d7e3",
+          "previous_text": "Срок хранения резервных копий составляет 7 суток с момента создания каждой копии. Срок хранения резервных копий не подлежит продлению при перезаписи рабочих данных. Данное правило распространяется исключительно на резервные копии.",
+          "sources_current": true,
+          "related_refinements": [
+            {
+              "id": "63048daa-c0e2-46cd-aa3b-70112e29917d",
+              "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+              "requirement_id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+              "revision": 1,
+              "content": {
+                "text": "Рабочие данные, относящиеся к пилотному контуру, хранятся 30 календарных дней. Прочие рабочие данные хранятся 90 календарных дней. Настоящее требование не распространяется на резервные копии.",
+                "reason": "Дифференциация сроков хранения данных в соответствии с уточненным запросом пользователя для пилотного проекта.",
+                "scope": "Срок хранения рабочих данных, разделенный по признаку принадлежности к пилотному контуру.",
+                "conditions": "Применимо к рабочим данным; резервные копии исключены из области действия.",
+                "divergence": "Замена единого срока хранения (90 дней) на дифференцированный: 30 дней для данных пилотного контура и 90 дней для прочих рабочих данных.",
+                "open_remainder": "Не определены технические критерии идентификации данных, относящихся к «пилотному контуру». Срок хранения резервных копий остается несогласованным."
+              },
+              "source_versions": [
+                {
+                  "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                  "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                  "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                  "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+                  "locator": {
+                    "kind": "lines",
+                    "start": 5,
+                    "end": 5,
+                    "section": "Пилот ежедневной сводки",
+                    "path": ""
+                  },
+                  "quote": "Рабочие данные хранятся 90 календарных дней.",
+                  "status": "verified",
+                  "reason": null
+                }
+              ]
+            }
+          ]
+        },
+        "content": {
+          "text": "Срок хранения резервных копий составляет 7 суток с момента создания каждой копии. Срок хранения резервных копий не подлежит продлению при перезаписи рабочих данных. Данное правило распространяется исключительно на резервные копии.",
+          "reason": "Установление конкретного регламента хранения резервных копий согласно подтверждению пользователя.",
+          "scope": "Срок хранения резервных копий.",
+          "conditions": "Применимо исключительно к резервным копиям; запрещено продление срока при перезаписи рабочих данных.",
+          "divergence": "Замена исходного статуса «не согласован» на конкретный регламент (7 суток с запретом на продление).",
+          "open_remainder": "Способы очистки резервных копий и технические критерии идентификации пилотного контура требуют проектирования. Согласованные рабочие сроки 30 и 90 календарных дней не пересматриваются. Готовность сводки к 07:00 UTC сохраняется."
+        }
+      }
+    }
+  ],
+  "history": [
+    {
+      "operation_id": "622c2dfb-e52f-495f-b386-de1ed14e62a6",
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-16T07:04:34.122391Z",
+      "version": 1,
+      "proposal_id": "20c6718e-c75e-45da-8332-dc265790fb88",
+      "status": "proposed",
+      "basis": {
+        "analysis": {
+          "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "cycle": 0,
+          "initialized": true,
+          "resume_pending": false,
+          "resume_version": 0,
+          "metadata": {
+            "prompt_version": "clarify-27",
+            "review_prompt_version": "clarify-review-26",
+            "contract_version": "clarification-8",
+            "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+            "model_profile": {
+              "name": "gemini-3.1-flash-lite",
+              "mode": "json_text",
+              "context_window": 1048576,
+              "output_limit": 16384,
+              "service_tokens": 512,
+              "input_limit": 32768,
+              "shared_context": false
+            },
+            "coverage": {
+              "total_fragments": 4,
+              "reviewed_fragments": 4,
+              "total_history": 0,
+              "reviewed_history": 0,
+              "model_requests": 2,
+              "complete": true,
+              "unreviewed_fragment_ids": [],
+              "unreviewed_question_ids": []
+            },
+            "review_start_requests": 1,
+            "conflict_assessment_prompt_version": "conflict-assessment-6"
+          },
+          "questions": [],
+          "decisions": [],
+          "risks": [],
+          "requirements": [
+            {
+              "id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+              "category": "constraint",
+              "original_text": "Срок хранения резервных копий ещё не согласован.",
+              "normalized_text": "Срок хранения резервных копий ещё не согласован.",
+              "sources": [
+                {
+                  "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                  "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                  "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                  "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+                  "locator": {
+                    "kind": "lines",
+                    "start": 7,
+                    "end": 7,
+                    "section": "Пилот ежедневной сводки",
+                    "path": ""
+                  },
+                  "quote": "Срок хранения резервных копий ещё не согласован.",
+                  "status": "verified",
+                  "reason": null
+                }
+              ],
+              "status": "needs_review"
+            }
+          ],
+          "completed_cycles": [],
+          "conflict_assessments": []
+        },
+        "requirement_id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+        "sources": [
+          {
+            "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+            "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+            "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+            "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+            "locator": {
+              "kind": "lines",
+              "start": 7,
+              "end": 7,
+              "section": "Пилот ежедневной сводки",
+              "path": ""
+            },
+            "quote": "Срок хранения резервных копий ещё не согласован.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "previous_id": null,
+        "previous_text": "Срок хранения резервных копий ещё не согласован.",
+        "sources_current": true
+      },
+      "message_ids": [
+        "baffda1e-a994-4fa5-9eb9-a4d7a4880bce",
+        "3bc0f6a8-dd45-4016-9668-5fb2bdb41f23"
+      ],
+      "content": {
+        "text": "Срок хранения резервных копий составляет 7 суток с момента создания каждой копии. Срок хранения резервных копий не подлежит продлению при перезаписи рабочих данных. Данное правило распространяется исключительно на резервные копии.",
+        "reason": "Замена неопределенного статуса хранения резервных копий на конкретный регламент, установленный пользователем.",
+        "scope": "Требование к сроку хранения резервных копий.",
+        "conditions": "Применимо только к резервным копиям; исключает продление срока при обновлении рабочих данных.",
+        "divergence": "Заменяет исходное утверждение о несогласованности срока на конкретный регламент (7 суток с запретом на продление).",
+        "open_remainder": "Необходимо формальное подтверждение от пользователя, следует ли также вносить в документацию разделение сроков хранения рабочих данных (30 дней для пилотного контура и 90 дней для прочих данных), упомянутое в сообщении пользователя, так как текущая документация содержит только общее правило (90 дней)."
+      },
+      "origin": "model",
+      "model_name": "gemini-3.1-flash-lite",
+      "reason": null,
+      "receipt": null
+    },
+    {
+      "operation_id": "b02d5be6-2a9a-4fa3-b011-12ed52066fc3",
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-16T07:04:35.158476Z",
+      "version": 2,
+      "proposal_id": "20c6718e-c75e-45da-8332-dc265790fb88",
+      "status": "accepted",
+      "basis": {
+        "analysis": {
+          "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "cycle": 0,
+          "initialized": true,
+          "resume_pending": false,
+          "resume_version": 0,
+          "metadata": {
+            "prompt_version": "clarify-27",
+            "review_prompt_version": "clarify-review-26",
+            "contract_version": "clarification-8",
+            "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+            "model_profile": {
+              "name": "gemini-3.1-flash-lite",
+              "mode": "json_text",
+              "context_window": 1048576,
+              "output_limit": 16384,
+              "service_tokens": 512,
+              "input_limit": 32768,
+              "shared_context": false
+            },
+            "coverage": {
+              "total_fragments": 4,
+              "reviewed_fragments": 4,
+              "total_history": 0,
+              "reviewed_history": 0,
+              "model_requests": 2,
+              "complete": true,
+              "unreviewed_fragment_ids": [],
+              "unreviewed_question_ids": []
+            },
+            "review_start_requests": 1,
+            "conflict_assessment_prompt_version": "conflict-assessment-6"
+          },
+          "questions": [],
+          "decisions": [],
+          "risks": [],
+          "requirements": [
+            {
+              "id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+              "category": "constraint",
+              "original_text": "Срок хранения резервных копий ещё не согласован.",
+              "normalized_text": "Срок хранения резервных копий ещё не согласован.",
+              "sources": [
+                {
+                  "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                  "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                  "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                  "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+                  "locator": {
+                    "kind": "lines",
+                    "start": 7,
+                    "end": 7,
+                    "section": "Пилот ежедневной сводки",
+                    "path": ""
+                  },
+                  "quote": "Срок хранения резервных копий ещё не согласован.",
+                  "status": "verified",
+                  "reason": null
+                }
+              ],
+              "status": "needs_review"
+            }
+          ],
+          "completed_cycles": [],
+          "conflict_assessments": []
+        },
+        "requirement_id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+        "sources": [
+          {
+            "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+            "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+            "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+            "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+            "locator": {
+              "kind": "lines",
+              "start": 7,
+              "end": 7,
+              "section": "Пилот ежедневной сводки",
+              "path": ""
+            },
+            "quote": "Срок хранения резервных копий ещё не согласован.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "previous_id": null,
+        "previous_text": "Срок хранения резервных копий ещё не согласован.",
+        "sources_current": true
+      },
+      "message_ids": [
+        "baffda1e-a994-4fa5-9eb9-a4d7a4880bce",
+        "3bc0f6a8-dd45-4016-9668-5fb2bdb41f23"
+      ],
+      "content": {
+        "text": "Срок хранения резервных копий составляет 7 суток с момента создания каждой копии. Срок хранения резервных копий не подлежит продлению при перезаписи рабочих данных. Данное правило распространяется исключительно на резервные копии.",
+        "reason": "Замена неопределенного статуса хранения резервных копий на конкретный регламент, установленный пользователем.",
+        "scope": "Требование к сроку хранения резервных копий.",
+        "conditions": "Применимо только к резервным копиям; исключает продление срока при обновлении рабочих данных.",
+        "divergence": "Заменяет исходное утверждение о несогласованности срока на конкретный регламент (7 суток с запретом на продление).",
+        "open_remainder": "Необходимо формальное подтверждение от пользователя, следует ли также вносить в документацию разделение сроков хранения рабочих данных (30 дней для пилотного контура и 90 дней для прочих данных), упомянутое в сообщении пользователя, так как текущая документация содержит только общее правило (90 дней)."
+      },
+      "origin": "model",
+      "model_name": null,
+      "reason": null,
+      "receipt": {
+        "operation_id": "b02d5be6-2a9a-4fa3-b011-12ed52066fc3",
+        "author_id": "10000000-0000-4000-8000-000000000003",
+        "author": "Локальный архитектор",
+        "created_at": "2026-12-16T07:04:35.158476Z",
+        "id": "99ba500e-5653-4323-9744-bb3e64e0d7e3",
+        "task_id": "3774d66a-09f8-4d22-b105-2ab7ab4c910d",
+        "chat_id": "57dc0c8e-086e-43a9-a48e-ef15953c9f72",
+        "revision": 1,
+        "basis": {
+          "analysis": {
+            "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+            "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+            "cycle": 0,
+            "initialized": true,
+            "resume_pending": false,
+            "resume_version": 0,
+            "metadata": {
+              "prompt_version": "clarify-27",
+              "review_prompt_version": "clarify-review-26",
+              "contract_version": "clarification-8",
+              "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+              "model_profile": {
+                "name": "gemini-3.1-flash-lite",
+                "mode": "json_text",
+                "context_window": 1048576,
+                "output_limit": 16384,
+                "service_tokens": 512,
+                "input_limit": 32768,
+                "shared_context": false
+              },
+              "coverage": {
+                "total_fragments": 4,
+                "reviewed_fragments": 4,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 2,
+                "complete": true,
+                "unreviewed_fragment_ids": [],
+                "unreviewed_question_ids": []
+              },
+              "review_start_requests": 1,
+              "conflict_assessment_prompt_version": "conflict-assessment-6"
+            },
+            "questions": [],
+            "decisions": [],
+            "risks": [],
+            "requirements": [
+              {
+                "id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+                "category": "constraint",
+                "original_text": "Срок хранения резервных копий ещё не согласован.",
+                "normalized_text": "Срок хранения резервных копий ещё не согласован.",
+                "sources": [
+                  {
+                    "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                    "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                    "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                    "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+                    "locator": {
+                      "kind": "lines",
+                      "start": 7,
+                      "end": 7,
+                      "section": "Пилот ежедневной сводки",
+                      "path": ""
+                    },
+                    "quote": "Срок хранения резервных копий ещё не согласован.",
+                    "status": "verified",
+                    "reason": null
+                  }
+                ],
+                "status": "needs_review"
+              }
+            ],
+            "completed_cycles": [],
+            "conflict_assessments": []
+          },
+          "requirement_id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+          "sources": [
+            {
+              "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+              "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+              "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+              "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+              "locator": {
+                "kind": "lines",
+                "start": 7,
+                "end": 7,
+                "section": "Пилот ежедневной сводки",
+                "path": ""
+              },
+              "quote": "Срок хранения резервных копий ещё не согласован.",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "previous_id": null,
+          "previous_text": "Срок хранения резервных копий ещё не согласован.",
+          "sources_current": true
+        },
+        "content": {
+          "text": "Срок хранения резервных копий составляет 7 суток с момента создания каждой копии. Срок хранения резервных копий не подлежит продлению при перезаписи рабочих данных. Данное правило распространяется исключительно на резервные копии.",
+          "reason": "Замена неопределенного статуса хранения резервных копий на конкретный регламент, установленный пользователем.",
+          "scope": "Требование к сроку хранения резервных копий.",
+          "conditions": "Применимо только к резервным копиям; исключает продление срока при обновлении рабочих данных.",
+          "divergence": "Заменяет исходное утверждение о несогласованности срока на конкретный регламент (7 суток с запретом на продление).",
+          "open_remainder": "Необходимо формальное подтверждение от пользователя, следует ли также вносить в документацию разделение сроков хранения рабочих данных (30 дней для пилотного контура и 90 дней для прочих данных), упомянутое в сообщении пользователя, так как текущая документация содержит только общее правило (90 дней)."
+        }
+      }
+    },
+    {
+      "operation_id": "1784893b-fee5-4f70-8d9b-a6bc28f6413c",
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-16T07:13:33.691419Z",
+      "version": 3,
+      "proposal_id": "33c74933-c29f-4f8d-94a5-08e9aa41f83e",
+      "status": "proposed",
+      "basis": {
+        "analysis": {
+          "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "cycle": 0,
+          "initialized": true,
+          "resume_pending": false,
+          "resume_version": 0,
+          "metadata": {
+            "prompt_version": "clarify-27",
+            "review_prompt_version": "clarify-review-26",
+            "contract_version": "clarification-8",
+            "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+            "model_profile": {
+              "name": "gemini-3.1-flash-lite",
+              "mode": "json_text",
+              "context_window": 1048576,
+              "output_limit": 16384,
+              "service_tokens": 512,
+              "input_limit": 32768,
+              "shared_context": false
+            },
+            "coverage": {
+              "total_fragments": 4,
+              "reviewed_fragments": 4,
+              "total_history": 0,
+              "reviewed_history": 0,
+              "model_requests": 2,
+              "complete": true,
+              "unreviewed_fragment_ids": [],
+              "unreviewed_question_ids": []
+            },
+            "review_start_requests": 1,
+            "conflict_assessment_prompt_version": "conflict-assessment-6"
+          },
+          "questions": [],
+          "decisions": [],
+          "risks": [],
+          "requirements": [
+            {
+              "id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+              "category": "constraint",
+              "original_text": "Срок хранения резервных копий ещё не согласован.",
+              "normalized_text": "Срок хранения резервных копий ещё не согласован.",
+              "sources": [
+                {
+                  "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                  "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                  "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                  "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+                  "locator": {
+                    "kind": "lines",
+                    "start": 7,
+                    "end": 7,
+                    "section": "Пилот ежедневной сводки",
+                    "path": ""
+                  },
+                  "quote": "Срок хранения резервных копий ещё не согласован.",
+                  "status": "verified",
+                  "reason": null
+                }
+              ],
+              "status": "needs_review"
+            }
+          ],
+          "completed_cycles": [],
+          "conflict_assessments": []
+        },
+        "requirement_id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+        "sources": [
+          {
+            "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+            "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+            "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+            "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+            "locator": {
+              "kind": "lines",
+              "start": 7,
+              "end": 7,
+              "section": "Пилот ежедневной сводки",
+              "path": ""
+            },
+            "quote": "Срок хранения резервных копий ещё не согласован.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "previous_id": "99ba500e-5653-4323-9744-bb3e64e0d7e3",
+        "previous_text": "Срок хранения резервных копий составляет 7 суток с момента создания каждой копии. Срок хранения резервных копий не подлежит продлению при перезаписи рабочих данных. Данное правило распространяется исключительно на резервные копии.",
+        "sources_current": true,
+        "related_refinements": [
+          {
+            "id": "63048daa-c0e2-46cd-aa3b-70112e29917d",
+            "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+            "requirement_id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+            "revision": 1,
+            "content": {
+              "text": "Рабочие данные, относящиеся к пилотному контуру, хранятся 30 календарных дней. Прочие рабочие данные хранятся 90 календарных дней. Настоящее требование не распространяется на резервные копии.",
+              "reason": "Дифференциация сроков хранения данных в соответствии с уточненным запросом пользователя для пилотного проекта.",
+              "scope": "Срок хранения рабочих данных, разделенный по признаку принадлежности к пилотному контуру.",
+              "conditions": "Применимо к рабочим данным; резервные копии исключены из области действия.",
+              "divergence": "Замена единого срока хранения (90 дней) на дифференцированный: 30 дней для данных пилотного контура и 90 дней для прочих рабочих данных.",
+              "open_remainder": "Не определены технические критерии идентификации данных, относящихся к «пилотному контуру». Срок хранения резервных копий остается несогласованным."
+            },
+            "source_versions": [
+              {
+                "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+                "locator": {
+                  "kind": "lines",
+                  "start": 5,
+                  "end": 5,
+                  "section": "Пилот ежедневной сводки",
+                  "path": ""
+                },
+                "quote": "Рабочие данные хранятся 90 календарных дней.",
+                "status": "verified",
+                "reason": null
+              }
+            ]
+          }
+        ]
+      },
+      "message_ids": [
+        "baffda1e-a994-4fa5-9eb9-a4d7a4880bce",
+        "3bc0f6a8-dd45-4016-9668-5fb2bdb41f23",
+        "cd3e8870-378d-4dd3-9070-ca5a3885d493",
+        "55eb147d-cad5-4294-a6c7-e2029ccf40ce"
+      ],
+      "content": {
+        "text": "Срок хранения резервных копий составляет 7 суток с момента создания каждой копии. Срок хранения резервных копий не подлежит продлению при перезаписи рабочих данных. Данное правило распространяется исключительно на резервные копии.",
+        "reason": "Установление конкретного регламента хранения резервных копий согласно подтверждению пользователя.",
+        "scope": "Срок хранения резервных копий.",
+        "conditions": "Применимо исключительно к резервным копиям; запрещено продление срока при перезаписи рабочих данных.",
+        "divergence": "Замена исходного статуса «не согласован» на конкретный регламент (7 суток с запретом на продление).",
+        "open_remainder": "Вопрос о разделении сроков хранения рабочих данных (30 дней для пилотного контура и 90 дней для прочих) закрыт на основании подтверждения пользователя о том, что данное правило уже принято. Технические способы очистки и идентификации контуров остаются для проектирования."
+      },
+      "origin": "model",
+      "model_name": "gemini-3.1-flash-lite",
+      "reason": null,
+      "receipt": null
+    },
+    {
+      "operation_id": "ca97bb29-e8d5-4416-be99-60cb3a3c9f9d",
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-16T07:13:35.019912Z",
+      "version": 4,
+      "proposal_id": "0df1d25f-60ab-49c7-81bc-511eccc06696",
+      "status": "proposed",
+      "basis": {
+        "analysis": {
+          "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "cycle": 0,
+          "initialized": true,
+          "resume_pending": false,
+          "resume_version": 0,
+          "metadata": {
+            "prompt_version": "clarify-27",
+            "review_prompt_version": "clarify-review-26",
+            "contract_version": "clarification-8",
+            "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+            "model_profile": {
+              "name": "gemini-3.1-flash-lite",
+              "mode": "json_text",
+              "context_window": 1048576,
+              "output_limit": 16384,
+              "service_tokens": 512,
+              "input_limit": 32768,
+              "shared_context": false
+            },
+            "coverage": {
+              "total_fragments": 4,
+              "reviewed_fragments": 4,
+              "total_history": 0,
+              "reviewed_history": 0,
+              "model_requests": 2,
+              "complete": true,
+              "unreviewed_fragment_ids": [],
+              "unreviewed_question_ids": []
+            },
+            "review_start_requests": 1,
+            "conflict_assessment_prompt_version": "conflict-assessment-6"
+          },
+          "questions": [],
+          "decisions": [],
+          "risks": [],
+          "requirements": [
+            {
+              "id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+              "category": "constraint",
+              "original_text": "Срок хранения резервных копий ещё не согласован.",
+              "normalized_text": "Срок хранения резервных копий ещё не согласован.",
+              "sources": [
+                {
+                  "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                  "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                  "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                  "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+                  "locator": {
+                    "kind": "lines",
+                    "start": 7,
+                    "end": 7,
+                    "section": "Пилот ежедневной сводки",
+                    "path": ""
+                  },
+                  "quote": "Срок хранения резервных копий ещё не согласован.",
+                  "status": "verified",
+                  "reason": null
+                }
+              ],
+              "status": "needs_review"
+            }
+          ],
+          "completed_cycles": [],
+          "conflict_assessments": []
+        },
+        "requirement_id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+        "sources": [
+          {
+            "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+            "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+            "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+            "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+            "locator": {
+              "kind": "lines",
+              "start": 7,
+              "end": 7,
+              "section": "Пилот ежедневной сводки",
+              "path": ""
+            },
+            "quote": "Срок хранения резервных копий ещё не согласован.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "previous_id": "99ba500e-5653-4323-9744-bb3e64e0d7e3",
+        "previous_text": "Срок хранения резервных копий составляет 7 суток с момента создания каждой копии. Срок хранения резервных копий не подлежит продлению при перезаписи рабочих данных. Данное правило распространяется исключительно на резервные копии.",
+        "sources_current": true,
+        "related_refinements": [
+          {
+            "id": "63048daa-c0e2-46cd-aa3b-70112e29917d",
+            "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+            "requirement_id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+            "revision": 1,
+            "content": {
+              "text": "Рабочие данные, относящиеся к пилотному контуру, хранятся 30 календарных дней. Прочие рабочие данные хранятся 90 календарных дней. Настоящее требование не распространяется на резервные копии.",
+              "reason": "Дифференциация сроков хранения данных в соответствии с уточненным запросом пользователя для пилотного проекта.",
+              "scope": "Срок хранения рабочих данных, разделенный по признаку принадлежности к пилотному контуру.",
+              "conditions": "Применимо к рабочим данным; резервные копии исключены из области действия.",
+              "divergence": "Замена единого срока хранения (90 дней) на дифференцированный: 30 дней для данных пилотного контура и 90 дней для прочих рабочих данных.",
+              "open_remainder": "Не определены технические критерии идентификации данных, относящихся к «пилотному контуру». Срок хранения резервных копий остается несогласованным."
+            },
+            "source_versions": [
+              {
+                "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+                "locator": {
+                  "kind": "lines",
+                  "start": 5,
+                  "end": 5,
+                  "section": "Пилот ежедневной сводки",
+                  "path": ""
+                },
+                "quote": "Рабочие данные хранятся 90 календарных дней.",
+                "status": "verified",
+                "reason": null
+              }
+            ]
+          }
+        ]
+      },
+      "message_ids": [
+        "baffda1e-a994-4fa5-9eb9-a4d7a4880bce",
+        "3bc0f6a8-dd45-4016-9668-5fb2bdb41f23",
+        "cd3e8870-378d-4dd3-9070-ca5a3885d493",
+        "55eb147d-cad5-4294-a6c7-e2029ccf40ce"
+      ],
+      "content": {
+        "text": "Срок хранения резервных копий составляет 7 суток с момента создания каждой копии. Срок хранения резервных копий не подлежит продлению при перезаписи рабочих данных. Данное правило распространяется исключительно на резервные копии.",
+        "reason": "Установление конкретного регламента хранения резервных копий согласно подтверждению пользователя.",
+        "scope": "Срок хранения резервных копий.",
+        "conditions": "Применимо исключительно к резервным копиям; запрещено продление срока при перезаписи рабочих данных.",
+        "divergence": "Замена исходного статуса «не согласован» на конкретный регламент (7 суток с запретом на продление).",
+        "open_remainder": "Способы очистки резервных копий и технические критерии идентификации пилотного контура требуют проектирования. Согласованные рабочие сроки 30 и 90 календарных дней не пересматриваются. Готовность сводки к 07:00 UTC сохраняется."
+      },
+      "origin": "architect",
+      "model_name": null,
+      "reason": null,
+      "receipt": null
+    },
+    {
+      "operation_id": "e346eb16-765e-4509-a056-7d2910c9d1ea",
+      "author_id": "10000000-0000-4000-8000-000000000003",
+      "author": "Локальный архитектор",
+      "created_at": "2026-12-16T07:13:36.135734Z",
+      "version": 5,
+      "proposal_id": "0df1d25f-60ab-49c7-81bc-511eccc06696",
+      "status": "accepted",
+      "basis": {
+        "analysis": {
+          "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+          "cycle": 0,
+          "initialized": true,
+          "resume_pending": false,
+          "resume_version": 0,
+          "metadata": {
+            "prompt_version": "clarify-27",
+            "review_prompt_version": "clarify-review-26",
+            "contract_version": "clarification-8",
+            "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+            "model_profile": {
+              "name": "gemini-3.1-flash-lite",
+              "mode": "json_text",
+              "context_window": 1048576,
+              "output_limit": 16384,
+              "service_tokens": 512,
+              "input_limit": 32768,
+              "shared_context": false
+            },
+            "coverage": {
+              "total_fragments": 4,
+              "reviewed_fragments": 4,
+              "total_history": 0,
+              "reviewed_history": 0,
+              "model_requests": 2,
+              "complete": true,
+              "unreviewed_fragment_ids": [],
+              "unreviewed_question_ids": []
+            },
+            "review_start_requests": 1,
+            "conflict_assessment_prompt_version": "conflict-assessment-6"
+          },
+          "questions": [],
+          "decisions": [],
+          "risks": [],
+          "requirements": [
+            {
+              "id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+              "category": "constraint",
+              "original_text": "Срок хранения резервных копий ещё не согласован.",
+              "normalized_text": "Срок хранения резервных копий ещё не согласован.",
+              "sources": [
+                {
+                  "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                  "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                  "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                  "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+                  "locator": {
+                    "kind": "lines",
+                    "start": 7,
+                    "end": 7,
+                    "section": "Пилот ежедневной сводки",
+                    "path": ""
+                  },
+                  "quote": "Срок хранения резервных копий ещё не согласован.",
+                  "status": "verified",
+                  "reason": null
+                }
+              ],
+              "status": "needs_review"
+            }
+          ],
+          "completed_cycles": [],
+          "conflict_assessments": []
+        },
+        "requirement_id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+        "sources": [
+          {
+            "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+            "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+            "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+            "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+            "locator": {
+              "kind": "lines",
+              "start": 7,
+              "end": 7,
+              "section": "Пилот ежедневной сводки",
+              "path": ""
+            },
+            "quote": "Срок хранения резервных копий ещё не согласован.",
+            "status": "verified",
+            "reason": null
+          }
+        ],
+        "previous_id": "99ba500e-5653-4323-9744-bb3e64e0d7e3",
+        "previous_text": "Срок хранения резервных копий составляет 7 суток с момента создания каждой копии. Срок хранения резервных копий не подлежит продлению при перезаписи рабочих данных. Данное правило распространяется исключительно на резервные копии.",
+        "sources_current": true,
+        "related_refinements": [
+          {
+            "id": "63048daa-c0e2-46cd-aa3b-70112e29917d",
+            "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+            "requirement_id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+            "revision": 1,
+            "content": {
+              "text": "Рабочие данные, относящиеся к пилотному контуру, хранятся 30 календарных дней. Прочие рабочие данные хранятся 90 календарных дней. Настоящее требование не распространяется на резервные копии.",
+              "reason": "Дифференциация сроков хранения данных в соответствии с уточненным запросом пользователя для пилотного проекта.",
+              "scope": "Срок хранения рабочих данных, разделенный по признаку принадлежности к пилотному контуру.",
+              "conditions": "Применимо к рабочим данным; резервные копии исключены из области действия.",
+              "divergence": "Замена единого срока хранения (90 дней) на дифференцированный: 30 дней для данных пилотного контура и 90 дней для прочих рабочих данных.",
+              "open_remainder": "Не определены технические критерии идентификации данных, относящихся к «пилотному контуру». Срок хранения резервных копий остается несогласованным."
+            },
+            "source_versions": [
+              {
+                "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+                "locator": {
+                  "kind": "lines",
+                  "start": 5,
+                  "end": 5,
+                  "section": "Пилот ежедневной сводки",
+                  "path": ""
+                },
+                "quote": "Рабочие данные хранятся 90 календарных дней.",
+                "status": "verified",
+                "reason": null
+              }
+            ]
+          }
+        ]
+      },
+      "message_ids": [
+        "baffda1e-a994-4fa5-9eb9-a4d7a4880bce",
+        "3bc0f6a8-dd45-4016-9668-5fb2bdb41f23",
+        "cd3e8870-378d-4dd3-9070-ca5a3885d493",
+        "55eb147d-cad5-4294-a6c7-e2029ccf40ce"
+      ],
+      "content": {
+        "text": "Срок хранения резервных копий составляет 7 суток с момента создания каждой копии. Срок хранения резервных копий не подлежит продлению при перезаписи рабочих данных. Данное правило распространяется исключительно на резервные копии.",
+        "reason": "Установление конкретного регламента хранения резервных копий согласно подтверждению пользователя.",
+        "scope": "Срок хранения резервных копий.",
+        "conditions": "Применимо исключительно к резервным копиям; запрещено продление срока при перезаписи рабочих данных.",
+        "divergence": "Замена исходного статуса «не согласован» на конкретный регламент (7 суток с запретом на продление).",
+        "open_remainder": "Способы очистки резервных копий и технические критерии идентификации пилотного контура требуют проектирования. Согласованные рабочие сроки 30 и 90 календарных дней не пересматриваются. Готовность сводки к 07:00 UTC сохраняется."
+      },
+      "origin": "architect",
+      "model_name": null,
+      "reason": null,
+      "receipt": {
+        "operation_id": "e346eb16-765e-4509-a056-7d2910c9d1ea",
+        "author_id": "10000000-0000-4000-8000-000000000003",
+        "author": "Локальный архитектор",
+        "created_at": "2026-12-16T07:13:36.135734Z",
+        "id": "ef4c9c14-f16f-410f-983a-33133a603818",
+        "task_id": "3774d66a-09f8-4d22-b105-2ab7ab4c910d",
+        "chat_id": "57dc0c8e-086e-43a9-a48e-ef15953c9f72",
+        "revision": 2,
+        "basis": {
+          "analysis": {
+            "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+            "history_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+            "cycle": 0,
+            "initialized": true,
+            "resume_pending": false,
+            "resume_version": 0,
+            "metadata": {
+              "prompt_version": "clarify-27",
+              "review_prompt_version": "clarify-review-26",
+              "contract_version": "clarification-8",
+              "context_digest": "db133e6eb8b0744722ea9266d76448a1ff466446740a9025aa3e80f803a21133",
+              "model_profile": {
+                "name": "gemini-3.1-flash-lite",
+                "mode": "json_text",
+                "context_window": 1048576,
+                "output_limit": 16384,
+                "service_tokens": 512,
+                "input_limit": 32768,
+                "shared_context": false
+              },
+              "coverage": {
+                "total_fragments": 4,
+                "reviewed_fragments": 4,
+                "total_history": 0,
+                "reviewed_history": 0,
+                "model_requests": 2,
+                "complete": true,
+                "unreviewed_fragment_ids": [],
+                "unreviewed_question_ids": []
+              },
+              "review_start_requests": 1,
+              "conflict_assessment_prompt_version": "conflict-assessment-6"
+            },
+            "questions": [],
+            "decisions": [],
+            "risks": [],
+            "requirements": [
+              {
+                "id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+                "category": "constraint",
+                "original_text": "Срок хранения резервных копий ещё не согласован.",
+                "normalized_text": "Срок хранения резервных копий ещё не согласован.",
+                "sources": [
+                  {
+                    "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                    "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                    "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                    "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+                    "locator": {
+                      "kind": "lines",
+                      "start": 7,
+                      "end": 7,
+                      "section": "Пилот ежедневной сводки",
+                      "path": ""
+                    },
+                    "quote": "Срок хранения резервных копий ещё не согласован.",
+                    "status": "verified",
+                    "reason": null
+                  }
+                ],
+                "status": "needs_review"
+              }
+            ],
+            "completed_cycles": [],
+            "conflict_assessments": []
+          },
+          "requirement_id": "c8ed1fc9-7349-4332-967b-29defd5f31ee",
+          "sources": [
+            {
+              "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+              "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+              "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+              "fragment_id": "78398f45-93b8-5e64-a7c1-b4c00e6561d1",
+              "locator": {
+                "kind": "lines",
+                "start": 7,
+                "end": 7,
+                "section": "Пилот ежедневной сводки",
+                "path": ""
+              },
+              "quote": "Срок хранения резервных копий ещё не согласован.",
+              "status": "verified",
+              "reason": null
+            }
+          ],
+          "previous_id": "99ba500e-5653-4323-9744-bb3e64e0d7e3",
+          "previous_text": "Срок хранения резервных копий составляет 7 суток с момента создания каждой копии. Срок хранения резервных копий не подлежит продлению при перезаписи рабочих данных. Данное правило распространяется исключительно на резервные копии.",
+          "sources_current": true,
+          "related_refinements": [
+            {
+              "id": "63048daa-c0e2-46cd-aa3b-70112e29917d",
+              "run_id": "669bc912-1314-4fe3-b9af-0614cf0729db",
+              "requirement_id": "795577dd-8200-40a0-bdcc-638eb052eebe",
+              "revision": 1,
+              "content": {
+                "text": "Рабочие данные, относящиеся к пилотному контуру, хранятся 30 календарных дней. Прочие рабочие данные хранятся 90 календарных дней. Настоящее требование не распространяется на резервные копии.",
+                "reason": "Дифференциация сроков хранения данных в соответствии с уточненным запросом пользователя для пилотного проекта.",
+                "scope": "Срок хранения рабочих данных, разделенный по признаку принадлежности к пилотному контуру.",
+                "conditions": "Применимо к рабочим данным; резервные копии исключены из области действия.",
+                "divergence": "Замена единого срока хранения (90 дней) на дифференцированный: 30 дней для данных пилотного контура и 90 дней для прочих рабочих данных.",
+                "open_remainder": "Не определены технические критерии идентификации данных, относящихся к «пилотному контуру». Срок хранения резервных копий остается несогласованным."
+              },
+              "source_versions": [
+                {
+                  "file_id": "5d48a10e-f1a2-4202-aa21-214dca1b5737",
+                  "version_id": "b8a6dd8f-930e-4031-a396-1b54025da915",
+                  "sha256": "74a07022b7cc424c943c83a1794fc665f22f40305fe7dcd96ae58637add142f7",
+                  "fragment_id": "d444b1d7-f004-5b73-a727-bba335220e77",
+                  "locator": {
+                    "kind": "lines",
+                    "start": 5,
+                    "end": 5,
+                    "section": "Пилот ежедневной сводки",
+                    "path": ""
+                  },
+                  "quote": "Рабочие данные хранятся 90 календарных дней.",
+                  "status": "verified",
+                  "reason": null
+                }
+              ]
+            }
+          ]
+        },
+        "content": {
+          "text": "Срок хранения резервных копий составляет 7 суток с момента создания каждой копии. Срок хранения резервных копий не подлежит продлению при перезаписи рабочих данных. Данное правило распространяется исключительно на резервные копии.",
+          "reason": "Установление конкретного регламента хранения резервных копий согласно подтверждению пользователя.",
+          "scope": "Срок хранения резервных копий.",
+          "conditions": "Применимо исключительно к резервным копиям; запрещено продление срока при перезаписи рабочих данных.",
+          "divergence": "Замена исходного статуса «не согласован» на конкретный регламент (7 суток с запретом на продление).",
+          "open_remainder": "Способы очистки резервных копий и технические критерии идентификации пилотного контура требуют проектирования. Согласованные рабочие сроки 30 и 90 календарных дней не пересматриваются. Готовность сводки к 07:00 UTC сохраняется."
+        }
+      }
+    }
+  ],
+  "last_message_id": "55eb147d-cad5-4294-a6c7-e2029ccf40ce"
+}
