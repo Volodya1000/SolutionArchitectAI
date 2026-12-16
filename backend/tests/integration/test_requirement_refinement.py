@@ -15,7 +15,12 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 
-from backend.test_helpers.discussion_resources import Resources, seed_analysis, upload
+from backend.test_helpers.discussion_resources import (
+    Resources,
+    content_chunks,
+    seed_analysis,
+    upload,
+)
 from backend.test_helpers.sql_store_setup import chat_store_setup
 from solution_architect_ai.application.errors.brd_addendum_errors import BrdAddendumConflict
 from solution_architect_ai.application.errors.chat_errors import Conflict, Missing
@@ -54,7 +59,10 @@ from solution_architect_ai.application.models.inbound.discussion_models import (
     CreateDiscussion,
     RequirementSubject,
 )
-from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
+from solution_architect_ai.application.models.inbound.document_dto import (
+    DocumentVersionView,
+    UploadDocument,
+)
 from solution_architect_ai.application.models.inbound.extraction_models import SourceRef
 from solution_architect_ai.application.models.inbound.requirement_refinement import (
     AcceptRefinement,
@@ -829,13 +837,27 @@ async def dependent_proposal(
     return secondary, accepted, dependent_chat, dependent
 
 
+async def change_secondary_source(resources: Resources, version: DocumentVersionView) -> None:
+    updated: DocumentVersionView = await resources.documents.upload(
+        UploadDocument(
+            operation_id=uuid4(),
+            filename=version.original_name,
+            mime_type="text/markdown",
+            file_id=version.file_id,
+        ),
+        content_chunks(b"# Reporting\n\nR03 Reports must be retained for 14 days.\n"),
+    )
+    assert updated.version_id != version.version_id
+    assert updated.sha256 != version.sha256
+
+
 async def test_related_refinement_requires_every_source_before_acceptance(case: Case) -> None:
     secondary: DocumentVersionView
     accepted: RefinementEvent
     chat_id: UUID
     proposal: RefinementEvent
     secondary, accepted, chat_id, proposal = await dependent_proposal(case)
-    await upload(case.resources, secondary.file_id)
+    await change_secondary_source(case.resources, secondary)
     with pytest.raises(Conflict, match="refinement_basis_changed"):
         await case.service.execute(
             chat_id,
@@ -889,7 +911,7 @@ async def test_related_source_change_between_publication_and_finalization_preser
     async def publish_then_change(storage: LocalFileStorage, staged: StagedFile, key: str) -> None:
         await publish(storage, staged, key)
         if key == target:
-            await upload(case.resources, secondary.file_id)
+            await change_secondary_source(case.resources, secondary)
 
     monkeypatch.setattr(LocalFileStorage, "publish", publish_then_change)
     with pytest.raises(BrdAddendumConflict, match="addendum_refinement_changed"):

@@ -80,5 +80,6 @@
     "head_commit": "d6671a1ba1a89dcf42a04e29d51b2d8fd59f8757",
     "failure": "Pylint R0914: the added historical-source assertion introduced a sixteenth local variable in one integration test.",
     "resolution": "Remove the intermediate UUID variable while retaining every assertion and the limit of 15. Production files are unchanged; the final PR head receives a new complete CI run."
-  }
+  },
+  "final_test_strengthening": "The Y-update fixture changes both version_id and sha256 and uses different document bytes. Production files remain identical to checked_code_commit; the final CI head includes the strengthened test."
 }
