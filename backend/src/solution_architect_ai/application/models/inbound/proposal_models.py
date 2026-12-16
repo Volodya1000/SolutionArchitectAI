@@ -68,12 +68,16 @@ class StartProposal(ImmutableDTO):
         return value
 
     @model_validator(mode="after")
-    def revision_feedback(self) -> Self:
+    def approved_scope(self) -> Self:
         if self.discussion is not None and (
             self.discussion.requirement_id != self.requirement_id
             or self.design_scope != "component_responsibility"
         ):
             raise ValueError("Select the approved requirement for the component responsibility")
+        return self
+
+    @model_validator(mode="after")
+    def revision_feedback(self) -> Self:
         if self.data_subject_id is not None and self.design_scope != "data_flows":
             raise ValueError("A data subject requires data_flows scope")
         if self.interaction_subject_id is not None and self.design_scope != "interactions":

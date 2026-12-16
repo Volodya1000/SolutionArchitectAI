@@ -8,8 +8,6 @@ from uuid import UUID, uuid4
 
 import httpx
 import pytest
-from fastapi import FastAPI
-
 from backend.test_helpers.architecture_resources import PublicationResources, publication_resources
 from backend.test_helpers.proposal_refinement import (
     PreparedApproval,
@@ -19,9 +17,14 @@ from backend.test_helpers.proposal_refinement import (
 )
 from backend.test_helpers.publication_faults import run_crashing_backend
 from backend.test_helpers.transaction_barrier import TransactionBarrier
+from fastapi import FastAPI
+
 from solution_architect_ai.application.models.inbound.architecture_dto import DraftView
 from solution_architect_ai.application.models.inbound.brd_addendum_models import BrdAddendumView
-from solution_architect_ai.application.models.inbound.discussion_basis import DiscussionSelection
+from solution_architect_ai.application.models.inbound.discussion_basis import (
+    DiscussionBasis,
+    DiscussionSelection,
+)
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalChoices,
     ProposalCommand,
@@ -47,6 +50,7 @@ from solution_architect_ai.domain.architecture.model import Decision
 from solution_architect_ai.persistence.discussions.requirement_refinements import (
     SqlRequirementRefinementStore,
 )
+from solution_architect_ai.persistence.proposals.store import SqlAlchemyProposalStore
 from tools.design_demo import TASK_ROOT, current_draft, import_analysis, install_catalogue, request
 from tools.design_demo_model import demo_id
 
@@ -420,5 +424,43 @@ async def test_new_refinement_blocks_old_card_even_when_committed_during_accept(
         assert replay.status_code == 200
         assert replay.json() == response.json()
         assert await read_card(case.client, case.ready.proposal_id) == stale
+        assert await case.resources.drafts.get() == case.draft
+        assert await case.head() == case.ready.observed_head
+
+
+async def test_addendum_lost_while_accept_waited_for_writer_cannot_produce_draft(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async with discussion_case(tmp_path, monkeypatch) as case:
+        assert case.ready.discussion is not None
+        addendum: BrdAddendumView | None = case.ready.discussion.addendum
+        assert addendum is not None
+        path: Path = tmp_path / "files" / addendum.storage_key
+        assert await asyncio.to_thread(path.read_text) == addendum.text
+        original: Callable[..., Awaitable[DiscussionBasis]] = (
+            SqlAlchemyProposalStore.discussion_basis
+        )
+
+        async def remove_after_check(
+            store: SqlAlchemyProposalStore,
+            chat_id: UUID,
+            selection: DiscussionSelection,
+            *,
+            lock: bool = False,
+        ) -> DiscussionBasis:
+            current: DiscussionBasis = await original(store, chat_id, selection, lock=lock)
+            if lock:
+                await asyncio.to_thread(path.unlink)
+            return current
+
+        monkeypatch.setattr(SqlAlchemyProposalStore, "discussion_basis", remove_after_check)
+        response: httpx.Response = await case.client.post(
+            case.accept_url, json=decide(case.ready).model_dump(mode="json")
+        )
+        assert response.status_code == 200, response.text
+        stale: ProposalView = ProposalView.model_validate_json(response.content)
+        assert stale.status == "stale"
+        assert "proposal_addendum_changed" in stale.diagnostics
+        assert stale.discussion == case.ready.discussion
         assert await case.resources.drafts.get() == case.draft
         assert await case.head() == case.ready.observed_head
