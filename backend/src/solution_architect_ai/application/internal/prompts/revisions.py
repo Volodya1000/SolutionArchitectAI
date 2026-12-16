@@ -213,6 +213,14 @@ QUESTIONS: Final = (
         bind_result=True,
     ),
     QuestionRevision(
+        "clarify-25",
+        release_revisions.CLARIFICATION_25,
+        QuestionFormat.VERBATIM,
+        check_rows=True,
+        separate_conflicts=True,
+        bind_result=True,
+    ),
+    QuestionRevision(
         clarification_prompt.PROMPT_VERSION,
         clarification_prompt.SYSTEM_PROMPT,
         QuestionFormat.VERBATIM,
@@ -319,6 +327,14 @@ REVIEWS: Final = (
     ReviewRevision(
         "clarify-review-23",
         release_revisions.SOURCE_REVIEW_23,
+        ReviewInput.DENSE,
+        ReviewOutput.CHECKS,
+        reassess_uncertain=True,
+        include_choice=True,
+    ),
+    ReviewRevision(
+        "clarify-review-24",
+        release_revisions.SOURCE_REVIEW_24,
         ReviewInput.DENSE,
         ReviewOutput.CHECKS,
         reassess_uncertain=True,

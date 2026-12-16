@@ -26,6 +26,8 @@ from solution_architect_ai.application.models.inbound.extraction_pipeline_models
 
 # Captured from d1b1a42f. These hashes pin recovery inputs, not wording quality.
 BASELINE: Final[set[str]] = {
+    # 62a9bdaa / clarify-25 and clarify-review-24
+    "4ba24744e3ba0101ada82770d0a2752ce6cb126e883c621d0d288cdf3697ef22",
     # 9299e576 / first clarify-24 candidate
     "6c6c76de301f956f2d10e61000533f30a268d48ec0e4f60480bc808c4aeacfa0",
     # 2f72f012 / clarification-8
