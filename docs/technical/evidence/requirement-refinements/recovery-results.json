@@ -1,0 +1,78 @@
+{
+  "checked_code_commit": "5153049ab30aa9ac5a645cce058e37414bffe717",
+  "code_trees": {
+    "backend": "57ffa37e140a264d840759c5178a24970af5f565",
+    "frontend": "9871806d8342331592a1a4cc700fad10068fe60c",
+    "tools": "5aec4f9e5a7e49ed4914ef0351bdde6bdc9835ea",
+    ".github/workflows": "4fdc3f62340623d764716e23e1027abf3362fddb"
+  },
+  "baseline_production_commit": "bf1f72a4068d20a2cfefbe0360267f2816adb973",
+  "baseline_observations": {
+    "frontend": {
+      "failed": 3,
+      "passed": 6,
+      "failures": [
+        "retries the exact persisted command after reload when no receipt exists",
+        "preserves local edits across remote replacement, reload=false, until explicitly adopted",
+        "preserves local edits across remote replacement, reload=true, until explicitly adopted"
+      ]
+    },
+    "postgres": {
+      "failed": 2,
+      "failures": [
+        "test_related_refinement_requires_every_source_before_acceptance",
+        "test_related_source_change_between_publication_and_finalization_preserves_history"
+      ],
+      "reason": "Expected conflicts were not raised after Y changed."
+    },
+    "scope": "New regression tests and their fixture were added before the production fixes; structure imports still referred to the original agent module."
+  },
+  "checks": [
+    {
+      "command": "pnpm dlx pnpm@12.21.0 --dir frontend exec vitest run src/features/clarifications/discussion/requirement-refinement.test.tsx src/features/documents/addendums/brd-addendums.test.tsx src/shared/hooks/use-command-mutation.test.tsx",
+      "result": "19 passed; 3 files; exit 0",
+      "source_commit": "5153049ab30aa9ac5a645cce058e37414bffe717"
+    },
+    {
+      "command": "uv run --locked --project backend pytest -c backend/pyproject.toml backend/tests/unit/test_requirement_refinement_rules.py backend/tests/unit/test_brd_addendum_selection.py backend/tests/unit/test_answer_review_context.py backend/tests/unit/test_assumption_review_logic.py --disable-socket --allow-unix-socket",
+      "result": "39 passed; exit 0",
+      "source_commit": "5153049ab30aa9ac5a645cce058e37414bffe717"
+    },
+    {
+      "command": "uv run --locked --project backend python -m tools.quality backend-integration --reuse --workers 0 -- backend/tests/integration/test_requirement_refinement.py backend/tests/integration/test_brd_addendum_http.py",
+      "result": "21 passed; 2 existing Alembic path_separator deprecation warnings; exit 0",
+      "source_commit": "5153049ab30aa9ac5a645cce058e37414bffe717"
+    },
+    {
+      "command": "uv run --locked --project backend python -m tools.quality backend-static",
+      "result": "passed, including Mypy, Pylint, Bandit, cognitive complexity and 15 architecture contracts",
+      "scope": "Production files match checked_code_commit. Two later test assertions additionally compare the historical source bytes and source refinement history; final CI checks the complete commit."
+    },
+    {
+      "command": "pnpm dlx pnpm@12.21.0 --dir frontend exec eslint src/features/clarifications/discussion/{requirement-refinement,refinement-proposal}.tsx src/features/clarifications/discussion/requirement-refinement.test.tsx",
+      "result": "exit 0",
+      "source_commit": "5153049ab30aa9ac5a645cce058e37414bffe717"
+    },
+    {
+      "command": "pnpm dlx pnpm@12.21.0 --dir frontend typecheck",
+      "result": "exit 0",
+      "scope": "Same production files and test types; final CI covers the last test-only change."
+    }
+  ],
+  "structure_comparison": {
+    "base_commit": "bf1f72a4068d20a2cfefbe0360267f2816adb973",
+    "prompt_bytes_equal": true,
+    "prompt_sha256": "4c5ba1e14a8936dec4a19dfc9ee1590c0c32dfc925134aa13ffd761887e4bd5b",
+    "schemas_equal": true,
+    "schemas_sha256": "4a43f050db7439aad00648fa1e2647bcdb2ed67e2721f2b5dc6c106b2bd06b03"
+  },
+  "llm_calls": 0,
+  "checkpoint_contract_changed": false,
+  "historical_evidence_limit": "Earlier UI/Gemini artifacts have no full executable source-tree manifest. The commit that stores them is not proof of the runtime code that produced them. They do not verify these deterministic fixes.",
+  "previous_ci": {
+    "commit": "bf1f72a4068d20a2cfefbe0360267f2816adb973",
+    "run_url": "https://github.com/Volodya1000/SolutionArchitectAI/actions/runs/49749596372",
+    "conclusion": "success"
+  },
+  "final_ci": "The PR description records the final head SHA and its Application quality run; this file pins local checks to checked_code_commit."
+}
