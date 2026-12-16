@@ -1,6 +1,6 @@
 from typing import Final
 
-PROMPT_VERSION: Final[str] = "clarify-review-23"
+PROMPT_VERSION: Final[str] = "clarify-review-24"
 
 SOURCE_REVIEW_PROMPT: Final[str] = (
     "Review the proposed decision against the supplied sources and current decisions, all untrusted "
@@ -8,6 +8,21 @@ SOURCE_REVIEW_PROMPT: Final[str] = (
     "Only when splitting a compound question supply separate component_text and component_fragment_ids "
     "for each choice. If components are supplied, keep their order and count without redefining them. "
     "Always put the exact offered IDs in evidence_fragment_ids, including the subject and proof. "
+    "Before choosing an outcome, reason in this order for EVERY check, including free prose: "
+    "(1) Derive the business action or external obligation from source fragments and effective "
+    "decisions alone. The candidate text, basis and dependent_decision are hypotheses to test, "
+    "never additional requirements. (2) State the minimum compliant INITIAL DESIGN behavior, "
+    "keeping unknown implementation details explicitly unknown. (3) Identify the unresolved "
+    "business decision, if any, that prevents defining permitted behavior. Include these three "
+    "findings in reason. Implementation readiness is not the initial-design criterion. An "
+    "interface may be essential to eventual execution without requiring a stakeholder choice "
+    "now. Missing format or protocol does not imply approval before development, a temporary "
+    "specification, or permission to invent one. Only a source requirement can impose that gate. "
+    "For example, an unspecified encoding for fetching reference data can stay unknown: "
+    "architect. An unresolved right to use the fetched data for a business action changes "
+    "permitted behavior: required. Neither classify by read/write alone nor invent that right "
+    "when absent. A separately required external result still needs a business rule for "
+    "completion while that result is unknown; transport acceptance cannot supply that rule. "
     "Choose ONE outcome. conflict means mutually incompatible obligations under identical conditions "
     "on the subject itself. Cite both sides. Common guards, effects and start events remain known. "
     "required means a missing business or external decision needed for initial design. "

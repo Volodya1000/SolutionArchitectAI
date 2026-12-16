@@ -1,19 +1,15 @@
-from hashlib import sha256
 from typing import Final
-from uuid import UUID, uuid4
 
 import pytest
 
-from backend.test_helpers.clarification_models import ClarificationModel, referenced_requirement
+from backend.test_helpers.clarification_models import ClarificationModel
+from backend.test_helpers.prompt_control_cases import operation_context
 from backend.test_helpers.prompt_evidence import narrow_answer
 from backend.test_helpers.saved_conflict_case import (
     conflict_budget,
     conflict_generator,
 )
 from solution_architect_ai.application.internal.agents.clarification_agent import ClarificationAgent
-from solution_architect_ai.application.internal.context.clarifications.clarification_context_builder import (
-    ClarificationContextBuilder,
-)
 from solution_architect_ai.application.internal.context.clarifications.selected_questions import (
     bind_clarification_selection,
 )
@@ -25,65 +21,14 @@ from solution_architect_ai.application.internal.models.clarification_agent_model
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
 )
-from solution_architect_ai.application.internal.prompts.extraction_pipeline import (
-    current_extraction_pipeline_versions,
-)
 from solution_architect_ai.application.internal.validation.validation_errors import (
     EvidenceValidationFailure,
 )
 from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
 )
-from solution_architect_ai.application.models.inbound.extraction_models import RequirementView
-from solution_architect_ai.application.models.inbound.model_profile import (
-    ModelProfile,
-    StructuredMode,
-)
-from solution_architect_ai.domain.documents import (
-    DocumentFragment,
-    LocatorKind,
-    ParsedDocument,
-    SourceLocator,
-)
 
-PROFILE: Final = ModelProfile("test", StructuredMode.JSON_TEXT, 1048576, 16384, 512, 32768, False)
 pytestmark: Final = pytest.mark.anyio
-
-
-def operation_context(result: str, rule: str) -> ClarificationContext:
-    cells: tuple[DocumentFragment, ...] = tuple(
-        DocumentFragment(
-            UUID(int=i + 10),
-            text,
-            SourceLocator(LocatorKind.TABLE_CELL, i, i, path=f"/table/1/row/2/cell/{i}"),
-        )
-        for i, text in enumerate(("Передача", "Акт готов", result), 1)
-    )
-    fragments: tuple[DocumentFragment, ...] = (
-        *cells,
-        DocumentFragment(UUID(int=14), rule, SourceLocator(LocatorKind.PARAGRAPH, 4, 4)),
-    )
-    body: str = "\n".join(f.text for f in fragments)
-    document: ParsedDocument = ParsedDocument(
-        UUID(int=1), UUID(int=2), sha256(body.encode()).hexdigest(), "documents-v1", body, fragments
-    )
-    requirements: list[RequirementView] = [referenced_requirement(document, f) for f in fragments]
-    row: RequirementView = RequirementView(
-        id=uuid4(),
-        category="functional",
-        original_text="\n".join(f.text for f in cells),
-        normalized_text="\n".join(f.text for f in cells),
-        sources=[r.sources[0] for r in requirements[:3]],
-    )
-    builder: ClarificationContextBuilder = ClarificationContextBuilder()
-    return builder.build_fragments(
-        builder.build((document,), requirements, [], [], PROFILE).part.fragments,
-        [row, requirements[3]],
-        [],
-        [],
-        PROFILE,
-        pipeline_versions=current_extraction_pipeline_versions(),
-    )
 
 
 def external_selection(*rules: str) -> BoundOperationSelection:
