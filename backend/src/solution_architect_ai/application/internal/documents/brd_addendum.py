@@ -4,6 +4,8 @@ from solution_architect_ai.application.errors.brd_addendum_errors import BrdAdde
 from solution_architect_ai.application.models.inbound.brd_addendum_models import (
     AddendumBasis,
     AddendumDecisionPin,
+    AddendumRefinementBasis,
+    AddendumRefinementPin,
 )
 from solution_architect_ai.application.models.inbound.clarification_models import (
     AssumptionDetails,
@@ -61,3 +63,41 @@ def prepare_text(basis: list[AddendumBasis], filename: str) -> str:
                 f"Меры: {details.mitigation}"
             )
     return "\n\n".join(sections)
+
+
+def select_refinements(
+    available: list[AddendumRefinementBasis],
+    pins: list[AddendumRefinementPin],
+    version: DocumentVersionView,
+) -> list[AddendumRefinementBasis]:
+    by_id: dict[UUID, AddendumRefinementBasis] = {item.refinement.id: item for item in available}
+    selected: list[AddendumRefinementBasis] = []
+    for pin in sorted(pins, key=lambda item: str(item.refinement_id)):
+        item: AddendumRefinementBasis | None = by_id.get(pin.refinement_id)
+        if (
+            item is None
+            or item.refinement.revision != pin.revision
+            or not eligible_refinement(item, version)
+        ):
+            raise BrdAddendumConflict("addendum_refinement_changed")
+        selected.append(item)
+    return selected
+
+
+def eligible_refinement(item: AddendumRefinementBasis, version: DocumentVersionView) -> bool:
+    return any(
+        source.version_id == version.version_id and source.sha256 == version.sha256
+        for source in item.refinement.basis.sources
+    )
+
+
+def refinement_text(basis: list[AddendumRefinementBasis]) -> str:
+    return "\n\n".join(
+        f"Согласованное уточнение (не цитата BRD): {item.refinement.content.text}\n"
+        f"Причина: {item.refinement.content.reason}\n"
+        f"Область: {item.refinement.content.scope}\n"
+        f"Условия: {item.refinement.content.conditions}\n"
+        f"Расхождение: {item.refinement.content.divergence}\n"
+        f"Остаётся открытым: {item.refinement.content.open_remainder}"
+        for item in basis
+    )

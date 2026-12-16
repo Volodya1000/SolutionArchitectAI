@@ -155,6 +155,7 @@ test('a narrow results workspace keeps warning and tabs fixed while the table sc
     [`/api/extractions/${run.id}/status`]: summary,
     [`/api/extractions/${run.id}`]: run,
     [`/api/extractions/${run.id}/clarifications`]: clarifications,
+    [`/api/extractions/${run.id}/requirement-refinements`]: [],
     [`/api/extractions/${run.id}/retry`]: {
       eligible: false,
       attempts_used: 0,

@@ -113,6 +113,7 @@ export function ClarificationQuestions({
                 decision={decision}
                 tabbed={tabbed}
                 displayRunId={view.run_id}
+                requirementIds={question.requirement_ids}
               />
             ))}
           {(question.status === 'open' ||

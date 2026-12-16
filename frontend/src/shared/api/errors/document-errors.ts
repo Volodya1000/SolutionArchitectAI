@@ -1,4 +1,9 @@
 export const documentErrors: Readonly<Record<string, string>> = {
+  addendum_refinement_changed:
+    'Согласованная редакция требования изменилась. Рассмотрите дополнение заново.',
+  addendum_basis_changed: 'Основания дополнения изменились. Требуется новое рассмотрение текста.',
+  addendum_source_changed: 'Версия исходного BRD изменилась. Выберите актуальные основания.',
+  addendum_author_mismatch: 'Операция принадлежит другому автору.',
   addendum_source_mismatch:
     'Ответ больше не подходит к этой версии BRD. Обновите основания дополнения.',
   addendum_decision_changed: 'Решение изменилось после выбора. Проверьте его новую редакцию.',

@@ -1,0 +1,22 @@
+{
+  "reversible_mutations": [
+    {
+      "defect": "ignore-review-version",
+      "tests": [
+        "backend/tests/unit/test_requirement_refinement_rules.py",
+        "-k",
+        "two_tabs"
+      ],
+      "mutation_exit_code": 1
+    },
+    {
+      "defect": "skip-sql-finalization",
+      "tests": [
+        "backend/tests/integration/test_requirement_refinement.py::test_published_file_sql_failure_recovers_exact_intent"
+      ],
+      "mutation_exit_code": 1
+    }
+  ],
+  "restored_exit_code": 0,
+  "source_restored": true
+}

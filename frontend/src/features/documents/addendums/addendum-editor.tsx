@@ -3,23 +3,32 @@ import { useEffect, useRef, useState } from 'react';
 import {
   useBrdAddendumApi,
   type AddendumBasis,
+  type RefinementBasis,
   type SaveBrdAddendum,
 } from '../../../shared/api/resources/brd-addendums';
 import { useTaskScope } from '../../../shared/api/scope/task-context';
 import { Button } from '../../../shared/ui/button';
 import { QueryError } from '../../../shared/ui/feedback/query-error';
+import { RefinementEvidence } from './refinement-basis';
 import { AddendumEvidence } from './addendum-basis';
-import { addendumCommandKey, readAddendumCommand } from './addendum-command';
+import {
+  addendumCommandKey,
+  claimAddendumCommand,
+  clearAddendumCommand,
+  readAddendumCommand,
+} from './addendum-command';
 
 export function AddendumEditor({
   versionId,
   basis,
   initialText,
+  refinements = [],
   close,
 }: {
   versionId: string;
   basis: AddendumBasis[];
   initialText: string;
+  refinements?: RefinementBasis[];
   close: () => void;
 }) {
   const scope = useTaskScope();
@@ -33,9 +42,17 @@ export function AddendumEditor({
   const { saveAddendum } = useBrdAddendumApi();
   const client = useQueryClient();
   const save = useMutation({
-    mutationFn: (command: SaveBrdAddendum) => saveAddendum(versionId, command),
-    onSuccess: async () => {
-      localStorage.removeItem(storageKey);
+    mutationFn: async (command: SaveBrdAddendum) => {
+      if (!(await claimAddendumCommand(storageKey, command))) {
+        throw new Error(
+          'В другой вкладке ещё уточняется результат сохранения. Ваш черновик не отправлен. Завершите сохранение в той вкладке, затем повторите.',
+        );
+      }
+      setSaved(command);
+      return saveAddendum(versionId, command);
+    },
+    onSuccess: async (_result, command) => {
+      await clearAddendumCommand(storageKey, command.operation_id);
       await client.invalidateQueries({ queryKey: [...scope.key, 'addendums', versionId] });
       close();
     },
@@ -44,15 +61,18 @@ export function AddendumEditor({
     const command = saved ?? {
       operation_id: crypto.randomUUID(),
       text,
+      refinements: refinements.map(({ refinement }) => ({
+        refinement_id: refinement.id,
+        revision: refinement.revision,
+      })),
       decisions: basis.map(({ decision }) => ({
         decision_id: decision.decision_id,
         revision: decision.revision ?? 1,
       })),
     };
-    localStorage.setItem(storageKey, JSON.stringify(command));
-    setSaved(command);
     save.mutate(command);
   }
+  const locked = save.isPending || saved !== null;
   return (
     <section className="addendum-editor" aria-label="Редактирование дополнения">
       <h3>Текст дополнения</h3>
@@ -67,12 +87,13 @@ export function AddendumEditor({
         rows={9}
         maxLength={50000}
         value={text}
-        disabled={saved !== null}
+        disabled={locked}
         onChange={(event) => setText(event.target.value)}
       />
       <details>
-        <summary>Основания и цитаты ({basis.length})</summary>
+        <summary>Основания и цитаты ({basis.length + refinements.length})</summary>
         <AddendumEvidence basis={basis} versionId={versionId} />
+        <RefinementEvidence basis={refinements} />
       </details>
       {save.isError && <QueryError error={save.error} retry={submit} />}
       {saved && !save.isPending && (
@@ -85,7 +106,7 @@ export function AddendumEditor({
         <Button
           variant="outline"
           onClick={() => {
-            localStorage.removeItem(storageKey);
+            if (saved) void clearAddendumCommand(storageKey, saved.operation_id);
             setSaved(null);
             save.reset();
           }}
@@ -97,7 +118,7 @@ export function AddendumEditor({
         <Button disabled={!text.trim() || save.isPending} onClick={submit}>
           {save.isPending ? 'Сохраняем…' : saved ? 'Повторить сохранение' : 'Сохранить дополнение'}
         </Button>
-        <Button variant="outline" disabled={save.isPending || saved !== null} onClick={close}>
+        <Button variant="outline" disabled={locked} onClick={close}>
           Отмена
         </Button>
       </div>

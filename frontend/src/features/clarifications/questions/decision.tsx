@@ -18,10 +18,12 @@ export function HumanDecision({
   decision,
   tabbed = false,
   displayRunId,
+  requirementIds,
 }: {
   decision: Decision;
   tabbed?: boolean;
   displayRunId?: string;
+  requirementIds?: readonly string[];
 }) {
   return (
     <article className="human-decision" id={`decision-${decision.decision_id}`} tabIndex={-1}>
@@ -34,6 +36,11 @@ export function HumanDecision({
         reason={decision.revision_reason}
       />
       <AssumptionHistory decision={decision} displayRunId={displayRunId} />
+      <RefineDecisionRequirements
+        decision={decision}
+        runId={displayRunId ?? decision.run_id}
+        requirementIds={requirementIds}
+      />
       <dl className="metadata-grid">
         <dt>Первоначальный автор</dt>
         <dd>{decision.author}</dd>
@@ -250,5 +257,30 @@ function DecisionHeading({ decision }: { decision: Decision }) {
       </strong>
       {decision.kind === 'answer' && <p>Добавил архитектор</p>}
     </>
+  );
+}
+
+function RefineDecisionRequirements({
+  decision,
+  runId,
+  requirementIds,
+}: {
+  decision: Decision;
+  runId: string;
+  requirementIds: readonly string[] | undefined;
+}) {
+  if (decision.resolution === 'rejected' || requirementIds === undefined) return null;
+  return (
+    <div>
+      {requirementIds.map((id) => (
+        <section key={id}>
+          <p>Обсудить редакцию связанного требования</p>
+          <DiscussButton
+            label="Обсудить редакцию требования"
+            subject={{ kind: 'requirement', run_id: runId, requirement_id: id }}
+          />
+        </section>
+      ))}
+    </div>
   );
 }

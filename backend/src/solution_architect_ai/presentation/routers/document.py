@@ -7,6 +7,7 @@ from fastapi.responses import Response
 
 from solution_architect_ai.application.models.inbound.brd_addendum_models import (
     AddendumBasis,
+    AddendumRefinementBasis,
     BrdAddendumView,
     PrepareBrdAddendum,
     PreparedBrdAddendum,
@@ -151,7 +152,7 @@ async def list_attachments(
 @routes.get("/document-versions/{version_id}/addendum-sources")
 async def addendum_sources(
     version_id: UUID, service: Annotated[BrdAddendumService, Depends(addendum_service)]
-) -> list[AddendumBasis]:
+) -> list[AddendumBasis | AddendumRefinementBasis]:
     return await service.candidates(version_id)
 
 

@@ -37,12 +37,20 @@ from solution_architect_ai.application.models.inbound.discussion_models import (
     SourceSubject,
 )
 from solution_architect_ai.application.models.inbound.extraction_models import SourceRef
+from solution_architect_ai.application.models.inbound.requirement_refinement import (
+    RefinementAnchor,
+    RefinementBasis,
+    RequirementRefinement,
+)
 from solution_architect_ai.application.models.outbound.discussion_context_models import (
     PreparedDiscussion,
 )
 from solution_architect_ai.application.models.outbound.discussion_models import DiscussionBinding
 from solution_architect_ai.application.protocols.outbound.discussion_protocols import (
     DiscussionStore,
+)
+from solution_architect_ai.application.protocols.outbound.requirement_refinement_protocols import (
+    RequirementRefinementStore,
 )
 from solution_architect_ai.application.protocols.outbound.store_context_protocols import (
     StoreContext,
@@ -85,10 +93,12 @@ class DiscussionContextBuilder:
         discussion_store_context: StoreContext[DiscussionStore],
         clarification_service: ClarificationService,
         decision_memory: DecisionMemoryService | None,
+        refinements: StoreContext[RequirementRefinementStore] | None = None,
     ) -> None:
         self.discussion_store_context: StoreContext[DiscussionStore] = discussion_store_context
         self.clarification_service: ClarificationService = clarification_service
         self.decision_memory: DecisionMemoryService | None = decision_memory
+        self.refinements: StoreContext[RequirementRefinementStore] | None = refinements
         self.discussion_service: DiscussionService = discussion_service
         self.source_context_builder: DiscussionSourceContextBuilder = (
             DiscussionSourceContextBuilder(discussion_service)
@@ -165,9 +175,35 @@ class DiscussionContextBuilder:
                 omission_reason=OMISSION_REASON,
             ),
             analysis=analysis_context(state),
+            approved_refinements=await self._approved_refinements(chat_id, binding),
             model_data=await self.discussion_service.model_context(binding.view),
         )
         return context
+
+    async def _approved_refinements(
+        self, chat_id: UUID, binding: DiscussionBinding
+    ) -> list[RefinementAnchor]:
+        if self.refinements is None or binding.view.kind != "requirement":
+            return []
+        store: RequirementRefinementStore
+        async with self.refinements.open() as store:
+            basis: RefinementBasis = await store.basis(chat_id)
+            latest: RequirementRefinement | None = await store.latest(
+                basis.analysis.run_id, basis.requirement_id
+            )
+        anchors: list[RefinementAnchor] = list(basis.related_refinements)
+        if latest is not None:
+            anchors.append(
+                RefinementAnchor(
+                    id=latest.id,
+                    run_id=basis.analysis.run_id,
+                    requirement_id=basis.requirement_id,
+                    revision=latest.revision,
+                    content=latest.content,
+                    source_versions=latest.basis.sources,
+                )
+            )
+        return anchors
 
 
 def uses_decision_memory(subject: DiscussionSubject) -> bool:

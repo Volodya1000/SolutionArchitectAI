@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import DateTime, ForeignKey, String, UniqueConstraint
+from sqlalchemy import Boolean, DateTime, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from solution_architect_ai.persistence.models import Base
@@ -18,4 +18,5 @@ class BrdAddendumRow(Base):
     )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     payload_digest: Mapped[str] = mapped_column(String(64))
+    installed: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
     snapshot_json: Mapped[str]

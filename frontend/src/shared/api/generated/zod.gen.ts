@@ -10,6 +10,16 @@ export const zApiError = z.object({
 });
 
 /**
+ * AcceptRefinement
+ */
+export const zAcceptRefinement = z.object({
+  action: z.literal('accept'),
+  expected_version: z.int().gte(0),
+  operation_id: z.uuid(),
+  proposal_id: z.uuid(),
+});
+
+/**
  * AccessMode
  */
 export const zAccessMode = z.enum(['not_applicable', 'read', 'write', 'read_write']);
@@ -19,6 +29,14 @@ export const zAccessMode = z.enum(['not_applicable', 'read', 'write', 'read_writ
  */
 export const zAddendumDecisionPin = z.object({
   decision_id: z.uuid(),
+  revision: z.int().gte(1),
+});
+
+/**
+ * AddendumRefinementPin
+ */
+export const zAddendumRefinementPin = z.object({
+  refinement_id: z.uuid(),
   revision: z.int().gte(1),
 });
 
@@ -1384,7 +1402,18 @@ export const zPrepareAssumption = z.object({
  * PrepareBrdAddendum
  */
 export const zPrepareBrdAddendum = z.object({
-  decisions: z.array(zAddendumDecisionPin).min(1).max(100),
+  decisions: z.array(zAddendumDecisionPin).max(100),
+  refinements: z.array(zAddendumRefinementPin).optional(),
+});
+
+/**
+ * PrepareRefinement
+ */
+export const zPrepareRefinement = z.object({
+  action: z.literal('prepare'),
+  expected_version: z.int().gte(0),
+  last_message_id: z.uuid(),
+  operation_id: z.uuid(),
 });
 
 /**
@@ -1753,6 +1782,42 @@ export const zCheckCommandOutput = z.object({
  * RecoveryStatus
  */
 export const zRecoveryStatus = z.enum(['ready', 'retryable', 'reconciliation_required']);
+
+export const zRefinementText = z.string().min(1).max(10000);
+
+/**
+ * RefinementContent
+ */
+export const zRefinementContent = z.object({
+  conditions: zRefinementText,
+  divergence: zRefinementText,
+  open_remainder: zRefinementText,
+  reason: zRefinementText,
+  scope: zRefinementText,
+  text: zRefinementText,
+});
+
+/**
+ * RefineRequirement
+ */
+export const zRefineRequirement = z.object({
+  action: z.literal('refine'),
+  content: zRefinementContent,
+  expected_version: z.int().gte(0),
+  operation_id: z.uuid(),
+  proposal_id: z.uuid(),
+});
+
+/**
+ * RejectRefinement
+ */
+export const zRejectRefinement = z.object({
+  action: z.literal('reject'),
+  expected_version: z.int().gte(0),
+  operation_id: z.uuid(),
+  proposal_id: z.uuid(),
+  reason: zRefinementText,
+});
 
 /**
  * RelationshipKind
@@ -2156,8 +2221,9 @@ export const zRunSnapshotEvent = z.object({
  * SaveBrdAddendum
  */
 export const zSaveBrdAddendum = z.object({
-  decisions: z.array(zAddendumDecisionPin).min(1).max(100),
+  decisions: z.array(zAddendumDecisionPin).max(100),
   operation_id: z.uuid(),
+  refinements: z.array(zAddendumRefinementPin).optional(),
   text: z.string().min(1).max(50000),
 });
 
@@ -2475,6 +2541,18 @@ export const zExtractionRetryAvailability = z.object({
   reason: zExtractionRetryReason.nullable(),
   saved_requirements: z.int().default(0),
   verified_requirements: z.int().default(0),
+});
+
+/**
+ * RefinementAnchor
+ */
+export const zRefinementAnchor = z.object({
+  content: zRefinementContent,
+  id: z.uuid(),
+  requirement_id: z.uuid(),
+  revision: z.int(),
+  run_id: z.uuid(),
+  source_versions: z.array(zSourceRef),
 });
 
 /**
@@ -3441,25 +3519,6 @@ export const zAppliedAnswer = z.object({
 });
 
 /**
- * BrdAddendumView
- */
-export const zBrdAddendumView = z.object({
-  author: z.string(),
-  author_id: z.uuid(),
-  basis: z.array(zAddendumBasis),
-  created_at: z.iso.datetime({ offset: true }),
-  id: z.uuid(),
-  operation_id: z.uuid(),
-  sha256: z.string(),
-  size: z.int(),
-  source_sha256: z.string(),
-  source_version_id: z.uuid(),
-  storage_key: z.string(),
-  task_id: z.uuid(),
-  text: z.string(),
-});
-
-/**
  * ClarificationView
  */
 export const zClarificationView = z.object({
@@ -3501,15 +3560,6 @@ export const zNewRemainder = z.object({
 });
 
 /**
- * PreparedBrdAddendum
- */
-export const zPreparedBrdAddendum = z.object({
-  basis: z.array(zAddendumBasis),
-  source: zDocumentVersionView,
-  text: z.string(),
-});
-
-/**
  * PublishDraft
  */
 export const zPublishDraft = z.object({
@@ -3529,6 +3579,19 @@ export const zRefineAnswer = z.object({
   expected_version: z.int().gte(0),
   operation_id: z.uuid(),
   proposal_id: z.uuid(),
+});
+
+/**
+ * RefinementBasis
+ */
+export const zRefinementBasis = z.object({
+  analysis: zClarificationView,
+  previous_id: z.uuid().nullable(),
+  previous_text: z.string(),
+  related_refinements: z.array(zRefinementAnchor).optional(),
+  requirement_id: z.uuid(),
+  sources: z.array(zSourceRef),
+  sources_current: z.boolean(),
 });
 
 /**
@@ -3553,6 +3616,91 @@ export const zRejectedAnswer = z.object({
   operation_id: z.uuid(),
   proposal_id: z.uuid(),
   reason: zText,
+  version: z.int(),
+});
+
+/**
+ * RequirementRefinement
+ */
+export const zRequirementRefinement = z.object({
+  author: z.string(),
+  author_id: z.uuid(),
+  basis: zRefinementBasis,
+  chat_id: z.uuid(),
+  content: zRefinementContent,
+  created_at: z.iso.datetime({ offset: true }),
+  id: z.uuid(),
+  operation_id: z.uuid(),
+  revision: z.int().gte(1),
+  task_id: z.uuid(),
+});
+
+/**
+ * AddendumRefinementBasis
+ */
+export const zAddendumRefinementBasis = z.object({
+  refinement: zRequirementRefinement,
+});
+
+/**
+ * BrdAddendumView
+ */
+export const zBrdAddendumView = z.object({
+  author: z.string(),
+  author_id: z.uuid(),
+  basis: z.array(zAddendumBasis),
+  created_at: z.iso.datetime({ offset: true }),
+  id: z.uuid(),
+  operation_id: z.uuid(),
+  refinements: z.array(zAddendumRefinementBasis).optional(),
+  sha256: z.string(),
+  size: z.int(),
+  source_sha256: z.string(),
+  source_version_id: z.uuid(),
+  storage_key: z.string(),
+  task_id: z.uuid(),
+  text: z.string(),
+});
+
+/**
+ * PreparedBrdAddendum
+ */
+export const zPreparedBrdAddendum = z.object({
+  basis: z.array(zAddendumBasis),
+  refinements: z.array(zAddendumRefinementBasis).optional(),
+  source: zDocumentVersionView,
+  text: z.string(),
+});
+
+/**
+ * RefinementEvent
+ */
+export const zRefinementEvent = z.object({
+  author: z.string(),
+  author_id: z.uuid(),
+  basis: zRefinementBasis,
+  content: zRefinementContent,
+  created_at: z.iso.datetime({ offset: true }),
+  message_ids: z.array(z.uuid()),
+  model_name: z.string().nullable(),
+  operation_id: z.uuid(),
+  origin: z.enum(['model', 'architect']).default('architect'),
+  proposal_id: z.uuid(),
+  reason: z.string().nullable(),
+  receipt: zRequirementRefinement.nullable(),
+  status: z.enum(['proposed', 'rejected', 'accepted']),
+  version: z.int(),
+});
+
+/**
+ * RefinementReview
+ */
+export const zRefinementReview = z.object({
+  basis: zRefinementBasis,
+  current: z.boolean(),
+  events: z.array(zRefinementEvent),
+  history: z.array(zRefinementEvent),
+  last_message_id: z.uuid().nullable(),
   version: z.int(),
 });
 
@@ -4184,6 +4332,32 @@ export const zClarificationsApiChatsChatIdDiscussionClarificationsGetPath = z.ob
 export const zClarificationsApiChatsChatIdDiscussionClarificationsGetResponse =
   zClarificationView.nullable();
 
+export const zRefinementReviewApiChatsChatIdRequirementRefinementGetPath = z.object({
+  chat_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zRefinementReviewApiChatsChatIdRequirementRefinementGetResponse = zRefinementReview;
+
+/**
+ * Body
+ */
+export const zRefinementActionApiChatsChatIdRequirementRefinementPostBody = z.discriminatedUnion(
+  'action',
+  [zPrepareRefinement, zRefineRequirement, zAcceptRefinement, zRejectRefinement],
+);
+
+export const zRefinementActionApiChatsChatIdRequirementRefinementPostPath = z.object({
+  chat_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zRefinementActionApiChatsChatIdRequirementRefinementPostResponse = zRefinementEvent;
+
 export const zStartApiChatsChatIdRunsPostBody = zStartRun;
 
 export const zStartApiChatsChatIdRunsPostPath = z.object({
@@ -4283,8 +4457,9 @@ export const zAddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetPath 
  *
  * Successful Response
  */
-export const zAddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetResponse =
-  z.array(zAddendumBasis);
+export const zAddendumSourcesApiDocumentVersionsVersionIdAddendumSourcesGetResponse = z.array(
+  z.union([zAddendumBasis, zAddendumRefinementBasis]),
+);
 
 export const zListAddendumsApiDocumentVersionsVersionIdAddendumsGetPath = z.object({
   version_id: z.uuid(),
@@ -4456,6 +4631,32 @@ export const zAnswerApiExtractionsRunIdQuestionsQuestionIdAnswersPostPath = z.ob
  * Successful Response
  */
 export const zAnswerApiExtractionsRunIdQuestionsQuestionIdAnswersPostResponse = zDecisionResult;
+
+export const zCurrentRefinementsApiExtractionsRunIdRequirementRefinementsGetPath = z.object({
+  run_id: z.uuid(),
+});
+
+/**
+ * Response Current Refinements Api Extractions  Run Id  Requirement Refinements Get
+ *
+ * Successful Response
+ */
+export const zCurrentRefinementsApiExtractionsRunIdRequirementRefinementsGetResponse =
+  z.array(zRequirementRefinement);
+
+export const zEffectiveRefinementApiExtractionsRunIdRequirementsRequirementIdRefinementGetPath =
+  z.object({
+    run_id: z.uuid(),
+    requirement_id: z.uuid(),
+  });
+
+/**
+ * Response Effective Refinement Api Extractions  Run Id  Requirements  Requirement Id  Refinement Get
+ *
+ * Successful Response
+ */
+export const zEffectiveRefinementApiExtractionsRunIdRequirementsRequirementIdRefinementGetResponse =
+  zRequirementRefinement.nullable();
 
 export const zResumeApiExtractionsRunIdResumePostBody = zResumeRun;
 
@@ -5103,6 +5304,39 @@ export const zStartApiTasksTaskIdChatsChatIdProposalsPostPath = z.object({
  */
 export const zStartApiTasksTaskIdChatsChatIdProposalsPostResponse = zProposalReceipt;
 
+export const zRefinementReviewApiTasksTaskIdChatsChatIdRequirementRefinementGetPath = z.object({
+  chat_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zRefinementReviewApiTasksTaskIdChatsChatIdRequirementRefinementGetResponse =
+  zRefinementReview;
+
+/**
+ * Body
+ */
+export const zRefinementActionApiTasksTaskIdChatsChatIdRequirementRefinementPostBody =
+  z.discriminatedUnion('action', [
+    zPrepareRefinement,
+    zRefineRequirement,
+    zAcceptRefinement,
+    zRejectRefinement,
+  ]);
+
+export const zRefinementActionApiTasksTaskIdChatsChatIdRequirementRefinementPostPath = z.object({
+  chat_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zRefinementActionApiTasksTaskIdChatsChatIdRequirementRefinementPostResponse =
+  zRefinementEvent;
+
 export const zStartApiTasksTaskIdChatsChatIdRunsPostBody = zStartRun;
 
 export const zStartApiTasksTaskIdChatsChatIdRunsPostPath = z.object({
@@ -5327,7 +5561,7 @@ export const zAddendumSourcesApiTasksTaskIdDocumentVersionsVersionIdAddendumSour
  * Successful Response
  */
 export const zAddendumSourcesApiTasksTaskIdDocumentVersionsVersionIdAddendumSourcesGetResponse =
-  z.array(zAddendumBasis);
+  z.array(z.union([zAddendumBasis, zAddendumRefinementBasis]));
 
 export const zListAddendumsApiTasksTaskIdDocumentVersionsVersionIdAddendumsGetPath = z.object({
   version_id: z.uuid(),
@@ -5565,6 +5799,35 @@ export const zAnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPost
  */
 export const zAnswerApiTasksTaskIdExtractionsRunIdQuestionsQuestionIdAnswersPostResponse =
   zDecisionResult;
+
+export const zCurrentRefinementsApiTasksTaskIdExtractionsRunIdRequirementRefinementsGetPath =
+  z.object({
+    run_id: z.uuid(),
+    task_id: z.uuid(),
+  });
+
+/**
+ * Response Current Refinements Api Tasks  Task Id  Extractions  Run Id  Requirement Refinements Get
+ *
+ * Successful Response
+ */
+export const zCurrentRefinementsApiTasksTaskIdExtractionsRunIdRequirementRefinementsGetResponse =
+  z.array(zRequirementRefinement);
+
+export const zEffectiveRefinementApiTasksTaskIdExtractionsRunIdRequirementsRequirementIdRefinementGetPath =
+  z.object({
+    run_id: z.uuid(),
+    requirement_id: z.uuid(),
+    task_id: z.uuid(),
+  });
+
+/**
+ * Response Effective Refinement Api Tasks  Task Id  Extractions  Run Id  Requirements  Requirement Id  Refinement Get
+ *
+ * Successful Response
+ */
+export const zEffectiveRefinementApiTasksTaskIdExtractionsRunIdRequirementsRequirementIdRefinementGetResponse =
+  zRequirementRefinement.nullable();
 
 export const zResumeApiTasksTaskIdExtractionsRunIdResumePostBody = zResumeRun;
 

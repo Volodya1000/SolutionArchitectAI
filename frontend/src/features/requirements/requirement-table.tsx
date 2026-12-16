@@ -1,3 +1,4 @@
+import { EffectiveRequirement } from './effective-requirement';
 import { groupSources } from '../../shared/ui/labels/group-sources';
 import { parseCodedRow } from '../../shared/ui/content/display-text';
 import { ReadableContent } from '../../shared/ui/content/readable-content';
@@ -93,6 +94,8 @@ export function RequirementTable({
                 <span className="category-label">{categories[requirement.category]}</span>
               </td>
               <td>
+                <EffectiveRequirement runId={runId} requirementId={requirement.id} />
+                <small>Исходное требование выбранного анализа</small>
                 <ReadableContent
                   className="requirement-text readable-content"
                   text={requirement.normalized_text}

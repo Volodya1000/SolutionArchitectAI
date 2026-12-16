@@ -1,3 +1,5 @@
+import { defaultTaskId } from '../../../shared/api/scope/task-address';
+import { addendumCommandKey, clearAddendumCommand, readAddendumCommand } from './addendum-command';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -181,7 +183,7 @@ it('replays the same authored command after a lost response and shows durable ev
     { decision_id: basis.decision.decision_id, revision: 1 },
   ]);
   expect(screen.getAllByText(receipt.text, { selector: '.addendum-text p' })).toHaveLength(1);
-  await user.click(screen.getByText('Ответы и источники', { exact: true }));
+  await user.click(screen.getByText('Редакции, решения и источники', { exact: true }));
   expect(screen.getByRole('link', { name: 'Ответ · Как долго хранить?' })).toHaveAttribute(
     'href',
     `/questions?run=${basis.decision.run_id}&question=${basis.decision.question_id}&questions=all#decision-${basis.decision.decision_id}`,
@@ -190,4 +192,48 @@ it('replays the same authored command after a lost response and shows durable ev
     'href',
     expect.stringContaining(`version=${versionId}&fragment=${fixtureId('fragment')}`),
   );
+});
+
+it("does not replace another tab's unresolved save with the visible new draft", async () => {
+  show();
+  const user = await prepare();
+  const key = addendumCommandKey(defaultTaskId, versionId);
+  const other: SaveBrdAddendum = {
+    operation_id: fixtureId('other-tab-save'),
+    text: 'Already confirmed in another tab',
+    decisions: [{ decision_id: basis.decision.decision_id, revision: 1 }],
+  };
+  localStorage.setItem(key, JSON.stringify(other));
+  await user.clear(screen.getByRole('textbox'));
+  await user.type(screen.getByRole('textbox'), 'My separately reviewed new draft');
+  await user.click(screen.getByRole('button', { name: 'Сохранить дополнение' }));
+  await screen.findByText(/В другой вкладке ещё уточняется результат сохранения/);
+  expect(commands).toHaveLength(0);
+  expect(readAddendumCommand(key)).toEqual(other);
+  expect(screen.getByRole('textbox')).toHaveValue('My separately reviewed new draft');
+});
+
+it('preserves another operation when an earlier acknowledgement arrives', async () => {
+  const key = addendumCommandKey(defaultTaskId, versionId);
+  const command = {
+    operation_id: fixtureId('newer-operation'),
+    text: 'Newer confirmed text',
+    decisions: [],
+  };
+  localStorage.setItem(key, JSON.stringify(command));
+  await clearAddendumCommand(key, fixtureId('older-operation'));
+  expect(readAddendumCommand(key)).toEqual(command);
+  await clearAddendumCommand(key, command.operation_id);
+  expect(readAddendumCommand(key)).toBeNull();
+});
+
+it('recovers an operation even when the shared pointer was lost', () => {
+  const key = addendumCommandKey(defaultTaskId, versionId);
+  const command = {
+    operation_id: fixtureId('durable-operation'),
+    text: 'Independently confirmed text',
+    decisions: [],
+  };
+  localStorage.setItem(key + ':operation:' + command.operation_id, JSON.stringify(command));
+  expect(readAddendumCommand(key)).toEqual(command);
 });

@@ -9,6 +9,7 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     QuestionStatus,
 )
 from solution_architect_ai.application.models.inbound.data_models import ModelDataDiscussion
+from solution_architect_ai.application.models.inbound.requirement_refinement import RefinementAnchor
 from solution_architect_ai.domain.requirements import EvidenceStatus, RequirementCategory
 
 
@@ -91,6 +92,9 @@ class DiscussionInputSubject(DTO):
 
 
 class DiscussionInput(DTO):
+    approved_refinements: list[RefinementAnchor] = Field(
+        default_factory=list, exclude_if=lambda value: not value
+    )
     model_data: ModelDataDiscussion | None = None
     subject: DiscussionInputSubject
     candidate_sources: list[DiscussionInputEvidence]

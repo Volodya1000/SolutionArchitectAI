@@ -1,3 +1,4 @@
+import { RequirementRefinementReview } from './requirement-refinement';
 import { QuestionContext } from './question-context';
 import type { ReactNode } from 'react';
 import { discussionOptions } from '../../../shared/api/queries/discussion-queries';
@@ -85,6 +86,7 @@ function EvidenceDiscussion({ subject, ...summary }: { subject: DiscussionBindin
         )}
       </header>
       <ScopedDiscussion subject={subject} {...summary} />
+      {subject.kind === 'requirement' && <RequirementRefinementReview chatId={subject.chat_id} />}
     </aside>
   );
 }

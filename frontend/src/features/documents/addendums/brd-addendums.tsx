@@ -1,3 +1,4 @@
+import { RefinementEvidence } from './refinement-basis';
 import { useQuery } from '@tanstack/react-query';
 import { useBrdAddendumApi } from '../../../shared/api/resources/brd-addendums';
 import { useTaskScope } from '../../../shared/api/scope/task-context';
@@ -20,7 +21,9 @@ export function BrdAddendums({ versionId }: { versionId: string }) {
   return (
     <section id="brd-addendums" className="brd-addendums" aria-label="Дополнения архитектора">
       <h2>Дополнения архитектора</h2>
-      <p className="notice">Ответы и принятые допущения, связанные с этой версией BRD.</p>
+      <p className="notice">
+        Согласованные редакции требований, ответы и допущения для этой версии BRD.
+      </p>
       {saved.isPending && <p role="status">Загружаем дополнения…</p>}
       {saved.isError && (
         <QueryError
@@ -39,8 +42,9 @@ export function BrdAddendums({ versionId }: { versionId: string }) {
           <ReadableContent className="addendum-text" text={addendum.text} />
           <OriginalText text={addendum.text} label="Оригинал дополнения" />
           <details>
-            <summary>Ответы и источники</summary>
+            <summary>Редакции, решения и источники</summary>
             <AddendumEvidence basis={addendum.basis} versionId={versionId} />
+            <RefinementEvidence basis={addendum.refinements ?? []} />
           </details>
           <details>
             <summary>Технические сведения дополнения</summary>

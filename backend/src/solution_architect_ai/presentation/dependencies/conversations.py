@@ -14,6 +14,9 @@ from solution_architect_ai.application.services.document_service import Document
 from solution_architect_ai.application.services.extraction_retry_service import (
     ExtractionRetryService,
 )
+from solution_architect_ai.application.services.requirement_refinement_service import (
+    RequirementRefinementService,
+)
 from solution_architect_ai.application.services.requirements_extraction_service import (
     RequirementsExtractionService,
 )
@@ -110,3 +113,14 @@ async def answer_reviews(
     request: Request, legacy: FromDishka[AnswerReviewService]
 ) -> AnswerReviewService:
     return (await _services(request)).answer_reviews if "task_id" in request.path_params else legacy
+
+
+@inject
+async def requirement_refinements(
+    request: Request, legacy: FromDishka[RequirementRefinementService]
+) -> RequirementRefinementService:
+    return (
+        (await _services(request)).requirement_refinements
+        if "task_id" in request.path_params
+        else legacy
+    )

@@ -2,6 +2,7 @@ from uuid import UUID
 
 from solution_architect_ai.application.errors.chat_errors import DiscussionStateConflict
 from solution_architect_ai.application.internal.models.answer_review_models import (
+    UNSUPPORTED_REVIEW_INTENTS,
     AnswerCandidate,
     AssumptionCandidate,
     CandidateEvidence,
@@ -30,7 +31,7 @@ def validate_references(
         raise DiscussionStateConflict(code)
     validate_latest_message(candidate, support, context, code)
     # This proves provenance only. The model evaluates meaning against the full conversation.
-    if candidate.intent in {"ambiguous_agreement", "hypothesis", "clarification"}:
+    if candidate.intent in UNSUPPORTED_REVIEW_INTENTS:
         raise DiscussionStateConflict(code)
 
 

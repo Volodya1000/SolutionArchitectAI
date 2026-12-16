@@ -163,7 +163,7 @@ class SqlAnswerReviewStore:
             pinned,
             binding.sources,
             current,
-            await self._messages(chat_id),
+            await self.messages(chat_id),
             tuple(read_event(row) for row in rows),
         )
 
@@ -225,7 +225,7 @@ class SqlAnswerReviewStore:
             and latest.sha256 == source.sha256
         )
 
-    async def _messages(self, chat_id: UUID) -> list[MessageView]:
+    async def messages(self, chat_id: UUID) -> list[MessageView]:
         rows: list[MessageRow] = list(
             await self.session.scalars(
                 select(MessageRow)

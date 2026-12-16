@@ -14,6 +14,8 @@ RTO = "RTO"
 [default.extend-identifiers]
 # Deliberate misspelling in the configuration validation negative test.
 SAA_LLM__MODLE = "SAA_LLM__MODLE"
+# Opaque Gemini response ID retained verbatim in synthetic acceptance evidence.
+_Dcia4zSLO7W7M8PtdGUuQI = "_Dcia4zSLO7W7M8PtdGUuQI"
 
 [type.json]
 # Embedded PlantUML aliases are UUID hex, including in captured DiagramView evidence.

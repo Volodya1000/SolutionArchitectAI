@@ -10,11 +10,23 @@ import { useInvalidateClarifications } from '../../../shared/api/queries/use-cla
 import { Button } from '../../../shared/ui/button';
 import { usePersistedCommand } from '../commands/use-persisted-command';
 
-export function DiscussButton({ subject }: { subject: DiscussionSubject }) {
-  return <DiscussionCommandButton key={JSON.stringify(subject)} subject={subject} />;
+export function DiscussButton({
+  subject,
+  label = 'Обсудить',
+}: {
+  subject: DiscussionSubject;
+  label?: string;
+}) {
+  return <DiscussionCommandButton key={JSON.stringify(subject)} subject={subject} label={label} />;
 }
 
-function DiscussionCommandButton({ subject }: { subject: DiscussionSubject }) {
+function DiscussionCommandButton({
+  subject,
+  label,
+}: {
+  subject: DiscussionSubject;
+  label: string;
+}) {
   const { recoverDiscussion, startDiscussion } = useDiscussionApi();
   const navigate = useTaskNavigate();
   const invalidate = useInvalidateClarifications();
@@ -37,7 +49,7 @@ function DiscussionCommandButton({ subject }: { subject: DiscussionSubject }) {
         onClick={() => state.submit({ operation_id: crypto.randomUUID(), subject })}
       >
         <MessageSquare size={14} aria-hidden="true" />
-        {state.pending ? 'Повторить обсуждение' : 'Обсудить'}
+        {state.pending ? 'Повторить обсуждение' : label}
       </Button>
       {state.mutation.isError && (
         <p className="notice error-text" role="alert">
