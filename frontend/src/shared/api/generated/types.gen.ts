@@ -1985,6 +1985,40 @@ export type ConfirmApplicability = {
 };
 
 /**
+ * ConfirmMitigation
+ */
+export type ConfirmMitigation = {
+  /**
+   * Action
+   */
+  action: 'confirm';
+  /**
+   * Decision Id
+   */
+  decision_id: string;
+  /**
+   * Expected Decision Revision
+   */
+  expected_decision_revision: number;
+  /**
+   * Expected Risk Revision
+   */
+  expected_risk_revision: number;
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+};
+
+/**
  * ConflictAssessment
  */
 export type ConflictAssessment = {
@@ -2966,6 +3000,91 @@ export type DialoguePlan = {
 };
 
 export type Digest = string;
+
+/**
+ * DiscussionBasis
+ */
+export type DiscussionBasis = {
+  addendum: BrdAddendumView | null;
+  /**
+   * Decisions
+   */
+  decisions: Array<DecisionResult>;
+  refinement: RequirementRefinement;
+  selection: DiscussionSelectionOutput;
+  /**
+   * Source Versions
+   */
+  source_versions: Array<SourceVersion>;
+};
+
+/**
+ * DiscussionSelection
+ */
+export type DiscussionSelectionInput = {
+  /**
+   * Addendum Id
+   */
+  addendum_id?: string | null;
+  /**
+   * Addendum Sha256
+   */
+  addendum_sha256?: string | null;
+  /**
+   * Decisions
+   */
+  decisions?: Array<AddendumDecisionPin>;
+  /**
+   * Refinement Id
+   */
+  refinement_id: string;
+  /**
+   * Requirement Id
+   */
+  requirement_id: string;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Run Id
+   */
+  run_id: string;
+};
+
+/**
+ * DiscussionSelection
+ */
+export type DiscussionSelectionOutput = {
+  /**
+   * Addendum Id
+   */
+  addendum_id: string | null;
+  /**
+   * Addendum Sha256
+   */
+  addendum_sha256: string | null;
+  /**
+   * Decisions
+   */
+  decisions: Array<AddendumDecisionPin>;
+  /**
+   * Refinement Id
+   */
+  refinement_id: string;
+  /**
+   * Requirement Id
+   */
+  requirement_id: string;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Run Id
+   */
+  run_id: string;
+};
 
 /**
  * DiscussionState
@@ -4366,6 +4485,90 @@ export type MessageView = {
    */
   position: number;
   role: MessageRole;
+};
+
+/**
+ * MitigationBasis
+ */
+export type MitigationBasis = {
+  decision: DecisionResult;
+  risk: RiskView;
+};
+
+/**
+ * MitigationContent
+ */
+export type MitigationContent = {
+  mitigation: Text;
+  rationale: Text;
+  scope: Text;
+};
+
+/**
+ * MitigationEvent
+ */
+export type MitigationEvent = {
+  /**
+   * Action
+   */
+  action: 'propose' | 'refine' | 'reject' | 'confirm';
+  /**
+   * Author
+   */
+  author: string;
+  /**
+   * Author Id
+   */
+  author_id: string;
+  /**
+   * Created At
+   */
+  created_at: string;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  proposal: MitigationProposal;
+  /**
+   * Reason
+   */
+  reason: string | null;
+  result: RiskView | null;
+  /**
+   * Version
+   */
+  version: number;
+};
+
+/**
+ * MitigationProposal
+ */
+export type MitigationProposal = {
+  before: MitigationBasis;
+  content: MitigationContent;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+};
+
+/**
+ * MitigationReview
+ */
+export type MitigationReview = {
+  /**
+   * Available
+   */
+  available: boolean;
+  current: MitigationBasis;
+  /**
+   * Events
+   */
+  events: Array<MitigationEvent>;
+  /**
+   * Stale
+   */
+  stale: boolean;
 };
 
 /**
@@ -5853,6 +6056,7 @@ export type ProposalView = {
    * Diff
    */
   diff: Array<ProposalDelta>;
+  discussion?: DiscussionBasis | null;
   /**
    * Evidence
    */
@@ -5950,6 +6154,37 @@ export type ProposalViewChoice = {
    * Name
    */
   name: string;
+};
+
+/**
+ * ProposeMitigation
+ */
+export type ProposeMitigation = {
+  /**
+   * Action
+   */
+  action: 'propose';
+  content: MitigationContent;
+  /**
+   * Decision Id
+   */
+  decision_id: string;
+  /**
+   * Expected Decision Revision
+   */
+  expected_decision_revision: number;
+  /**
+   * Expected Risk Revision
+   */
+  expected_risk_revision: number;
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
 };
 
 /**
@@ -6231,6 +6466,41 @@ export type RefineAssumption = {
 };
 
 /**
+ * RefineMitigation
+ */
+export type RefineMitigation = {
+  /**
+   * Action
+   */
+  action: 'refine';
+  content: MitigationContent;
+  /**
+   * Decision Id
+   */
+  decision_id: string;
+  /**
+   * Expected Decision Revision
+   */
+  expected_decision_revision: number;
+  /**
+   * Expected Risk Revision
+   */
+  expected_risk_revision: number;
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+};
+
+/**
  * RefineRequirement
  */
 export type RefineRequirement = {
@@ -6436,6 +6706,41 @@ export type RejectAnswer = {
    * Action
    */
   action: 'reject';
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  /**
+   * Operation Id
+   */
+  operation_id: string;
+  /**
+   * Proposal Id
+   */
+  proposal_id: string;
+  reason: Text;
+};
+
+/**
+ * RejectMitigation
+ */
+export type RejectMitigation = {
+  /**
+   * Action
+   */
+  action: 'reject';
+  /**
+   * Decision Id
+   */
+  decision_id: string;
+  /**
+   * Expected Decision Revision
+   */
+  expected_decision_revision: number;
+  /**
+   * Expected Risk Revision
+   */
+  expected_risk_revision: number;
   /**
    * Expected Version
    */
@@ -7148,6 +7453,10 @@ export type RiskView = {
    * Resolution Reason
    */
   resolution_reason: string | null;
+  /**
+   * Revision
+   */
+  revision?: number;
   /**
    * Status
    */
@@ -7933,6 +8242,7 @@ export type StartProposal = {
    * Design Scope
    */
   design_scope?: 'component_responsibility' | 'data_flows' | 'interactions';
+  discussion?: DiscussionSelectionInput | null;
   expected_base_head?: GitSha | null;
   expected_digest: ProposalDigest;
   expected_observed_head?: GitSha | null;
@@ -13671,6 +13981,193 @@ export type PrepareTaskApiProjectsProjectIdTasksPostResponses = {
 
 export type PrepareTaskApiProjectsProjectIdTasksPostResponse =
   PrepareTaskApiProjectsProjectIdTasksPostResponses[keyof PrepareTaskApiProjectsProjectIdTasksPostResponses];
+
+export type MitigationReviewApiRisksRiskIdMitigationReviewGetData = {
+  body?: never;
+  path: {
+    /**
+     * Risk Id
+     */
+    risk_id: string;
+  };
+  query?: never;
+  url: '/api/risks/{risk_id}/mitigation-review';
+};
+
+export type MitigationReviewApiRisksRiskIdMitigationReviewGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Mitigation Review Api Risks  Risk Id  Mitigation Review Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type MitigationReviewApiRisksRiskIdMitigationReviewGetError =
+  MitigationReviewApiRisksRiskIdMitigationReviewGetErrors[keyof MitigationReviewApiRisksRiskIdMitigationReviewGetErrors];
+
+export type MitigationReviewApiRisksRiskIdMitigationReviewGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: MitigationReview;
+};
+
+export type MitigationReviewApiRisksRiskIdMitigationReviewGetResponse =
+  MitigationReviewApiRisksRiskIdMitigationReviewGetResponses[keyof MitigationReviewApiRisksRiskIdMitigationReviewGetResponses];
+
+export type ReviewMitigationApiRisksRiskIdMitigationReviewPostData = {
+  /**
+   * Body
+   */
+  body:
+    | ({
+        action: 'propose';
+      } & ProposeMitigation)
+    | ({
+        action: 'refine';
+      } & RefineMitigation)
+    | ({
+        action: 'reject';
+      } & RejectMitigation)
+    | ({
+        action: 'confirm';
+      } & ConfirmMitigation);
+  path: {
+    /**
+     * Risk Id
+     */
+    risk_id: string;
+  };
+  query?: never;
+  url: '/api/risks/{risk_id}/mitigation-review';
+};
+
+export type ReviewMitigationApiRisksRiskIdMitigationReviewPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Review Mitigation Api Risks  Risk Id  Mitigation Review Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ReviewMitigationApiRisksRiskIdMitigationReviewPostError =
+  ReviewMitigationApiRisksRiskIdMitigationReviewPostErrors[keyof ReviewMitigationApiRisksRiskIdMitigationReviewPostErrors];
+
+export type ReviewMitigationApiRisksRiskIdMitigationReviewPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: MitigationEvent;
+};
+
+export type ReviewMitigationApiRisksRiskIdMitigationReviewPostResponse =
+  ReviewMitigationApiRisksRiskIdMitigationReviewPostResponses[keyof ReviewMitigationApiRisksRiskIdMitigationReviewPostResponses];
 
 export type RunApiRunsRunIdGetData = {
   body?: never;
@@ -23127,6 +23624,201 @@ export type ProgressApiTasksTaskIdProposalsProposalIdStatusGetResponses = {
 
 export type ProgressApiTasksTaskIdProposalsProposalIdStatusGetResponse =
   ProgressApiTasksTaskIdProposalsProposalIdStatusGetResponses[keyof ProgressApiTasksTaskIdProposalsProposalIdStatusGetResponses];
+
+export type MitigationReviewApiTasksTaskIdRisksRiskIdMitigationReviewGetData = {
+  body?: never;
+  path: {
+    /**
+     * Risk Id
+     */
+    risk_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/risks/{risk_id}/mitigation-review';
+};
+
+export type MitigationReviewApiTasksTaskIdRisksRiskIdMitigationReviewGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Mitigation Review Api Tasks  Task Id  Risks  Risk Id  Mitigation Review Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type MitigationReviewApiTasksTaskIdRisksRiskIdMitigationReviewGetError =
+  MitigationReviewApiTasksTaskIdRisksRiskIdMitigationReviewGetErrors[keyof MitigationReviewApiTasksTaskIdRisksRiskIdMitigationReviewGetErrors];
+
+export type MitigationReviewApiTasksTaskIdRisksRiskIdMitigationReviewGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: MitigationReview;
+};
+
+export type MitigationReviewApiTasksTaskIdRisksRiskIdMitigationReviewGetResponse =
+  MitigationReviewApiTasksTaskIdRisksRiskIdMitigationReviewGetResponses[keyof MitigationReviewApiTasksTaskIdRisksRiskIdMitigationReviewGetResponses];
+
+export type ReviewMitigationApiTasksTaskIdRisksRiskIdMitigationReviewPostData = {
+  /**
+   * Body
+   */
+  body:
+    | ({
+        action: 'propose';
+      } & ProposeMitigation)
+    | ({
+        action: 'refine';
+      } & RefineMitigation)
+    | ({
+        action: 'reject';
+      } & RejectMitigation)
+    | ({
+        action: 'confirm';
+      } & ConfirmMitigation);
+  path: {
+    /**
+     * Risk Id
+     */
+    risk_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/risks/{risk_id}/mitigation-review';
+};
+
+export type ReviewMitigationApiTasksTaskIdRisksRiskIdMitigationReviewPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Review Mitigation Api Tasks  Task Id  Risks  Risk Id  Mitigation Review Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ReviewMitigationApiTasksTaskIdRisksRiskIdMitigationReviewPostError =
+  ReviewMitigationApiTasksTaskIdRisksRiskIdMitigationReviewPostErrors[keyof ReviewMitigationApiTasksTaskIdRisksRiskIdMitigationReviewPostErrors];
+
+export type ReviewMitigationApiTasksTaskIdRisksRiskIdMitigationReviewPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: MitigationEvent;
+};
+
+export type ReviewMitigationApiTasksTaskIdRisksRiskIdMitigationReviewPostResponse =
+  ReviewMitigationApiTasksTaskIdRisksRiskIdMitigationReviewPostResponses[keyof ReviewMitigationApiTasksTaskIdRisksRiskIdMitigationReviewPostResponses];
 
 export type RunApiTasksTaskIdRunsRunIdGetData = {
   body?: never;

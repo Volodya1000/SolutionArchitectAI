@@ -312,6 +312,19 @@ export const zCommandResult = z.object({
 });
 
 /**
+ * ConfirmMitigation
+ */
+export const zConfirmMitigation = z.object({
+  action: z.literal('confirm'),
+  decision_id: z.uuid(),
+  expected_decision_revision: z.int().gte(1),
+  expected_risk_revision: z.int().gte(1),
+  expected_version: z.int().gte(0),
+  operation_id: z.uuid(),
+  proposal_id: z.uuid(),
+});
+
+/**
  * CoverageView
  */
 export const zCoverageView = z.object({
@@ -425,6 +438,38 @@ export const zDialogueOption = z.object({
 });
 
 export const zDigest = z.string().regex(/^[0-9a-f]{64}$/);
+
+/**
+ * DiscussionSelection
+ */
+export const zDiscussionSelectionInput = z.object({
+  addendum_id: z.uuid().nullish(),
+  addendum_sha256: z
+    .string()
+    .regex(/^[0-9a-f]{64}$/)
+    .nullish(),
+  decisions: z.array(zAddendumDecisionPin).max(100).optional().default([]),
+  refinement_id: z.uuid(),
+  requirement_id: z.uuid(),
+  revision: z.int().gte(1),
+  run_id: z.uuid(),
+});
+
+/**
+ * DiscussionSelection
+ */
+export const zDiscussionSelectionOutput = z.object({
+  addendum_id: z.uuid().nullable(),
+  addendum_sha256: z
+    .string()
+    .regex(/^[0-9a-f]{64}$/)
+    .nullable(),
+  decisions: z.array(zAddendumDecisionPin).max(100).default([]),
+  refinement_id: z.uuid(),
+  requirement_id: z.uuid(),
+  revision: z.int().gte(1),
+  run_id: z.uuid(),
+});
 
 /**
  * DiscussionState
@@ -2068,6 +2113,7 @@ export const zRiskView = z.object({
   id: z.uuid(),
   mitigation: z.string(),
   resolution_reason: z.string().nullable(),
+  revision: z.int().gte(1).optional().default(1),
   status: z.enum(['open', 'closed', 'realized']).default('open'),
 });
 
@@ -2667,6 +2713,7 @@ export const zStartProposal = z.object({
     .enum(['component_responsibility', 'data_flows', 'interactions'])
     .optional()
     .default('component_responsibility'),
+  discussion: zDiscussionSelectionInput.nullish(),
   expected_base_head: zGitSha.nullish(),
   expected_digest: zProposalDigest,
   expected_observed_head: zGitSha.nullish(),
@@ -2822,67 +2869,6 @@ export const zProposalStaleBase = z.object({
   digest: z.string(),
   observed_head: z.string().nullable(),
   version: z.int(),
-});
-
-/**
- * ProposalView
- */
-export const zProposalView = z.object({
-  accepted_digest: z.string().nullable(),
-  accepted_version: z.int().nullable(),
-  actions: z.array(zProposalAction).default([]),
-  affected_ids: z.array(z.uuid()).default([]),
-  affected_views: z.array(z.uuid()).default([]),
-  alternative: z.string().nullable(),
-  applicability_review_available: z.boolean().default(false),
-  author_name: z.string(),
-  base_digest: z.string(),
-  base_head: z.string(),
-  base_version: z.int(),
-  candidate_digest: z.string().nullable(),
-  chat_id: z.uuid(),
-  coverage: z.array(z.string()).default([]),
-  created_at: z.iso.datetime({ offset: true }),
-  data_subject_id: z.uuid().nullable(),
-  decided_at: z.iso.datetime({ offset: true }).nullable(),
-  decision_actor_id: z.uuid().nullable(),
-  decision_actor_name: z.string().nullable(),
-  dependent_decision: z.string().nullable(),
-  design_scope: z
-    .enum([
-      'component_responsibility',
-      'data_flows',
-      'interactions',
-      'initial_architecture',
-      'architecture_dialogue',
-    ])
-    .default('component_responsibility'),
-  diagnostics: z.array(z.string()).default([]),
-  dialogue_plan: zDialoguePlan.nullish(),
-  diff: z.array(zProposalDelta).default([]),
-  evidence: z.array(zProposalEvidence).default([]),
-  feedback: z.string().nullable(),
-  first_design: zFirstReview.nullish(),
-  gap: z.string().nullable(),
-  input_digest: z.string().nullable(),
-  interaction_subject_id: z.uuid().nullable(),
-  message_id: z.uuid(),
-  model_profile: z.string().default(''),
-  observed_head: z.string(),
-  parent_proposal_id: z.uuid().nullable(),
-  proposal_id: z.uuid(),
-  question: z.string().nullable(),
-  rationale: z.string().nullable(),
-  reason: z.string().nullable(),
-  request_text: z.string(),
-  requirement: z.union([zProposalRequirement, zFirstDesignBasis]),
-  review_digest: z.string().nullable(),
-  source_sketch_id: z.uuid().nullable(),
-  stale_base: zProposalStaleBase.nullable(),
-  status: zProposalStatus,
-  task_id: z.uuid(),
-  unknown_conditions: z.array(z.string()).default([]),
-  view_id: z.uuid(),
 });
 
 /**
@@ -3538,6 +3524,57 @@ export const zClarificationView = z.object({
 });
 
 /**
+ * MitigationBasis
+ */
+export const zMitigationBasis = z.object({
+  decision: zDecisionResult,
+  risk: zRiskView,
+});
+
+/**
+ * MitigationContent
+ */
+export const zMitigationContent = z.object({
+  mitigation: zText,
+  rationale: zText,
+  scope: zText,
+});
+
+/**
+ * MitigationProposal
+ */
+export const zMitigationProposal = z.object({
+  before: zMitigationBasis,
+  content: zMitigationContent,
+  proposal_id: z.uuid(),
+});
+
+/**
+ * MitigationEvent
+ */
+export const zMitigationEvent = z.object({
+  action: z.enum(['propose', 'refine', 'reject', 'confirm']),
+  author: z.string(),
+  author_id: z.uuid(),
+  created_at: z.iso.datetime({ offset: true }),
+  operation_id: z.uuid(),
+  proposal: zMitigationProposal,
+  reason: z.string().nullable(),
+  result: zRiskView.nullable(),
+  version: z.int(),
+});
+
+/**
+ * MitigationReview
+ */
+export const zMitigationReview = z.object({
+  available: z.boolean(),
+  current: zMitigationBasis,
+  events: z.array(zMitigationEvent),
+  stale: z.boolean(),
+});
+
+/**
  * MoreInformation
  */
 export const zMoreInformation = z.object({
@@ -3557,6 +3594,19 @@ export const zMoreInformation = z.object({
 export const zNewRemainder = z.object({
   kind: z.literal('new'),
   text: zText,
+});
+
+/**
+ * ProposeMitigation
+ */
+export const zProposeMitigation = z.object({
+  action: z.literal('propose'),
+  content: zMitigationContent,
+  decision_id: z.uuid(),
+  expected_decision_revision: z.int().gte(1),
+  expected_risk_revision: z.int().gte(1),
+  expected_version: z.int().gte(0),
+  operation_id: z.uuid(),
 });
 
 /**
@@ -3582,6 +3632,20 @@ export const zRefineAnswer = z.object({
 });
 
 /**
+ * RefineMitigation
+ */
+export const zRefineMitigation = z.object({
+  action: z.literal('refine'),
+  content: zMitigationContent,
+  decision_id: z.uuid(),
+  expected_decision_revision: z.int().gte(1),
+  expected_risk_revision: z.int().gte(1),
+  expected_version: z.int().gte(0),
+  operation_id: z.uuid(),
+  proposal_id: z.uuid(),
+});
+
+/**
  * RefinementBasis
  */
 export const zRefinementBasis = z.object({
@@ -3599,6 +3663,20 @@ export const zRefinementBasis = z.object({
  */
 export const zRejectAnswer = z.object({
   action: z.literal('reject'),
+  expected_version: z.int().gte(0),
+  operation_id: z.uuid(),
+  proposal_id: z.uuid(),
+  reason: zText,
+});
+
+/**
+ * RejectMitigation
+ */
+export const zRejectMitigation = z.object({
+  action: z.literal('reject'),
+  decision_id: z.uuid(),
+  expected_decision_revision: z.int().gte(1),
+  expected_risk_revision: z.int().gte(1),
   expected_version: z.int().gte(0),
   operation_id: z.uuid(),
   proposal_id: z.uuid(),
@@ -3663,6 +3741,17 @@ export const zBrdAddendumView = z.object({
 });
 
 /**
+ * DiscussionBasis
+ */
+export const zDiscussionBasis = z.object({
+  addendum: zBrdAddendumView.nullable(),
+  decisions: z.array(zDecisionResult),
+  refinement: zRequirementRefinement,
+  selection: zDiscussionSelectionOutput,
+  source_versions: z.array(zSourceVersion).default([]),
+});
+
+/**
  * PreparedBrdAddendum
  */
 export const zPreparedBrdAddendum = z.object({
@@ -3670,6 +3759,68 @@ export const zPreparedBrdAddendum = z.object({
   refinements: z.array(zAddendumRefinementBasis).optional(),
   source: zDocumentVersionView,
   text: z.string(),
+});
+
+/**
+ * ProposalView
+ */
+export const zProposalView = z.object({
+  accepted_digest: z.string().nullable(),
+  accepted_version: z.int().nullable(),
+  actions: z.array(zProposalAction).default([]),
+  affected_ids: z.array(z.uuid()).default([]),
+  affected_views: z.array(z.uuid()).default([]),
+  alternative: z.string().nullable(),
+  applicability_review_available: z.boolean().default(false),
+  author_name: z.string(),
+  base_digest: z.string(),
+  base_head: z.string(),
+  base_version: z.int(),
+  candidate_digest: z.string().nullable(),
+  chat_id: z.uuid(),
+  coverage: z.array(z.string()).default([]),
+  created_at: z.iso.datetime({ offset: true }),
+  data_subject_id: z.uuid().nullable(),
+  decided_at: z.iso.datetime({ offset: true }).nullable(),
+  decision_actor_id: z.uuid().nullable(),
+  decision_actor_name: z.string().nullable(),
+  dependent_decision: z.string().nullable(),
+  design_scope: z
+    .enum([
+      'component_responsibility',
+      'data_flows',
+      'interactions',
+      'initial_architecture',
+      'architecture_dialogue',
+    ])
+    .default('component_responsibility'),
+  diagnostics: z.array(z.string()).default([]),
+  dialogue_plan: zDialoguePlan.nullish(),
+  diff: z.array(zProposalDelta).default([]),
+  discussion: zDiscussionBasis.nullish(),
+  evidence: z.array(zProposalEvidence).default([]),
+  feedback: z.string().nullable(),
+  first_design: zFirstReview.nullish(),
+  gap: z.string().nullable(),
+  input_digest: z.string().nullable(),
+  interaction_subject_id: z.uuid().nullable(),
+  message_id: z.uuid(),
+  model_profile: z.string().default(''),
+  observed_head: z.string(),
+  parent_proposal_id: z.uuid().nullable(),
+  proposal_id: z.uuid(),
+  question: z.string().nullable(),
+  rationale: z.string().nullable(),
+  reason: z.string().nullable(),
+  request_text: z.string(),
+  requirement: z.union([zProposalRequirement, zFirstDesignBasis]),
+  review_digest: z.string().nullable(),
+  source_sketch_id: z.uuid().nullable(),
+  stale_base: zProposalStaleBase.nullable(),
+  status: zProposalStatus,
+  task_id: z.uuid(),
+  unknown_conditions: z.array(z.string()).default([]),
+  view_id: z.uuid(),
 });
 
 /**
@@ -4788,6 +4939,32 @@ export const zPrepareTaskApiProjectsProjectIdTasksPostPath = z.object({
  * Successful Response
  */
 export const zPrepareTaskApiProjectsProjectIdTasksPostResponse = zTaskBinding;
+
+export const zMitigationReviewApiRisksRiskIdMitigationReviewGetPath = z.object({
+  risk_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zMitigationReviewApiRisksRiskIdMitigationReviewGetResponse = zMitigationReview;
+
+/**
+ * Body
+ */
+export const zReviewMitigationApiRisksRiskIdMitigationReviewPostBody = z.discriminatedUnion(
+  'action',
+  [zProposeMitigation, zRefineMitigation, zRejectMitigation, zConfirmMitigation],
+);
+
+export const zReviewMitigationApiRisksRiskIdMitigationReviewPostPath = z.object({
+  risk_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zReviewMitigationApiRisksRiskIdMitigationReviewPostResponse = zMitigationEvent;
 
 export const zRunApiRunsRunIdGetPath = z.object({
   run_id: z.uuid(),
@@ -6085,6 +6262,39 @@ export const zProgressApiTasksTaskIdProposalsProposalIdStatusGetPath = z.object(
  * Successful Response
  */
 export const zProgressApiTasksTaskIdProposalsProposalIdStatusGetResponse = zProposalProgress;
+
+export const zMitigationReviewApiTasksTaskIdRisksRiskIdMitigationReviewGetPath = z.object({
+  risk_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zMitigationReviewApiTasksTaskIdRisksRiskIdMitigationReviewGetResponse =
+  zMitigationReview;
+
+/**
+ * Body
+ */
+export const zReviewMitigationApiTasksTaskIdRisksRiskIdMitigationReviewPostBody =
+  z.discriminatedUnion('action', [
+    zProposeMitigation,
+    zRefineMitigation,
+    zRejectMitigation,
+    zConfirmMitigation,
+  ]);
+
+export const zReviewMitigationApiTasksTaskIdRisksRiskIdMitigationReviewPostPath = z.object({
+  risk_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zReviewMitigationApiTasksTaskIdRisksRiskIdMitigationReviewPostResponse =
+  zMitigationEvent;
 
 export const zRunApiTasksTaskIdRunsRunIdGetPath = z.object({
   run_id: z.uuid(),
