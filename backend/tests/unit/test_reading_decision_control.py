@@ -72,12 +72,17 @@ def resume_result(result: ClarificationReviewResult) -> None:
     )
 
 
-async def test_archived_false_required_remains_a_negative_example() -> None:
-    context: ClarificationContext = replace(
-        reading_context(),
-        pipeline_versions=next(
-            r.versions() for r in HISTORICAL if r.clarification == "clarification-8"
-        ),
+@pytest.mark.parametrize("historical", [False, True])
+async def test_archived_false_required_remains_a_negative_example(*, historical: bool) -> None:
+    context: ClarificationContext = (
+        replace(
+            reading_context(),
+            pipeline_versions=next(
+                r.versions() for r in HISTORICAL if r.clarification == "clarification-8"
+            ),
+        )
+        if historical
+        else reading_context()
     )
     model: Responses = Responses(narrow_answer(14), narrow_answer(15))
     result: ClarificationReviewResult = await ClarificationReview(
