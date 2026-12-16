@@ -23,6 +23,14 @@ from solution_architect_ai.application.models.outbound.structured_models import 
 pytestmark: Final = pytest.mark.anyio
 
 
+@pytest.fixture(autouse=True)
+def offline_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv(
+        "SAA_LLM__BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai/"
+    )
+    monkeypatch.setenv("SAA_LLM__API_KEY", "offline-test-only")
+
+
 async def test_campaign_cannot_overwrite_an_existing_log(tmp_path: Path) -> None:
     output: Path = tmp_path / "previous.json.gz"
     await asyncio.to_thread(output.write_bytes, b"historical failure")
