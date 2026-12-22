@@ -46,6 +46,7 @@ CHAT_JSON: Final[dict[str, object]] = {
     "task_id": str(TASK_ID),
     "title": "Диалог",
     "pinned": False,
+    "discussion_kind": None,
     "title_state": "manual",
     "title_revision": 0,
     "state": "open",
