@@ -101,6 +101,8 @@ it('offers factual resolution for an assumed mandatory conflict', async () => {
   };
   show();
   const card = await screen.findByRole('region', { name: question.text });
+  expect(within(card).getByRole('button', { name: 'Сохранить ответ' })).toBeDisabled();
+  await userEvent.type(within(card).getByLabelText('Ответ архитектора'), 'Хранить 48 часов');
   expect(within(card).getByRole('button', { name: 'Сохранить ответ' })).toBeEnabled();
   expect(within(card).queryByLabelText('Принять как допущение')).not.toBeInTheDocument();
 });
@@ -131,56 +133,64 @@ it('retains a draft on a stale revision and refreshes the shared cards', async (
   expect(input).toHaveValue('Хранить 90 дней');
   expect(screen.getByRole('alert')).toHaveTextContent(/ревизия/i);
 });
-it('updates the first answer while an independent blocker remains open', async () => {
-  server.use(
-    http.post(
-      `/api/extractions/${fixtureId('run')}/questions/${fixtureId('q1')}/answers`,
-      async ({ request }) => {
-        const command: unknown = await request.json();
-        expect(command).toMatchObject({
-          expected_question_revision: 1,
-          kind: 'answer',
-          text: '90 дней',
-        });
-        current = {
-          ...current,
-          questions: [{ ...current.questions[0]!, status: 'answered' }, current.questions[1]!],
-        };
-        return HttpResponse.json({
-          source_versions: [],
-          resolved_at: null,
-          resolved_by: null,
-          previous_revisions: [],
-          resolved_author: null,
+it.each(['Политика', ''])(
+  'saves a single answer with basis "%s" while a different blocker remains',
+  async (basis) => {
+    const savedBasis = basis || 'Ответ архитектора без отдельного обоснования';
+    server.use(
+      http.post(
+        `/api/extractions/${fixtureId('run')}/questions/${fixtureId('q1')}/answers`,
+        async ({ request }) => {
+          const command: unknown = await request.json();
+          expect(command).toMatchObject({
+            expected_question_revision: 1,
+            kind: 'answer',
+            text: '90 дней',
+            basis: savedBasis,
+          });
+          current = {
+            ...current,
+            questions: [{ ...current.questions[0]!, status: 'answered' }, current.questions[1]!],
+          };
+          return HttpResponse.json({
+            source_versions: [],
+            resolved_at: null,
+            resolved_by: null,
+            previous_revisions: [],
+            resolved_author: null,
 
-          operation_id: fixtureId('op'),
-          run_id: fixtureId('run'),
-          question_id: fixtureId('q1'),
-          question_revision: 1,
-          decision_id: fixtureId('d1'),
-          kind: 'answer',
-          text: '90 дней',
-          basis: 'Политика',
-          author_id: fixtureId('actor'),
-          author: 'Архитектор',
-          created_at: '2026-11-27T00:00:00Z',
-          requirement_ids: [fixtureId('r1')],
-          assumption: null,
-          risk_id: null,
-          resolution: 'pending',
-          resolution_reason: null,
-          revision: 1,
-        });
-      },
-    ),
-  );
-  show();
-  await userEvent.type((await screen.findAllByLabelText('Ответ архитектора'))[0]!, '90 дней');
-  await userEvent.type(screen.getAllByLabelText('Основание ответа')[0]!, 'Политика');
-  await userEvent.click(screen.getAllByRole('button', { name: 'Сохранить ответ' })[0]!);
-  await waitFor(() => expect(screen.getByText('Блокирующих вопросов: 1')).toBeVisible());
-  expect(screen.getAllByLabelText('Ответ архитектора')).toHaveLength(1);
-});
+            operation_id: fixtureId('op'),
+            run_id: fixtureId('run'),
+            question_id: fixtureId('q1'),
+            question_revision: 1,
+            decision_id: fixtureId('d1'),
+            kind: 'answer',
+            text: '90 дней',
+            basis: savedBasis,
+            author_id: fixtureId('actor'),
+            author: 'Архитектор',
+            created_at: '2026-11-27T00:00:00Z',
+            requirement_ids: [fixtureId('r1')],
+            assumption: null,
+            risk_id: null,
+            resolution: 'pending',
+            resolution_reason: null,
+            revision: 1,
+          });
+        },
+      ),
+    );
+    show();
+    await userEvent.type((await screen.findAllByLabelText('Ответ архитектора'))[0]!, '90 дней');
+    if (basis) {
+      await userEvent.click(screen.getAllByText('Добавить обоснование')[0]!);
+      await userEvent.type(screen.getAllByLabelText('Основание ответа')[0]!, basis);
+    }
+    await userEvent.click(screen.getAllByRole('button', { name: 'Сохранить ответ' })[0]!);
+    await waitFor(() => expect(screen.getByText('Блокирующих вопросов: 1')).toBeVisible());
+    expect(screen.getAllByLabelText('Ответ архитектора')).toHaveLength(1);
+  },
+);
 
 const acceptedAssumption: Decision = {
   source_versions: [],

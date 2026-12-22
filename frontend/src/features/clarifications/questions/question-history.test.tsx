@@ -76,7 +76,7 @@ it('keeps old and new source wording comparable without binding an old version t
   );
 });
 
-it('keeps the performance target separate from missing measurements', () => {
+it('keeps the performance target separate from missing measurements', async () => {
   const requirementId = fixtureId('n01');
   const question = questionSchema.parse({
     id: fixtureId('measurement-question'),
@@ -114,6 +114,7 @@ it('keeps the performance target separate from missing measurements', () => {
       />
     </MemoryRouter>,
   );
+  await userEvent.click(screen.getByText('Почему это важно'));
   expect(screen.getByText(/Цель: до 5 секунд при 10 одновременных аналитиках/)).toBeVisible();
   expect(screen.getByText('Замера для 10 одновременных аналитиков пока нет.')).toBeVisible();
   expect(screen.getByText(/Решение принимает архитектор/)).toBeVisible();

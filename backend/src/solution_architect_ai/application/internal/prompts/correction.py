@@ -14,8 +14,8 @@ from solution_architect_ai.domain.messages import MessageRole
 
 DIALOGUE_GUIDANCE: Final = "Use exact keys from this snapshot."
 INITIAL_GUIDANCE: Final = (
-    "Insert only proven relays. Give independent participants separate routes and results. "
-    "Fix wrong datasets, never widen refs. Show writes to storage. Recheck all rules and call order."
+    "Use separate routes for independent results. Keep all mandatory A refs on actual items. "
+    "Preserve exact quotes and data roles. Match read refs to results. Include storage duties."
 )
 DESIGN_GUIDANCE: Final = "Preserve other correct fields and their types."
 SKETCH_GUIDANCE: Final = (

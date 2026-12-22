@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { clarificationSchema } from '../src/shared/api/resources/clarifications';
-import { readClarifications, uploadTextAndAnalyze } from './clarification-helpers';
+import { questionLink, readClarifications, uploadTextAndAnalyze } from './clarification-helpers';
 
 test('a source panel uses the server scope and keeps another requirement assumption and risk out', async ({
   page,
@@ -20,10 +20,12 @@ test('a source panel uses the server scope and keeps another requirement assumpt
   expect(source.quote).toBe('Первое условие. ');
   expect(unrelated.sources[0]?.fragment_id).not.toBe(source.fragment_id);
   await page.getByRole('tab', { name: /^Уточнения / }).click();
+  await questionLink(page, unrelated).click();
   const card = page.locator(`#question-${unrelated.id}`);
   await card
     .getByRole('textbox', { name: 'Ответ архитектора', exact: true })
     .fill('Допущение другого требования');
+  await card.getByText('Добавить обоснование').click();
   await card
     .getByRole('textbox', { name: 'Основание ответа', exact: true })
     .fill('Временное решение');

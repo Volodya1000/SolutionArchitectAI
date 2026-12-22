@@ -100,7 +100,7 @@ def reproduce_first(
         or review != record.view.first_design
     ):
         raise ValueError("Invalid saved first design")
-    context: FirstDesignContext = first_context(base.model)
+    context: FirstDesignContext = first_context(base.model, base.mitigations)
     reproduced: DesignPreview = initial_preview(context, record.view, review, codec)
     expected: ProposalView = first_view(record, context, review, reproduced)
     if record.state.generation != ProposalState.from_view(expected).generation:
@@ -216,4 +216,4 @@ def locked_base(
         or status.observed_head != pins.observed_head
     ):
         raise ArchitectureFailure("proposal_base_changed", "База предложения изменилась")
-    return VerifiedProposalBase(model, pins)
+    return VerifiedProposalBase(model, pins, verified.mitigations)

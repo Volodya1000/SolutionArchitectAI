@@ -1,3 +1,6 @@
+import { useContext } from 'react';
+import { CitationContext } from './citation-context';
+import { remarkCitationLabels } from './citation-labels';
 import { ActionBarPrimitive, MessagePrimitive, useAuiState } from '@assistant-ui/react';
 import { MarkdownTextPrimitive } from '@assistant-ui/react-markdown';
 import { Bot, Check, Copy, UserRound } from 'lucide-react';
@@ -148,9 +151,15 @@ function MessageStatus() {
 }
 
 function MarkdownText() {
+  const bound = useContext(CitationContext);
+  const assistant = useAuiState((s) => s.message.role === 'assistant');
+  const plugins =
+    bound && assistant
+      ? [remarkGfm, remarkSourceRows, remarkCitationLabels]
+      : [remarkGfm, remarkSourceRows];
   return (
     <MarkdownTextPrimitive
-      remarkPlugins={[remarkGfm, remarkSourceRows]}
+      remarkPlugins={plugins}
       components={{ img: MarkdownImage, a: MarkdownLink, table: MarkdownTable }}
     />
   );

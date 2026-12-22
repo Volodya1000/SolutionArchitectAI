@@ -1466,6 +1466,11 @@ export type ChatView = {
    */
   created_at: string;
   /**
+   * Discussion Kind
+   */
+  discussion_kind:
+    'question' | 'assumption' | 'requirement' | 'source' | 'decision' | 'model_data' | null;
+  /**
    * Id
    */
   id: string;

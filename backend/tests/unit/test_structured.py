@@ -2,6 +2,7 @@ import asyncio
 from collections import deque
 from time import monotonic
 from typing import ClassVar
+from uuid import uuid4
 
 import pytest
 from pydantic import BaseModel, ConfigDict
@@ -517,8 +518,43 @@ async def test_request_cap_does_not_persist_a_correction_that_cannot_be_sent() -
         await generator.generate(structured_request(), Answer, execution)
     assert error.value.reason == StructuredErrorCode.BUDGET_EXHAUSTED
     assert observed == [BudgetUsage(1, 0, 0)]
+    assert error.value.safe_detail == "json_invalid"
     assert execution.corrections == 0
     assert len(model.requests) == 1
+
+
+@pytest.mark.anyio
+async def test_proposal_records_safe_causes_even_when_the_request_cap_wins(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    execution: ExecutionBudget = budget(requests=2, corrections=2)
+    execution.proposal_id = uuid4()
+    model: ScriptedModel = ScriptedModel(['{"count":"private"}', '{"count":1}'])
+    generator: StructuredOutputGenerator = StructuredOutputGenerator(
+        model,
+        policy(),
+        ContentLengthCounter(),
+        TenacityRetryExecutor(),
+        AsyncioTechnicalExecution(),
+        PydanticResponseDecoder(),
+    )
+
+    def reject(_value: Answer) -> None:
+        raise EvidenceValidationFailure("private_key", "private text", rule="dataset_fields")
+
+    with pytest.raises(StructuredGenerationFailure) as failure:
+        await generator.generate(structured_request(), Answer, execution, validator=reject)
+
+    assert failure.value.reason == StructuredErrorCode.BUDGET_EXHAUSTED
+    assert failure.value.safe_detail == "evidence_invalid dataset_fields"
+    attempts: list[str] = [line for line in caplog.messages if "proposal_attempt" in line]
+    assert len(attempts) == 2
+    assert all(str(execution.proposal_id) in line for line in attempts)
+    assert "attempt=1" in attempts[0]
+    assert "schema_invalid count: int_type" in attempts[0]
+    assert "attempt=2" in attempts[1]
+    assert "evidence_invalid dataset_fields" in attempts[1]
+    assert "private" not in caplog.text
 
 
 @pytest.mark.parametrize(

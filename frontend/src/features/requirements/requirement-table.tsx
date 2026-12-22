@@ -1,6 +1,8 @@
+import { HighlightQuery } from '../../shared/ui/content/highlight-query';
+import { SearchHit } from '../../shared/ui/content/search-hit';
 import { EffectiveRequirement } from './effective-requirement';
 import { groupSources } from '../../shared/ui/labels/group-sources';
-import { parseCodedRow } from '../../shared/ui/content/display-text';
+import { requirementDisplayText } from '../../shared/ui/labels/resource-labels';
 import { ReadableContent } from '../../shared/ui/content/readable-content';
 import { requirementLabel } from '../../shared/ui/labels/resource-labels';
 import { categories, type Requirement } from '../../shared/api/resources/extractions';
@@ -20,12 +22,14 @@ import { resultLocation } from './result-location';
 
 export function RequirementTable({
   requirements,
+  query = '',
   runId,
   allRequirements = requirements,
   questions = [],
   decisions = [],
 }: {
   requirements: Requirement[];
+  query?: string;
   runId: string;
   allRequirements?: Requirement[];
   questions?: Question[];
@@ -86,30 +90,21 @@ export function RequirementTable({
             >
               <td>
                 <span className="requirement-id">
-                  {requirementLabel(
-                    requirement,
-                    allRequirements.findIndex((item) => item.id === requirement.id),
-                  )}
+                  <HighlightQuery.Provider value={query}>
+                    <SearchHit
+                      text={requirementLabel(
+                        requirement,
+                        allRequirements.findIndex((item) => item.id === requirement.id),
+                      )}
+                    />
+                  </HighlightQuery.Provider>
                 </span>
                 <span className="category-label">{categories[requirement.category]}</span>
               </td>
               <td>
                 <EffectiveRequirement runId={runId} requirementId={requirement.id} />
                 <small>Исходное требование выбранного анализа</small>
-                <ReadableContent
-                  className="requirement-text readable-content"
-                  text={requirement.normalized_text}
-                  pdfRequirement={requirement.sources.some(
-                    (source) => source.locator?.kind === 'page',
-                  )}
-                  showCode={
-                    parseCodedRow(requirement.normalized_text)?.code !==
-                    requirementLabel(
-                      requirement,
-                      allRequirements.findIndex((item) => item.id === requirement.id),
-                    )
-                  }
-                />
+                <RequirementContent requirement={requirement} query={query} />
               </td>
               <td>
                 <span className="register-status">
@@ -168,4 +163,33 @@ function requirementState(
   return ['gap', 'contradiction'].includes(category)
     ? 'Вывод модели · кандидат'
     : 'Кандидат из документа';
+}
+
+function RequirementContent({ requirement, query }: { requirement: Requirement; query: string }) {
+  const text = requirementDisplayText(requirement);
+  const matches = (value: string) =>
+    query && value.toLocaleLowerCase('ru-RU').includes(query.toLocaleLowerCase('ru-RU'));
+  const original =
+    !matches(text) &&
+    matches(requirement.original_text) &&
+    !matches(requirementLabel(requirement, 0));
+  return (
+    <HighlightQuery.Provider value={query}>
+      <ReadableContent
+        className="requirement-text readable-content"
+        text={text}
+        pdfRequirement={requirement.sources.some((s) => s.locator?.kind === 'page')}
+      />
+      {original && (
+        <p className="notice">
+          В оригинале · <SearchHit text={requirement.original_text} />
+        </p>
+      )}
+      {matches(requirement.id) && (
+        <p className="notice">
+          ID · <SearchHit text={requirement.id} />
+        </p>
+      )}
+    </HighlightQuery.Provider>
+  );
 }

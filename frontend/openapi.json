@@ -2744,6 +2744,25 @@
             "title": "Created At",
             "type": "string"
           },
+          "discussion_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "question",
+                  "assumption",
+                  "requirement",
+                  "source",
+                  "decision",
+                  "model_data"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discussion Kind"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -2788,6 +2807,7 @@
           "task_id",
           "title",
           "pinned",
+          "discussion_kind",
           "title_state",
           "title_revision",
           "state",

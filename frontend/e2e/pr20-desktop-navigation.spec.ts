@@ -51,6 +51,7 @@ test('a requirement opens its question and returns with focus and a separately a
   await question
     .getByLabel('Ответ архитектора', { exact: true })
     .fill('Отклонять запрос и показывать допустимый диапазон дат');
+  await question.getByText('Добавить обоснование').click();
   await question
     .getByLabel('Основание ответа', { exact: true })
     .fill('Решение архитектора после предметного обсуждения');
@@ -119,6 +120,7 @@ test('a reused assumption opens its risk and returns inside the selected analysi
     exact: true,
   });
   await card.getByLabel('Ответ архитектора', { exact: true }).fill('Отклонять запрос вне окна');
+  await card.getByText('Добавить обоснование').click();
   await card.getByLabel('Основание ответа', { exact: true }).fill('До проверки владельцем');
   await card.getByLabel('Принять как допущение', { exact: true }).check();
   for (const [label, value] of [

@@ -1,3 +1,4 @@
+import { questionSummary } from '../../shared/ui/content/question-summary';
 import { displayText, sameDisplayText } from '../../shared/ui/content/display-text';
 import { ReadableContent } from '../../shared/ui/content/readable-content';
 import type { useReadyProposal } from './use-ready-proposal';
@@ -69,7 +70,12 @@ export function NextAction({
         {!sameDisplayText(content.title, content.summary) && (
           <ReadableContent text={content.summary} />
         )}
-        {question && <RelatedRequirements requirements={question.requirements} />}
+        {question && overview.selected_analysis && (
+          <RelatedRequirements
+            requirements={question.requirements}
+            runId={overview.selected_analysis.id}
+          />
+        )}
       </div>
       <Button asChild>
         <Link to={pending ? '/proposals/' + pending.proposal_id : action.href}>
@@ -84,7 +90,9 @@ function nextActionContent(overview: TaskOverviewData): ActionContent {
   const action = overview.next_action;
   if (action.kind === 'answer_question')
     return {
-      title: action.question?.text ?? 'Откройте вопрос архитектору',
+      title: action.question
+        ? questionSummary(action.question.text)
+        : 'Откройте вопрос архитектору',
       summary:
         action.question?.dependent_decision ?? 'Проверьте основание вопроса и сохраните решение.',
       label: 'Ответить на вопрос',
@@ -104,7 +112,9 @@ function nextActionContent(overview: TaskOverviewData): ActionContent {
 
 function RelatedRequirements({
   requirements,
+  runId,
 }: {
+  runId: string;
   requirements: TaskOverviewData['questions'][number]['requirements'];
 }) {
   const first = requirements[0];
@@ -113,14 +123,22 @@ function RelatedRequirements({
   return (
     <>
       <p className="overview-related-requirement">
-        <strong>Связанное требование:</strong> {displayText(first.text)}
+        <strong>Связанное требование:</strong>{' '}
+        <Link className="text-link" to={`/requirements?run=${runId}&requirement=${first.id}`}>
+          {displayText(first.text)}
+        </Link>
       </p>
       {remaining.length > 0 && (
         <details className="overview-related-requirements">
           <summary>Ещё связанных требований: {remaining.length}</summary>
           {remaining.map((requirement) => (
             <p className="overview-related-requirement" key={requirement.id}>
-              {displayText(requirement.text)}
+              <Link
+                className="text-link"
+                to={`/requirements?run=${runId}&requirement=${requirement.id}`}
+              >
+                {displayText(requirement.text)}
+              </Link>
             </p>
           ))}
         </details>

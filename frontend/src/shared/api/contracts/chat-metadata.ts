@@ -7,6 +7,7 @@ export function mergeChatMetadata(current: Chat | undefined, incoming: Chat): Ch
   if (!current) return incoming;
   return {
     ...incoming,
+    discussion_kind: incoming.discussion_kind ?? current.discussion_kind ?? null,
     ...(current.title_revision > incoming.title_revision
       ? {
           title: current.title,

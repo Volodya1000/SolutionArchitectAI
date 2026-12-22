@@ -26,6 +26,8 @@ export function ExtractionResult({
 }) {
   const { category, query, input, requirements, selected, requested, update } =
     useRegisterFilter(candidates);
+  const count = (kind: string) =>
+    candidates.filter((item) => kind === 'all' || item.category === kind).length;
   return (
     <section className="surface-card requirement-register" aria-label="Реестр требований">
       <p className="notice">Формулировки модели требуют проверки по исходным цитатам.</p>
@@ -36,12 +38,10 @@ export function ExtractionResult({
               key={kind}
               type="button"
               aria-pressed={category === kind}
+              disabled={kind !== 'all' && !count(kind)}
               onClick={() => update('category', kind)}
             >
-              {kind === 'all' ? 'Все' : categories[kind]}{' '}
-              <span>
-                {candidates.filter((item) => kind === 'all' || item.category === kind).length}
-              </span>
+              {kind === 'all' ? 'Все' : categories[kind]} <span>{count(kind)}</span>
             </button>
           ))}
         </div>
@@ -59,21 +59,14 @@ export function ExtractionResult({
           />
         </label>
         <label className="field-label">
-          Другие категории
-          <select
-            value={otherCategory(category)}
-            onChange={(event) => update('category', event.target.value)}
-          >
-            <option value="" disabled>
-              Выбрать категорию
-            </option>
-            {Object.entries(categories)
-              .filter(([value]) => value !== 'functional' && value !== 'non_functional')
-              .map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
+          Категория
+          <select value={category} onChange={(event) => update('category', event.target.value)}>
+            <option value="all">Все категории ({count('all')})</option>
+            {Object.entries(categories).map(([value, label]) => (
+              <option key={value} value={value} disabled={!count(value)}>
+                {label} ({count(value)})
+              </option>
+            ))}
           </select>
         </label>
         <RegisterSources candidates={candidates} />
@@ -103,6 +96,7 @@ export function ExtractionResult({
         </p>
       ) : (
         <RequirementTable
+          query={query.trim()}
           requirements={requirements}
           allRequirements={candidates}
           runId={runId}
@@ -132,9 +126,10 @@ function useRegisterFilter(candidates: Requirement[]) {
   const requirements = candidates.filter(
     (item, index) =>
       (category === 'all' || item.category === category) &&
-      `${requirementLabel(item, index)} ${item.normalized_text} ${item.original_text} ${item.id}`
-        .toLocaleLowerCase('ru-RU')
-        .includes(query.trim().toLocaleLowerCase('ru-RU')),
+      [requirementLabel(item, index), item.normalized_text, item.original_text, item.id].some(
+        (value) =>
+          value.toLocaleLowerCase('ru-RU').includes(query.trim().toLocaleLowerCase('ru-RU')),
+      ),
   );
   function update(name: string, value: string) {
     const next = new URLSearchParams(search);
@@ -161,10 +156,6 @@ function useRegisterFilter(candidates: Requirement[]) {
     return () => document.removeEventListener('keydown', focusSearch);
   }, []);
   return { category, query, input, requirements, selected, requested, update };
-}
-
-function otherCategory(category: Category | 'all') {
-  return ['all', 'functional', 'non_functional'].includes(category) ? '' : category;
 }
 
 function RegisterSources({ candidates }: { candidates: Requirement[] }) {

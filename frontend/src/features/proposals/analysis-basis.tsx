@@ -8,7 +8,10 @@ import { useSearchParams } from 'react-router';
 import { type DraftView } from '../../shared/api/resources/architecture-entry';
 import { processingComplete, readyForDesign } from '../../shared/api/resources/analysis-readiness';
 import { ExtractionWarnings } from '../../shared/ui/content/extraction-status-details';
-import type { ClarificationView } from '../../shared/api/resources/clarifications';
+import {
+  questionBlocksCompletion,
+  type ClarificationView,
+} from '../../shared/api/resources/clarifications';
 import { type Extraction, type ExtractionSummary } from '../../shared/api/resources/extractions';
 import { useTaskScope } from '../../shared/api/scope/task-context';
 import { useClarifications } from '../../shared/api/queries/use-clarifications';
@@ -34,7 +37,7 @@ export function AnalysisBasis({ draft, command }: BasisProps) {
   return (
     <section className="entry-panel" aria-labelledby="basis-title">
       <h2 id="basis-title">Основание проектирования</h2>
-      <p>Выберите завершённый анализ и подтвердите его цикл для текущей редакции черновика.</p>
+      <p>Выберите завершённый анализ, чтобы перенести требования в черновик.</p>
       <AnalysisChoices runs={runs} runId={runId} blocked={command.blocked} select={select} />
       <AnalysisHistoryStatus history={history} empty={runs.length === 0} />
       {runId && (
@@ -192,7 +195,7 @@ function AnalysisImportForm({
   return (
     <div className="selected-basis">
       <p className="entry-identity">
-        {analysisLabel(run)} · цикл {view.cycle + 1}
+        {analysisLabel(run)} {view.cycle > 0 && ` · Уточнение №${view.cycle + 1}`}
       </p>
       <ul className="evidence-list">
         {run.version_ids.map((versionId) => (
@@ -202,7 +205,8 @@ function AnalysisImportForm({
         ))}
       </ul>
       <p>
-        Текущий черновик: №{draft?.version ?? 0}. Требований в анализе: {view.requirements.length}.
+        {draft && `Текущий черновик №${draft.version}. `} Требований в анализе:{' '}
+        {view.requirements.length}.
       </p>
       <TaskLink to={`/requirements?run=${run.id}`}>Открыть анализ и источники</TaskLink>
       <details>
@@ -211,9 +215,9 @@ function AnalysisImportForm({
         <p>ID анализа: {run.id}</p>
       </details>
       <ExtractionWarnings warnings={run.coverage.warnings} />
-      <AnalysisReadiness run={run} complete={complete} exact={exact} />
+      <AnalysisReadiness run={run} complete={complete} exact={exact} view={view} />
       {isImported(draft, run, view) ? (
-        <p role="status">Этот цикл принят в основание текущего черновика.</p>
+        <p role="status">Требования этого анализа уже в черновике.</p>
       ) : (
         <>
           <label className="entry-confirm">
@@ -223,7 +227,7 @@ function AnalysisImportForm({
               disabled={!allowed}
               onChange={(event) => setConfirmed(event.target.checked ? identity : null)}
             />{' '}
-            Использовать анализ и этот цикл как основание
+            Использовать анализ для проектирования
           </label>
           <Button disabled={confirmed !== identity || !allowed} onClick={submit}>
             Принять анализ в черновик
@@ -237,7 +241,9 @@ function AnalysisReadiness({
   run,
   complete,
   exact,
+  view,
 }: {
+  view: ClarificationView;
   run: Extraction;
   complete: boolean;
   exact: boolean;
@@ -247,9 +253,17 @@ function AnalysisReadiness({
       {!complete && (
         <p role="alert">
           {processingComplete(run)
-            ? 'Анализ ещё не завершён. Разрешите блокирующие вопросы и завершите цикл.'
+            ? 'Для перехода к архитектуре сначала ответьте на блокирующие вопросы.'
             : 'Обработка источников неполная. Проверьте документы и повторите анализ.'}
         </p>
+      )}
+      {!complete && view.questions.some(questionBlocksCompletion) && (
+        <TaskLink
+          className="button button-outline"
+          to={`/questions?run=${run.id}&questions=blocking`}
+        >
+          К блокирующим вопросам ({view.questions.filter(questionBlocksCompletion).length})
+        </TaskLink>
       )}
       {!exact && (
         <p role="alert">

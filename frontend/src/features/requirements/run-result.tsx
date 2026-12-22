@@ -59,7 +59,7 @@ export function RunResult({
           select={(next) => select(next)}
           counts={tabCounts(view, requirements)}
         />
-        {view && <span className="notice">Цикл {view.cycle + 1}</span>}
+        <AnalysisRound view={view} />
       </div>
       {query.isError && (
         <QueryError
@@ -217,4 +217,9 @@ function QuestionResult({ query }: { query: ReturnType<typeof useClarifications>
       {query.data && <QuestionsPanel view={query.data} />}
     </div>
   );
+}
+
+function AnalysisRound({ view }: { view: ClarificationView | undefined }) {
+  if (!view || view.cycle === 0) return null;
+  return <span className="notice">Уточнение №{view.cycle + 1}</span>;
 }

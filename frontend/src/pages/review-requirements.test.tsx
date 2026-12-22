@@ -185,7 +185,9 @@ it('keeps the register before the waiting notice and opens only blockers', async
   expect(screen.getByRole('region', { name: 'Каков срок?' })).toHaveFocus();
   expect(screen.queryByRole('region', { name: 'Предпочтение?' })).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Показать все вопросы' }));
+  await userEvent.click(screen.getByRole('link', { name: /Предпочтение\?/ }));
   expect(screen.getByRole('region', { name: 'Предпочтение?' })).toBeVisible();
+  expect(screen.queryByRole('region', { name: 'Каков срок?' })).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole('tab', { name: 'Риски 1' }));
   expect(screen.getByRole('region', { name: 'Риски A-07' })).toHaveTextContent('Переполнение');
   expect(screen.queryByLabelText('Ответ архитектора')).not.toBeInTheDocument();
@@ -210,7 +212,9 @@ it('returns from a risk to all clarification decisions after the blocker-only vi
   expect(screen.queryByRole('region', { name: 'Предпочтение?' })).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole('tab', { name: 'Риски 1' }));
   await userEvent.click(screen.getByRole('link', { name: 'Допущение A-01' }));
+  await userEvent.click(screen.getByRole('link', { name: /Предпочтение\?/ }));
   expect(screen.getByRole('region', { name: 'Предпочтение?' })).toBeVisible();
+  expect(screen.queryByRole('region', { name: 'Каков срок?' })).not.toBeInTheDocument();
 });
 
 it('keeps an assumed mandatory conflict in the waiting notice and explains the blocker', async () => {

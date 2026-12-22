@@ -490,6 +490,9 @@ export const zChangeDiscussionState = z.object({
  */
 export const zChatView = z.object({
   created_at: z.iso.datetime({ offset: true }),
+  discussion_kind: z
+    .enum(['question', 'assumption', 'requirement', 'source', 'decision', 'model_data'])
+    .nullable(),
   id: z.uuid(),
   pinned: z.boolean().default(false),
   state: zDiscussionState.default('open'),

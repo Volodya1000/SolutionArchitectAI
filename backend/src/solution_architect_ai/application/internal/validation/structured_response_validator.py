@@ -5,6 +5,7 @@ from pydantic import BaseModel
 from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
     StructuredGenerationFailure,
+    ValidationDiagnostic,
 )
 from solution_architect_ai.application.internal.validation.source_language import (
     SourceLanguageValidationFailure,
@@ -32,7 +33,9 @@ def validate_value[T: BaseModel](value: T, validator: Callable[[T], None] | None
         raise StructuredGenerationFailure(
             StructuredErrorCode.EVIDENCE_INVALID,
             retryable=True,
-            diagnostic=f"{error.field_path}: {error.feedback}"[:200],
+            diagnostic=ValidationDiagnostic(
+                f"{error.field_path}: {error.feedback}"[:200], error.rule
+            ),
             source=error.source,
             payload_json=value.model_dump_json(),
         ) from None

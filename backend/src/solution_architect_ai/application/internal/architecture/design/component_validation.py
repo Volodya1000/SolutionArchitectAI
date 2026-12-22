@@ -1,6 +1,9 @@
 from solution_architect_ai.application.internal.architecture.applicability.roles import (
     validate_role_assignment,
 )
+from solution_architect_ai.application.internal.architecture.design.component_facts import (
+    responsibility_facts,
+)
 from solution_architect_ai.application.internal.architecture.evidence.citations import (
     validate_citations,
 )
@@ -22,7 +25,6 @@ from solution_architect_ai.application.internal.validation.validation_errors imp
 )
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureObject,
-    Attribute,
     ObjectKind,
 )
 
@@ -38,7 +40,9 @@ def validate_candidates(result: DesignProposal, references: DesignReferenceResol
         )
         if component.kind != ObjectKind.COMPONENT or candidate.existing_ref in candidates:
             raise EvidenceValidationFailure(
-                "result.considered_candidates", "invalid_or_duplicate_candidate"
+                "result.considered_candidates",
+                "invalid_or_duplicate_candidate",
+                rule="invalid_or_duplicate_candidate",
             )
         candidates.add(candidate.existing_ref)
         validate_citations(
@@ -85,24 +89,31 @@ def _validate_reuse(
         result.choice.existing_ref, field="result.choice.existing_ref"
     )
     if component.kind != ObjectKind.COMPONENT:
-        raise EvidenceValidationFailure("result.choice.existing_ref", "expected_component")
+        raise EvidenceValidationFailure(
+            "result.choice.existing_ref", "expected_component", rule="expected_component"
+        )
     if result.choice.existing_ref not in candidates:
         raise EvidenceValidationFailure(
-            "result.considered_candidates", "selected_component_not_considered"
+            "result.considered_candidates",
+            "selected_component_not_considered",
+            rule="selected_component_not_considered",
         )
     assessment: CandidateAssessment = next(
         item
         for item in result.considered_candidates
         if item.existing_ref == result.choice.existing_ref
     )
-    facts: tuple[str, ...] = _responsibility_facts(component)
+    facts: tuple[str, ...] = responsibility_facts(component)
     citations: list[DesignCitation] = [*result.rationale.evidence, *assessment.reason.evidence]
     if not any(
         item.ref == result.choice.existing_ref and any(item.quote in fact for fact in facts)
         for item in citations
     ):
         raise EvidenceValidationFailure(
-            "result.choice.existing_ref", "responsibility_fact_not_cited"
+            "result.choice.existing_ref",
+            "responsibility_fact_not_cited",
+            rule="responsibility_fact_not_cited",
+            feedback="Cite the chosen component alias and an exact responsibility value in its candidate reason. Its name alone is insufficient.",
         )
     validate_role_assignment(context, component)
 
@@ -112,16 +123,4 @@ def _normalized(value: str) -> str:
 
 
 def _documented_responsibilities(value: ArchitectureObject) -> set[str]:
-    return {_normalized(item) for item in _responsibility_facts(value)}
-
-
-def _responsibility_facts(value: ArchitectureObject) -> tuple[str, ...]:
-    responsibilities: list[str] = list(value.provenance.basis)
-    attribute: Attribute
-    for attribute in value.attributes:
-        if attribute.name in {"responsibility", "responsibilities"}:
-            if isinstance(attribute.value, str):
-                responsibilities.append(attribute.value)
-            elif isinstance(attribute.value, tuple):
-                responsibilities.extend(attribute.value)
-    return tuple(responsibilities)
+    return {_normalized(item) for item in responsibility_facts(value)}

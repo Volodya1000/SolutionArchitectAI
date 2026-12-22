@@ -1,3 +1,8 @@
+import { questionSummary } from '../../../shared/ui/content/question-summary';
+import {
+  requirementDisplayText,
+  requirementLabel,
+} from '../../../shared/ui/labels/resource-labels';
 import { SourceGroupLabel } from '../../../shared/ui/labels/source-group-label';
 import { groupSources } from '../../../shared/ui/labels/group-sources';
 import { displayTitle, sourceLabel } from '../../../shared/ui/content/display-text';
@@ -25,6 +30,7 @@ export function QuestionDetails({
   requirements?: Requirement[];
 }) {
   const Heading = headingTags[headingLevel];
+  const brief = questionSummary(question.text);
   return (
     <>
       <p className="notice question-metadata">
@@ -39,32 +45,36 @@ export function QuestionDetails({
           requirements={requirements}
         />
       ) : (
-        <div className="question-context">
-          <section>
+        <>
+          <Heading>{displayText(brief)}</Heading>
+          <div className="question-links">
             <QuestionRequirementLinks
               requirements={requirements}
               question={question}
               runId={runId}
             />
-            <strong>Что известно из основания</strong>
-            <ReadableContent text={question.basis} />
-          </section>
-          <section>
-            <strong>Что нужно уточнить</strong>
-            <Heading>{displayText(question.text)}</Heading>
-            <strong>Риск и зависимое решение</strong>
-            <p>{displayText(question.dependent_decision)}</p>
-            <p className="notice">
-              Решение принимает архитектор. Сохранённый ответ не подтверждает факт или замер.
-            </p>
-          </section>
-        </div>
+            {uniqueLocations(question).map((source) => (
+              <Link
+                className="text-link"
+                key={source.version_id + ':' + source.fragment_id}
+                to={
+                  '/documents?' +
+                  new URLSearchParams({
+                    version: source.version_id ?? '',
+                    fragment: source.fragment_id,
+                    run: runId,
+                  }).toString()
+                }
+              >
+                {sourceLabel(source)}
+              </Link>
+            ))}
+          </div>
+          <QuestionReason question={question} requirements={requirements} brief={brief} />
+        </>
       )}
       <QuestionBasisHistory question={question} />
-      <details>
-        <summary>Редакция вопроса</summary>
-        <p>Ревизия {question.revision}</p>
-      </details>
+      {question.revision > 1 && <p className="notice">Редакция вопроса · {question.revision}</p>}
       {question.sources.length > 0 && (
         <details>
           <summary>Источники вопроса: {question.sources.length}</summary>
@@ -89,6 +99,16 @@ export function QuestionDetails({
       )}
     </>
   );
+}
+
+function uniqueLocations(question: Question) {
+  const locations = new Map<string, Question['sources'][number]>();
+  for (const item of question.sources) {
+    if (!item.version_id || !item.locator || item.status !== 'verified') continue;
+    const key = item.version_id + ':' + sourceLabel(item);
+    if (!locations.has(key)) locations.set(key, item);
+  }
+  return [...locations.values()];
 }
 
 function QuestionBasisHistory({ question }: { question: Question }) {
@@ -122,22 +142,23 @@ function QuestionRequirementLinks({
   const selectedRequirement = search.get('requirement');
   return question.requirement_ids.map((id, index) => {
     const item = requirements.find((r) => r.id === id);
+    const label = item
+      ? requirementLabel(item, requirements.indexOf(item))
+      : 'Требование ' + (index + 1);
     return (
-      <p key={id} className="question-requirement">
-        {item && (
-          <>
-            <strong>Связанное требование</strong> · {displayText(item.normalized_text)}{' '}
-          </>
-        )}
-        <Link
-          className="text-link"
-          to={`/requirements?run=${encodeURIComponent(runId)}&tab=requirements&requirement=${encodeURIComponent(id)}`}
-        >
-          {id === selectedRequirement
-            ? 'Вернуться к выбранному требованию'
-            : 'К связанному требованию ' + (index + 1)}
-        </Link>
-      </p>
+      <Link
+        key={id}
+        className="requirement-id"
+        title={item?.normalized_text}
+        aria-label={
+          id === selectedRequirement
+            ? 'Вернуться к выбранному требованию · ' + label
+            : 'К связанному требованию · ' + label
+        }
+        to={`/requirements?run=${encodeURIComponent(runId)}&tab=requirements&requirement=${encodeURIComponent(id)}`}
+      >
+        {label}
+      </Link>
     );
   });
 }
@@ -207,5 +228,45 @@ function ConflictDetails({
           ))}
       </details>
     </>
+  );
+}
+
+function QuestionReason({
+  question,
+  requirements,
+  brief,
+}: {
+  question: Question;
+  requirements: Requirement[];
+  brief: string;
+}) {
+  const related = requirements.filter((r) => question.requirement_ids.includes(r.id));
+  const explanation = (
+    <ReadableContent
+      text={question.basis.replace(/\s*\([^()\n]*\|\s*lines?\s+\d+[^()\n]*\)/giu, '')}
+    />
+  );
+  return (
+    <details className="question-more">
+      <summary>Почему это важно</summary>
+      <p>{displayText(question.dependent_decision)}</p>
+      {related.length > 0 && (
+        <ul>
+          {related.map((r) => (
+            <li key={r.id}>{displayText(requirementDisplayText(r))}</li>
+          ))}
+        </ul>
+      )}
+      {brief !== question.text || question.basis.length > 220 ? (
+        <details>
+          <summary>Полная формулировка и пояснение модели</summary>
+          {brief !== question.text && <p>{displayText(question.text)}</p>}
+          {explanation}
+        </details>
+      ) : (
+        explanation
+      )}
+      <p className="notice">Решение принимает архитектор. В чате можно обсудить варианты.</p>
+    </details>
   );
 }

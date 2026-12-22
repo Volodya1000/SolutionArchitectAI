@@ -1,3 +1,5 @@
+import { useQuestionList } from './questions/use-question-list';
+import { QuestionIndex } from './questions/question-index';
 import { DiscussButton } from './discussion/discuss-button';
 import {
   questionBlocksCompletion,
@@ -50,6 +52,23 @@ export function ClarificationContent({ view }: { view: ClarificationView }) {
   );
 }
 
+function ProgressNotice({ view, tabbed }: { view: ClarificationView; tabbed: boolean }) {
+  const blockers = view.questions.filter(questionBlocksCompletion).length;
+  return (
+    <>
+      <div className="section-heading" hidden={tabbed}>
+        <h2>Уточнения A-01</h2>
+        <span className="notice" role="status">
+          Блокирующих вопросов: {blockers}
+        </span>
+      </div>
+      {view.resume_pending && !blockers && (
+        <p className="notice">Продолжение поставлено в очередь</p>
+      )}
+    </>
+  );
+}
+
 export function ClarificationQuestions({
   view,
   filter = 'all',
@@ -65,80 +84,76 @@ export function ClarificationQuestions({
   const questions = view.questions.filter(
     (question) => question.id === selectedQuestionId || matchesQuestionFilter(question, filter),
   );
-  const blockers = view.questions.filter(questionBlocksCompletion).length;
+  const headingLevel = tabbed ? 2 : 3;
+  const { active, entries } = useQuestionList(view, questions, selectedQuestionId, tabbed);
   return (
     <section className="clarifications" aria-label="Уточнения требований">
-      <div className="section-heading" hidden={tabbed}>
-        <h2>Уточнения A-01</h2>
-        <span className="notice" role="status">
-          Блокирующих вопросов: {blockers}
-        </span>
-      </div>
-      {view.resume_pending && !blockers && (
-        <p className="notice">Продолжение поставлено в очередь</p>
-      )}
+      <ProgressNotice view={view} tabbed={tabbed} />
       {questions.length === 0 && (
         <p className="notice">{emptyQuestionsMessage(view.questions.length, filter)}</p>
       )}
-      <ConflictDiagnostics view={view} headingLevel={tabbed ? 2 : 3} />
-      {questions.map((question) => (
-        <section
-          className="surface-card clarification-card"
-          aria-label={question.text}
-          id={`question-${question.id}`}
-          tabIndex={-1}
-          key={question.id}
-        >
-          <QuestionDetails
-            requirements={view.requirements}
-            question={question}
-            runId={view.run_id}
-            headingLevel={tabbed ? 2 : 3}
-          />
-          {question.status === 'open' && (
-            <DiscussButton
-              subject={{
-                kind: 'question',
-                run_id: view.run_id,
-                question_id: question.id,
-                revision: question.revision,
-              }}
-            />
-          )}
-          {view.decisions
-            .filter((decision) => decision.question_id === question.id)
-            .map((decision) => (
-              <HumanDecision
-                key={decision.decision_id}
-                decision={decision}
-                tabbed={tabbed}
-                displayRunId={view.run_id}
-                requirementIds={question.requirement_ids}
-              />
-            ))}
-          {(question.status === 'open' ||
-            (question.status === 'assumed' && question.mandatory_conflict)) && (
-            <AnswerForm
+      <ConflictDiagnostics view={view} headingLevel={headingLevel} />
+      <div className={active ? 'question-workbench' : undefined}>
+        {active && <QuestionIndex questions={questions} active={active} runId={view.run_id} />}
+        {entries.map((question) => (
+          <section
+            className="surface-card clarification-card"
+            aria-label={question.text}
+            id={`question-${question.id}`}
+            tabIndex={-1}
+            key={question.id}
+          >
+            <QuestionDetails
+              requirements={view.requirements}
               question={question}
               runId={view.run_id}
-              sourceVersions={[
-                ...new Map(
-                  question.sources.flatMap((source) =>
-                    source.version_id && source.sha256
-                      ? [
-                          [
-                            source.version_id,
-                            { version_id: source.version_id, sha256: source.sha256 },
-                          ] as const,
-                        ]
-                      : [],
-                  ),
-                ).values(),
-              ]}
+              headingLevel={headingLevel}
             />
-          )}
-        </section>
-      ))}
+            {question.status === 'open' && (
+              <DiscussButton
+                subject={{
+                  kind: 'question',
+                  run_id: view.run_id,
+                  question_id: question.id,
+                  revision: question.revision,
+                }}
+              />
+            )}
+            {view.decisions
+              .filter((decision) => decision.question_id === question.id)
+              .map((decision) => (
+                <HumanDecision
+                  key={decision.decision_id}
+                  decision={decision}
+                  tabbed={tabbed}
+                  displayRunId={view.run_id}
+                  requirementIds={question.requirement_ids}
+                />
+              ))}
+            {(question.status === 'open' ||
+              (question.status === 'assumed' && question.mandatory_conflict)) && (
+              <AnswerForm
+                question={question}
+                runId={view.run_id}
+                sourceVersions={[
+                  ...new Map(
+                    question.sources.flatMap((source) =>
+                      source.version_id && source.sha256
+                        ? [
+                            [
+                              source.version_id,
+                              { version_id: source.version_id, sha256: source.sha256 },
+                            ] as const,
+                          ]
+                        : [],
+                    ),
+                  ).values(),
+                ]}
+              />
+            )}
+          </section>
+        ))}
+      </div>
       {view.completed_cycles.length > 0 && (
         <details>
           <summary>Завершённые циклы: {view.completed_cycles.length}</summary>

@@ -1,3 +1,4 @@
+import { questionSummary } from '../../../shared/ui/content/question-summary';
 import type { ClarificationView } from '../../../shared/api/resources/clarifications';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -26,10 +27,14 @@ export function QuestionContext({
   const view = query.data;
   const target = view?.questions[0];
   return (
-    <aside className="chat-context discussion-context" aria-label="Контекст вопроса">
+    <aside
+      className="chat-context discussion-context question-chat-context"
+      aria-label="Контекст вопроса"
+    >
       <SubjectHeading subject={subject} revision={question.revision} />
-      <section className="surface-card chat-attention">
-        <strong>На момент открытия обсуждения</strong>
+      <details className="surface-card chat-attention">
+        <summary>Вопрос и источники на момент открытия</summary>
+        <p>{subject.title}</p>
         {query.isError && <p role="alert">Не удалось загрузить основания.</p>}
         {target?.blocking && <p>Блокирует завершение анализа</p>}
         {target && <QuestionConsequences target={target} />}
@@ -45,7 +50,7 @@ export function QuestionContext({
           <PinnedSource key={i} source={s} runId={question.run_id} />
         ))}
         {view && <Dependencies view={view} id={contextQuestionId(question, target)} />}{' '}
-      </section>
+      </details>
     </aside>
   );
 }
@@ -56,7 +61,7 @@ function SubjectHeading({ subject, revision }: { subject: DiscussionBinding; rev
       <strong>
         {subject.assumption ? 'Допущение' : 'Вопрос'} · редакция {revision}
       </strong>
-      <p>{subject.title}</p>
+      <p>{questionSummary(subject.title)}</p>
       <TaskLink className="text-link" to={subject.backlink}>
         Вернуться к вопросу
       </TaskLink>

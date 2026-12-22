@@ -10,6 +10,14 @@ import { Button } from '../../shared/ui/button';
 import { TaskLink as Link } from '../../shared/ui/navigation/task-link';
 import { chatTitle } from './chat-title';
 
+const kinds = {
+  question: 'Вопрос',
+  requirement: 'Требование',
+  assumption: 'Допущение',
+  source: 'Источник',
+  decision: 'Решение',
+  model_data: 'Модель',
+};
 type Chat = z.infer<typeof chatSchema>;
 export type ChatListQuery = UseQueryResult<Chat[], Error>;
 
@@ -80,7 +88,12 @@ function ChatItem({ chat, selected }: { chat: Chat; selected: boolean }) {
           ) : (
             <MessageSquare size={16} aria-hidden="true" />
           )}
-          <span>{label}</span>
+          <span>
+            {chat.discussion_kind && (
+              <small className="topic-badge">{kinds[chat.discussion_kind]}</small>
+            )}
+            {label}
+          </span>
           {chat.pinned && <span className="sr-only"> (закреплён)</span>}
         </Link>
         <details ref={actions} className="chat-actions" aria-label={`Настройки чата: ${label}`}>

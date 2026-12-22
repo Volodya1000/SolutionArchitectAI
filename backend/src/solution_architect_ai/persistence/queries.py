@@ -4,8 +4,10 @@ from typing import Final
 from uuid import UUID
 
 from pydantic import TypeAdapter
-from sqlalchemy import Nullable, Result, Row, ScalarResult, Select, select, text
+from sqlalchemy import Nullable, Result, Row, ScalarResult, Select, case, cast, func, select, text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.sql.elements import Case
 
 from solution_architect_ai.application.errors.chat_errors import (
     DiscussionStateConflict,
@@ -28,6 +30,7 @@ from solution_architect_ai.domain.discussions import (
     require_open_discussion,
 )
 from solution_architect_ai.domain.runs import ACTIVE_STATUSES, RunStatus
+from solution_architect_ai.persistence.discussions.models import DiscussionRow
 from solution_architect_ai.persistence.models import ChatRow, MessageRow, PreferenceRow, RunRow
 from solution_architect_ai.persistence.schema import migration_heads
 from solution_architect_ai.persistence.stored_data import read_stored_model, read_stored_value
@@ -43,7 +46,7 @@ _TITLE_WIRE_STATES: Final[dict[RunStatus | None, ChatTitleState]] = {
 }
 
 
-def chat_view(row: ChatRow) -> ChatView:
+def chat_view(row: ChatRow, *, discussion_kind: str | None = None) -> ChatView:
     status: RunStatus | None = read_stored_value(
         TypeAdapter(RunStatus | None),
         row.title_generation_status,
@@ -61,6 +64,7 @@ def chat_view(row: ChatRow) -> ChatView:
             "title": row.title,
             "pinned": row.pinned,
             "title_state": state,
+            "discussion_kind": discussion_kind,
             "title_revision": row.title_revision,
             "state": row.state,
             "state_revision": row.state_revision,
@@ -95,16 +99,40 @@ class Queries:
         self.session: AsyncSession = session
         self.task_id: UUID = task_id
 
-    async def list_chats(self) -> list[ChatView]:
-        rows: ScalarResult[ChatRow] = await self.session.scalars(
-            select(ChatRow)
-            .where(ChatRow.task_id == self.task_id)
-            .order_by(ChatRow.pinned.desc(), ChatRow.created_at.desc(), ChatRow.id)
+    def _chat_views(self) -> Select[ChatRow, str | None]:
+        # A corrupt binding must not abort the transaction before the worker can
+        # report stored_data_corrupt when loading the full discussion.
+        kind: Case[str] = case(
+            (
+                func.pg_input_is_valid(DiscussionRow.binding_json, "jsonb"),
+                cast(DiscussionRow.binding_json, JSONB)["view"]["kind"].as_string(),
+            )
         )
-        return [chat_view(row) for row in rows]
+        return (
+            select(
+                ChatRow,
+                Nullable(kind),
+            )
+            .outerjoin(DiscussionRow, DiscussionRow.chat_id == ChatRow.id)
+            .where(ChatRow.task_id == self.task_id)
+        )
+
+    async def list_chats(self) -> list[ChatView]:
+        rows: Result[ChatRow, str | None] = await self.session.execute(
+            self._chat_views().order_by(
+                ChatRow.pinned.desc(), ChatRow.created_at.desc(), ChatRow.id
+            )
+        )
+        return [chat_view(row, discussion_kind=kind) for row, kind in rows]
 
     async def get_chat(self, chat_id: UUID) -> ChatView:
-        return chat_view(await self.chat_row(chat_id))
+        result: Result[ChatRow, str | None] = await self.session.execute(
+            self._chat_views().where(ChatRow.id == chat_id)
+        )
+        pair: Row[ChatRow, str | None] | None = result.one_or_none()
+        if pair is None:
+            raise Missing("chat")
+        return chat_view(pair[0], discussion_kind=pair[1])
 
     async def chat_row(
         self, chat_id: UUID, *, lock: bool = False, require_open: bool = False
@@ -137,7 +165,7 @@ class Queries:
         return run_view(*pair)
 
     async def snapshot(self, chat_id: UUID) -> ChatSnapshot:
-        chat: ChatRow = await self.chat_row(chat_id)
+        chat: ChatView = await self.get_chat(chat_id)
         result: Result[MessageRow, RunRow | None] = await self.session.execute(
             select(MessageRow, Nullable(RunRow))
             .outerjoin(RunRow, RunRow.assistant_message_id == MessageRow.id)
@@ -147,7 +175,7 @@ class Queries:
         )
         pairs: Sequence[Row[MessageRow, RunRow | None]] = result.all()
         return ChatSnapshot(
-            chat=chat_view(chat),
+            chat=chat,
             messages=[
                 read_stored_model(
                     MessageView, message, failure=StoredDataCorrupt("stored_data_corrupt")

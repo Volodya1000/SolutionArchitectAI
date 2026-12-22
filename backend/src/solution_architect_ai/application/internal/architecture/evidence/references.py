@@ -44,7 +44,9 @@ class DesignReferenceResolver:
     def resolve_alias(self, alias: str, kind: SubjectKind | None = None) -> DesignAlias:
         value: DesignAlias | None = self._aliases.get(alias)
         if value is None or (kind is not None and value.ref.kind != kind):
-            raise EvidenceValidationFailure("ref", "unknown_or_wrong_kind_ref")
+            raise EvidenceValidationFailure(
+                "ref", "unknown_or_wrong_kind_ref", rule="unknown_or_wrong_kind_ref"
+            )
         return value
 
     def resolve_object(
@@ -58,22 +60,28 @@ class DesignReferenceResolver:
         expected: str = f"object.{object_kind}" if object_kind is not None else "object"
         if binding is None:
             raise EvidenceValidationFailure(
-                field, f"alias={alias} actual=missing expected={expected}; unknown_ref"
+                field,
+                f"alias={alias} actual=missing expected={expected}; unknown_ref",
+                rule="unknown_ref",
             )
         if binding.ref.kind != SubjectKind.OBJECT:
             raise EvidenceValidationFailure(
                 field,
                 f"alias={alias} actual={binding.ref.kind} expected={expected}; wrong_kind_ref",
+                rule="wrong_kind_ref",
             )
         component: ArchitectureObject | None = self._objects.get(binding.ref.id)
         if component is None:
             raise EvidenceValidationFailure(
-                field, f"alias={alias} actual=missing_object expected={expected}; unknown_ref"
+                field,
+                f"alias={alias} actual=missing_object expected={expected}; unknown_ref",
+                rule="unknown_ref",
             )
         if object_kind is not None and component.kind != object_kind:
             raise EvidenceValidationFailure(
                 field,
                 f"alias={alias} actual=object.{component.kind} expected={expected}; wrong_kind_ref",
+                rule="wrong_kind_ref",
             )
         return component
 

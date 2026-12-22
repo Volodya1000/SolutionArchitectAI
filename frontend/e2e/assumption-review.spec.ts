@@ -1,8 +1,10 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
-import { send, waitForCompletedResponse } from './chat-helpers';
+import { answers, send, waitForCompletedResponse } from './chat-helpers';
 import {
+  openAllQuestions,
+  questionLink,
   readClarifications,
   runStatus,
   uploadTextAndAnalyze,
@@ -66,6 +68,8 @@ test('assumption alternative, partial acceptance, two-tab revision and verificat
   expect(await readClarifications(page, run)).toEqual(before);
   await screenshot(page, '01-refused');
   await send(page, statement + ' Принимаем только локальную область, облако оставляем открытым.');
+  // The first reply remains visible while the second message is being submitted.
+  await expect(answers(page)).toHaveCount(2);
   await waitForCompletedResponse(page);
   await page.getByRole('button', { name: 'Подготовить допущение', exact: true }).click();
   await expect(
@@ -105,8 +109,11 @@ test('assumption alternative, partial acceptance, two-tab revision and verificat
   });
   expect(remainder.sources).toEqual(question.sources);
   await page.goto('/questions?run=' + run + '&question=' + question.id);
+  await openAllQuestions(page);
+  await questionLink(page, remainder).click();
   await expect(page.locator('#question-' + remainder.id)).toBeVisible();
   await screenshot(page, '03-accepted-remainder');
+  await questionLink(page, question).click();
   await page
     .locator('#decision-' + decision.decision_id)
     .getByRole('button', { name: 'Обсудить', exact: true })
@@ -208,6 +215,7 @@ test('assumption alternative, partial acceptance, two-tab revision and verificat
     page,
     'Иван проверил пилот в офисной сети: 20 успешных входов через AD, ошибок нет. Проверка завершена.',
   );
+  await expect(answers(page)).toHaveCount(2);
   await waitForCompletedResponse(page);
   await page.getByRole('button', { name: 'Рассмотреть подтверждение проверки' }).click();
   await screenshot(page, '05-verification');

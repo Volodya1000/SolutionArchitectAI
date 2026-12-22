@@ -123,6 +123,7 @@ it('explains a missing linked question and can return to all questions', async (
   );
   await userEvent.click(screen.getByRole('button', { name: 'Показать все вопросы' }));
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('link', { name: /Каков срок хранения/ }));
   expect(screen.getByRole('region', { name: question.text })).toBeVisible();
 });
 
@@ -176,9 +177,13 @@ it.each([
     );
     show(`&tab=clarifications&questions=${filter}`);
     const list = await screen.findByRole('region', { name: 'Уточнения требований' });
-    expect(within(list).getAllByRole('region')).toHaveLength(expected.length);
-    for (const text of expected)
+    const index = within(list).getByRole('navigation', { name: 'Список вопросов' });
+    expect(within(index).getAllByRole('link')).toHaveLength(expected.length);
+    for (const text of expected) {
+      await userEvent.click(within(index).getByText(text));
+      expect(within(list).getAllByRole('region')).toHaveLength(1);
       expect(within(list).getByRole('region', { name: text })).toBeVisible();
+    }
   },
 );
 

@@ -5,6 +5,7 @@ import {
   fillAnswer,
   openAnalysisDetails,
   openAllQuestions,
+  questionLink,
   readClarifications,
   removeSelectedTestSource,
   restartWithVolumes,
@@ -195,6 +196,7 @@ test('two independent blockers expose the first effective requirement before the
   ).toContain('Первое уточнение архитектора');
   expect(partial.questions.find((item) => item.id === second.id)?.status).toBe('open');
   expect((await runStatus(page, run)).status).toBe('waiting_input');
+  await questionLink(page, second).click();
   const remaining = page
     .getByRole('region', { name: second.text, exact: true })
     .filter({ has: page.getByRole('textbox', { name: 'Ответ архитектора', exact: true }) })
@@ -202,6 +204,7 @@ test('two independent blockers expose the first effective requirement before the
   await remaining
     .getByRole('textbox', { name: 'Ответ архитектора', exact: true })
     .fill('Второе уточнение');
+  await remaining.getByText('Добавить обоснование').click();
   await remaining
     .getByRole('textbox', { name: 'Основание ответа', exact: true })
     .fill('Решение архитектора');
@@ -358,6 +361,7 @@ test('обзор → вопрос → закреплённая цитата → 
   const answer = card.getByRole('textbox', { name: 'Ответ архитектора' });
   const basis = card.getByRole('textbox', { name: 'Основание ответа' });
   await answer.fill('Отклонить запрос вне окна');
+  await card.getByText('Добавить обоснование').press('Enter');
   await basis.fill('Согласование с владельцем');
   await card.getByText(/^Источники вопроса/).press('Enter');
   const link = card.getByRole('link', { name: /Источник ·/ }).first();

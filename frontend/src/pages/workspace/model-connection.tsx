@@ -16,7 +16,7 @@ import { request } from '../../shared/api/transport/client';
 import { zModelCheckResult, zModelConnection } from '../../shared/api/generated/zod.gen';
 import { Button } from '../../shared/ui/button';
 
-const modes = { fake: 'Fake · тестовая', local: 'Локальная', external: 'Внешняя' };
+const modes = { fake: 'Fake · тестовая', local: 'Локальная', external: 'Облачный API' };
 const errors: Record<string, string> = {
   llm_connection: 'Нет соединения. Проверьте адрес модели и доступ из Docker.',
   connection: 'Нет соединения. Проверьте адрес модели и доступ из Docker.',
@@ -46,7 +46,7 @@ export function ModelConnectionIndicator({ active }: { active: boolean }) {
   const status = useProfile();
   const connection = status.isError ? undefined : status.data;
   const label = connection
-    ? connection.model + ' ' + modes[connection.mode]
+    ? connection.model + (connection.mode === 'external' ? '' : ' ' + modes[connection.mode])
     : status.isPending
       ? 'Загружаем профиль…'
       : 'Профиль недоступен';
@@ -63,7 +63,7 @@ export function ModelConnectionIndicator({ active }: { active: boolean }) {
       <SlidersHorizontal size={15} aria-hidden="true" />
       <span className="sr-only">Подключение модели: </span>
       <span>{connection?.model ?? label}</span>{' '}
-      {connection && <small>{modes[connection.mode]}</small>}
+      {connection && connection.mode !== 'external' && <small>{modes[connection.mode]}</small>}
     </TaskLink>
   );
 }
@@ -124,11 +124,8 @@ export function ModelSettings({ canReturn }: { canReturn: boolean }) {
             <RefreshCw size={15} aria-hidden="true" />
             Обновить профиль
           </Button>
-          <h3>Как изменить подключение</h3>
-          <p>
-            В папке приложения выполните <code>bash start.sh configure</code>, затем{' '}
-            <code>bash start.sh</code>. Вводите ключ только в терминале при скрытом вводе. После
-            запуска обновите профиль.
+          <p className="notice">
+            Профиль и ключ API настраиваются на сервере. Здесь можно проверить подключение.
           </p>
         </section>
         {profile.isSuccess && (

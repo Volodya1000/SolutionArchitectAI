@@ -14,6 +14,9 @@ import { savedValue } from '../commands/saved-command';
 import { usePersistedCommand } from '../commands/use-persisted-command';
 import { draftIsCurrent, draftSchema, pinDraft, type AnswerDraft } from './answer-draft';
 import { StaleDraft } from './stale-draft';
+function canSubmitAnswer(current: boolean, text: string) {
+  return current && text.trim().length > 0;
+}
 export function AnswerForm({
   runId,
   question,
@@ -58,7 +61,11 @@ export function AnswerForm({
       source_versions: draft.source_versions,
       kind: assumption ? 'assumption' : 'answer',
       text: draft.text.trim(),
-      basis: draft.basis.trim(),
+      basis:
+        draft.basis.trim() ||
+        (assumption
+          ? 'Рабочее допущение без отдельного обоснования'
+          : 'Ответ архитектора без отдельного обоснования'),
       assumption: assumption
         ? {
             responsible: draft.responsible,
@@ -93,7 +100,9 @@ export function AnswerForm({
         update={update}
         disabled={!current}
       />
-      <Button disabled={disabled || (!current && state.pending === null)}>
+      <Button
+        disabled={disabled || (!canSubmitAnswer(current, draft.text) && state.pending === null)}
+      >
         {state.pending
           ? 'Повторить сохранённый ответ'
           : assumption

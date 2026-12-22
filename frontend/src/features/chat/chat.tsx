@@ -1,3 +1,6 @@
+import { diagramSourcesOptions } from '../../shared/api/queries/diagram-queries';
+import { architectureDraftOptions } from '../../shared/api/queries/workspace-queries';
+import { CitationContext } from './citation-context';
 import { AnswerReviewCard } from '../clarifications';
 import { useLocation } from 'react-router';
 import { discussionOptions } from '../../shared/api/queries/discussion-queries';
@@ -121,6 +124,20 @@ export function Chat({ chatId }: { chatId: string }) {
   );
 }
 
+function findProposal(data: Snapshot | undefined, index: string[] | undefined, hash: string) {
+  const anchored = hash.startsWith('#proposal-');
+  return data?.messages.findLast(
+    (m) => index?.includes(m.id) && (!anchored || hash === '#proposal-' + m.id),
+  )?.id;
+}
+
+function useConversationModel() {
+  const scope = useTaskScope();
+  const draft = useQuery({ ...architectureDraftOptions(scope.key, scope.taskId), retry: false });
+  const model = draft.data?.model;
+  return { hasModel: Boolean(model), hasViews: Boolean(model?.views.length) };
+}
+
 function Conversation({
   state,
   chatId,
@@ -135,91 +152,125 @@ function Conversation({
   sketchIndex: ReturnType<typeof useSketchIndex>;
 }) {
   const data = state.query.data;
+  const scope = useTaskScope();
+  const binding = useQuery(discussionOptions(scope, chatId));
+  const { hasModel, hasViews } = useConversationModel();
   const hash = useLocation().hash;
   const anchored = hash.startsWith('#proposal-');
-  const proposalId = data?.messages.findLast(
-    (m) => proposalIndex.data?.includes(m.id) && (!anchored || hash === '#proposal-' + m.id),
-  )?.id;
+  const proposalId = findProposal(data, proposalIndex.data, hash);
   const closed = data?.chat.state === 'closed';
   return (
-    <div className="discussion-workspace" data-empty={data?.messages.length === 0}>
-      <ChatContext chatId={chatId} proposalId={proposalId} />
-      <div className="chat-column">
-        <div className="conversation-toolbar">
-          {data && <DiscussionLifecycle chat={data.chat} running={Boolean(state.run)} />}
-          <TaskMemoryLink chatId={chatId} compact />
+    <div className="conversation-layout">
+      <div className="conversation-toolbar">
+        {data && <DiscussionLifecycle chat={data.chat} running={Boolean(state.run)} />}
+        {hasModel && <TaskMemoryLink chatId={chatId} compact />}
+      </div>
+      <div className="discussion-workspace" data-empty={data?.messages.length === 0}>
+        <ChatContext chatId={chatId} proposalId={proposalId} />
+        <div className="chat-column">
+          <QueryStatus
+            query={diagramIndex}
+            failure="Не удалось открыть сохранённые схемы."
+            retryLabel="Повторить загрузку схем"
+            loading="Загружаем сохранённые схемы…"
+          />
+          <QueryStatus
+            query={proposalIndex}
+            failure="Не удалось открыть сохранённые предложения."
+            retryLabel="Повторить загрузку предложений"
+            loading="Загружаем сохранённые предложения…"
+          />
+          <QueryStatus
+            query={sketchIndex}
+            failure="Не удалось открыть сохранённые эскизы."
+            retryLabel="Повторить загрузку эскизов"
+          />
+
+          <ThreadPrimitive.Root className="thread">
+            {state.query.isError && (
+              <div className="notice error-text" role="alert">
+                Не удалось обновить историю. Показана последняя загруженная переписка.
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    void state.query.refetch();
+                  }}
+                >
+                  Повторить
+                </Button>
+              </div>
+            )}
+            <ThreadPrimitive.Viewport
+              className="thread-viewport"
+              autoScroll={!anchored}
+              scrollToBottomOnInitialize={!anchored}
+              scrollToBottomOnThreadSwitch={!anchored}
+              role="region"
+              aria-label="История сообщений"
+              tabIndex={0}
+            >
+              <h2 className="sr-only">История сообщений</h2>
+
+              <CitationContext value={Boolean(binding.data)}>
+                <ThreadPrimitive.Messages components={{ UserMessage, AssistantMessage }} />
+              </CitationContext>
+              <AnswerReviewCard
+                key={chatId}
+                chatId={chatId}
+                lastMessage={data?.messages.at(-1)?.id}
+                closed={closed}
+                running={Boolean(state.run)}
+              />
+            </ThreadPrimitive.Viewport>
+            <ChatTools data={data} chatId={chatId} hasViews={hasViews} />
+            {!closed && <Composer state={state} chatId={chatId} />}
+          </ThreadPrimitive.Root>
         </div>
-        <QueryStatus
-          query={diagramIndex}
-          failure="Не удалось открыть сохранённые схемы."
-          retryLabel="Повторить загрузку схем"
-          loading="Загружаем сохранённые схемы…"
-        />
-        <QueryStatus
-          query={proposalIndex}
-          failure="Не удалось открыть сохранённые предложения."
-          retryLabel="Повторить загрузку предложений"
-          loading="Загружаем сохранённые предложения…"
-        />
-        <QueryStatus
-          query={sketchIndex}
-          failure="Не удалось открыть сохранённые эскизы."
-          retryLabel="Повторить загрузку эскизов"
-        />
-
-        <ThreadPrimitive.Root className="thread">
-          {state.query.isError && (
-            <div className="notice error-text" role="alert">
-              Не удалось обновить историю. Показана последняя загруженная переписка.
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  void state.query.refetch();
-                }}
-              >
-                Повторить
-              </Button>
-            </div>
-          )}
-          <ThreadPrimitive.Viewport
-            className="thread-viewport"
-            autoScroll={!anchored}
-            scrollToBottomOnInitialize={!anchored}
-            scrollToBottomOnThreadSwitch={!anchored}
-            role="region"
-            aria-label="История сообщений"
-            tabIndex={0}
-          >
-            <h2 className="sr-only">История сообщений</h2>
-
-            <ThreadPrimitive.Messages components={{ UserMessage, AssistantMessage }} />
-            <AnswerReviewCard
-              key={chatId}
-              chatId={chatId}
-              lastMessage={data?.messages.at(-1)?.id}
-              closed={closed}
-              running={Boolean(state.run)}
-            />
-          </ThreadPrimitive.Viewport>
-          <ChatTools data={data} chatId={chatId} />
-          {!closed && <Composer state={state} chatId={chatId} />}
-        </ThreadPrimitive.Root>
       </div>
     </div>
   );
 }
 
-function ChatTools({ data, chatId }: { data: Snapshot | undefined; chatId: string }) {
+function canUseModel(data: Snapshot | undefined, question: boolean) {
+  return Boolean(data && data.chat.state !== 'closed' && !question);
+}
+
+function ChatTools({
+  data,
+  chatId,
+  hasViews,
+}: {
+  hasViews: boolean;
+  data: Snapshot | undefined;
+  chatId: string;
+}) {
   const scope = useTaskScope();
   const discussion = useQuery({
     ...discussionOptions(scope, chatId),
     enabled: Boolean(data),
     retry: false,
   });
-  if (!data || data.chat.state === 'closed' || discussion.data?.kind === 'question') return null;
+  const available = canUseModel(data, discussion.data?.kind === 'question');
+  const sources = useQuery({
+    ...diagramSourcesOptions(scope.key, scope.taskId),
+    enabled: available,
+  });
+  if (!available || !data) return null;
+  if (sources.isError)
+    return (
+      <QueryStatus
+        query={sources}
+        failure="Не удалось проверить доступные редакции модели."
+        retryLabel="Обновить редакции"
+      />
+    );
+  if (!sources.data?.length) return null;
+  const showDiagram = hasViews || sources.data.some((x) => x.source.kind === 'git');
   return (
     <div className="chat-tools" role="group" aria-label="Действия с моделью">
-      <DiagramPicker key={`diagram:${chatId}`} taskId={data.chat.task_id} chatId={chatId} />
+      {showDiagram && (
+        <DiagramPicker key={`diagram:${chatId}`} taskId={data.chat.task_id} chatId={chatId} />
+      )}
       <ProposalPicker
         key={`proposal:${chatId}`}
         taskId={data.chat.task_id}

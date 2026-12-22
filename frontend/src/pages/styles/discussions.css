@@ -219,3 +219,16 @@
     padding-inline: 16px;
   }
 }
+
+.topic-badge {
+  display: inline-block;
+  vertical-align: middle;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  padding: 0.16rem 0.45rem;
+  background: var(--wash);
+  color: var(--accent);
+  border-radius: 0.35rem;
+  margin-right: 0.55rem;
+  font-weight: 600;
+}

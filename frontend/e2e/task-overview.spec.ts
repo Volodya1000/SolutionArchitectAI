@@ -45,6 +45,7 @@ test('the task overview opens its blocking question and keeps the answered analy
   await card
     .getByRole('textbox', { name: 'Ответ архитектора', exact: true })
     .fill('Отклонять запрос даты вне окна и показывать допустимый диапазон дат');
+  await card.getByText('Добавить обоснование').click();
   await card
     .getByRole('textbox', { name: 'Основание ответа', exact: true })
     .fill('Решение архитектора по результатам рассмотрения исходного требования');

@@ -19,7 +19,7 @@ from backend.test_helpers.worker_http import (
     start_chat,
     terminal_run,
 )
-from solution_architect_ai.application.models.inbound.chat_dto import MessageView, RunView
+from solution_architect_ai.application.models.inbound.chat_dto import ChatView, MessageView, RunView
 from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
 from solution_architect_ai.application.models.outbound.chat_models import Chunk
 from solution_architect_ai.di.main import create_app
@@ -62,6 +62,11 @@ async def test_corrupt_discussion_job_is_terminal_without_stopping_neighbors(
         assert failed.error_code is not None
         assert failed.error_code == "stored_data_corrupt"
         assert failed.incomplete is True
+        # A broken binding must not make the rest of the chat list unreadable.
+        listing: httpx.Response = await client.get("/api/chats")
+        assert listing.status_code == 200
+        chats: list[ChatView] = TypeAdapter(list[ChatView]).validate_json(listing.content)
+        assert next(chat for chat in chats if chat.id == broken_chat).discussion_kind is None
         neighbor: RunView = await start_chat(client, await create_chat(client))
         assert (await terminal_run(client, neighbor.id)).status == RunStatus.COMPLETED
         assert (await client.get("/api/health/ready")).status_code == 200

@@ -40,7 +40,7 @@ class DatabaseSettings(Section):
 
 class RetryConfig(Section):
     network_retries: int = Field(default=1, ge=0, le=3)
-    validation_retries: int = Field(default=1, ge=0, le=3)
+    validation_retries: int = Field(default=1, ge=0, le=6)
     max_total_requests: int = Field(default=2, ge=1, le=256)
     deadline_seconds: float = Field(default=120, gt=0, le=3600)
     request_timeout_seconds: float = Field(default=60, gt=0, le=3600)

@@ -126,7 +126,7 @@ for (const scenario of [
       'aria-pressed',
       'true',
     );
-    const saved = page.getByRole('link', { name: `${title} (закреплён)`, exact: true });
+    const saved = page.getByRole('link', { name: `Источник ${title} (закреплён)`, exact: true });
     await saved.focus();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(new RegExp(`${address}$`));

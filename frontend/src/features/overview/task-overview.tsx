@@ -78,13 +78,13 @@ function OverviewContent({ overview }: { overview: TaskOverviewData }) {
           <p className="overview-stage-label">
             {overview.architecture
               ? `Рабочий черновик №${overview.architecture.draft_version}`
-              : 'Подготовка требований · без черновика'}
+              : 'Подготовка требований'}
           </p>
           <h2 id="overview-task-title">{overview.task.title}</h2>
           <p>
             {overview.selected_analysis?.analysis_scope ||
               (overview.selected_analysis
-                ? `Анализ от ${new Date(overview.selected_analysis.created_at).toLocaleDateString('ru-RU')} · цикл ${overview.selected_analysis.cycle + 1} · ${overview.selected_analysis.model}`
+                ? `Анализ от ${new Date(overview.selected_analysis.created_at).toLocaleDateString('ru-RU')} · ${overview.selected_analysis.model}`
                 : overview.next_action.kind === 'view_documents'
                   ? 'Просмотрите доступные исходные документы задачи.'
                   : 'Добавьте исходные бизнес-требования и выберите документы для анализа.')}
@@ -145,7 +145,7 @@ function AnalysisPicker({ overview }: { overview: TaskOverviewData }) {
             selected.status,
             selected.resume_pending && selected.blocking_questions_count === 0,
           )}{' '}
-          · цикл {selected.cycle + 1}
+          {selected.cycle > 0 && ` · Уточнение №${selected.cycle + 1}`}
         </span>
         {overview.links.analysis && (
           <Link className="text-link" to={overview.links.analysis}>

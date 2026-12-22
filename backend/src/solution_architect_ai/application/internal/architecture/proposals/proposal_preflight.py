@@ -12,6 +12,10 @@ from solution_architect_ai.application.errors.proposal_errors import (
     ProposalErrorCode,
     ProposalFailure,
 )
+from solution_architect_ai.application.internal.architecture.initial.context import first_context
+from solution_architect_ai.application.internal.architecture.initial.mitigations import (
+    current_mitigations,
+)
 from solution_architect_ai.application.internal.architecture.proposals.discussion_review import (
     DiscussionReview,
 )
@@ -36,6 +40,7 @@ from solution_architect_ai.application.internal.context.architecture_task_contex
     ArchitectureTaskContext,
 )
 from solution_architect_ai.application.models.inbound.analysis_models import ImportAnalysis
+from solution_architect_ai.application.models.inbound.clarification_models import RiskView
 from solution_architect_ai.application.models.inbound.first_design import (
     StartDialogue,
     StartFirstDesign,
@@ -85,6 +90,7 @@ class ProposalBasePins:
 class VerifiedProposalBase:
     model: ArchitectureModel
     pins: ProposalBasePins
+    mitigations: tuple[RiskView, ...] = ()
 
 
 def require_same_proposal_base(expected: ProposalBasePins, current: ProposalBasePins) -> None:
@@ -244,7 +250,7 @@ class ProposalPreflight:
         store: CurrentAnalysisReader,
         model: ArchitectureModel,
         command: StartFirstDesign | StartDialogue,
-    ) -> None:
+    ) -> tuple[RiskView, ...]:
         snapshot: AnalysisSnapshot | None = model.analysis
         if (
             snapshot is None
@@ -267,10 +273,11 @@ class ProposalPreflight:
             ),
             latest=True,
         )
-        if current.input_digest != snapshot.digest:
-            raise ProposalBaseChanged()
         for ref in snapshot.requirement_refs:
             validate_selected_requirement_evidence(model, ref)
+        if isinstance(command, StartDialogue) and current.input_digest != snapshot.digest:
+            raise ProposalBaseChanged()
+        return current_mitigations(snapshot, current)
 
     async def initial_base(self, command: StartFirstDesign | StartDialogue) -> VerifiedProposalBase:
         current: VerifiedProposalBase = await self.load(
@@ -283,11 +290,18 @@ class ProposalPreflight:
             raise ProposalBaseChanged()
         store: ArchitectureProposalReader
         async with self._task.store_context.open() as store:
-            await self.verify_first_design(store, current.model, command)
-        return current
+            mitigations: tuple[RiskView, ...] = await self.verify_first_design(
+                store, current.model, command
+            )
+        return replace(current, mitigations=mitigations)
 
     async def current_base(self, record: ProposalRecord) -> VerifiedProposalBase:
-        if isinstance(record.command, StartFirstDesign | StartDialogue):
+        if isinstance(record.command, StartFirstDesign):
+            base: VerifiedProposalBase = await self.initial_base(record.command)
+            if first_context(base.model, base.mitigations).input_digest != record.view.input_digest:
+                raise ProposalBaseChanged()
+            return base
+        if isinstance(record.command, StartDialogue):
             return await self.initial_base(record.command)
         if record.command.discussion is not None:
             await self.discussions.check_current(record)

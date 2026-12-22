@@ -70,17 +70,13 @@ export function AnalysisForm({
         />
       </details>
       {selected.size > 20 && <p role="alert">Выберите не более 20 версий для одного анализа.</p>}
-      <label className="checkbox-label">
-        <input
-          type="checkbox"
-          checked={newHistory}
-          onChange={(event) => setNewHistory(event.target.checked)}
-          disabled={start.isPending || pending !== null}
-        />
-        Начать с новой историей уточнений
-      </label>
+      <HistorySelection
+        hasPrevious={Boolean(previous)}
+        newHistory={newHistory}
+        setNewHistory={setNewHistory}
+        disabled={start.isPending || pending !== null}
+      />
       <AnalysisContextStatus context={context} newHistory={newHistory} />
-      <HistorySelection disabled={newHistory || start.isPending || pending !== null} />
       <AnalysisRecovery state={state} />
       <AnalysisCommandActions
         state={state}

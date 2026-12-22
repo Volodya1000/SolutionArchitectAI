@@ -1,4 +1,5 @@
 from itertools import groupby
+from typing import LiteralString
 
 from pydantic import ValidationError
 
@@ -20,6 +21,7 @@ from solution_architect_ai.application.internal.models.first_design_models impor
 )
 from solution_architect_ai.application.internal.validation.validation_errors import (
     EvidenceValidationFailure,
+    MissingDecisionReferences,
 )
 from solution_architect_ai.application.models.inbound.first_design import (
     DesignItem,
@@ -31,9 +33,16 @@ from solution_architect_ai.application.models.inbound.first_design import (
 )
 
 
-def require(condition: bool, field: str, message: str, *, feedback: str | None = None) -> None:
+def require(
+    condition: bool,
+    field: str,
+    message: str,
+    *,
+    feedback: str | None = None,
+    rule: LiteralString | None = None,
+) -> None:
     if not condition:
-        raise EvidenceValidationFailure(field, message, feedback=feedback)
+        raise EvidenceValidationFailure(field, message, feedback=feedback, rule=rule)
 
 
 def unique(values: tuple[str, ...], field: str) -> None:
@@ -41,8 +50,23 @@ def unique(values: tuple[str, ...], field: str) -> None:
         len(values) == len(set(values)),
         field,
         "Повтор элемента или ссылки",
+        rule="duplicate",
         feedback="Remove duplicate items or references.",
     )
+
+
+def _quote_feedback(item: Participant, context: FirstDesignContext) -> str:
+    quote: str = item.existence_quote or ""
+    matches: list[str] = [
+        alias
+        for alias, ground in context.grounds.items()
+        if alias.startswith("R")
+        and len(quote.strip()) >= 3
+        and any(quote in pin.quote for pin in ground.evidence.sources)
+    ]
+    if matches:
+        return f"Quote found under {', '.join(matches)}. Cite the correct R for this participant if it proves existence. Recheck all quotes."
+    return "Quote not found. Copy a short exact phrase from cited R quotes, including capitalization and inflection. Check ALL participants."
 
 
 def _participant(item: Participant, context: FirstDesignContext, *, exact_quotes: bool) -> None:
@@ -51,6 +75,7 @@ def _participant(item: Participant, context: FirstDesignContext, *, exact_quotes
             item.origin == "proposed_new",
             item.key,
             "Внутренний компонент — проектное предложение",
+            rule="component_origin",
             feedback="Use proposed_new for internal components.",
         )
     if item.origin != "documented_existing":
@@ -58,6 +83,7 @@ def _participant(item: Participant, context: FirstDesignContext, *, exact_quotes
             item.existence_quote is None,
             item.key,
             "Подтверждающая цитата допустима только для существующей системы",
+            rule="unexpected_quote",
             feedback="Only documented_existing participants can have an existence_quote.",
         )
         return
@@ -78,7 +104,8 @@ def _participant(item: Participant, context: FirstDesignContext, *, exact_quotes
         ),
         item.key,
         "Нужна точная цитата из указанного источника, подтверждающая наличие системы",
-        feedback="Use an exact contiguous existence quote from one cited requirement.",
+        rule="existence_quote",
+        feedback=_quote_feedback(item, context),
     )
 
 
@@ -96,7 +123,13 @@ def _check_participation(design: FirstDesign) -> None:
         not missing,
         "participants",
         "Обнаружены системы без связей. Укажите операции этих участников: " + ", ".join(missing),
-        feedback="Missing operation or data role for: " + ", ".join(missing),
+        rule="disconnected_participant",
+        feedback=(
+            "Unconnected: "
+            + ", ".join(missing)
+            + ". Use each key in a supported route.call_path, dataset.owner or dataset.storage. "
+            "Remove unused speculative participants."
+        ),
     )
 
 
@@ -109,6 +142,7 @@ def _links(design: FirstDesign) -> None:
         any(p.kind == "component" for p in design.participants),
         "participants",
         "Добавьте внутренние компоненты kind=component. Для связей, owner и storage используйте участников, не ключ system.",
+        rule="missing_component",
         feedback="Add a component. Use participant keys for endpoints, owner and storage.",
     )
     for dataset in design.datasets:
@@ -116,6 +150,7 @@ def _links(design: FirstDesign) -> None:
             dataset.owner in endpoints and (dataset.storage is None or dataset.storage in stores),
             dataset.key,
             "Проверьте владельца данных и хранилище",
+            rule="dataset_owner_or_storage",
             feedback="Use a participant for owner and a non-actor participant or null for storage.",
         )
     for call in design.calls:
@@ -123,6 +158,7 @@ def _links(design: FirstDesign) -> None:
             len(calls[call.key]) == 2 and calls[call.key] <= endpoints,
             call.key,
             "Нужны два разных участника вызова",
+            rule="call_endpoints",
             feedback="Use two distinct participants in the call.",
         )
     for flow in design.flows:
@@ -131,6 +167,7 @@ def _links(design: FirstDesign) -> None:
             len(pair) == 2 and pair <= endpoints,
             flow.key,
             "Проверьте отправителя и получателя потока",
+            rule="flow_endpoints",
             feedback="Use two distinct participants as flow endpoints.",
         )
         unique(flow.data, flow.key)
@@ -138,12 +175,14 @@ def _links(design: FirstDesign) -> None:
             set(flow.data) <= data,
             flow.key,
             "Нет данных потока",
+            rule="flow_dataset",
             feedback="Use existing dataset keys for flow data.",
         )
         require(
             flow.call is None or calls.get(flow.call) == pair,
             flow.key,
             "Связанный вызов должен соединять тех же участников",
+            rule="flow_call",
             feedback="Use a call connecting the same participants.",
         )
     connected: set[str] = {key for flow in design.flows for key in (flow.source, flow.target)}
@@ -151,6 +190,7 @@ def _links(design: FirstDesign) -> None:
         any(p.kind == "component" and p.key in connected for p in design.participants),
         "participants",
         "Нужен внутренний компонент, участвующий в обмене данными",
+        rule="disconnected_component",
         feedback="Connect an internal component to a data flow.",
     )
 
@@ -168,16 +208,13 @@ def validate_design(
             set(item.refs) <= context.grounds.keys(),
             item.key,
             "Ссылка вне принятого анализа",
+            rule="unknown_reference",
             feedback="Use only active requirement or decision references.",
         )
     used: set[str] = {ref for item in design.items() for ref in item.refs}
     missing: set[str] = {alias for alias in context.grounds if alias.startswith("A")} - used
-    require(
-        not missing,
-        "refs",
-        "Добавьте ссылки на решения в refs зависимых объектов: " + ", ".join(sorted(missing)),
-        feedback="Reference these decisions on dependent objects: " + ", ".join(sorted(missing)),
-    )
+    if missing:
+        raise MissingDecisionReferences(missing)
     for participant in design.participants:
         _participant(participant, context, exact_quotes=exact_quotes)
     unique(tuple(a.text.casefold() for a in design.assumptions), "assumptions")
@@ -187,6 +224,7 @@ def validate_design(
             set(assumption.depends_on) <= set(keys),
             "depends_on",
             "Неизвестная зависимость допущения",
+            rule="assumption_dependency",
             feedback="Use only design keys in depends_on.",
         )
     _links(design)
@@ -204,6 +242,7 @@ def _validate_requested_data(design: FirstDesign) -> None:
             callers[flow.call] == flow.target,
             flow.key,
             "Получатель запрошенных данных должен инициировать чтение",
+            rule="read_direction",
             feedback="For requested data use provider to requester and initiator=target. Send query inputs separately with access=not_applicable.",
         )
         for key in flow.data:
@@ -211,7 +250,13 @@ def _validate_requested_data(design: FirstDesign) -> None:
                 not grounds[key].isdisjoint(flow.refs),
                 flow.key,
                 "Для чтения и возвращаемых данных нужно общее основание",
-                feedback=f"Check payload {key}. Use the actual result dataset and cite its governing R/A on both read and dataset. Do not relabel unrelated records.",
+                rule="read_dataset_evidence",
+                feedback=(
+                    f"route.refs={sorted(flow.refs)} has NO overlap with "
+                    f"dataset {key}.refs={sorted(grounds[key])}. "
+                    "Fix route.refs (not invocation) to cite a common governing R/A, "
+                    "or correct the returned dataset. Check ALL reads."
+                ),
             )
 
 
@@ -236,14 +281,27 @@ def _check_fields(packet: RoutedPacket, context: FirstDesignContext) -> None:
         ]
         for index, requirement in enumerate(active_requirements(context.model), 1)
     }
+    invalid: dict[str, list[int]] = {}
     for dataset in packet.datasets:
         quotes: list[str] = [text for ref in dataset.refs for text in texts.get(ref, [])]
         unique(dataset.specified_fields, dataset.key)
-        require(
-            all(any(field in quote for quote in quotes) for field in dataset.specified_fields),
-            dataset.key,
+        indices: list[int] = [
+            index
+            for index, field in enumerate(dataset.specified_fields)
+            if not any(field in quote for quote in quotes)
+        ]
+        if indices:
+            invalid[dataset.key] = indices
+    if invalid:
+        locations: str = ", ".join(f"{key}{indices}" for key, indices in invalid.items())
+        raise EvidenceValidationFailure(
+            next(iter(invalid)),
             "Поле данных отсутствует в источнике",
-            feedback="Copy specified_fields verbatim from cited requirement quotes. If fields are unspecified use [].",
+            rule="dataset_fields",
+            feedback=(
+                "Fix specified_fields (zero-based): " + locations + ". Copy exact substrings "
+                "from cited R including grammatical endings. Omit fields without exact evidence."
+            ),
         )
 
 
@@ -263,6 +321,7 @@ def _check_external_transit(packet: RoutedPacket) -> None:
                 or all(not grounds.isdisjoint(data[ref]) for ref in route.data),
                 key,
                 "Не подтверждена роль внешнего посредника в передаче данных",
+                rule="external_transit",
                 feedback="External intermediary must share grounds with the invocation or its payload. Separate independent operations and their results.",
             )
 

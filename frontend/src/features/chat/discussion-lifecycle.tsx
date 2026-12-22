@@ -97,11 +97,10 @@ function stateError(error: Error): string {
 function DiscussionHint({ chatId }: { chatId: string }) {
   const scope = useTaskScope();
   const { data } = useQuery(discussionOptions(scope, chatId));
+  if (data?.kind !== 'question') return null;
   return (
     <span>
-      {data?.kind === 'question'
-        ? 'Переписка не записывает ответ без подтверждения.'
-        : 'Эскиз можно обсудить до принятия предложения.'}
+      Чтобы записать решение, выберите «Подготовить ответ» под перепиской и подтвердите его.
     </span>
   );
 }

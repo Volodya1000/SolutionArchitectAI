@@ -8,7 +8,7 @@ import {
   type Snapshot,
 } from '../../shared/api/contracts/chat-contracts';
 import { applyChatMetadata, mergeChatMetadata } from '../../shared/api/contracts/chat-metadata';
-import { zChatTitleEvent } from '../../shared/api/generated/zod.gen';
+import { chatTitleSchema } from '../../shared/api/contracts/chat-contracts';
 import { taskKeys } from '../../shared/api/queries/query-keys';
 import { legacyTaskScope, type TaskScope } from '../../shared/api/scope/task-context';
 import { mergeSnapshot } from './stream';
@@ -70,7 +70,7 @@ export function subscribeToRun(
   }
 
   function receiveTitle(raw: unknown): boolean {
-    const chatEvent = zChatTitleEvent.safeParse(raw);
+    const chatEvent = chatTitleSchema.safeParse(raw);
     if (!chatEvent.success) return false;
     const incoming = chatEvent.data.payload;
     if (

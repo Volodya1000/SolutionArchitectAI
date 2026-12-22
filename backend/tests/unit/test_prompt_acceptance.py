@@ -576,6 +576,9 @@ def test_declared_fields_must_come_from_the_cited_requirement() -> None:
     with pytest.raises(EvidenceValidationFailure) as failure:
         validate_response(RoutedResponse.model_validate_json(forged), basis)
     assert failure.value.field_path == "test_result"
+    assert failure.value.rule == "dataset_fields"
+    assert "test_result[0]" in failure.value.feedback
+    assert "timestamp" not in str(failure.value.rule)
     verified: RoutedResponse = RoutedResponse.model_validate_json(
         forged.replace("timestamp", "результат испытаний")
     )
