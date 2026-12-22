@@ -4,8 +4,10 @@ from typing import Final
 from uuid import UUID
 
 from pydantic import TypeAdapter
-from sqlalchemy import JSON, Nullable, Result, Row, ScalarResult, Select, cast, select, text
+from sqlalchemy import Nullable, Result, Row, ScalarResult, Select, case, cast, func, select, text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.sql.elements import Case
 
 from solution_architect_ai.application.errors.chat_errors import (
     DiscussionStateConflict,
@@ -98,11 +100,18 @@ class Queries:
         self.task_id: UUID = task_id
 
     def _chat_views(self) -> Select[ChatRow, str | None]:
-        # Include only the subject kind, without loading the pinned document or review.
+        # A corrupt binding must not abort the transaction before the worker can
+        # report stored_data_corrupt when loading the full discussion.
+        kind: Case[str] = case(
+            (
+                func.pg_input_is_valid(DiscussionRow.binding_json, "jsonb"),
+                cast(DiscussionRow.binding_json, JSONB)["view"]["kind"].as_string(),
+            )
+        )
         return (
             select(
                 ChatRow,
-                Nullable(cast(DiscussionRow.binding_json, JSON)["view"]["kind"].as_string()),
+                Nullable(kind),
             )
             .outerjoin(DiscussionRow, DiscussionRow.chat_id == ChatRow.id)
             .where(ChatRow.task_id == self.task_id)
