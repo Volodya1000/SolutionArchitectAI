@@ -57,17 +57,25 @@ def validate_design(response: DesignResponse, context: DesignContext) -> None:
     )
     if selected.analysis_ref is not None:
         raise EvidenceValidationFailure(
-            "result.requirement_ref", "expected_selected_requirement_record"
+            "result.requirement_ref",
+            "expected_selected_requirement_record",
+            rule="expected_selected_requirement_record",
         )
     if (selected.ref.id, selected.ref.revision) != (
         context.requirement_ref.id,
         context.requirement_ref.revision,
     ):
-        raise EvidenceValidationFailure("result.requirement_ref", "different_selected_requirement")
+        raise EvidenceValidationFailure(
+            "result.requirement_ref",
+            "different_selected_requirement",
+            rule="different_selected_requirement",
+        )
     validate_citations(result.rationale.evidence, references, "result.rationale.evidence")
     if not any(item.ref == selected.alias for item in result.rationale.evidence):
         raise EvidenceValidationFailure(
-            "result.rationale.evidence", "selected_requirement_not_cited"
+            "result.rationale.evidence",
+            "selected_requirement_not_cited",
+            rule="selected_requirement_not_cited",
         )
     validate_citations(result.alternative.evidence, references, "result.alternative.evidence")
     if isinstance(result, DesignDataProposal):

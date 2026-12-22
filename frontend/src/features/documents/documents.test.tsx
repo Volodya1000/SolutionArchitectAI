@@ -293,8 +293,10 @@ it('recovers the exact extraction operation after reopening even when history ha
   ).toHaveAttribute('href', `/requirements?run=${fixtureId('run')}`);
   expect(starts).toBe(1);
   await waitFor(() =>
-    expect(screen.getByLabelText('Начать с новой историей уточнений')).toBeEnabled(),
+    expect(screen.getByRole('checkbox', { name: 'Выбрать последнюю версию BRD.md' })).toBeEnabled(),
   );
+  expect(screen.queryByLabelText('Начать с новой историей уточнений')).not.toBeInTheDocument();
+  expect(screen.queryByRole('combobox', { name: 'История уточнений' })).not.toBeInTheDocument();
 });
 
 it('retries the saved analysis independently of a changed draft after reopening', async () => {

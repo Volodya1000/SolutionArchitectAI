@@ -24,6 +24,7 @@ test('a source panel uses the server scope and keeps another requirement assumpt
   await card
     .getByRole('textbox', { name: 'Ответ архитектора', exact: true })
     .fill('Допущение другого требования');
+  await card.getByText('Добавить обоснование').click();
   await card
     .getByRole('textbox', { name: 'Основание ответа', exact: true })
     .fill('Временное решение');

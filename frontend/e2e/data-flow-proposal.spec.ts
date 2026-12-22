@@ -189,9 +189,7 @@ async function prepareTask(page: Page) {
   await page
     .getByRole('link', { name: 'Перейти к проектированию', exact: true })
     .click({ timeout: 90000 });
-  await page
-    .getByRole('checkbox', { name: 'Использовать анализ и этот цикл как основание' })
-    .check();
+  await page.getByRole('checkbox', { name: 'Использовать анализ для проектирования' }).check();
   await page.getByRole('button', { name: 'Принять анализ в черновик', exact: true }).click();
   const systemId = randomUUID();
   const sourceId = randomUUID();

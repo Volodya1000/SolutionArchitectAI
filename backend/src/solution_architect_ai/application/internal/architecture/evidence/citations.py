@@ -26,9 +26,14 @@ def validate_citations(
         binding: DesignAlias = references.resolve_alias(citation.ref)
         if citation.quote not in binding.text:
             raise EvidenceValidationFailure(
-                f"{field}.{index}.quote", "quote_not_in_referenced_fact"
+                f"{field}.{index}.quote",
+                "quote_not_in_referenced_fact",
+                rule="quote_not_in_referenced_fact",
+                feedback=f"Quote is absent from {binding.alias}.text. Copy exact short substrings from alias text, not the amendment. Recheck every citation.",
             )
         key: tuple[str, str] = citation.ref, citation.quote
         if key in seen:
-            raise EvidenceValidationFailure(f"{field}.{index}", "duplicate_citation")
+            raise EvidenceValidationFailure(
+                f"{field}.{index}", "duplicate_citation", rule="duplicate_citation"
+            )
         seen.add(key)

@@ -80,7 +80,7 @@ def first_record(
     context: FirstDesignContext = (
         dialogue_context(base.model, command, discussion.feedback)
         if isinstance(command, StartDialogue)
-        else first_context(base.model)
+        else first_context(base.model, base.mitigations)
     )
     snapshot: AnalysisSnapshot | None = base.model.analysis
     if not snapshot:

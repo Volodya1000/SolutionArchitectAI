@@ -464,3 +464,14 @@
     font-size: 11px;
   }
 }
+
+.requirements-table mark {
+  border-radius: 0.16rem;
+  background: #ffe18a;
+  color: #322106;
+  box-shadow: 0 0 0 1px #e4b144;
+}
+.register-kinds button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

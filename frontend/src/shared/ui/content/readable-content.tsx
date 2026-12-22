@@ -1,3 +1,4 @@
+import { SearchHit } from './search-hit';
 import { useState } from 'react';
 import {
   displaySegments,
@@ -66,16 +67,22 @@ function ProseContent({
   if (cells)
     return (
       <dl className={`${className ?? 'readable-content'} readable-record`}>
-        <dt>{cells[0]}</dt>
+        <dt>
+          <SearchHit text={cells[0]!} />
+        </dt>
         {cells.slice(1).map((cell, index) => (
-          <dd key={index}>{cell}</dd>
+          <dd key={index}>
+            <SearchHit text={cell} />
+          </dd>
         ))}
       </dl>
     );
   return (
     <div className={className ?? 'readable-content'}>
       {row && showCode && <span className="source-code">{row.code}</span>}
-      <p>{displayText(text, { omitCode: Boolean(row) })}</p>
+      <p>
+        <SearchHit text={displayText(text, { omitCode: Boolean(row) })} />
+      </p>
     </div>
   );
 }
@@ -105,7 +112,9 @@ function MarkdownTable({
           <thead>
             <tr>
               {header.map((cell, index) => (
-                <th key={index}>{cell}</th>
+                <th key={index}>
+                  <SearchHit text={cell} />
+                </th>
               ))}
             </tr>
           </thead>
@@ -113,7 +122,9 @@ function MarkdownTable({
             {lines.slice(start + 2, end).map((line, index) => (
               <tr key={index}>
                 {markdownCells(line).map((cell, column) => (
-                  <td key={column}>{cell}</td>
+                  <td key={column}>
+                    <SearchHit text={cell} />
+                  </td>
                 ))}
               </tr>
             ))}
@@ -136,7 +147,9 @@ function ProtectedContent({
     <div className={className ?? 'readable-content'}>
       {segments.map((segment, index) =>
         segment.code ? (
-          <pre key={index}>{segment.text}</pre>
+          <pre key={index}>
+            <SearchHit text={segment.text} />
+          </pre>
         ) : segment.text.trim() ? (
           <ReadableContent key={index} text={segment.text} />
         ) : null,

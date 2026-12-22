@@ -1,4 +1,5 @@
-import { displayText, sameDisplayText } from '../../shared/ui/content/display-text';
+import { questionSummary } from '../../shared/ui/content/question-summary';
+import { displayText } from '../../shared/ui/content/display-text';
 import { useQuery } from '@tanstack/react-query';
 import { useClarifications } from '../../shared/api/queries/use-clarifications';
 import { taskKeys } from '../../shared/api/queries/query-keys';
@@ -31,10 +32,7 @@ export function Attention({ overview }: { overview: TaskOverviewData }) {
             </span>
             <ChevronRight size={16} aria-hidden="true" />
           </span>
-          <strong>{displayText(question.text)}</strong>
-          {!sameDisplayText(question.text, question.basis) && (
-            <span className="overview-description">{displayText(question.basis)}</span>
-          )}
+          <strong>{displayText(questionSummary(question.text))}</strong>
         </Link>
       ))}
       {!overview.selected_analysis?.open_questions_count &&

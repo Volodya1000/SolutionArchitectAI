@@ -101,6 +101,7 @@ async def test_provider_input_cap_is_enforced_at_the_actual_request_boundary(
         assert error.value.context_size is not None
         assert error.value.context_size.available == cap - 17
         assert error.value.context_size.estimated == size
+        assert error.value.safe_reason == f"context_too_large estimated={size} available={cap - 17}"
         assert execution.requests == 0
         assert not model.requests
     else:

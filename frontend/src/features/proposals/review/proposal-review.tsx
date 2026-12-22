@@ -1,11 +1,10 @@
 import { DiscussionReview } from '../discussion/discussion-review';
-import { discussionDiagnostics } from '../../../shared/api/resources/proposals';
+import { ProposalDiagnostic } from './proposal-diagnostic';
 import { CheckSummary } from '../../../shared/ui/labels/check-summary';
 import { type ProposalView } from '../../../shared/api/resources/proposals';
 import { useSavedSketch } from '../../../shared/api/queries/sketch-queries';
 import { Button } from '../../../shared/ui/button';
 import {
-  displayText,
   displaySegments,
   distinctDisplayTexts,
   sameDisplayText,
@@ -59,7 +58,9 @@ export function ProposalReview({
           <h4>Проверки и область покрытия</h4>
           <ul>
             {proposal.diagnostics.map((diagnostic, index) => (
-              <li key={index}>{discussionDiagnostics[diagnostic] ?? displayText(diagnostic)}</li>
+              <li key={index}>
+                <ProposalDiagnostic diagnostic={diagnostic} />
+              </li>
             ))}
           </ul>
         </section>

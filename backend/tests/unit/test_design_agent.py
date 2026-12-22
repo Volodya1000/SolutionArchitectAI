@@ -1,3 +1,4 @@
+import json
 from collections import deque
 from dataclasses import replace
 from datetime import UTC, datetime
@@ -6,7 +7,7 @@ from typing import Final
 from uuid import UUID, uuid4, uuid5
 
 import pytest
-from pydantic import BaseModel
+from pydantic import BaseModel, JsonValue
 
 from backend.test_helpers.data_flows import data_record
 from solution_architect_ai.application.errors.structured_errors import (
@@ -36,6 +37,10 @@ from solution_architect_ai.application.internal.models.design_agent_models impor
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
+from solution_architect_ai.application.internal.prompts.component_context import (
+    citation_choices,
+    compact_alias_pins,
+)
 from solution_architect_ai.application.internal.prompts.structured_prompt import schema_text
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
@@ -363,9 +368,60 @@ async def test_approved_scope_is_frozen_as_user_data_separately_from_the_source(
     assert content.text not in request.messages[0].content
     assert request.messages[1].role == MessageRole.USER
     manifest: DesignContextManifest = MANIFEST_ADAPTER.validate_json(request.messages[1].content)
+    assert json.loads(request.messages[1].content)["citation_choices"]["selected"] == {
+        "ref": "R1",
+        "quote": "Daily sales",
+    }
     assert manifest.discussion is not None
     assert manifest.discussion.approved_revision == content
     assert manifest.discussion.original_sources == (source,)
     assert manifest.discussion.selection == selection
     assert context.input_digest != original.input_digest
     assert context.model == original.model
+
+
+def test_only_exact_catalog_duplicates_are_replaced_by_ordered_references() -> None:
+    first: dict[str, JsonValue] = {"id": "A", "quote": "original"}
+    second: dict[str, JsonValue] = {"id": "B", "quote": "other"}
+    variant: dict[str, JsonValue] = {"id": "A", "quote": "variant"}
+    manifest: dict[str, JsonValue] = {
+        "model": {"sources": [first, second]},
+        "aliases": [
+            {"pins": [second, first]},
+            {"pins": [first, variant]},
+            {"pins": [first], "source_ids": ["C"]},
+        ],
+    }
+
+    compact_alias_pins(manifest)
+
+    assert manifest["aliases"] == [
+        {"pins": [], "source_ids": ["B", "A"]},
+        {"pins": [first, variant]},
+        {"pins": [first], "source_ids": ["C"]},
+    ]
+    assert manifest["model"] == {"sources": [first, second]}
+
+
+def test_assignment_offers_full_multiline_constraints_for_human_applicability_review() -> None:
+    original: DesignContext = context_fixture()
+    condition: Requirement = Requirement(
+        UUID(int=1),
+        1,
+        "R-B",
+        RequirementCategory.CONSTRAINT,
+        "Scope\n" + "A" * 350,
+        "Check scope",
+        "needs_review",
+    )
+    context: DesignContext = build_context(
+        replace(original.model, requirements=(*original.model.requirements, condition)),
+        original.requirement_ref,
+        original.view_id,
+        original.request_text,
+    )
+
+    choices: dict[str, JsonValue] = citation_choices(context)
+
+    assert choices["conditions"] == [{"ref": "R1", "quote": "Scope\n" + "A" * 350}]
+    assert choices["selected"] == {"ref": "R2", "quote": "Daily sales"}

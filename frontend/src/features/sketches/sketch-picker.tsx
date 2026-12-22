@@ -36,7 +36,7 @@ export function SketchPicker({ taskId, chatId }: { taskId: string; chatId: strin
           disabled={blocked}
           onClick={() => setKind((current) => (current === 'data_flow' ? null : 'data_flow'))}
         >
-          Показать потоки данных
+          Эскиз потоков данных
         </Button>
         <Button
           variant="outline"
@@ -44,7 +44,7 @@ export function SketchPicker({ taskId, chatId }: { taskId: string; chatId: strin
           disabled={blocked}
           onClick={() => setKind((current) => (current === 'intersystem' ? null : 'intersystem'))}
         >
-          Показать взаимодействия
+          Эскиз взаимодействий
         </Button>
       </div>
       {kind && (

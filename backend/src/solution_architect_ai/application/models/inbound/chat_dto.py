@@ -68,6 +68,9 @@ class ChatView(DTO):
     task_id: UUID
     title: str
     pinned: bool = False
+    discussion_kind: (
+        Literal["question", "assumption", "requirement", "source", "decision", "model_data"] | None
+    ) = None
     title_state: ChatTitleState = "manual"
     title_revision: int = 0
     state: DiscussionState = DiscussionState.OPEN

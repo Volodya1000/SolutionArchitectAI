@@ -129,7 +129,9 @@ function PickerHeading({
           projectName ??
           (selection.projects.isPending ? 'Загружаем проекты…' : 'Выберите проект')}
       </strong>
-      <span className="current-task-label">{selection.current?.title ?? 'Выбор задачи'}</span>
+      <span className="current-task-label">
+        {selection.current ? `Задача · ${selection.current.title}` : 'Выбор задачи'}
+      </span>
     </span>
   );
 }

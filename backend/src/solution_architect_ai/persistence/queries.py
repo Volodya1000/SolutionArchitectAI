@@ -4,7 +4,7 @@ from typing import Final
 from uuid import UUID
 
 from pydantic import TypeAdapter
-from sqlalchemy import Nullable, Result, Row, ScalarResult, Select, select, text
+from sqlalchemy import JSON, Nullable, Result, Row, ScalarResult, Select, cast, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from solution_architect_ai.application.errors.chat_errors import (
@@ -28,6 +28,7 @@ from solution_architect_ai.domain.discussions import (
     require_open_discussion,
 )
 from solution_architect_ai.domain.runs import ACTIVE_STATUSES, RunStatus
+from solution_architect_ai.persistence.discussions.models import DiscussionRow
 from solution_architect_ai.persistence.models import ChatRow, MessageRow, PreferenceRow, RunRow
 from solution_architect_ai.persistence.schema import migration_heads
 from solution_architect_ai.persistence.stored_data import read_stored_model, read_stored_value
@@ -43,7 +44,7 @@ _TITLE_WIRE_STATES: Final[dict[RunStatus | None, ChatTitleState]] = {
 }
 
 
-def chat_view(row: ChatRow) -> ChatView:
+def chat_view(row: ChatRow, *, discussion_kind: str | None = None) -> ChatView:
     status: RunStatus | None = read_stored_value(
         TypeAdapter(RunStatus | None),
         row.title_generation_status,
@@ -61,6 +62,7 @@ def chat_view(row: ChatRow) -> ChatView:
             "title": row.title,
             "pinned": row.pinned,
             "title_state": state,
+            "discussion_kind": discussion_kind,
             "title_revision": row.title_revision,
             "state": row.state,
             "state_revision": row.state_revision,
@@ -96,12 +98,17 @@ class Queries:
         self.task_id: UUID = task_id
 
     async def list_chats(self) -> list[ChatView]:
-        rows: ScalarResult[ChatRow] = await self.session.scalars(
-            select(ChatRow)
+        # Project only the subject kind; the pinned document and review stay out of the list.
+        rows: Result[ChatRow, str | None] = await self.session.execute(
+            select(
+                ChatRow,
+                Nullable(cast(DiscussionRow.binding_json, JSON)["view"]["kind"].as_string()),
+            )
+            .outerjoin(DiscussionRow, DiscussionRow.chat_id == ChatRow.id)
             .where(ChatRow.task_id == self.task_id)
             .order_by(ChatRow.pinned.desc(), ChatRow.created_at.desc(), ChatRow.id)
         )
-        return [chat_view(row) for row in rows]
+        return [chat_view(row, discussion_kind=kind) for row, kind in rows]
 
     async def get_chat(self, chat_id: UUID) -> ChatView:
         return chat_view(await self.chat_row(chat_id))

@@ -13,6 +13,7 @@ from solution_architect_ai.application.internal.architecture.serialization impor
 from solution_architect_ai.application.internal.architecture.sources.proposal_source import (
     source_view,
 )
+from solution_architect_ai.application.models.inbound.clarification_models import RiskView
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAnalysisRef,
     ProposalEvidence,
@@ -149,7 +150,9 @@ def ordered_pins(item: Requirement) -> tuple[SourcePin, ...]:
     return tuple(sorted(item.evidence, key=position))
 
 
-def first_context(model: ArchitectureModel) -> FirstDesignContext:
+def first_context(
+    model: ArchitectureModel, mitigations: tuple[RiskView, ...] = ()
+) -> FirstDesignContext:
     snapshot: AnalysisSnapshot | None = model.analysis
     if snapshot is None:
         raise ProposalBaseChanged()
@@ -189,6 +192,11 @@ def first_context(model: ArchitectureModel) -> FirstDesignContext:
     warnings: tuple[str, ...] = tuple(
         dict.fromkeys(w for r in selected for w in r.coverage.warnings)
     )
+    updates: dict[UUID, str] = {r.id: r.mitigation for r in mitigations}
+    warnings += tuple(
+        f"Меры уточнены после импорта (редакция №{r.revision}). {r.consequences} — {r.mitigation}"
+        for r in mitigations
+    )
     manifest: str = canonical_json(
         {
             "contract": "initial-design/v1",
@@ -206,7 +214,7 @@ def first_context(model: ArchitectureModel) -> FirstDesignContext:
             "decisions": decisions,
             "warnings": list(warnings),
             "risks": [
-                [r.status, r.consequences, r.mitigation]
+                [r.status, r.consequences, updates.get(r.id, r.mitigation)]
                 for r in snapshot.risks
                 if r.status == "open"
             ],

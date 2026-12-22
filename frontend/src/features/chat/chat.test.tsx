@@ -26,6 +26,7 @@ const empty: Snapshot = {
     task_id: fixtureId('task'),
     title: 'Чат',
     pinned: false,
+    discussion_kind: null,
     title_revision: 0,
     title_state: 'manual',
     state: 'open',
@@ -81,6 +82,8 @@ const server = setupServer(
   ),
   http.get(`/api/chats/${fixtureId('a')}`, () => HttpResponse.json(snapshot)),
   http.get('/api/chats/:id/discussion', () => HttpResponse.json(null)),
+  http.get('/api/tasks/:task/architecture-draft', () => new HttpResponse(null, { status: 404 })),
+  http.get('/api/tasks/:task/diagram-sources', () => HttpResponse.json([])),
   http.get('/api/tasks/:task/chats/:chat/diagrams', () => HttpResponse.json([])),
   http.get('/api/tasks/:task/chats/:chat/proposals', () => HttpResponse.json([])),
   http.get('/api/tasks/:task/chats/:chat/sketches', () => HttpResponse.json([])),
@@ -166,7 +169,7 @@ it('shows a returned sketch while an earlier empty history request is still pend
   show();
   try {
     await waitFor(() => expect(reads).toBe(1));
-    await userEvent.click(screen.getByRole('button', { name: 'Показать потоки данных' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Эскиз потоков данных' }));
     await userEvent.selectOptions(
       await screen.findByRole('combobox', { name: 'Редакция для эскиза' }),
       await screen.findByRole('option', { name: 'Черновик №7' }),

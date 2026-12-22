@@ -4,14 +4,21 @@ from uuid import UUID
 
 import pytest
 
+from solution_architect_ai.application.errors.proposal_errors import ProposalBaseChanged
 from solution_architect_ai.application.internal.architecture.analysis.analysis_mapping import (
     requirement_input,
+    snapshot_input_digest,
     snapshot_model,
     source_catalogue,
+)
+from solution_architect_ai.application.internal.architecture.initial.context import first_context
+from solution_architect_ai.application.internal.architecture.initial.mitigations import (
+    current_mitigations,
 )
 from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationView,
     CompletedCycle,
+    RiskView,
 )
 from solution_architect_ai.application.models.inbound.extraction_models import (
     CoverageView,
@@ -98,6 +105,67 @@ def selection_fixture() -> AnalysisSnapshotInput:
         ],
     )
     return AnalysisSnapshotInput(extraction, clarification, (pin,), "c" * 64)
+
+
+def with_risk(selection: AnalysisSnapshotInput, risk: RiskView) -> AnalysisSnapshotInput:
+    view: ClarificationView = selection.clarification.model_copy(deep=True)
+    view.risks = [risk]
+    selected: AnalysisSnapshotInput = replace(selection, clarification=view, input_digest="")
+    return replace(selected, input_digest=snapshot_input_digest(selected))
+
+
+def test_revised_mitigation_is_pinned_without_rewriting_analysis(
+    selection: AnalysisSnapshotInput,
+) -> None:
+    risk: RiskView = RiskView(
+        id=UUID(int=8), decision_id=UUID(int=9), consequences="Loss", mitigation="Old plan"
+    )
+    frozen: AnalysisSnapshotInput = with_risk(selection, risk)
+    requirement: Requirement = requirement_input(
+        frozen.clarification.requirements[0], frozen
+    ).at_revision(1)
+    model: ArchitectureModel = snapshot_model(
+        ArchitectureModel(UUID(int=10), "Accepted analysis"), frozen, (requirement,), ()
+    )
+    assert model.analysis is not None
+    assert not current_mitigations(model.analysis, frozen)
+    update: RiskView = risk.model_copy(update={"revision": 2, "mitigation": "Audit records"})
+    current: AnalysisSnapshotInput = with_risk(selection, update)
+    assert current_mitigations(model.analysis, current) == (update,)
+    assert model.analysis.risks[0].mitigation == "Old plan"
+    assert "Audit records" in first_context(model, (update,)).manifest_json
+    later: RiskView = update.model_copy(update={"revision": 3})
+    assert (
+        first_context(model, (update,)).input_digest != first_context(model, (later,)).input_digest
+    )
+
+
+@pytest.mark.parametrize("change", ["decision", "status", "history", "sources", "unversioned"])
+def test_mitigation_cannot_hide_a_changed_basis(
+    selection: AnalysisSnapshotInput, change: str
+) -> None:
+    risk: RiskView = RiskView(
+        id=UUID(int=8), decision_id=UUID(int=9), consequences="Loss", mitigation="Old plan"
+    )
+    frozen: AnalysisSnapshotInput = with_risk(selection, risk)
+    model: ArchitectureModel = snapshot_model(
+        ArchitectureModel(UUID(int=10), "Accepted analysis"), frozen, (), ()
+    )
+    assert model.analysis is not None
+    update: RiskView = risk.model_copy(
+        update={
+            "revision": 1 if change == "unversioned" else 2,
+            "mitigation": "New plan",
+            "decision_id": UUID(int=11) if change == "decision" else risk.decision_id,
+            "status": "closed" if change == "status" else "open",
+        }
+    )
+    if change == "history":
+        selection.clarification.history_id = UUID(int=12)
+    if change == "sources":
+        selection = replace(selection, sources=())
+    with pytest.raises(ProposalBaseChanged):
+        current_mitigations(model.analysis, with_risk(selection, update))
 
 
 def selected_requirements(

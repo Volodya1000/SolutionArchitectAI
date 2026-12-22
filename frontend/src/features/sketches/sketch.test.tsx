@@ -47,7 +47,7 @@ function show(content: React.ReactNode) {
   });
   return render(<QueryClientProvider client={client}>{content}</QueryClientProvider>);
 }
-async function fillSketch(button = 'Показать потоки данных') {
+async function fillSketch(button = 'Эскиз потоков данных') {
   await userEvent.click(screen.getByRole('button', { name: button }));
   await userEvent.selectOptions(
     await screen.findByRole('combobox', { name: 'Редакция для эскиза' }),
@@ -60,8 +60,8 @@ async function fillSketch(button = 'Показать потоки данных')
 }
 
 it.each<{ kind: SketchKind; button: string }>([
-  { kind: 'data_flow', button: 'Показать потоки данных' },
-  { kind: 'intersystem', button: 'Показать взаимодействия' },
+  { kind: 'data_flow', button: 'Эскиз потоков данных' },
+  { kind: 'intersystem', button: 'Эскиз взаимодействий' },
 ])(
   'creates a $kind sketch from the explicitly selected immutable source',
   async ({ kind, button }) => {

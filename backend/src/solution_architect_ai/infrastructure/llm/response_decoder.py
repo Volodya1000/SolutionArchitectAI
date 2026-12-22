@@ -9,6 +9,7 @@ from pydantic_core import ErrorDetails
 from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
     StructuredGenerationFailure,
+    ValidationDiagnostic,
 )
 from solution_architect_ai.application.internal.validation.source_language import (
     SourceLanguageValidationFailure,
@@ -71,16 +72,19 @@ def decode_response[T: BaseModel](response: StructuredResponse[T], schema: type[
         return schema.model_validate_json(response.text, strict=True)
     except ValidationError as error:
         first: ErrorDetails = error.errors(include_input=False, include_url=False)[0]
+        path: str = schema_validation_path(first["loc"], schema)
         logger.warning(
             "structured_schema_validation_failed schema=%s field=%s error_type=%s",
             schema.__name__,
-            schema_validation_path(first["loc"], schema),
+            path,
             first["type"],
         )
         raise StructuredGenerationFailure(
             StructuredErrorCode.SCHEMA_INVALID,
             retryable=True,
-            diagnostic=schema_validation_diagnostic(error, schema),
+            diagnostic=ValidationDiagnostic(
+                schema_validation_diagnostic(error, schema), f"{path}: {first['type']}"
+            ),
         ) from None
 
 

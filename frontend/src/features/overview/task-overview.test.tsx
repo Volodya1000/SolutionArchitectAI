@@ -545,7 +545,7 @@ it('keeps the blocking question visible while the run is waiting with a pending 
   server.use(http.get('/api/tasks/:id/overview', () => HttpResponse.json(data)));
   show();
   expect(await screen.findByRole('link', { name: 'Ответить на вопрос' })).toBeVisible();
-  expect(screen.getByText(/Ожидает решения · цикл 4/)).toBeVisible();
+  expect(screen.getByText(/Ожидает решения/)).toBeVisible();
 });
 
 it('links an open risk to its basis even with no open questions', async () => {

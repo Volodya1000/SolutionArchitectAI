@@ -142,7 +142,7 @@ it('also requires transfer when pinned sources change without a revision increme
   ).toBeVisible();
 });
 
-it('requires a factual answer for an open unresolved mandatory conflict', () => {
+it('requires a factual answer for an open unresolved mandatory conflict', async () => {
   render(
     content({
       ...question,
@@ -151,6 +151,12 @@ it('requires a factual answer for an open unresolved mandatory conflict', () => 
   );
   expect(screen.queryByRole('checkbox', { name: 'Принять как допущение' })).not.toBeInTheDocument();
   expect(screen.getByRole('textbox', { name: 'Ответ архитектора' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Сохранить ответ' })).toBeDisabled();
+  await userEvent.type(
+    screen.getByRole('textbox', { name: 'Ответ архитектора' }),
+    'Выбрано 48 часов',
+  );
+  await userEvent.click(screen.getByText('Добавить обоснование'));
   expect(screen.getByRole('textbox', { name: 'Основание ответа' })).toBeEnabled();
   expect(screen.getByRole('button', { name: 'Сохранить ответ' })).toBeEnabled();
 });

@@ -47,7 +47,8 @@ export async function uploadTextAndAnalyze(page: Page, buffer: Buffer) {
     .getByRole('checkbox')
     .first()
     .check();
-  await page.getByLabel('Начать с новой историей уточнений', { exact: true }).check();
+  const history = page.getByLabel('Начать с новой историей уточнений', { exact: true });
+  if (await history.isVisible()) await history.check();
   await page.getByRole('button', { name: 'Извлечь требования', exact: true }).click();
   await expect(page).toHaveURL(/\/requirements\?run=/);
   const run = new URL(page.url()).searchParams.get('run');
@@ -66,8 +67,13 @@ export async function fillAnswer(
   if (new URL(page.url()).pathname === '/requirements') {
     await page.getByRole('tab', { name: /^Уточнения / }).click();
   }
+  const subject = page
+    .getByRole('navigation', { name: 'Список вопросов' })
+    .getByTitle(question.text, { exact: true });
+  if (await subject.isVisible()) await subject.click();
   const card = page.getByRole('region', { name: question.text, exact: true }).first();
   await card.getByRole('textbox', { name: 'Ответ архитектора', exact: true }).fill(text);
+  await card.getByText('Добавить обоснование').click();
   await card
     .getByRole('textbox', { name: 'Основание ответа', exact: true })
     .fill('Решение архитектора по результатам обсуждения');

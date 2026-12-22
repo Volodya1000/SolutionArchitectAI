@@ -248,7 +248,11 @@ class ProposalGenerationWorkflow:
             if replay is not None:
                 return replay
             await self.preflight.verify_admission(store.architecture, base.pins)
-            await self.preflight.verify_first_design(store.architecture, base.model, command)
+            if (
+                await self.preflight.verify_first_design(store.architecture, base.model, command)
+                != base.mitigations
+            ):
+                raise ProposalBaseChanged()
             receipt, created = await store.claim(record, digest)
             if created and selected is not None and not await store.finish(selected):
                 raise ProposalBaseChanged()
@@ -290,7 +294,7 @@ class ProposalGenerationWorkflow:
         else:
             async with self.context.open() as store:
                 parent: ProposalRecord = await store.get(command.selection.parent_id)
-            context = first_context(base.model)
+            context = first_context(base.model, base.mitigations)
             record = child_record(parent, self.actor, command, self.runtime.deadline_seconds)
             selected = await self._select(parent, record, chat_id, base, context, command.selection)
         return record, context, selected
@@ -442,13 +446,12 @@ class ProposalGenerationWorkflow:
     ) -> None:
         remaining: float = max(0, (record.deadline - datetime.now(UTC)).total_seconds())
         budget: ExecutionBudget = ExecutionBudget(
-            min(2, self.runtime.max_total_requests)
-            if isinstance(context, FirstDesignContext)
-            else self.runtime.max_total_requests,
+            self.runtime.max_total_requests,
             monotonic() + remaining,
             self.runtime.request_timeout,
             self.runtime.network_retries,
             self.runtime.correction_retries,
+            proposal_id=record.view.proposal_id,
         )
         status: ProposalStatus = ProposalStatus.FAILED
         diagnostic: str
@@ -458,7 +461,7 @@ class ProposalGenerationWorkflow:
             )
             return
         except StructuredGenerationFailure as error:
-            diagnostic = error.reason.value
+            diagnostic = error.safe_reason
         except TimeoutError:
             diagnostic = DEADLINE_EXCEEDED
         except asyncio.CancelledError:

@@ -1,3 +1,4 @@
+import json
 from dataclasses import replace
 from datetime import UTC, datetime
 from uuid import uuid4
@@ -206,8 +207,9 @@ def test_answer_must_ground_an_element_and_survive_selection() -> None:
     base: FirstDesignContext = context()
     current: FirstDesignContext = replace(base, grounds={**base.grounds, "A1": base.grounds["R1"]})
     design: FirstDesign = proposal()
-    with pytest.raises(EvidenceValidationFailure, match="A1"):
+    with pytest.raises(EvidenceValidationFailure, match="A1") as missing:
         validate_design(design, current)
+    assert missing.value.rule == "missing_decision A1"
     reviewed: FirstDesign = design.model_copy(
         update={"system": design.system.model_copy(update={"refs": ["R1", "A1"]})}
     )
@@ -284,6 +286,10 @@ def test_current_decision_is_distinct_from_source_and_replaced_answer() -> None:
         replace(model, analysis=replace(model.analysis, questions=(q,), answers=(old, decision)))
     )
     assert "One month" not in basis.manifest_json
+    assert json.loads(first_messages(basis)[1].content)["required_decision_refs"] == ["A1"]
+    assert json.loads(first_messages(basis)[1].content)["decisions_by_requirement"] == {
+        "R1": ["A1"]
+    }
     assert basis.grounds["A1"].evidence.quote == "One week"
     assert basis.grounds["R1"].evidence.quote == "Retain sales"
     assert basis.grounds["A1"].evidence.analysis_ref

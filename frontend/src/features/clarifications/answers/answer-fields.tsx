@@ -50,31 +50,43 @@ function AnswerFields({
       <label className="field-label">
         Ответ архитектора
         <textarea
+          placeholder="Запишите решение своими словами"
           value={draft.text}
           required
           maxLength={8000}
           onChange={(event) => update({ ...draft, text: event.target.value })}
         />
       </label>
-      <label className="field-label">
-        Основание ответа
-        <textarea
-          value={draft.basis}
-          required
-          maxLength={8000}
-          onChange={(event) => update({ ...draft, basis: event.target.value })}
-        />
-      </label>
+      <details className="answer-basis" open={draft.basis.length > 0 || undefined}>
+        <summary>
+          Добавить обоснование <span className="notice">· необязательно</span>
+        </summary>
+        <label className="field-label">
+          Основание ответа
+          <textarea
+            value={draft.basis}
+            placeholder="Например, ссылка на решение владельца процесса"
+            maxLength={8000}
+            onChange={(event) => update({ ...draft, basis: event.target.value })}
+          />
+        </label>
+      </details>
       {allowAssumption && (
-        <label className="checkbox-label">
+        <label className="checkbox-label assumption-option">
           <input
             type="checkbox"
+            aria-label="Принять как допущение"
             checked={draft.kind === 'assumption'}
             onChange={(event) =>
               update({ ...draft, kind: event.target.checked ? 'assumption' : 'answer' })
             }
           />
-          Принять как допущение
+          <span>
+            Принять как допущение
+            <small aria-hidden="true">
+              Если ответа пока нет, укажите гипотезу и план проверки. Появится открытый риск.
+            </small>
+          </span>
         </label>
       )}
       {draft.kind === 'assumption' &&

@@ -1,6 +1,8 @@
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from functools import partial
+from time import monotonic
 from typing import Final
 
 from pydantic import BaseModel
@@ -39,6 +41,7 @@ from solution_architect_ai.application.protocols.outbound.structured_protocols i
 )
 from solution_architect_ai.domain.messages import MessageRole
 
+logger: Final[logging.Logger] = logging.getLogger(__name__)
 _CORRECTABLE: Final[frozenset[StructuredErrorCode]] = frozenset(
     {
         StructuredErrorCode.JSON_INVALID,
@@ -79,6 +82,13 @@ class StructuredOutputGenerator:
             partial(self.token_counter.count, token_messages(rendered))
         )
         available: int = request.profile.input_budget
+        if estimate > available or request.retain_last_response:
+            logger.info(
+                "structured_input schema=%s estimated=%s available=%s",
+                schema.__name__,
+                estimate,
+                available,
+            )
         if estimate > available:
             raise StructuredContextTooLarge(ContextSize(available, estimate))
 
@@ -120,7 +130,7 @@ class StructuredOutputGenerator:
                 and budget.requests >= budget.max_total_requests
                 and self.remaining_retries(budget, error) > 0
             ):
-                raise StructuredGenerationFailure(StructuredErrorCode.BUDGET_EXHAUSTED) from None
+                raise error.exhausted() from None
             raise
 
     async def _invoke_once[T: BaseModel](
@@ -135,17 +145,30 @@ class StructuredOutputGenerator:
         await self.check_context(current, schema)
         await budget.reserve()
         budget.check()
-        response: StructuredResponse[T]
+        started: float = monotonic()
+        response: StructuredResponse[T] | None = None
+        failure: StructuredGenerationFailure | None = None
         try:
-            response = await self.technical_execution.run(
+            response = await self._request(current, schema, budget.request_timeout)
+            budget.check()
+            correction.last_response = response.text
+            return validate_value(self.response_decoder.decode(response, schema), validator)
+        except StructuredGenerationFailure as error:
+            failure = error
+            raise
+        finally:
+            log_proposal_attempt(budget, schema, started, response, failure)
+
+    async def _request[T: BaseModel](
+        self, current: StructuredRequest, schema: type[T], request_timeout: float
+    ) -> StructuredResponse[T]:
+        try:
+            return await self.technical_execution.run(
                 partial(self.structured_model.invoke, current, schema),
-                timeout=budget.request_timeout,
+                timeout=request_timeout,
             )
         except TimeoutError:
             raise StructuredGenerationFailure(StructuredErrorCode.TIMEOUT, retryable=True) from None
-        budget.check()
-        correction.last_response = response.text
-        return validate_value(self.response_decoder.decode(response, schema), validator)
 
     async def can_retry(
         self,
@@ -161,7 +184,7 @@ class StructuredOutputGenerator:
         if self.remaining_retries(budget, error) <= 0:
             return False
         if budget.requests >= budget.max_total_requests:
-            raise StructuredGenerationFailure(StructuredErrorCode.BUDGET_EXHAUSTED) from None
+            raise error.exhausted() from None
         if correctable:
             budget.corrections += 1
             append_correction(messages, correction, error)
@@ -177,6 +200,31 @@ class StructuredOutputGenerator:
             if error.reason in _CORRECTABLE
             else budget.network_retries - budget.network_failures
         )
+
+
+def log_proposal_attempt[T: BaseModel](
+    budget: ExecutionBudget,
+    schema: type[T],
+    started: float,
+    response: StructuredResponse[T] | None,
+    failure: StructuredGenerationFailure | None,
+) -> None:
+    if budget.proposal_id is None:
+        return
+    input_tokens: int = response.input_tokens if response else 0
+    output_tokens: int = response.output_tokens if response else 0
+    logger.log(
+        logging.WARNING if failure else logging.INFO,
+        "proposal_attempt id=%s schema=%s attempt=%d elapsed_ms=%d "
+        "input_tokens=%s output_tokens=%s reason=%s",
+        budget.proposal_id,
+        schema.__name__,
+        budget.requests,
+        (monotonic() - started) * 1000,
+        input_tokens or None,
+        output_tokens or None,
+        failure.safe_reason if failure else "-",
+    )
 
 
 def check_correction_guidance(request: StructuredRequest) -> None:

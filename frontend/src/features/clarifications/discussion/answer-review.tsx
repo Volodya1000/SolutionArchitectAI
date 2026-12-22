@@ -133,7 +133,7 @@ function ReviewBody({
       )}
       {shown && (
         <>
-          <strong>{subject.title}</strong>
+          {shown.kind !== 'clarify' && <strong>{subject.title}</strong>}
           <EventDetails event={shown} />
         </>
       )}

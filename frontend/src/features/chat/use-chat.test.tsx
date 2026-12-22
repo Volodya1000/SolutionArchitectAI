@@ -15,6 +15,7 @@ const active: Snapshot = {
     task_id: fixtureId('task'),
     title: 'Чат',
     pinned: false,
+    discussion_kind: null,
     title_revision: 0,
     title_state: 'manual',
     state: 'open',

@@ -42,5 +42,11 @@ export function requirementDisplayText(requirement: Requirement): string {
     requirement.normalized_text,
   );
   if (row && requirementLabel(requirement, 0) === row[1]) return row[2]!.trim();
+  const text = requirement.normalized_text.trim();
+  const prefix = leadingCode.exec(text)?.[1];
+  if (prefix && prefix === requirementLabel(requirement, 0) && text.startsWith(prefix)) {
+    const body = text.slice(prefix.length).replace(/^[.:)]?\s+/u, '');
+    if (body && body !== text.slice(prefix.length)) return body;
+  }
   return requirement.normalized_text;
 }

@@ -178,8 +178,11 @@ class ProposalAcceptance:
         if current.view.discussion is not None:
             await self.preflight.discussions.verify_locked(store, current)
         if isinstance(current.command, StartFirstDesign | StartDialogue):
-            await self.preflight.verify_first_design(
-                store.architecture, base.model, current.command
+            base = replace(
+                base,
+                mitigations=await self.preflight.verify_first_design(
+                    store.architecture, base.model, current.command
+                ),
             )
         return await self._save(store, current, command, digest, base)
 

@@ -2,6 +2,7 @@ import asyncio
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from time import monotonic
+from uuid import UUID
 
 from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
@@ -22,6 +23,7 @@ class ExecutionBudget:
     network_failures: int = 0
     corrections: int = 0
     on_usage: Callable[[BudgetUsage], Awaitable[None]] | None = None
+    proposal_id: UUID | None = None
 
     def check(self) -> None:
         if self.cancellation is not None and self.cancellation.is_set():

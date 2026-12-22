@@ -26,6 +26,8 @@ const server = setupServer(
   http.get('/api/tasks/:task/overview', ({ params }) =>
     HttpResponse.json(emptyOverview(String(params.task), 'Задача')),
   ),
+  http.get('/api/tasks/:task/architecture-draft', () => new HttpResponse(null, { status: 404 })),
+  http.get('/api/tasks/:task/diagram-sources', () => HttpResponse.json([])),
   http.get('/api/tasks/:task/chats/:chat/diagrams', () => HttpResponse.json([])),
   http.get('/api/tasks/:task/chats/:chat/proposals', () => HttpResponse.json([])),
   http.get('/api/tasks/:task/chats/:chat/sketches', () => HttpResponse.json([])),

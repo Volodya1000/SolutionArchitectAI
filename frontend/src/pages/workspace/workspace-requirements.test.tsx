@@ -164,9 +164,21 @@ it('filters candidate requirements and links evidence to an exact source version
   );
   expect(screen.queryByText('Ссылка технически проверена')).not.toBeInTheDocument();
   expect(screen.getByText(/Источник не подтверждён:/)).toBeVisible();
-  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Другие категории' }), 'gap');
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Категория' }), 'gap');
   expect(screen.queryByText('Система сохраняет отчёты.')).not.toBeInTheDocument();
   expect(screen.getByText('Срок хранения отчётов не определён.')).toBeVisible();
+});
+
+it('counts categories and highlights a literal match on return to all requirements', async () => {
+  show();
+  const category = await screen.findByRole('combobox', { name: 'Категория' });
+  expect(screen.getByRole('option', { name: 'Все категории (2)' })).toBeEnabled();
+  expect(screen.getByRole('option', { name: 'Противоречия (0)' })).toBeDisabled();
+  await userEvent.selectOptions(category, 'gap');
+  await userEvent.selectOptions(category, 'all');
+  await userEvent.type(screen.getByRole('searchbox'), 'ОТЧЁТЫ.');
+  expect(screen.getByText('отчёты.', { selector: 'mark' })).toBeVisible();
+  expect(screen.queryByText('Срок хранения отчётов не определён.')).not.toBeInTheDocument();
 });
 
 it('shows unverified sources and incomplete coverage without approving the extraction', async () => {
@@ -441,6 +453,6 @@ it('searches full formulations with keyboard focus and keeps FR/NFR and empty re
 it('reveals a directly selected requirement from another category', async () => {
   show(`/requirements?run=${run.id}&category=functional&requirement=${fixtureId('req-2')}`);
   expect(await screen.findByText('Срок хранения отчётов не определён.')).toBeVisible();
-  expect(screen.getByRole('combobox', { name: 'Другие категории' })).toHaveValue('gap');
+  expect(screen.getByRole('combobox', { name: 'Категория' })).toHaveValue('gap');
   expect(screen.queryByText('Система сохраняет отчёты.')).not.toBeInTheDocument();
 });

@@ -83,7 +83,8 @@ it('explains a provider outage after a successful chat probe', async () => {
   );
   showSettings();
   expect(await screen.findByText('gemini-model')).toBeVisible();
-  expect(screen.getByText('Внешняя')).toBeVisible();
+  expect(screen.getByText('Облачный API')).toBeVisible();
+  expect(screen.queryByText(/bash start/)).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Проверить подключение' }));
   expect(await screen.findByRole('status')).toHaveTextContent('Провайдер недоступен');
 });
