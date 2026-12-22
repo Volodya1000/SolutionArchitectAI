@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it } from 'vitest';
 import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
@@ -43,10 +43,18 @@ it('keeps exact file paths and before/after values in the full comparison', asyn
   expect(screen.getByText(decision)).not.toBeVisible();
   await userEvent.click(screen.getAllByText('Технические поля объекта')[0]!);
   expect(screen.getByText(decision)).toBeVisible();
-  await userEvent.click(screen.getByText('Полный diff файлов (2)'));
-  await userEvent.click(screen.getByText(`Удалено · checks/${check}.json`));
+  const list = screen.getByRole('navigation', { name: 'Изменённые файлы' });
+  await userEvent.click(within(list).getByRole('button', { name: /Проверка/ }));
+  expect(
+    within(screen.getByRole('article')).queryByText('Назначить отдельный загрузчик.'),
+  ).not.toBeInTheDocument();
+  await userEvent.click(screen.getByText('Файл целиком'));
+  expect(screen.getByText('checks/' + check + '.json')).toBeVisible();
   expect(screen.getByText('{"status":"confirmed"}')).toBeVisible();
-  await userEvent.click(screen.getByText(`Добавлено · decisions/${decision}.json`));
+  await userEvent.click(within(list).getByRole('button', { name: /Решение/ }));
+  expect(screen.queryByText('{"status":"confirmed"}')).not.toBeInTheDocument();
+  await userEvent.click(screen.getByText('Файл целиком'));
+  expect(screen.getByText('decisions/' + decision + '.json')).toBeVisible();
   expect(screen.getByText('{"proposal":"Назначить отдельный загрузчик."}')).toBeVisible();
 });
 
@@ -103,4 +111,20 @@ it('keeps reference identifiers collapsed while showing named endpoints, access 
   for (const element of screen.getAllByText(oldSource)) expect(element).not.toBeVisible();
   await userEvent.click(screen.getByText('Технические поля объекта'));
   expect(screen.getAllByText(oldSource)[0]).toBeVisible();
+});
+it('names repository files and keeps raw metadata behind an explicit action', async () => {
+  const model = {
+    path: 'model.json',
+    before: null,
+    after: '{"workspace_id":"old-internal-name"}',
+    change: 'added' as const,
+  };
+  render(
+    <RepositoryModelDiff diff={{ ...diff, files: [...diff.files, model] }} label="Черновик" />,
+  );
+  expect(screen.queryByText('Отсутствует')).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: /model\.json/ }));
+  expect(screen.getByText(model.after)).not.toBeVisible();
+  await userEvent.click(screen.getByText('Файл целиком'));
+  expect(screen.getByText(model.after)).toBeVisible();
 });

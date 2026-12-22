@@ -1,5 +1,5 @@
 import { useRef, type ReactNode, type RefObject } from 'react';
-import { Maximize2 } from 'lucide-react';
+import { Maximize2, X } from 'lucide-react';
 import { Button } from '../button';
 import { DiagramSurface } from './diagram-surface';
 import { DiagramHelp, DiagramCode } from './diagram-help';
@@ -48,10 +48,13 @@ export function WorkspaceDiagramViewer(props: Props) {
           }
         }}
       >
-        <Button ref={closeButton} variant="outline" onClick={() => dialog.current?.close()}>
-          Закрыть схему
-        </Button>
-        <h3>{props.title}</h3>
+        <header className="diagram-dialog-heading">
+          <h3>{props.title}</h3>
+          <Button ref={closeButton} variant="outline" onClick={() => dialog.current?.close()}>
+            <X size={18} aria-hidden="true" />
+            Закрыть схему
+          </Button>
+        </header>
         <WorkspaceSurface {...props} canvasRef={dialogCanvas} />
       </dialog>
     </>

@@ -97,6 +97,31 @@ it('keeps the return link focused when parsed source arrives after a keyboard ac
   expect(back).toHaveFocus();
 });
 
+it('shows a plain source fragment once without an identical original', async () => {
+  const text = 'Утверждённый пример для одного музея.';
+  const id = fixtureId('plain');
+  server.use(
+    http.get('/api/document-versions/:id/parsed', () =>
+      HttpResponse.json({
+        ...parsed,
+        text,
+        fragments: [
+          {
+            fragment_id: id,
+            text,
+            locator: { kind: 'lines', start: 2, end: 2, section: '', path: '' },
+          },
+        ],
+        structure: null,
+      }),
+    ),
+  );
+  show(id);
+  const selected = await screen.findByRole('article', { name: 'Строка 2' });
+  expect(within(selected).getByText(text)).toBeVisible();
+  expect(within(selected).queryByText('Оригинал фрагмента')).not.toBeInTheDocument();
+});
+
 it('shows Kafka with its physical line while omitting the technical separator card', async () => {
   show();
   expect(await screen.findByRole('cell', { name: 'Kafka' })).toBeVisible();

@@ -45,7 +45,7 @@ export function AnalysisForm({
       }}
     >
       <div>
-        <h2>Анализ выбранных версий</h2>
+        <h2>Извлечение требований</h2>
         <p className="notice">Выбрано версий: {selected.size}.</p>
       </div>
       {selected.size === 0 && (

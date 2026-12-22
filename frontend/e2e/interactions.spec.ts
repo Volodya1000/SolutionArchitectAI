@@ -242,7 +242,7 @@ async function verifyExport(
     response.url().endsWith('/model-interactions/export'),
   );
   const file = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Скачать A-04 · HTML', exact: true }).click();
+  await page.getByRole('button', { name: 'Скачать таблицу HTML', exact: true }).click();
   const response = await result;
   expect(response.status()).toBe(200);
   expect(response.request().postDataJSON() as unknown).toEqual(source);

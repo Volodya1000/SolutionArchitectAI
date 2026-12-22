@@ -29,3 +29,7 @@
 .task-overview .check-summary {
   margin-bottom: 16px;
 }
+.check-summary small {
+  display: block;
+  margin-top: 4px;
+}

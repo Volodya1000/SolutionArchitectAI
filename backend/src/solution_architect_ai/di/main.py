@@ -1,7 +1,7 @@
 import asyncio
 import logging
 import os
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -26,6 +26,7 @@ from solution_architect_ai.di.providers.diagrams import DiagramProvider
 from solution_architect_ai.di.providers.discussions import DiscussionProvider
 from solution_architect_ai.di.providers.documents import DocumentProvider
 from solution_architect_ai.di.providers.extraction import ExtractionProvider
+from solution_architect_ai.di.providers.model_settings import ModelSettingsProvider
 from solution_architect_ai.di.providers.overview import OverviewProvider
 from solution_architect_ai.di.providers.proposals import ProposalProvider
 from solution_architect_ai.di.providers.sketches import SketchProvider
@@ -47,11 +48,16 @@ def bootstrap() -> Settings:
     return load_settings(root, mode)
 
 
-def create_app(*, publication_observer: PublicationObserver | None = None) -> FastAPI:
+def create_app(
+    *,
+    publication_observer: PublicationObserver | None = None,
+    restart: Callable[[], None] | None = None,
+) -> FastAPI:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     settings: Settings = bootstrap()
     container: AsyncContainer = make_async_container(
         AppProvider(),
+        ModelSettingsProvider(settings, restart),
         DocumentProvider(),
         ExtractionProvider(),
         ChatTitleProvider(),

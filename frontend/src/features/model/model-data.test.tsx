@@ -328,10 +328,11 @@ it.each(['stay', 'switch', 'leave'])(
       id: proposalFixture.chat_id,
       task_id: scope.taskId,
       created_at: proposalFixture.created_at,
-      title: 'Новый чат',
+      title: 'Обсуждение архитектуры',
       state: 'open',
     };
     const url = '/api/tasks/:task/chats';
+    let creations = 0;
     let posted = false;
     let refreshing = false;
     let release!: () => void;
@@ -353,7 +354,9 @@ it.each(['stay', 'switch', 'leave'])(
         await gate;
         return HttpResponse.json([chat]);
       }),
+      http.get(url + '/:chat', () => HttpResponse.json({ chat, messages: [], runs: [] })),
       http.post(url, () => {
+        creations++;
         posted = true;
         return HttpResponse.json(chat, { status: 201 });
       }),
@@ -405,5 +408,11 @@ it.each(['stay', 'switch', 'leave'])(
       stay ? firstFlowId : secondFlowId,
     );
     expect(screen.getByLabelText('Обсуждение проекта')).toHaveValue(stay ? chat.id : '');
+    if (stay) {
+      await user.click(create);
+      await waitFor(() => expect(client.isMutating()).toBe(0));
+      expect(creations).toBe(1);
+      expect(screen.getByLabelText('Обсуждение проекта')).toHaveValue(chat.id);
+    }
   },
 );

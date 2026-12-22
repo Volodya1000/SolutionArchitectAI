@@ -57,14 +57,26 @@ test('the real register exposes search and scoped actions on the first desktop a
       await expect(page).toHaveURL(address);
       await expect(search).toHaveValue('20 пользователей');
       await expect(category).toHaveAttribute('aria-pressed', 'true');
-      const source = page.getByRole('link', { name: /^Открыть цитату ·/ });
+      const source = page.getByRole('link', { name: /^Открыть цитату(?: ·|$)/ });
       await expect(source).toHaveAttribute(
         'href',
         new RegExp(`version=${version.version_id}.*run=${run}`),
       );
       await source.click();
+      const quote = page.getByRole('dialog', { name: 'Цитата из документа' });
+      await expect(quote).toContainText('20 пользователей');
+      await expect(page).toHaveURL(address);
+      expect(await quote.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
+        true,
+      );
+      await page.keyboard.press('Escape');
+      await expect(quote).toHaveCount(0);
+      await expect(source).toBeFocused();
+      await expect(search).toHaveValue('20 пользователей');
+      await source.click();
+      await quote.getByRole('link', { name: 'Открыть в документе' }).click();
       await expect(page.getByRole('region', { name: `${name} · v1`, exact: true })).toBeVisible();
-      await expect(page.getByText(/^Проверяем требование:/)).toContainText('20 пользователей');
+      await expect(page.locator('.selected-fragment')).toContainText('20 пользователей');
       await page.reload();
       await page.getByRole('link', { name: 'Вернуться к требованию', exact: true }).focus();
       await page.keyboard.press('Enter');

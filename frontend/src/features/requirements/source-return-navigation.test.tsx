@@ -76,6 +76,32 @@ afterEach(() => {
   sessionStore.clear();
   vi.restoreAllMocks();
 });
+it('shows the exact quote alongside a distinct formulation without leaving or scrolling the register', async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={['/requirements']}>
+        <Requirements />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  const row = await screen.findByRole('row', { name: /Исходный выбранный анализ/ });
+  const link = within(row).getByRole('link', { name: 'Открыть цитату' });
+  const register = screen.getByLabelText('Таблица требований');
+  register.scrollTop = 160;
+  await userEvent.click(link);
+  const dialog = screen.getByRole('dialog', { name: 'Цитата из документа' });
+  expect(within(dialog).getByText('Старое требование')).toBeVisible();
+  expect(within(dialog).getByText('Исходный выбранный анализ')).toBeVisible();
+  expect(within(dialog).getByRole('link', { name: 'Открыть в документе' })).toHaveAttribute(
+    'href',
+    link.getAttribute('href'),
+  );
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Закрыть просмотр' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(link).toHaveFocus();
+  expect(register.scrollTop).toBe(160);
+});
 it('restores saved register positions without a second centering of the selected row', async () => {
   const center = vi.spyOn(HTMLElement.prototype, 'scrollIntoView');
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -95,7 +121,8 @@ it('restores saved register positions without a second centering of the selected
   register.scrollTop = 250;
   register.scrollLeft = 20;
   content.scrollTop = 50;
-  await userEvent.click(within(row).getByRole('link', { name: 'Открыть цитату · Строка 1' }));
+  await userEvent.click(within(row).getByRole('link', { name: 'Открыть цитату' }));
+  await userEvent.click(screen.getByRole('link', { name: 'Открыть в документе' }));
   center.mockClear();
   await userEvent.click(screen.getByRole('link', { name: 'Вернуться к требованию' }));
   const returned = await screen.findByRole('row', { name: /Исходный выбранный анализ/ });
@@ -119,7 +146,8 @@ it('returns to the originating analysis when history changes while the source is
     </QueryClientProvider>,
   );
   await screen.findByText('Исходный выбранный анализ');
-  await userEvent.click(screen.getByRole('link', { name: 'Открыть цитату · Строка 1' }));
+  await userEvent.click(screen.getByRole('link', { name: 'Открыть цитату' }));
+  await userEvent.click(screen.getByRole('link', { name: 'Открыть в документе' }));
   expect(screen.getByText(/Проверяем требование: Исходный выбранный анализ/)).toBeVisible();
   server.use(...mockExtractions([latest, run]));
   client.clear();
@@ -148,8 +176,9 @@ it('returns to the row whose source was opened even when the register had anothe
     </QueryClientProvider>,
   );
   const row = await screen.findByRole('row', { name: /Вторая выбранная строка/ });
-  const source = within(row).getByRole('link', { name: 'Открыть цитату · Строка 1' });
+  const source = within(row).getByRole('link', { name: 'Открыть цитату' });
   await userEvent.click(source);
+  await userEvent.click(screen.getByRole('link', { name: 'Открыть в документе' }));
   await userEvent.click(screen.getByRole('link', { name: 'Вернуться к требованию' }));
   const returned = await screen.findByRole('row', { name: /Вторая выбранная строка/ });
   expect(returned).toHaveAttribute('aria-selected', 'true');

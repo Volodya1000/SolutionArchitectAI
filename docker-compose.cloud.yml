@@ -20,6 +20,7 @@ x-cloud-environment: &cloud-environment
   SSL_CERT_FILE: /run/cloud-ca.pem
   REQUESTS_CA_BUNDLE: /run/cloud-ca.pem
   SAA_LLM__TRUST_ENV: "true"
+  SAA_SERVER__PROVIDER_BIND: "disabled"
 
 services:
   backend:

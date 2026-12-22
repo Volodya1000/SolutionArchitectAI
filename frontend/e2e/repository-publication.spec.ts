@@ -56,14 +56,12 @@ async function importOwnBrd(page: Page, task: Task): Promise<Draft> {
   await expect(entry).toBeVisible({ timeout: 90_000 });
   await entry.focus();
   await page.keyboard.press('Enter');
-  await page
-    .getByRole('checkbox', { name: 'Использовать анализ и этот цикл как основание' })
-    .check();
+  await expect(page.getByRole('checkbox', { name: /Использовать анализ/ })).toHaveCount(0);
   const imported = page.waitForResponse(
     (response) =>
       response.url().endsWith('/import-analysis') && response.request().method() === 'POST',
   );
-  await page.getByRole('button', { name: 'Принять анализ в черновик', exact: true }).click();
+  await page.getByRole('button', { name: 'Подготовить черновик', exact: true }).click();
   const response = await imported;
   expect(response.status()).toBe(200);
   const basis = zDraftView.parse(await response.json());

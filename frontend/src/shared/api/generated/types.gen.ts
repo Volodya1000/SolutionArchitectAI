@@ -4949,6 +4949,24 @@ export type MoveNodeCommand = {
 export type Name = string;
 
 /**
+ * NewProvider
+ */
+export type NewProvider = {
+  /**
+   * Base Url
+   */
+  base_url: string;
+  /**
+   * Model
+   */
+  model: string;
+  /**
+   * Name
+   */
+  name: string;
+};
+
+/**
  * NewRemainder
  */
 export type NewRemainder = {
@@ -6232,6 +6250,30 @@ export type Provenance = {
    * Subject Refs
    */
   subject_refs?: Array<SubjectRef>;
+};
+
+/**
+ * ProviderCatalog
+ */
+export type ProviderCatalog = {
+  /**
+   * Active Id
+   */
+  active_id: string | null;
+  /**
+   * Providers
+   */
+  providers: Array<SavedProvider>;
+};
+
+/**
+ * ProviderConnection
+ */
+export type ProviderConnection = {
+  /**
+   * Base Url
+   */
+  base_url: string;
 };
 
 /**
@@ -7629,6 +7671,42 @@ export type SaveBrdAddendum = {
    * Text
    */
   text: string;
+};
+
+/**
+ * SavedProvider
+ */
+export type SavedProvider = {
+  /**
+   * Base Url
+   */
+  base_url: string;
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Model
+   */
+  model: string;
+  /**
+   * Name
+   */
+  name: string;
+};
+
+/**
+ * SelectProvider
+ */
+export type SelectProvider = {
+  /**
+   * Expected Active Id
+   */
+  expected_active_id: string | null;
+  /**
+   * Id
+   */
+  id: string | null;
 };
 
 /**
@@ -9139,6 +9217,42 @@ export type ViewReferenceOutput = {
    * Y
    */
   y: number;
+};
+
+/**
+ * NewProvider
+ */
+export type NewProviderWritable = {
+  /**
+   * Api Key
+   */
+  api_key: string;
+  /**
+   * Base Url
+   */
+  base_url: string;
+  /**
+   * Model
+   */
+  model: string;
+  /**
+   * Name
+   */
+  name: string;
+};
+
+/**
+ * ProviderConnection
+ */
+export type ProviderConnectionWritable = {
+  /**
+   * Api Key
+   */
+  api_key: string;
+  /**
+   * Base Url
+   */
+  base_url: string;
 };
 
 export type ResolveApiAssumptionsAssumptionIdResolvePostData = {
@@ -13567,6 +13681,418 @@ export type ModelConnectionApiModelConnectionGetResponses = {
 
 export type ModelConnectionApiModelConnectionGetResponse =
   ModelConnectionApiModelConnectionGetResponses[keyof ModelConnectionApiModelConnectionGetResponses];
+
+export type ListProvidersApiModelProvidersGetData = {
+  body?: never;
+  path?: never;
+  query?: never;
+  url: '/api/model/providers';
+};
+
+export type ListProvidersApiModelProvidersGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 List Providers Api Model Providers Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ListProvidersApiModelProvidersGetError =
+  ListProvidersApiModelProvidersGetErrors[keyof ListProvidersApiModelProvidersGetErrors];
+
+export type ListProvidersApiModelProvidersGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ProviderCatalog;
+};
+
+export type ListProvidersApiModelProvidersGetResponse =
+  ListProvidersApiModelProvidersGetResponses[keyof ListProvidersApiModelProvidersGetResponses];
+
+export type AddProviderApiModelProvidersPostData = {
+  body: NewProviderWritable;
+  path?: never;
+  query?: never;
+  url: '/api/model/providers';
+};
+
+export type AddProviderApiModelProvidersPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Add Provider Api Model Providers Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type AddProviderApiModelProvidersPostError =
+  AddProviderApiModelProvidersPostErrors[keyof AddProviderApiModelProvidersPostErrors];
+
+export type AddProviderApiModelProvidersPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: ProviderCatalog;
+};
+
+export type AddProviderApiModelProvidersPostResponse =
+  AddProviderApiModelProvidersPostResponses[keyof AddProviderApiModelProvidersPostResponses];
+
+export type ActivateProviderApiModelProvidersActivatePostData = {
+  body: SelectProvider;
+  path?: never;
+  query?: never;
+  url: '/api/model/providers/activate';
+};
+
+export type ActivateProviderApiModelProvidersActivatePostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Activate Provider Api Model Providers Activate Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ActivateProviderApiModelProvidersActivatePostError =
+  ActivateProviderApiModelProvidersActivatePostErrors[keyof ActivateProviderApiModelProvidersActivatePostErrors];
+
+export type ActivateProviderApiModelProvidersActivatePostResponses = {
+  /**
+   * Successful Response
+   */
+  200: ProviderCatalog;
+};
+
+export type ActivateProviderApiModelProvidersActivatePostResponse =
+  ActivateProviderApiModelProvidersActivatePostResponses[keyof ActivateProviderApiModelProvidersActivatePostResponses];
+
+export type ListModelsApiModelProvidersModelsPostData = {
+  body: ProviderConnectionWritable;
+  path?: never;
+  query?: never;
+  url: '/api/model/providers/models';
+};
+
+export type ListModelsApiModelProvidersModelsPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 List Models Api Model Providers Models Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ListModelsApiModelProvidersModelsPostError =
+  ListModelsApiModelProvidersModelsPostErrors[keyof ListModelsApiModelProvidersModelsPostErrors];
+
+export type ListModelsApiModelProvidersModelsPostResponses = {
+  /**
+   * Response List Models Api Model Providers Models Post
+   *
+   * Successful Response
+   */
+  200: Array<string>;
+};
+
+export type ListModelsApiModelProvidersModelsPostResponse =
+  ListModelsApiModelProvidersModelsPostResponses[keyof ListModelsApiModelProvidersModelsPostResponses];
+
+export type RemoveProviderApiModelProvidersProviderIdDeleteData = {
+  body?: never;
+  path: {
+    /**
+     * Provider Id
+     */
+    provider_id: string;
+  };
+  query?: never;
+  url: '/api/model/providers/{provider_id}';
+};
+
+export type RemoveProviderApiModelProvidersProviderIdDeleteErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Remove Provider Api Model Providers  Provider Id  Delete
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type RemoveProviderApiModelProvidersProviderIdDeleteError =
+  RemoveProviderApiModelProvidersProviderIdDeleteErrors[keyof RemoveProviderApiModelProvidersProviderIdDeleteErrors];
+
+export type RemoveProviderApiModelProvidersProviderIdDeleteResponses = {
+  /**
+   * Successful Response
+   */
+  200: ProviderCatalog;
+};
+
+export type RemoveProviderApiModelProvidersProviderIdDeleteResponse =
+  RemoveProviderApiModelProvidersProviderIdDeleteResponses[keyof RemoveProviderApiModelProvidersProviderIdDeleteResponses];
 
 export type PreferencesApiPreferencesGetData = {
   body?: never;

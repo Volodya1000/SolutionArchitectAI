@@ -2,17 +2,17 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { DiagramSurface } from './diagram-surface';
 
-let resize: (width: number) => void;
+let resize: (width: number, height?: number) => void;
 
-function mount() {
+function mount(naturalHeight = 600) {
   vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
   vi.stubGlobal(
     'ResizeObserver',
     class {
       constructor(callback: ResizeObserverCallback) {
-        resize = (width) =>
+        resize = (width, height) =>
           callback(
-            [{ contentRect: { width } } as ResizeObserverEntry],
+            [{ contentRect: { width, height } } as ResizeObserverEntry],
             this as unknown as ResizeObserver,
           );
       }
@@ -23,6 +23,7 @@ function mount() {
   render(<DiagramSurface src="/view.svg" title="Потоки" fitWidth />);
   const image = screen.getByRole('img');
   Object.defineProperty(image, 'naturalWidth', { value: 1200 });
+  Object.defineProperty(image, 'naturalHeight', { value: naturalHeight });
   fireEvent.load(image);
   return image;
 }
@@ -40,6 +41,14 @@ it('fits the available content width including widths below the manual minimum',
   act(() => resize(360));
   expect(image).toHaveStyle({ width: '360px' });
   expect(screen.getByRole('status', { name: 'Текущий масштаб' })).toHaveTextContent('30%');
+});
+
+it('fits tall diagrams vertically without cutting off downstream systems', () => {
+  const image = mount(1800);
+  act(() => resize(960, 450));
+  expect(image).toHaveStyle({ width: '300px' });
+  act(() => resize(960, 900));
+  expect(image).toHaveStyle({ width: '600px' });
 });
 
 it('keeps a manual scale across resize and can return to automatic fitting', () => {

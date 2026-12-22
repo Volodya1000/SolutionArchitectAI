@@ -4,6 +4,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
+import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { type Question } from '../../../shared/api/resources/clarifications';
 import { sessionStore } from '../../../shared/storage/session-storage';
@@ -54,7 +55,9 @@ function content(next = question, sources = versions) {
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <AnswerForm runId={fixtureId('run')} question={next} sourceVersions={sources} />
+      <MemoryRouter>
+        <AnswerForm runId={fixtureId('run')} question={next} sourceVersions={sources} />
+      </MemoryRouter>
     </QueryClientProvider>
   );
 }

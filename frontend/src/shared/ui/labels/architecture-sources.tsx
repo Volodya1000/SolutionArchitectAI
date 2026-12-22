@@ -2,8 +2,9 @@ import { useQueries } from '@tanstack/react-query';
 import type { ProposalSource } from '../../api/generated/types.gen';
 import { documentVersionOptions } from '../../api/queries/document-queries';
 import { useTaskScope } from '../../api/scope/task-context';
-import { displayText, displayTitle } from '../content/display-text';
+import { displayTitle } from '../content/display-text';
 import { ReadableContent } from '../content/readable-content';
+import { sourceLocation } from './resource-labels';
 import { groupSources } from './group-sources';
 import { SourceGroupLabel } from './source-group-label';
 
@@ -40,7 +41,7 @@ export function ArchitectureSources({ sources, showQuotes }: Props) {
           {first.file_id ? (
             <SourceGroupLabel source={first} />
           ) : first.version_id ? (
-            'Версия документа ' + first.version_id
+            'Версия документа'
           ) : (
             'Без привязки к документу'
           )}
@@ -59,13 +60,12 @@ export function ArchitectureSources({ sources, showQuotes }: Props) {
                 rel="noreferrer"
                 title={source.quote}
               >
-                {showQuotes && 'Открыть источник · '}
-                {displayText(source.locator)}
+                {sourceLocation(source.locator, showQuotes ? 'Открыть источник' : undefined)}
                 {entries.length > 1 &&
-                  ` · ${index + 1} · ${displayTitle(source.quote.replace(/\s+/gu, ' '), 'Фрагмент', 44)}`}
+                  ` · ${displayTitle(source.quote.replace(/\s+/gu, ' '), 'Фрагмент', 44)}`}
               </a>
             ) : (
-              <span>{source.locator} · Нет ссылки на фрагмент</span>
+              <span>Нет ссылки на фрагмент</span>
             )}
           </div>
         ))}

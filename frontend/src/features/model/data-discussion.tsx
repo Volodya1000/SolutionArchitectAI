@@ -1,7 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
-import { chatSchema } from '../../shared/api/contracts/chat-contracts';
+import {
+  openDesignDiscussion,
+  discussionLabel,
+} from '../../shared/api/resources/design-discussion';
 import type { DiagramSource } from '../../shared/api/resources/diagrams';
 import { taskKeys } from '../../shared/api/queries/query-keys';
 import { useTaskScope } from '../../shared/api/scope/task-context';
@@ -26,11 +29,7 @@ function useDataDiscussion(context: DataChangeContext) {
   const scope = useTaskScope();
   const client = useQueryClient();
   const create = useMutation({
-    mutationFn: () =>
-      scope.request('/chats', chatSchema, {
-        method: 'POST',
-        body: JSON.stringify({ title: context.name.slice(0, 160) }),
-      }),
+    mutationFn: () => openDesignDiscussion(scope, context.name.slice(0, 160)),
     onSuccess: () => client.invalidateQueries({ queryKey: taskKeys(scope.key).chats() }),
   });
   return { scope, create };
@@ -50,6 +49,12 @@ export function DataDiscussButton({ context }: { context: DataChangeContext }) {
   );
 }
 
+function formLabel(context: DataChangeContext) {
+  return context.designScope === 'interactions'
+    ? 'Изменение взаимодействий'
+    : 'Изменение данных и потоков';
+}
+
 export function DataProposal({ context }: { context: DataChangeContext }) {
   const { scope, create } = useDataDiscussion(context);
   const [chatId, setChatId] = useState('');
@@ -59,14 +64,7 @@ export function DataProposal({ context }: { context: DataChangeContext }) {
   });
   const newChat = () => create.mutate(undefined, { onSuccess: (chat) => setChatId(chat.id) });
   return (
-    <section
-      className="data-proposal"
-      aria-label={
-        context.designScope === 'interactions'
-          ? 'Изменение взаимодействий'
-          : 'Изменение данных и потоков'
-      }
-    >
+    <section className="data-proposal" aria-label={formLabel(context)}>
       <h3>Предложить изменение</h3>
       <p>
         Сначала рассмотрите основание, альтернативу и сравнение. Принятие создаёт следующую редакцию
@@ -80,7 +78,7 @@ export function DataProposal({ context }: { context: DataChangeContext }) {
             ?.filter((chat) => chat.state === 'open')
             .map((chat) => (
               <option key={chat.id} value={chat.id}>
-                {chat.title}
+                {discussionLabel(chat, chats.data ?? [])}
               </option>
             ))}
           {create.data && !chats.data?.some((chat) => chat.id === create.data.id) && (
@@ -91,6 +89,12 @@ export function DataProposal({ context }: { context: DataChangeContext }) {
       <Button variant="outline" disabled={create.isPending} onClick={() => void newChat()}>
         <Plus size={16} aria-hidden="true" /> Новое обсуждение
       </Button>
+      {create.isSuccess && (
+        <p role="status">
+          Выбрано обсуждение для этого изменения. Пока оно пустое, повторное нажатие откроет его
+          снова.
+        </p>
+      )}
       {chats.isError && <QueryError error={chats.error} retry={() => void chats.refetch()} />}
       {create.isError && <QueryError error={create.error} retry={() => void newChat()} />}
       {chatId && (

@@ -28,9 +28,7 @@ export function ModelExportButton({
   return (
     <div>
       <Button variant="outline" disabled={mutation.isPending} onClick={() => mutation.mutate()}>
-        {mutation.isPending
-          ? 'Готовим таблицу…'
-          : `Скачать ${artifact === 'data' ? 'A-02' : 'A-04'} · HTML`}
+        {mutation.isPending ? 'Готовим таблицу…' : 'Скачать таблицу HTML'}
       </Button>
       {mutation.isError && (
         <p role="alert">{diagramError(mutation.error)} Повторите скачивание выбранной редакции.</p>

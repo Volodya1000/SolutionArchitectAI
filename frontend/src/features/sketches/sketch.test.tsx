@@ -273,6 +273,8 @@ it('keeps completed discussions readable while hiding sketch edit and proposal a
   show(<SketchCard taskId={sketchFixture.task_id} sketchId={sketchFixture.sketch_id} readOnly />);
   await screen.findByRole('heading', { name: sketchFixture.graph.title });
   await userEvent.tab();
+  expect(screen.getByRole('button', { name: 'Рассмотреть схему' })).toHaveFocus();
+  await userEvent.tab();
   expect(
     screen.getByRole('region', { name: `Прокрутка эскиза: ${sketchFixture.graph.title}` }),
   ).toHaveFocus();

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { useLocation } from 'react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { chatSchema } from '../../../shared/api/contracts/chat-contracts';
+import { openDesignDiscussion } from '../../../shared/api/resources/design-discussion';
 import { taskKeys } from '../../../shared/api/queries/query-keys';
 import { useTaskScope } from '../../../shared/api/scope/task-context';
 
@@ -24,8 +24,7 @@ export function useCreateDiscussion(
 
   return useMutation({
     onMutate: () => generation.current,
-    mutationFn: () =>
-      scope.request('/chats', chatSchema, { method: 'POST', body: JSON.stringify({ title }) }),
+    mutationFn: () => openDesignDiscussion(scope, title),
     onSuccess: async ({ id }, _variables, started) => {
       const list = { queryKey: taskKeys(scope.key).chats(), exact: true };
       // Invalidating an unresolved first read can reuse its pre-creation list.

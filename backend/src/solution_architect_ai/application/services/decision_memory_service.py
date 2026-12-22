@@ -43,6 +43,11 @@ class DecisionMemoryService:
         self._task_id: UUID = task_id
 
     async def get(self, version: int | None = None) -> DecisionMemoryView:
+        return (await self.snapshot_with_basis(version))[0]
+
+    async def snapshot_with_basis(
+        self, version: int | None
+    ) -> tuple[DecisionMemoryView, UUID | None]:
         draft: DraftView = await read_draft(self._context, self._codec, self._task_id, version)
         if draft.model is None or draft.canonical_json is None:
             raise ArchitectureFailure(
@@ -73,7 +78,7 @@ class DecisionMemoryService:
                 for entry in entries
                 if entry.applicable
             ),
-        )
+        ), draft.model.analysis.run_id if draft.model.analysis else None
 
     async def decision(self, decision_id: UUID, version: int | None = None) -> DecisionMemoryDetail:
         snapshot: DecisionMemoryView = await self.get(version)

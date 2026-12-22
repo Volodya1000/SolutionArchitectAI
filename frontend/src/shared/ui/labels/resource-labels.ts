@@ -1,6 +1,14 @@
 import type { DocumentVersion } from '../../api/resources/documents';
 import type { ExtractionSummary, Requirement } from '../../api/resources/extractions';
 
+export function sourceLocation(value: string | null | undefined, action?: string) {
+  const section = value
+    ?.replace(/^(?:строк[аи]|lines?)\s+\d+(?:\s*[-–—]\s*\d+)?\s*(?:[·|]\s*)?/iu, '')
+    .trim();
+  if (!section) return 'Открыть цитату';
+  return action ? action + ' · ' + section : section;
+}
+
 export function documentVersionLabel(
   version: DocumentVersion,
   versions?: readonly DocumentVersion[],

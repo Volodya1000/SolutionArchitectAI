@@ -6,6 +6,7 @@ import {
 } from '../../shared/api/queries/diagram-queries';
 import {
   createDiagram,
+  latestDiagramSource,
   diagramError,
   diagramViews,
   type DiagramSource,
@@ -20,7 +21,7 @@ export function DiagramPicker({ taskId, chatId }: { taskId: string; chatId: stri
   return (
     <div className="diagram-picker">
       <Button variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>
-        Показать схему модели
+        Прикрепить схему
       </Button>
       {open && <DiagramForm taskId={taskId} chatId={chatId} />}
     </div>
@@ -62,35 +63,44 @@ export function PinnedDiagramAction({
   );
 }
 
+function selectSource(options: readonly { source: DiagramSource }[], sourceKey: string) {
+  return sourceKey
+    ? options.find((choice) => JSON.stringify(choice.source) === sourceKey)?.source
+    : latestDiagramSource(options);
+}
+
 function DiagramForm({ taskId, chatId }: { taskId: string; chatId: string }) {
   const { key: scopeKey } = useTaskScope();
   const [sourceKey, setSourceKey] = useState('');
   const sources = useQuery({
     ...diagramSourcesOptions(scopeKey, taskId),
   });
-  const selected = sources.data?.find((choice) => JSON.stringify(choice.source) === sourceKey);
+  const options = sources.data ?? [];
+  const selected = selectSource(options, sourceKey);
   return (
     <div className="diagram-form">
-      <label>
-        Редакция
-        <select
-          aria-label="Редакция"
-          value={sourceKey}
-          onChange={(event) => setSourceKey(event.target.value)}
-        >
-          <option value="">Выберите редакцию</option>
-          {sources.data?.map((choice) => (
-            <option key={JSON.stringify(choice.source)} value={JSON.stringify(choice.source)}>
-              {choice.source.kind === 'git'
-                ? revisionLabel(choice.label, choice.source.sha)
-                : choice.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      {options.length > 0 && (
+        <label>
+          Редакция
+          <select
+            aria-label="Редакция"
+            value={selected ? JSON.stringify(selected) : ''}
+            onChange={(event) => setSourceKey(event.target.value)}
+          >
+            <option value="">Выберите редакцию</option>
+            {options.map((choice) => (
+              <option key={JSON.stringify(choice.source)} value={JSON.stringify(choice.source)}>
+                {choice.source.kind === 'git'
+                  ? revisionLabel(choice.label, choice.source.sha)
+                  : choice.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {sources.isPending && <p role="status">Загружаем редакции…</p>}
       {sources.isError && <p role="alert">{diagramError(sources.error)}</p>}
-      {sources.data?.length === 0 && (
+      {sources.isSuccess && options.length === 0 && (
         <p>В задаче пока нет сохранённой модели. Сначала сохраните черновик.</p>
       )}
       <Button
@@ -103,10 +113,10 @@ function DiagramForm({ taskId, chatId }: { taskId: string; chatId: string }) {
       </Button>
       {selected && (
         <ViewForm
-          key={JSON.stringify(selected.source)}
+          key={JSON.stringify(selected)}
           taskId={taskId}
           chatId={chatId}
-          source={selected.source}
+          source={selected}
         />
       )}
     </div>
@@ -132,7 +142,8 @@ function ViewForm({
     ...diagramViewsOptions(scopeKey, taskId, source),
   });
   const selected = selectedDiagramView(views.data, viewId);
-  const selectedExists = views.data?.views.some((view) => view.id === selected);
+  const options = views.data?.views ?? [];
+  const selectedExists = options.some((view) => view.id === selected);
   const create = useMutation({
     retry: false,
     mutationFn: () =>
@@ -152,29 +163,33 @@ function ViewForm({
   });
   return (
     <div className="diagram-form">
-      <label>
-        Представление
-        <select
-          aria-label="Представление"
-          value={selected ?? ''}
-          disabled={create.isPending}
-          onChange={(event) => {
-            setViewId(event.target.value);
-            operation.current = crypto.randomUUID();
-            create.reset();
-          }}
-        >
-          {views.data?.views.map((view) => (
-            <option key={view.id} value={view.id}>
-              {view.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      {options.length > 0 && (
+        <label>
+          Представление
+          <select
+            aria-label="Представление"
+            value={selected ?? ''}
+            disabled={create.isPending}
+            onChange={(event) => {
+              setViewId(event.target.value);
+              operation.current = crypto.randomUUID();
+              create.reset();
+            }}
+          >
+            {options.map((view) => (
+              <option key={view.id} value={view.id}>
+                {view.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <ViewStatus query={views} />
-      <Button disabled={!selectedExists || create.isPending} onClick={() => create.mutate()}>
-        {create.isPending ? 'Строим схему…' : 'Добавить схему в чат'}
-      </Button>
+      {selectedExists && (
+        <Button disabled={create.isPending} onClick={() => create.mutate()}>
+          {create.isPending ? 'Строим схему…' : 'Добавить схему в чат'}
+        </Button>
+      )}
       {create.isError && <p role="alert">{diagramError(create.error)}</p>}
       {create.isSuccess && <p role="status">Схема сохранена в истории чата.</p>}
     </div>
@@ -188,7 +203,10 @@ function ViewStatus({
 }) {
   if (query.isPending) return <p role="status">Загружаем виды…</p>;
   if (query.isError) return <p role="alert">{diagramError(query.error)}</p>;
-  if (query.data.views.length === 0) return <p>В этой редакции нет представлений.</p>;
+  if (query.data.views.length === 0)
+    return (
+      <p>В этой редакции нет схем. Выберите другую редакцию или примите предложение в черновик.</p>
+    );
   return null;
 }
 

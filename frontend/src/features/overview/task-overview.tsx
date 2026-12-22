@@ -27,19 +27,14 @@ export function TaskOverview() {
     refetchInterval: (current) =>
       activeAnalysis(current.state.data?.selected_analysis) ? 2000 : false,
   });
-  const location = useLocation();
-  useEffect(() => {
-    if (!location.hash || !query.data) return;
-    const target = document.getElementById(location.hash.slice(1));
-    target?.scrollIntoView({ block: 'start' });
-    target?.focus({ preventScroll: true });
-  }, [location.hash, query.data]);
+  const { artifactsOnly, location } = useOverviewLocation(!!query.data);
   return (
     <div className="workspace-content task-overview">
-      <div className="overview-heading">
-        <h1>Обзор проектирования</h1>
-        {query.data && <AnalysisPicker overview={query.data} />}
-      </div>
+      <OverviewHeading
+        artifactsOnly={artifactsOnly}
+        search={location.search}
+        overview={query.data}
+      />
       {query.isPending && <p role="status">Загружаем обзор задачи…</p>}
       {query.isError && (
         <>
@@ -54,13 +49,56 @@ export function TaskOverview() {
           )}
         </>
       )}
-      {query.data && <OverviewContent overview={query.data} />}
+      {query.data &&
+        (artifactsOnly ? (
+          <ExpectedArtifacts overview={query.data} />
+        ) : (
+          <OverviewContent overview={query.data} />
+        ))}
     </div>
   );
 }
 
+function useOverviewLocation(loaded: boolean) {
+  const location = useLocation();
+  const artifactsOnly =
+    location.pathname.endsWith('/artifacts') || location.hash === '#overview-artifacts';
+  useEffect(() => {
+    if (!loaded || (!artifactsOnly && !location.hash)) return;
+    const target = document.getElementById(
+      artifactsOnly ? 'overview-artifacts' : location.hash.slice(1),
+    );
+    if (!artifactsOnly) target?.scrollIntoView({ block: 'start' });
+    target?.focus({ preventScroll: true });
+  }, [location.hash, artifactsOnly, loaded]);
+  return { location, artifactsOnly };
+}
+
 function activeStatus(status: string | undefined): boolean {
   return status === 'queued' || status === 'running' || status === 'cancelling';
+}
+
+function OverviewHeading({
+  artifactsOnly,
+  search,
+  overview,
+}: {
+  artifactsOnly: boolean;
+  search: string;
+  overview: TaskOverviewData | undefined;
+}) {
+  return (
+    <div className="overview-heading">
+      <h1>{artifactsOnly ? 'Итоговые артефакты' : 'Обзор проектирования'}</h1>
+      {artifactsOnly ? (
+        <Link className="text-link" to={`/${search}`}>
+          Вернуться к обзору
+        </Link>
+      ) : (
+        overview && <AnalysisPicker overview={overview} />
+      )}
+    </div>
+  );
 }
 
 function activeAnalysis(run: TaskOverviewData['selected_analysis'] | undefined): boolean {
@@ -69,7 +107,7 @@ function activeAnalysis(run: TaskOverviewData['selected_analysis'] | undefined):
 
 function OverviewContent({ overview }: { overview: TaskOverviewData }) {
   const pending = useReadyProposal(overview);
-  const { search } = useLocation();
+
   return (
     <>
       <section className="overview-hero" aria-labelledby="overview-task-title">
@@ -89,16 +127,9 @@ function OverviewContent({ overview }: { overview: TaskOverviewData }) {
                   ? 'Просмотрите доступные исходные документы задачи.'
                   : 'Добавьте исходные бизнес-требования и выберите документы для анализа.')}
           </p>
-          {overview.architecture && (
-            <Link
-              className="button button-outline export-entry"
-              to={`/${search}#overview-artifacts`}
-            >
-              Скачать черновик
-            </Link>
-          )}
         </div>
       </section>
+      <Shortcuts overview={overview} />
       <NextAction overview={overview} pending={pending} />
       <OverviewMetrics metrics={overview.metrics} />
       {overview.architecture && <CheckSummary />}
@@ -109,8 +140,24 @@ function OverviewContent({ overview }: { overview: TaskOverviewData }) {
           <ArchitectureSummary overview={overview} />
         </div>
       </div>
-      <ExpectedArtifacts overview={overview} />
     </>
+  );
+}
+
+function Shortcuts({ overview }: { overview: TaskOverviewData }) {
+  const { search } = useLocation();
+  const model = overview.architecture;
+  return (
+    <div className="artifact-shortcuts">
+      {model?.valid && model.views.length > 0 && (
+        <Link className="button button-primary" to={`/model?draft=${model.draft_version}`}>
+          Открыть схемы
+        </Link>
+      )}
+      <Link className="button button-outline" to={`/artifacts${search}`}>
+        Посмотреть артефакты
+      </Link>
+    </div>
   );
 }
 

@@ -22,6 +22,10 @@ REVIEW_EVIDENCE_INSTRUCTIONS: Final = " ".join(
         "on wording do not change business rules. An assistant suggestion alone proves nothing.",
         "For a proposal, references must quote user messages exactly by message_id, including the "
         "latest user message. support must be a meaningful exact substring of the LATEST user quote. "
+        "Prefer copying the whole latest user message unchanged as its reference quote. Use its "
+        "id, not a source, assistant or requirement ID. Never normalize spacing or punctuation "
+        "inside a quote. A request just to prepare an assumption is not an assumption. If the "
+        "user asks to adopt an assumption but did not supply an owner, ask who will verify it instead of guessing. "
         "Reconstruct the decision by scope in time order. A withdrawal cancels earlier consent in "
         "that scope even if quoted. A replacement applies only to the named environment and operation. "
         "Never copy a superseded choice into the outcome. If nothing remains agreed ask for clarification. "

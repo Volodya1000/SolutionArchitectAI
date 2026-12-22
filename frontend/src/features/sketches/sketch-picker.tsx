@@ -4,6 +4,7 @@ import { diagramSourcesOptions } from '../../shared/api/queries/diagram-queries'
 import {
   diagramSourceKey,
   diagramSources,
+  latestDiagramSource,
   type DiagramSource,
 } from '../../shared/api/resources/diagrams';
 import {
@@ -89,7 +90,10 @@ function selectedSource(
   key: string,
 ): DiagramSource | undefined {
   return (
-    parent?.source ?? choices?.find((choice) => diagramSourceKey(choice.source) === key)?.source
+    parent?.source ??
+    (key
+      ? choices?.find((choice) => diagramSourceKey(choice.source) === key)?.source
+      : latestDiagramSource(choices))
   );
 }
 
@@ -122,14 +126,10 @@ function SketchFormFields(props: SketchFormProps & { command: SketchCommandState
         legend={parent ? `Правка эскиза · вариант ${parent.version}` : sketchKinds[kind]}
       >
         <p className="sketch-hint">
-          Эскиз для обсуждения. Предложение изменения модели рассматривается отдельно.
+          ИИ создаст новый эскиз по вашему описанию. Сохранённая модель останется без изменений.
         </p>
         {!parent && (
-          <SketchSourceChoice
-            sources={sources.data}
-            selected={draft.sourceKey}
-            select={draft.setSourceKey}
-          />
+          <SketchSourceChoice sources={sources.data} source={source} select={draft.setSourceKey} />
         )}
         <SketchInstruction
           instruction={draft.instruction}
@@ -148,19 +148,21 @@ function SketchFormFields(props: SketchFormProps & { command: SketchCommandState
 
 function SketchSourceChoice({
   sources,
-  selected,
+  source,
   select,
 }: {
   sources: SourceChoices | undefined;
-  selected: string;
+  source: DiagramSource | undefined;
   select: (key: string) => void;
 }) {
+  if (!sources?.length) return null;
+  const selected = source ? diagramSourceKey(source) : '';
   return (
     <label>
       Редакция для эскиза
       <select value={selected} onChange={(event) => select(event.target.value)}>
         <option value="">Выберите редакцию</option>
-        {sources?.map((choice) => (
+        {sources.map((choice) => (
           <option key={diagramSourceKey(choice.source)} value={diagramSourceKey(choice.source)}>
             {choice.source.kind === 'git'
               ? revisionLabel(choice.label, choice.source.sha)

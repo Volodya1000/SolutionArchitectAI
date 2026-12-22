@@ -37,7 +37,6 @@ async function initialModel(page: Page) {
   const path = '/tasks/' + task.task_id;
   const root = '/api' + path;
   await uploadAndImport(page, task);
-  await button(page, 'Новое обсуждение проектирования').click();
   const parent = await firstDesign(page, root);
   await button(page, 'Изменить состав').click();
   await page.getByLabel('Включить Оператор сверки').uncheck();
@@ -186,7 +185,7 @@ async function projections(page: Page, path: string, view: string, state: State)
   await button(page, 'Матрица связей').click();
   await expect(button(page, flowName)).toBeVisible();
   const second = diagram();
-  await button(page, 'Системы и вызовы · A-04/A-05').click();
+  await button(page, 'Системы и вызовы').click();
   const callDiagram = zModelView.parse(await (await second).json());
   await expect(button(page, callName)).toBeVisible();
   for (const model of [data, calls, flowDiagram, callDiagram]) {

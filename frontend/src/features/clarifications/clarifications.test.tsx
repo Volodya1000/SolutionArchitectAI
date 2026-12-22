@@ -345,7 +345,8 @@ it.each(['confirm', 'reject'] as const)(
     );
     expect(screen.getByText('Архитектор', { exact: true })).toBeVisible();
     expect(screen.getAllByText('Подлежит верификации', { exact: true })).toHaveLength(1);
-    expect(screen.getByText('Завершённые циклы: 1')).toBeVisible();
+    expect(screen.queryByText(/Завершённые циклы/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^История [0-9a-f-]{36}/)).not.toBeInTheDocument();
     await userEvent.selectOptions(screen.getByLabelText('Решение по допущению'), resolution);
     await userEvent.type(screen.getByLabelText('Причина решения'), 'Проверено');
     await userEvent.click(screen.getByRole('button', { name: 'Сохранить решение' }));
@@ -465,4 +466,16 @@ it('renders the pinned discussion subject and the same analysis question cards',
     'href',
     `/requirements?run=${fixtureId('run')}&requirement=${fixtureId('r1')}`,
   );
+});
+it('warns about a deferral before it can close a blocker and lets the author correct it', async () => {
+  show();
+  const card = within(await screen.findByRole('region', { name: question.text }));
+  const input = card.getByLabelText('Ответ архитектора');
+  await userEvent.type(input, 'Уточним позжу');
+  await userEvent.click(card.getByRole('button', { name: 'Сохранить ответ' }));
+  expect(card.getByRole('alert')).toHaveTextContent(/закроет вопрос/);
+  expect(input).toHaveValue('Уточним позжу');
+  await userEvent.clear(input);
+  await userEvent.type(input, '7 суток с момента создания');
+  expect(card.queryByRole('alert')).toBeNull();
 });

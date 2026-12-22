@@ -1,3 +1,6 @@
+import { questionable } from '../../../shared/ui/content/answer-quality';
+import { useLocation } from 'react-router';
+import { z } from 'zod';
 import { CurrentAnswerFields } from './answer-fields';
 import { useTaskScope } from '../../../shared/api/scope/task-context';
 import { useState } from 'react';
@@ -14,8 +17,78 @@ import { savedValue } from '../commands/saved-command';
 import { usePersistedCommand } from '../commands/use-persisted-command';
 import { draftIsCurrent, draftSchema, pinDraft, type AnswerDraft } from './answer-draft';
 import { StaleDraft } from './stale-draft';
-function canSubmitAnswer(current: boolean, text: string) {
-  return current && text.trim().length > 0;
+function showEmpty(current: boolean, text: string, pending: boolean) {
+  return current && !text.trim() && !pending;
+}
+function submissionAllowed(current: boolean, text: string, pending: boolean) {
+  return pending || (current && text.trim().length > 0);
+}
+const transferSchema = z.object({
+  manualAnswer: z.object({
+    id: z.string(),
+    run: z.string(),
+    revision: z.number(),
+    text: z.string().max(8000),
+    assumption: z.boolean(),
+  }),
+});
+function useIncomingAnswer(question: Question, runId: string) {
+  const incoming = transferSchema.safeParse(useLocation().state).data?.manualAnswer;
+  return incoming &&
+    incoming.id === question.id &&
+    incoming.revision === question.revision &&
+    incoming.run === runId
+    ? incoming
+    : null;
+}
+function incomingDraft(
+  question: Question,
+  sources: AnswerDraft['source_versions'],
+  incoming: ReturnType<typeof useIncomingAnswer>,
+): AnswerDraft {
+  const pinned = pinDraft(question, sources);
+  if (!incoming) return pinned;
+  return {
+    ...pinned,
+    text: incoming.text,
+    kind: incoming.assumption && !requiresFactualResolution(question) ? 'assumption' : 'answer',
+  };
+}
+function submitLabel(pending: boolean, assumption: boolean, warned: boolean) {
+  if (pending) return 'Повторить сохранённый ответ';
+  if (assumption) return 'Принять допущение';
+  return warned ? 'Всё равно сохранить ответ' : 'Сохранить ответ';
+}
+function verifyDraft(draft: AnswerDraft, blocking: boolean, assumption: boolean) {
+  return blocking && !assumption && questionable(draft.text);
+}
+function DraftNotice({
+  incoming,
+  draft,
+  warned,
+  empty,
+}: {
+  incoming: ReturnType<typeof useIncomingAnswer>;
+  draft: AnswerDraft;
+  warned: boolean;
+  empty: boolean;
+}) {
+  if (warned)
+    return (
+      <p role="alert">
+        Похоже, решение ещё не принято. Сохранение закроет вопрос и передаст этот текст в
+        проектирование. Уточните ответ или оставьте вопрос открытым.
+      </p>
+    );
+  if (empty) return <p className="notice">Введите решение, чтобы сохранить ответ.</p>;
+  if (!incoming) return null;
+  return (
+    <p className="notice">
+      {draft.text === incoming.text
+        ? 'Текст из обсуждения. Проверьте его перед сохранением.'
+        : 'Открыт ваш черновик. Перенос из обсуждения не заменяет введённый текст.'}
+    </p>
+  );
 }
 export function AnswerForm({
   runId,
@@ -30,7 +103,11 @@ export function AnswerForm({
   const { key } = useTaskScope();
   const store = savedValue(`draft:${runId}:${question.id}`, draftSchema, key);
   const factualResolution = requiresFactualResolution(question);
-  const [draft, setDraft] = useState(() => store.read() ?? pinDraft(question, sourceVersions));
+  const incoming = useIncomingAnswer(question, runId);
+  const [draft, setDraft] = useState(
+    () => store.read() ?? incomingDraft(question, sourceVersions, incoming),
+  );
+  const [warned, warn] = useState(false);
   const assumption = !factualResolution && draft.kind === 'assumption';
   const current = draftIsCurrent(draft, question, sourceVersions);
   const [recoveredEarlierRevision, setRecoveredEarlierRevision] = useState(false);
@@ -49,13 +126,25 @@ export function AnswerForm({
     onConflict: invalidate,
   });
   function update(next: AnswerDraft) {
+    warn(false);
     setDraft(next);
     store.save(next);
   }
   const disabled = state.mutation.isPending || state.recovery.isFetching || state.recovery.isError;
   function submit() {
     if (!state.pending && !current) return;
-    state.submit({
+    if (!state.pending && !warned && verifyDraft(draft, question.blocking, assumption)) {
+      warn(true);
+      return;
+    }
+    state.submit(answerCommand(draft, question, assumption));
+  }
+  function answerCommand(
+    draft: AnswerDraft,
+    question: Question,
+    assumption: boolean,
+  ): AnswerCommand {
+    return {
       operation_id: crypto.randomUUID(),
       expected_question_revision: draft.question_revision ?? question.revision,
       source_versions: draft.source_versions,
@@ -74,7 +163,7 @@ export function AnswerForm({
             mitigation: draft.mitigation,
           }
         : null,
-    });
+    };
   }
   return (
     <form
@@ -100,14 +189,16 @@ export function AnswerForm({
         update={update}
         disabled={!current}
       />
+      <DraftNotice
+        incoming={incoming}
+        draft={draft}
+        warned={warned}
+        empty={showEmpty(current, draft.text, Boolean(state.pending))}
+      />
       <Button
-        disabled={disabled || (!canSubmitAnswer(current, draft.text) && state.pending === null)}
+        disabled={disabled || !submissionAllowed(current, draft.text, Boolean(state.pending))}
       >
-        {state.pending
-          ? 'Повторить сохранённый ответ'
-          : assumption
-            ? 'Принять допущение'
-            : 'Сохранить ответ'}
+        {submitLabel(Boolean(state.pending), assumption, warned)}
       </Button>
       <AnswerStatus state={state} recoveredEarlierRevision={recoveredEarlierRevision} />
     </form>

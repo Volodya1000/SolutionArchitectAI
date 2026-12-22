@@ -169,7 +169,16 @@ it('shows a returned sketch while an earlier empty history request is still pend
   show();
   try {
     await waitFor(() => expect(reads).toBe(1));
-    await userEvent.click(await screen.findByRole('button', { name: 'Эскиз потоков данных' }));
+    const tools = await screen.findByRole('group', { name: 'Действия с моделью' });
+    expect(
+      within(screen.getByRole('region', { name: 'Контекст задачи' })).getByRole('group', {
+        name: 'Действия с моделью',
+      }),
+    ).toBe(tools);
+    await userEvent.click(within(tools).getByRole('button', { name: 'Эскиз потоков данных' }));
+    expect(await screen.findByRole('combobox', { name: 'Редакция для эскиза' })).toHaveDisplayValue(
+      'Черновик №7',
+    );
     await userEvent.selectOptions(
       await screen.findByRole('combobox', { name: 'Редакция для эскиза' }),
       await screen.findByRole('option', { name: 'Черновик №7' }),
@@ -253,6 +262,7 @@ it('identifies a saved architecture proposal without claiming its model was unre
   show();
 
   expect(await screen.findByText('Предложение архитектуры')).toBeVisible();
+  expect(screen.queryByRole('article', { name: 'Ответ ассистента' })).not.toBeInTheDocument();
   expect(screen.queryByText('Модель не записана')).not.toBeInTheDocument();
 });
 

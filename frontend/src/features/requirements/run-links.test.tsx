@@ -260,6 +260,7 @@ it.each([
     expect(screen.getByText(/PDF: порядок текста и таблицы/)).toBeVisible();
     const link = screen.queryByRole('link', { name: 'Перейти к проектированию' });
     if (ready) {
+      expect(screen.queryByText('Анализ завершён')).not.toBeInTheDocument();
       expect(link).toBeVisible();
       expect(link).toHaveAttribute('href', `/proposals?run=${run.id}&cycle=0&resume=0`);
     } else {

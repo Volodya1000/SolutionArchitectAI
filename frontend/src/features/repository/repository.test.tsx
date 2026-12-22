@@ -449,8 +449,12 @@ it('publishes the explicitly reviewed historical snapshot while preserving the n
   const diff = await screen.findByRole('region', {
     name: 'Изменения черновика №1 относительно HEAD',
   });
-  expect(within(diff).getByText('Загрузка в 06:00 UTC')).toBeVisible();
-  expect(within(diff).getByText('Загрузка в 05:30 UTC')).toBeVisible();
+  const change = within(diff).getByRole('article');
+  expect(within(change).getByText('Загрузка в 06:00 UTC')).toBeVisible();
+  expect(within(change).getByText('Загрузка в 05:30 UTC')).toBeVisible();
+  expect(
+    within(diff).getByRole('button', { name: /Загрузка в 05:30 UTC/, pressed: true }),
+  ).toBeVisible();
   await user.type(
     screen.getByLabelText('Причина публикации'),
     'Сначала фиксируем исходное решение',

@@ -14,6 +14,7 @@ import type { z } from 'zod';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { request } from '../../shared/api/transport/client';
 import { zModelCheckResult, zModelConnection } from '../../shared/api/generated/zod.gen';
+import { ProviderSettings } from './provider-settings';
 import { Button } from '../../shared/ui/button';
 
 const modes = { fake: 'Fake · тестовая', local: 'Локальная', external: 'Облачный API' };
@@ -124,9 +125,6 @@ export function ModelSettings({ canReturn }: { canReturn: boolean }) {
             <RefreshCw size={15} aria-hidden="true" />
             Обновить профиль
           </Button>
-          <p className="notice">
-            Профиль и ключ API настраиваются на сервере. Здесь можно проверить подключение.
-          </p>
         </section>
         {profile.isSuccess && (
           <ConnectionDetails
@@ -136,6 +134,7 @@ export function ModelSettings({ canReturn }: { canReturn: boolean }) {
           />
         )}
       </div>
+      <ProviderSettings />
     </div>
   );
 }

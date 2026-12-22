@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { CheckSummary } from '../../shared/ui/labels/check-summary';
 import type { ClarificationView } from '../../shared/api/resources/clarifications';
 import { useQuery } from '@tanstack/react-query';
@@ -15,7 +16,9 @@ import { ProposalContext } from '../proposals';
 export function ChatContext({
   chatId,
   proposalId,
+  children,
 }: {
+  children?: ReactNode;
   chatId: string;
   proposalId: string | undefined;
 }) {
@@ -37,6 +40,7 @@ export function ChatContext({
             ) : (
               <TaskLink to="/questions">Все вопросы</TaskLink>
             )}
+            {children}
           </section>
         )}
       />
@@ -53,6 +57,7 @@ export function ChatContext({
           <h2>Контекст задачи</h2>
           <CheckSummary />
           {runId ? <AnalysisQuestions runId={runId} /> : <CurrentTask />}
+          {children}
         </section>
       )}
     </div>
@@ -128,7 +133,12 @@ function CurrentTask() {
       <strong className="compact-task-title">{task.title}</strong>
       {architecture && <p>Текущий черновик №{architecture.draft_version}</p>}
       {analysis ? (
-        <AnalysisQuestions runId={analysis.id} />
+        <>
+          <TaskLink to={'/requirements?run=' + encodeURIComponent(analysis.id)}>
+            Требования задачи
+          </TaskLink>
+          <AnalysisQuestions runId={analysis.id} />
+        </>
       ) : (
         <TaskLink to="/questions">Все вопросы</TaskLink>
       )}

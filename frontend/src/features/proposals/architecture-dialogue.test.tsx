@@ -17,6 +17,7 @@ import { createTaskScope, TaskContext } from '../../shared/api/scope/task-contex
 import { DialogueRequest } from './architecture-dialogue';
 import { ProposalDiscussion } from './proposal-discussion';
 import { DialogueAdjustment } from './review/dialogue-adjustment';
+import { DesignPreview } from './review/design-preview';
 import { FirstComposition } from './review/first-composition';
 import { ProposalActions } from './review/proposal-actions';
 const base = { ...proposalChoicesFixture, analysis_digest: 'c'.repeat(64) };
@@ -113,6 +114,37 @@ it('requires a reason before an explicit rejection', async () => {
   await user.type(screen.getByLabelText('Причина отклонения'), ' чтения справочника');
   expect(reject).toBeEnabled();
 });
+it('previews returned data in the opposite direction to the call without accepting a draft', async () => {
+  const user = userEvent.setup();
+  const name = (key: string) => ({ a: 'Отчёты', b: 'Архив', data: 'Продажи' })[key] ?? key;
+  const item = { key: 'read', name: 'Чтение', purpose: 'Сводка', refs: ['R1'] };
+  render(
+    <DesignPreview
+      name={name}
+      calls={[{ ...item, caller: 'a', target: 'b' }]}
+      flows={[
+        {
+          ...item,
+          key: 'return',
+          source: 'b',
+          target: 'a',
+          data: ['data'],
+          call: 'read',
+          access: 'read',
+        },
+      ]}
+    />,
+  );
+  expect(screen.getByRole('img', { name: /Предварительная схема потоков/ })).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Развернуть схему' }));
+  expect(screen.getByRole('dialog')).toHaveTextContent('Продажи');
+  await user.click(screen.getByRole('button', { name: 'Закрыть схему' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(screen.getByRole('listitem')).toHaveTextContent(/Архив.*Продажи.*Отчёты/);
+  await user.click(screen.getByRole('button', { name: /Вызовы/ }));
+  expect(screen.getByRole('listitem')).toHaveTextContent(/Отчёты.*Чтение.*Архив/);
+});
+
 it('identifies the broken flow and its excluded endpoint before submission', async () => {
   const user = userEvent.setup();
   const item = { key: 'root', name: 'Проект', purpose: 'Назначение', refs: ['R1'] };

@@ -13,12 +13,16 @@ import { readStoredCommand, saveStoredCommand } from '../../shared/storage/store
 import { Button } from '../../shared/ui/button';
 import { RepositoryModelDiff } from './model-diff';
 
-function useBaseReview(history: RepositoryHistory, onAccepted: (version: number) => void) {
+function useBaseReview(
+  history: RepositoryHistory,
+  onAccepted: (version: number) => void,
+  initial: boolean,
+) {
   const scope = useTaskScope();
   const client = useQueryClient();
   const key = `repository-base:${scope.taskId}`;
   const [pending, setPending] = useState(() => readStoredCommand(key, baseCommandSchema));
-  const [opened, open] = useState(false);
+  const [opened, open] = useState(initial);
   const [confirmed, confirm] = useState<string | null>(null);
   const { draft_version: version, observed_head: head } = history.status;
   const review = useQuery({
@@ -57,7 +61,14 @@ function useBaseReview(history: RepositoryHistory, onAccepted: (version: number)
   });
   const accept = () => {
     const value = review.data;
-    if (!value || confirmed !== value.reviewed_diff_digest) return;
+    if (
+      !value ||
+      review.isFetching ||
+      mutation.isPending ||
+      pending ||
+      (!initial && confirmed !== value.reviewed_diff_digest)
+    )
+      return;
     mutation.mutate({
       operation_id: crypto.randomUUID(),
       expected_version: value.draft_version,
@@ -69,22 +80,40 @@ function useBaseReview(history: RepositoryHistory, onAccepted: (version: number)
   return { pending, opened, open, confirmed, confirm, review, mutation, accept };
 }
 
+function showIntroduction(needed: boolean, initial?: boolean) {
+  return needed && !initial;
+}
+function bindingName(history: RepositoryHistory) {
+  return history.status.binding.branch_ref?.replace('refs/heads/', '');
+}
 export function DraftBaseReview({
   history,
   onAccepted,
+  initial,
 }: {
+  initial?: boolean;
   history: RepositoryHistory;
   onAccepted: (version: number) => void;
 }) {
-  const state = useBaseReview(history, onAccepted);
+  const state = useBaseReview(history, onAccepted, Boolean(initial));
   const { status } = history;
   const needed = baseReviewNeeded(status);
   if (!hasBaseReviewWork(status, state)) return null;
   const review = state.review.isError ? undefined : state.review.data;
   return (
     <section className="repository-base-review" aria-label="Новое основание текущего черновика">
-      <h3>Новое основание текущего черновика</h3>
-      {needed && <BaseReviewIntroduction state={state} version={status.draft_version} />}
+      {initial ? (
+        <p>
+          Проверьте требования в списке ниже. По кнопке «Использовать эти требования» мы сохраним
+          новую редакцию черновика с привязкой к ветке Git <code>{bindingName(history)}</code>.
+          Файлы в Git не изменятся.
+        </p>
+      ) : (
+        <h3>Новое основание текущего черновика</h3>
+      )}
+      {showIntroduction(needed, initial) && (
+        <BaseReviewIntroduction state={state} version={status.draft_version} />
+      )}
       {state.review.isFetching && (
         <p role="status">Читаем diff текущего черновика на новой базе…</p>
       )}
@@ -104,6 +133,7 @@ export function DraftBaseReview({
       {review && needed && (
         <BaseReviewConfirmation
           state={state}
+          initial={initial}
           review={review}
           publishedVersion={
             status.published_head === review.new_head ? status.published_draft_version : null
@@ -156,7 +186,9 @@ function BaseReviewConfirmation({
   state,
   review,
   publishedVersion,
+  initial,
 }: {
+  initial: boolean | undefined;
   state: BaseReviewState;
   review: NonNullable<BaseReviewState['review']['data']>;
   publishedVersion: number | null;
@@ -165,14 +197,17 @@ function BaseReviewConfirmation({
   const confirmed = state.confirmed === review.reviewed_diff_digest;
   return (
     <>
-      <p className="repository-head-label">
-        Новое основание
-        <strong>
-          {publishedVersion === null
-            ? 'Редакция рабочей ветки'
-            : `Опубликованная редакция №${String(publishedVersion)}`}
-        </strong>
-      </p>
+      {!initial && (
+        <p className="repository-head-label">
+          Новое основание
+          <strong>
+            {publishedVersion === null
+              ? 'Редакция рабочей ветки'
+              : `Опубликованная редакция №${String(publishedVersion)}`}
+          </strong>
+        </p>
+      )}
+      <ReviewChanges initial={Boolean(initial)} review={review} />
       <details>
         <summary>Технические сведения основания</summary>
         <dl>
@@ -190,23 +225,24 @@ function BaseReviewConfirmation({
           </dd>
         </dl>
       </details>
-      <RepositoryModelDiff
-        diff={review.diff}
-        label={`Исправление черновика №${review.draft_version} на новой базе`}
-      />
-      <label className="repository-confirmation">
-        <input
-          type="checkbox"
-          checked={confirmed}
-          disabled={busy}
-          onChange={(event) =>
-            state.confirm(event.target.checked ? review.reviewed_diff_digest : null)
-          }
-        />
-        <span>Я рассмотрел diff и принимаю новое основание текущего черновика</span>
-      </label>
-      <Button disabled={!confirmed || busy} onClick={state.accept}>
-        Принять новое основание
+      {!initial && (
+        <label className="repository-confirmation">
+          <input
+            type="checkbox"
+            checked={confirmed}
+            disabled={busy}
+            onChange={(event) =>
+              state.confirm(event.target.checked ? review.reviewed_diff_digest : null)
+            }
+          />
+          <span>Я рассмотрел diff и принимаю новое основание текущего черновика</span>
+        </label>
+      )}
+      <Button
+        disabled={(!initial && !confirmed) || busy || state.review.isFetching}
+        onClick={state.accept}
+      >
+        {initial ? 'Использовать эти требования' : 'Принять новое основание'}
       </Button>
     </>
   );
@@ -243,6 +279,46 @@ function BaseReviewOutcome({ state }: { state: BaseReviewState }) {
           явно опубликуйте исправление.
         </p>
       )}
+    </>
+  );
+}
+function ReviewChanges({
+  initial,
+  review,
+}: {
+  initial: boolean;
+  review: NonNullable<BaseReviewState['review']['data']>;
+}) {
+  const diff = (
+    <RepositoryModelDiff
+      diff={review.diff}
+      label={
+        initial
+          ? 'Состав черновика №' + review.draft_version
+          : 'Исправление черновика №' + review.draft_version + ' на новой базе'
+      }
+    />
+  );
+  if (!initial) return diff;
+  const count = (collection: string) =>
+    review.diff.entities.filter((item) => item.collection === collection).length;
+  const changed = review.diff.entities.filter((item) => item.change !== 'added').length;
+  return (
+    <>
+      <p>
+        Требования · {count('requirements')} · Источники · {count('sources')} · Проверки ·{' '}
+        {count('checks')}
+      </p>
+      {changed > 0 && (
+        <p role="alert">
+          Изменения затрагивают существующие элементы ({changed}). Перед подтверждением проверьте
+          детали.
+        </p>
+      )}
+      <details open>
+        <summary>Просмотр изменений файлов ({review.diff.files.length})</summary>
+        {diff}
+      </details>
     </>
   );
 }

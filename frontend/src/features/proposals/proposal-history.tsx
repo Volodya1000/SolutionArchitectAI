@@ -18,9 +18,7 @@ export function ProposalHistory({ index }: { index: ProposalIndexQuery }) {
           }}
         />
       )}
-      {index.data?.length === 0 && (
-        <p>Предложений пока нет. Подготовьте основание и запросите первое решение.</p>
-      )}
+
       {index.data && <ProposalList items={index.data} />}
     </section>
   );

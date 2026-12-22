@@ -75,10 +75,12 @@ def row(key: UUID, *cells: str, endpoints: tuple[UUID, UUID] | None = None) -> s
     return f'<tr id="{key}"{attrs}>' + "".join(f"<td>{cell}</td>" for cell in cells) + "</tr>"
 
 
-def table(headers: tuple[str, ...], rows: Iterable[str]) -> str:
+def table(
+    headers: tuple[str, ...], rows: Iterable[str], *, empty: str = "Нет записей в этой редакции."
+) -> str:
     content: str = "".join(rows)
     if not content:
-        return "<p>Нет записей в этой редакции.</p>"
+        return f"<p>{text(empty)}</p>"
     heading: str = "".join(f'<th scope="col">{title}</th>' for title in headers)
     return (
         f'<div class="scroll"><table><thead><tr>{heading}</tr></thead>'
@@ -89,10 +91,12 @@ def table(headers: tuple[str, ...], rows: Iterable[str]) -> str:
 def page(
     snapshot: ExportSnapshot | ModelData | ModelInteractions, file: ExportFile | None, body: str
 ) -> bytes:
-    title: str = f"{file.stem} · {TITLES[file]}" if file else "Архитектурный черновик"
+    title: str = TITLES[file] if file else "Архитектурный черновик"
     name: str = snapshot.model.name if isinstance(snapshot, ExportSnapshot) else "Архитектура"
+    if name == "Accepted analysis":
+        name = "Требования"
     draft: str = (
-        snapshot.identity.revision_label
+        snapshot.identity.revision_label.split(" · ", maxsplit=1)[0]
         if isinstance(snapshot, ExportSnapshot)
         else snapshot.revision_label.split(" · ", maxsplit=1)[0]
     )
@@ -147,7 +151,7 @@ def index_page(snapshot: ExportSnapshot, diagrams: dict[ExportFile, GeneratedDia
 Открытых рисков · {len(snapshot.journal.risks)}</b><ul>{risks}</ul>
 {link("A-07.html#checks", "Что проверено и что осталось открытым")}</section>
 <h2>Как читать схемы</h2>
-<p>Профиль PlantUML light-v1 · базовые фигуры, автоматическая компоновка.
+<p>ArchiMate VIEW-01 · PlantUML light-v1. Пунктир показывает потоки, точки — доступ к данным, сплошные стрелки — вызовы.
 N — объект, E — связь. A-03 показывает движение данных от отправителя к получателю.
 A-05 показывает вызов от инициатора к получателю. При чтении данные могут идти обратно.</p>
 <p>Включены только выдержки и версии источников. {link("manifest.json", "Манифест и SHA-256 файлов")}</p>

@@ -18,9 +18,13 @@ export function DecisionMemoryPage() {
     <section className="workspace-content memory-page" aria-labelledby="memory-title">
       <div className="memory-heading">
         <div>
-          <h1 id="memory-title">{state.decisionId ? 'Основание решения' : 'Память задачи'}</h1>
+          <h1 id="memory-title">
+            {state.decisionId ? 'Основание решения' : 'Решения и основания'}
+          </h1>
         </div>
-        <MemoryRevision state={state} />
+        {state.history.data?.drafts.length || state.version ? (
+          <MemoryRevision state={state} />
+        ) : null}
       </div>
       <nav className="memory-navigation" aria-label="Переходы памяти задачи">
         {state.chatId && (
@@ -104,12 +108,12 @@ function UnavailableMemory({ state }: { state: ReturnType<typeof useMemoryState>
   return (
     <div className="memory-panel memory-empty">
       <Layers3 size={28} aria-hidden="true" />
-      <h2>Модель ещё не подготовлена</h2>
+      <h2>Принятых решений пока нет</h2>
       <p>
-        Импортируйте принятый анализ и примите предложение в черновик. Тогда здесь появятся решения
-        и их основания.
+        Здесь можно будет проверить, почему выбрали то или иное решение и на какие требования оно
+        опирается. Сначала подготовьте архитектуру и примите предложение в черновик.
       </p>
-      <TaskLink to="/proposals">Открыть предложения</TaskLink>
+      <TaskLink to="/proposals">Перейти к проектированию</TaskLink>
     </div>
   );
 }

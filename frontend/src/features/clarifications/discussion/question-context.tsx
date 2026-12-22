@@ -34,20 +34,32 @@ export function QuestionContext({
       <SubjectHeading subject={subject} revision={question.revision} />
       <details className="surface-card chat-attention">
         <summary>Вопрос и источники на момент открытия</summary>
-        <p>{subject.title}</p>
+        {questionSummary(subject.title) !== subject.title && <p>{subject.title}</p>}
         {query.isError && <p role="alert">Не удалось загрузить основания.</p>}
-        {target?.blocking && <p>Блокирует завершение анализа</p>}
+        {target?.blocking && <p className="question-tag">Блокирует завершение анализа</p>}
         {target && <QuestionConsequences target={target} />}
-        {view?.requirements.map((r) => (
+        {view?.requirements.map((r, i) => (
           <p key={r.id}>
-            <strong>Связанное требование</strong> · {r.normalized_text}
+            <TaskLink
+              className="text-link"
+              to={'/requirements?run=' + question.run_id + '&tab=requirements&requirement=' + r.id}
+            >
+              Связанное требование{view.requirements.length > 1 ? ' ' + (i + 1) : ''} ·{' '}
+              {r.normalized_text.split(/[.!?]\s/u)[0]}
+            </TaskLink>
           </p>
         ))}
         {subject.version_ids.map((id) => (
           <DiscussionVersion key={id} versionId={id} fragmentId={null} runId={question.run_id} />
         ))}
         {target?.sources.map((s, i) => (
-          <PinnedSource key={i} source={s} runId={question.run_id} />
+          <PinnedSource
+            key={i}
+            source={s}
+            runId={question.run_id}
+            displayedText={s.quote}
+            linkLabel={'Открыть источник' + (target.sources.length > 1 ? ' ' + (i + 1) : '')}
+          />
         ))}
         {view && <Dependencies view={view} id={contextQuestionId(question, target)} />}{' '}
       </details>

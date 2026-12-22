@@ -16,6 +16,7 @@ import { diagramMessages } from '../../shared/api/resources/diagrams';
 import { proposalMessages } from '../../shared/api/resources/proposals';
 import { taskKeys } from '../../shared/api/queries/query-keys';
 import { useTaskScope } from '../../shared/api/scope/task-context';
+import { TaskLink } from '../../shared/ui/navigation/task-link';
 import { Button } from '../../shared/ui/button';
 import { QueryStatus } from '../../shared/ui/feedback/query-status';
 import { ChatContext } from './chat-context';
@@ -135,7 +136,10 @@ function useConversationModel() {
   const scope = useTaskScope();
   const draft = useQuery({ ...architectureDraftOptions(scope.key, scope.taskId), retry: false });
   const model = draft.data?.model;
-  return { hasModel: Boolean(model), hasViews: Boolean(model?.views.length) };
+  return {
+    hasModel: Boolean(model),
+    withViews: model?.views.length ? draft.data?.version : undefined,
+  };
 }
 
 function Conversation({
@@ -154,7 +158,7 @@ function Conversation({
   const data = state.query.data;
   const scope = useTaskScope();
   const binding = useQuery(discussionOptions(scope, chatId));
-  const { hasModel, hasViews } = useConversationModel();
+  const { hasModel, withViews } = useConversationModel();
   const hash = useLocation().hash;
   const anchored = hash.startsWith('#proposal-');
   const proposalId = findProposal(data, proposalIndex.data, hash);
@@ -166,7 +170,9 @@ function Conversation({
         {hasModel && <TaskMemoryLink chatId={chatId} compact />}
       </div>
       <div className="discussion-workspace" data-empty={data?.messages.length === 0}>
-        <ChatContext chatId={chatId} proposalId={proposalId} />
+        <ChatContext chatId={chatId} proposalId={proposalId}>
+          <ChatTools data={data} chatId={chatId} withViews={withViews} />
+        </ChatContext>
         <div className="chat-column">
           <QueryStatus
             query={diagramIndex}
@@ -218,11 +224,11 @@ function Conversation({
                 key={chatId}
                 chatId={chatId}
                 lastMessage={data?.messages.at(-1)?.id}
+                userText={latestUserText(data)}
                 closed={closed}
                 running={Boolean(state.run)}
               />
             </ThreadPrimitive.Viewport>
-            <ChatTools data={data} chatId={chatId} hasViews={hasViews} />
             {!closed && <Composer state={state} chatId={chatId} />}
           </ThreadPrimitive.Root>
         </div>
@@ -231,16 +237,28 @@ function Conversation({
   );
 }
 
+function latestUserText(data: Snapshot | undefined) {
+  return data?.messages.findLast((message) => message.role === 'user')?.content;
+}
 function canUseModel(data: Snapshot | undefined, question: boolean) {
   return Boolean(data && data.chat.state !== 'closed' && !question);
+}
+
+function CurrentDiagram({ version }: { version: number | undefined }) {
+  if (version === undefined) return null;
+  return (
+    <TaskLink to={'/model?draft=' + version + '&tab=diagram'} className="button button-outline">
+      Открыть схемы черновика №{version}
+    </TaskLink>
+  );
 }
 
 function ChatTools({
   data,
   chatId,
-  hasViews,
+  withViews,
 }: {
-  hasViews: boolean;
+  withViews: number | undefined;
   data: Snapshot | undefined;
   chatId: string;
 }) {
@@ -265,9 +283,10 @@ function ChatTools({
       />
     );
   if (!sources.data?.length) return null;
-  const showDiagram = hasViews || sources.data.some((x) => x.source.kind === 'git');
+  const showDiagram = Boolean(withViews) || sources.data.some((x) => x.source.kind === 'git');
   return (
     <div className="chat-tools" role="group" aria-label="Действия с моделью">
+      <CurrentDiagram version={withViews} />
       {showDiagram && (
         <DiagramPicker key={`diagram:${chatId}`} taskId={data.chat.task_id} chatId={chatId} />
       )}
@@ -278,6 +297,7 @@ function ChatTools({
         discussion={discussion.data}
         disabled={!discussion.isSuccess}
       />
+      <span className="chat-sketch-note">Эскиз с ИИ по вашему описанию</span>
       <SketchPicker key={`sketch:${chatId}`} taskId={data.chat.task_id} chatId={chatId} />
     </div>
   );

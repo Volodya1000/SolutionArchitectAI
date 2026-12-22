@@ -16,6 +16,10 @@ from solution_architect_ai.application.internal.context.discussion.discussion_mo
 from solution_architect_ai.application.internal.context.discussion.discussion_sources import (
     DiscussionSourceContextBuilder,
 )
+from solution_architect_ai.application.internal.context.discussion.task_requirements import (
+    TaskRequirements,
+    TaskRequirementsReader,
+)
 from solution_architect_ai.application.internal.models.discussion_context_models import (
     DiscussionAnalysisContext,
     DiscussionContextManifest,
@@ -94,7 +98,9 @@ class DiscussionContextBuilder:
         clarification_service: ClarificationService,
         decision_memory: DecisionMemoryService | None,
         refinements: StoreContext[RequirementRefinementStore] | None = None,
+        task_requirements: TaskRequirementsReader | None = None,
     ) -> None:
+        self.task_requirements: TaskRequirementsReader | None = task_requirements
         self.discussion_store_context: StoreContext[DiscussionStore] = discussion_store_context
         self.clarification_service: ClarificationService = clarification_service
         self.decision_memory: DecisionMemoryService | None = decision_memory
@@ -117,30 +123,38 @@ class DiscussionContextBuilder:
         binding: DiscussionBinding | None = await get_discussion_binding(
             self.discussion_store_context, chat_id
         )
-        if self.decision_memory is None or (
-            binding is not None and not uses_decision_memory(binding.view.subject)
-        ):
+        if binding is not None and not uses_decision_memory(binding.view.subject):
             return prepared
-        memory: DecisionMemoryView | None = await self._read_memory(
+        memory: DecisionMemoryView | None
+        accepted_run: UUID | None
+        memory, accepted_run = await self._read_memory(
             binding.view.draft_version if binding is not None else None,
             optional=binding is None or binding.view.kind != "decision",
         )
-        if memory is None:
-            return prepared
+        requirements: TaskRequirements | None = None
+        if (
+            binding is None
+            and self.task_requirements is not None
+            and (memory is None or accepted_run is not None)
+        ):
+            requirements = await self.task_requirements.read(accepted_run=accepted_run)
         return prepare_memory(
-            memory, binding.view.decision_id if binding is not None else None, prepared
+            memory,
+            binding.view.decision_id if binding is not None else None,
+            prepared,
+            requirements,
         )
 
     async def _read_memory(
         self, version: int | None, *, optional: bool
-    ) -> DecisionMemoryView | None:
+    ) -> tuple[DecisionMemoryView | None, UUID | None]:
         if self.decision_memory is None:
-            return None
+            return None, None
         try:
-            return await self.decision_memory.get(version)
+            return await self.decision_memory.snapshot_with_basis(version)
         except (Missing, ArchitectureFailure) as error:
             if optional and unavailable_memory(error):
-                return None
+                return None, None
             raise
 
     async def messages(self, chat_id: UUID) -> list[MessageView]:

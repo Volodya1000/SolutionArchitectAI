@@ -106,7 +106,7 @@ function show(path = '/requirements') {
   );
 }
 
-it('shows the original source quote once and keeps technical metadata behind disclosure', async () => {
+it('offers one route to the pinned source with its exact citation and technical metadata', async () => {
   show();
   const row = await screen.findByRole(
     'row',
@@ -114,11 +114,12 @@ it('shows the original source quote once and keeps technical metadata behind dis
     { timeout: 5000 },
   );
   expect(within(row).queryByText('Оригинал формулировки')).not.toBeInTheDocument();
-  await userEvent.click(within(row).getByText('Оригинал цитаты'));
-  expect(within(row).getAllByText(source.quote)).toHaveLength(1);
-  expect(within(row).getByText(new RegExp(`SHA-256: ${fixtureHash('abc123')}`))).not.toBeVisible();
-  await userEvent.click(within(row).getByText('Технические сведения'));
-  expect(within(row).getByText(new RegExp(`SHA-256: ${fixtureHash('abc123')}`))).toBeVisible();
+  expect(within(row).queryByText('Оригинал цитаты')).not.toBeInTheDocument();
+  expect(within(row).queryByText(/SHA-256/)).not.toBeInTheDocument();
+  expect(within(row).getByRole('link', { name: 'Открыть цитату' })).toHaveAttribute(
+    'href',
+    expect.stringContaining('fragment=' + source.fragment_id),
+  );
 });
 
 it.each(['', '   '])(
@@ -157,7 +158,7 @@ it('filters candidate requirements and links evidence to an exact source version
   expect(await screen.findByText('Система сохраняет отчёты.')).toBeVisible();
   expect(screen.getByText('Срок хранения отчётов не определён.')).toBeVisible();
   expect(screen.queryByText(fixtureId('req-1'))).not.toBeInTheDocument();
-  const evidence = screen.getByRole('link', { name: 'Открыть цитату · Строка 2' });
+  const evidence = screen.getByRole('link', { name: 'Открыть цитату' });
   expect(evidence).toHaveAttribute(
     'href',
     `/documents?version=${fixtureId('v1')}&fragment=${fixtureId('fragment-1')}&run=${fixtureId('run-1')}&returnTo=${encodeURIComponent(`/requirements?category=all&run=${fixtureId('run-1')}&requirement=${fixtureId('req-1')}`)}`,
@@ -444,7 +445,7 @@ it('searches full formulations with keyboard focus and keeps FR/NFR and empty re
   expect(screen.getByText(/В этой вкладке совпадений нет/)).toBeVisible();
   await user.clear(search);
   expect(screen.getByRole('button', { name: 'Обсудить' })).toBeVisible();
-  expect(screen.getByRole('link', { name: /Открыть цитату ·/ })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: 'Открыть цитату' })).toHaveAttribute(
     'href',
     `/documents?version=${source.version_id}&fragment=${source.fragment_id}&run=${run.id}&returnTo=${encodeURIComponent(`/requirements?q=&category=non_functional&run=${run.id}&requirement=${fixtureId('nfr')}`)}`,
   );

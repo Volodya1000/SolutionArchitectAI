@@ -133,6 +133,68 @@
   margin-top: 14px;
 }
 
+.citation-dialog {
+  margin: auto;
+  padding: 0;
+  width: min(720px, 94vw);
+  max-height: 90dvh;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: var(--ink);
+  background: var(--panel);
+  font-size: 14px;
+  text-align: left;
+  line-height: 1.6;
+}
+.citation-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.citation-dialog::backdrop {
+  background: #101627a8;
+}
+.citation-dialog header,
+.citation-dialog footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 20px;
+}
+.citation-dialog header {
+  border-bottom: 1px solid var(--border);
+}
+.citation-dialog header h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.citation-dialog header button {
+  margin-left: auto;
+}
+.citation-dialog button svg {
+  color: var(--red);
+}
+.citation-body {
+  padding: 18px 20px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.citation-body blockquote {
+  margin: 8px 0 0;
+  padding: 12px 16px;
+  white-space: pre-wrap;
+  background: var(--wash);
+  border-inline-start: 3px solid var(--brand);
+  border-radius: 6px;
+}
+.citation-body > div {
+  margin-top: 16px;
+}
+.citation-dialog footer {
+  border-top: 1px solid var(--border);
+}
+
 .candidate-status {
   font-size: 10px;
   color: var(--muted);

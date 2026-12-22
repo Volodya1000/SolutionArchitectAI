@@ -1,9 +1,10 @@
+import { questionable } from '../../shared/ui/content/answer-quality';
 import { extractionOptions } from '../../shared/api/queries/extraction-queries';
 import { AnalysisOption } from '../../shared/ui/labels/analysis-option';
 import { analysisLabel } from '../../shared/ui/labels/resource-labels';
 import { DocumentVersionLabel } from '../../shared/ui/labels/document-version-label';
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+
 import { useSearchParams } from 'react-router';
 import { type DraftView } from '../../shared/api/resources/architecture-entry';
 import { processingComplete, readyForDesign } from '../../shared/api/resources/analysis-readiness';
@@ -23,10 +24,14 @@ import { type useEntryCommand } from './use-entry-command';
 
 type BasisProps = { draft: DraftView | null; command: ReturnType<typeof useEntryCommand> };
 
+function defaultRunId(draft: DraftView | null, runs: ExtractionSummary[], hasMore: boolean) {
+  return draft?.model?.analysis?.run_id ?? (runs.length === 1 && !hasMore ? runs[0]!.id : '');
+}
+
 export function AnalysisBasis({ draft, command }: BasisProps) {
   const { history, runs } = useExtractionHistory();
   const [search, setSearch] = useSearchParams();
-  const runId = search.get('run') ?? draft?.model?.analysis?.run_id ?? '';
+  const runId = search.get('run') ?? defaultRunId(draft, runs, history.hasNextPage);
   const select = (id: string) => {
     const next = new URLSearchParams(search);
     next.set('run', id);
@@ -36,8 +41,8 @@ export function AnalysisBasis({ draft, command }: BasisProps) {
   };
   return (
     <section className="entry-panel" aria-labelledby="basis-title">
-      <h2 id="basis-title">Основание проектирования</h2>
-      <p>Выберите завершённый анализ, чтобы перенести требования в черновик.</p>
+      <h2 id="basis-title">Требования для проектирования</h2>
+      {!runId && runs.length > 1 && <p>Выберите, по каким требованиям строить архитектуру.</p>}
       <AnalysisChoices runs={runs} runId={runId} blocked={command.blocked} select={select} />
       <AnalysisHistoryStatus history={history} empty={runs.length === 0} />
       {runId && (
@@ -62,9 +67,11 @@ function AnalysisChoices({
   blocked: boolean;
   select: (id: string) => void;
 }) {
+  if (runs.length === 0 && !runId) return null;
+  if (runs.length === 1 && runs[0]?.id === runId) return null;
   return (
     <label>
-      Версия анализа
+      Набор требований
       <select value={runId} disabled={blocked} onChange={(event) => select(event.target.value)}>
         <option value="">Выберите анализ</option>
         {runId && !runs.some((run) => run.id === runId) && (
@@ -107,7 +114,8 @@ function AnalysisHistoryStatus({
       )}
       {history.isSuccess && empty && (
         <p>
-          Анализов пока нет. <TaskLink to="/documents">Загрузить BRD</TaskLink>
+          Сначала извлеките требования из документа.{' '}
+          <TaskLink to="/documents">Загрузить BRD</TaskLink>
         </p>
       )}
     </>
@@ -155,9 +163,10 @@ function exactLink(search: URLSearchParams, view: ClarificationView) {
     (!search.has('resume') || search.get('resume') === String(view.resume_version))
   );
 }
-function isImported(draft: DraftView | null, run: Extraction, view: ClarificationView) {
-  const analysis = draft?.model?.analysis;
+function isImported(draft: DraftView, run: Extraction, view: ClarificationView, exact: boolean) {
+  const analysis = draft.model?.analysis;
   return (
+    exact &&
     analysis?.run_id === run.id &&
     analysis.cycle === view.cycle &&
     analysis.resume_version === view.resume_version
@@ -170,16 +179,8 @@ function AnalysisImportForm({
   command,
 }: BasisProps & { run: Extraction; view: ClarificationView }) {
   const [search] = useSearchParams();
-  const [confirmed, setConfirmed] = useState<string | null>(null);
   const complete = readyForDesign(run, view);
   const exact = exactLink(search, view);
-  const identity = JSON.stringify([
-    run.id,
-    run.version_ids,
-    view.cycle,
-    view.resume_version,
-    draft?.version ?? 0,
-  ]);
   const allowed = complete && exact && !command.blocked;
   const submit = () =>
     command.mutation.mutate({
@@ -192,6 +193,8 @@ function AnalysisImportForm({
         expected_resume_version: view.resume_version,
       },
     });
+  if (draft && isImported(draft, run, view, exact))
+    return <ImportedSummary draft={draft} run={run} count={view.requirements.length} />;
   return (
     <div className="selected-basis">
       <p className="entry-identity">
@@ -208,7 +211,7 @@ function AnalysisImportForm({
         {draft && `Текущий черновик №${draft.version}. `} Требований в анализе:{' '}
         {view.requirements.length}.
       </p>
-      <TaskLink to={`/requirements?run=${run.id}`}>Открыть анализ и источники</TaskLink>
+      <TaskLink to={`/requirements?run=${run.id}`}>Посмотреть требования и источники</TaskLink>
       <details>
         <summary>Сведения об анализе</summary>
         <p>Версия продолжения: {view.resume_version}</p>
@@ -216,25 +219,84 @@ function AnalysisImportForm({
       </details>
       <ExtractionWarnings warnings={run.coverage.warnings} />
       <AnalysisReadiness run={run} complete={complete} exact={exact} view={view} />
-      {isImported(draft, run, view) ? (
-        <p role="status">Требования этого анализа уже в черновике.</p>
-      ) : (
-        <>
-          <label className="entry-confirm">
-            <input
-              type="checkbox"
-              checked={confirmed === identity}
-              disabled={!allowed}
-              onChange={(event) => setConfirmed(event.target.checked ? identity : null)}
-            />{' '}
-            Использовать анализ для проектирования
-          </label>
-          <Button disabled={confirmed !== identity || !allowed} onClick={submit}>
-            Принять анализ в черновик
-          </Button>
-        </>
+      <PrepareDraft allowed={allowed} draft={draft} submit={submit} />
+    </div>
+  );
+}
+function PrepareDraft({
+  allowed,
+  draft,
+  submit,
+}: {
+  allowed: boolean;
+  draft: DraftView | null;
+  submit: () => void;
+}) {
+  return (
+    <>
+      {allowed && (
+        <p>
+          {draft
+            ? 'Сохраним выбранные требования в новой редакции черновика. Прежняя редакция останется в истории.'
+            : 'Сохраним требования задачи и подготовим локальную ветку Git для истории архитектуры. Публикации не будет.'}
+        </p>
+      )}
+      {!draft && allowed && <BranchDetails />}
+      <Button disabled={!allowed} onClick={submit}>
+        {draft ? 'Создать новую редакцию' : 'Подготовить черновик'}
+      </Button>
+    </>
+  );
+}
+function ImportedSummary({
+  draft,
+  run,
+  count,
+}: {
+  draft: DraftView;
+  run: Extraction;
+  count: number;
+}) {
+  const analysis = draft.model?.analysis;
+  const deferred = analysis?.answers.find(
+    (a) =>
+      a.resolution !== 'rejected' &&
+      !a.assumption &&
+      questionable(a.text) &&
+      analysis.questions.some(
+        (q) => q.id === a.question_id && q.revision === a.question_revision && q.status !== 'open',
+      ),
+  );
+  return (
+    <div className="selected-basis">
+      <p>
+        Черновик №{draft.version} · требований {count}.{' '}
+        <TaskLink to={`/requirements?run=${run.id}`}>Посмотреть требования и источники</TaskLink>
+      </p>
+      {run.version_ids.map((id) => (
+        <DocumentVersionLabel versionId={id} key={id} />
+      ))}
+      <ExtractionWarnings warnings={run.coverage.warnings} />
+      {!draft.base_head && deferred && (
+        <p role="alert">
+          <strong>Проверьте ответ «{deferred.text}».</strong> Похоже, решение отложено. Модель учтёт
+          этот ответ при проектировании.{' '}
+          <TaskLink to="/documents">Перейти к документам для нового анализа</TaskLink>
+        </p>
       )}
     </div>
+  );
+}
+function BranchDetails() {
+  const { taskId } = useTaskScope();
+  return (
+    <details>
+      <summary>Где хранятся версии</summary>
+      <p>
+        В репозитории архитектуры ветка задачи называется <code>task/{taskId}</code>. Посмотреть её
+        можно в разделе «Публикация и репозиторий». Черновик хранится отдельно до публикации.
+      </p>
+    </details>
   );
 }
 function AnalysisReadiness({

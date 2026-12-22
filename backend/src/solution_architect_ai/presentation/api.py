@@ -37,6 +37,7 @@ from solution_architect_ai.presentation.routers.extraction import (
     scoped_router as scoped_extraction_router,
 )
 from solution_architect_ai.presentation.routers.proposals import router as proposals_router
+from solution_architect_ai.presentation.routers.providers import router as provider_router
 from solution_architect_ai.presentation.routers.sketches import router as sketches_router
 from solution_architect_ai.presentation.routers.task import router as task_router
 from solution_architect_ai.presentation.routers.task_overview import router as overview_router
@@ -55,6 +56,7 @@ def create_http_app(*, lifespan: Lifespan[FastAPI] | None = None) -> FastAPI:
         responses={**_HTTP_ERRORS, 422: {"model": ApiFailure | ApiValidationFailure}},
     )
     app.include_router(router)
+    app.include_router(provider_router)
     app.include_router(document_router)
     app.include_router(extraction_router)
     app.include_router(clarification_router)

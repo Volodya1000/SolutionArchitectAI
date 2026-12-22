@@ -38,6 +38,7 @@ export function EffectiveRequirement({
         {refinement.author} · {new Date(refinement.created_at).toLocaleString('ru-RU')}
       </p>
       <p>Остаётся открытым: {refinement.content.open_remainder}</p>
+      <small>Формулировка до уточнения</small>
     </section>
   );
 }

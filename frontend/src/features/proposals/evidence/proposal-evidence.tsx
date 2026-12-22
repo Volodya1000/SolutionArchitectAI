@@ -1,3 +1,4 @@
+import { sourceLocation } from '../../../shared/ui/labels/resource-labels';
 import { ArchitectureSources } from '../../../shared/ui/labels/architecture-sources';
 import { proposalSource, type ProposalView } from '../../../shared/api/resources/proposals';
 import { useTaskScope } from '../../../shared/api/scope/task-context';
@@ -73,9 +74,9 @@ export function ProposalEvidence({
               href={scope.href(source.view_url ?? proposalSource(taskId, version, source.id))}
               target="_blank"
               rel="noreferrer"
-              title={source.locator}
+              title={sourceLocation(source.locator)}
             >
-              {source.locator}
+              {sourceLocation(source.locator)}
             </a>
           </div>
         ))}
@@ -231,7 +232,7 @@ function ClaimEvidence({
             target="_blank"
             rel="noreferrer"
           >
-            Открыть цитату · {source.locator}
+            {sourceLocation(source.locator, 'Открыть цитату')}
           </a>
           {source.quote !== displayText(source.quote) && (
             <OriginalText text={source.quote} label="Исходная цитата" />

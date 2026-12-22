@@ -1,7 +1,9 @@
 import { z } from 'zod';
 import type { ProposalView } from '../../../shared/api/resources/proposals';
 
-const entity = z.object({ name: z.string().min(1) }).or(z.object({ proposal: z.string().min(1) }));
+const entity = z
+  .object({ name: z.string().min(1), kind: z.string().optional() })
+  .or(z.object({ proposal: z.string().min(1) }));
 
 function nameOf(value: string | null) {
   if (!value) return null;
@@ -24,6 +26,45 @@ function changesIn(proposal: ProposalView, collection: string) {
     });
 }
 
+const compareNames = new Intl.Collator('ru', { numeric: true }).compare;
+function groupTitle(path: string, content: string | null) {
+  if (path.startsWith('objects/')) return 'Объекты модели';
+  if (path.startsWith('views/')) return 'Представления';
+  try {
+    const parsed: unknown = JSON.parse(content ?? 'null');
+    const item = entity.safeParse(parsed).data;
+    if (!item || !('name' in item)) return 'Связи модели';
+    if (item.kind === 'data_flow') return 'Связи · Потоки данных';
+    if (item.kind === 'interaction') return 'Связи · Вызовы систем';
+  } catch {
+    return 'Связи модели';
+  }
+  return 'Связи модели';
+}
+function DesignChanges({ proposal }: { proposal: ProposalView }) {
+  const groups = new Map<string, string[]>();
+  for (const row of proposal.diff) {
+    if (!/^(objects|relationships|views)\//u.test(row.path)) continue;
+    const action =
+      row.after === null ? 'Удаление' : row.before === null ? 'Добавление' : 'Изменение';
+    const title = groupTitle(row.path, row.after ?? row.before) + ' · ' + action;
+    const group = groups.get(title) ?? [];
+    group.push(nameOf(row.after) ?? nameOf(row.before) ?? row.path);
+    groups.set(title, group);
+  }
+  return Array.from(groups)
+    .sort(([a], [b]) => compareNames(a, b))
+    .map(([title, names]) => (
+      <div key={title}>
+        <strong>{title}</strong>
+        <ul>
+          {names.sort(compareNames).map((name, i) => (
+            <li key={i}>{name}</li>
+          ))}
+        </ul>
+      </div>
+    ));
+}
 function DecisionChanges({ proposal }: { proposal: ProposalView }) {
   if (proposal.dialogue_plan || proposal.first_design) return null;
   const decisions = changesIn(proposal, 'decisions');
@@ -43,17 +84,30 @@ export function ProposalImpact({ proposal }: { proposal: ProposalView }) {
   return (
     <section className="dialogue-impact" aria-label="Последствия изменения">
       <DecisionChanges proposal={proposal} />
-      {objects.length > 0 && (
-        <p>
-          Объекты ({objects.length}) · {objects.join(', ')}
-        </p>
+      {proposal.first_design ? (
+        <details
+          open={proposal.diff.some(
+            (row) => row.before !== null && /^(objects|relationships|views)\//u.test(row.path),
+          )}
+        >
+          <summary>Что изменится в черновике</summary>
+          <DesignChanges proposal={proposal} />
+        </details>
+      ) : (
+        <>
+          {objects.length > 0 && (
+            <p>
+              Объекты ({objects.length}) · {objects.join(', ')}
+            </p>
+          )}
+          {links.length > 0 && (
+            <p>
+              Связи ({links.length}) · {links.join(', ')}
+            </p>
+          )}
+          {views.length > 0 && <p>Представления · {views.join(', ')}</p>}
+        </>
       )}
-      {links.length > 0 && (
-        <p>
-          Связи ({links.length}) · {links.join(', ')}
-        </p>
-      )}
-      {views.length > 0 && <p>Представления · {views.join(', ')}</p>}
       {projections.has('data') && <span>Данные и потоки</span>}
       {projections.has('interactions') && <span>Системы и вызовы</span>}
       {projections.has('both') && <span>Общие объекты обеих проекций</span>}

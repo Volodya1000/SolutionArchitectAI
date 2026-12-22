@@ -122,14 +122,12 @@ function show(path = `/tasks/${taskId}/proposals`) {
 }
 it('explains the clean entry and keeps the upload link in the selected task', async () => {
   show();
-  expect(await screen.findByText('Анализов пока нет.')).toBeVisible();
+  expect(await screen.findByText('Сначала извлеките требования из документа.')).toBeVisible();
   expect(screen.getByRole('link', { name: 'Загрузить BRD' })).toHaveAttribute(
     'href',
     `/tasks/${taskId}/documents`,
   );
-  expect(
-    screen.getByText('Предложений пока нет. Подготовьте основание и запросите первое решение.'),
-  ).toBeVisible();
+  expect(screen.queryByRole('heading', { name: 'История предложений' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Получить предложение' })).not.toBeInTheDocument();
 });
 it('opens the same saved card through its immutable task URL and links the originating discussion', async () => {
@@ -265,21 +263,45 @@ it('keeps the latest selected catalogue when an earlier file finishes reading la
   expect(catalog.queryByText('Поздний первый каталог')).not.toBeInTheDocument();
 });
 
+it.each([
+  ['run=' + fixtureId('other-analysis'), false],
+  ['run=' + runId + '&cycle=1&resume=3', false],
+  ['run=' + runId + '&cycle=2&resume=2', false],
+  ['run=' + runId + '&cycle=2&resume=3', true],
+] as const)(
+  'only offers the prepared draft for matching requirements (%s)',
+  async (query, matches) => {
+    server.use(http.get('/api/tasks/:task/architecture-draft', () => HttpResponse.json(basis)));
+    show(`/tasks/${taskId}/proposals?${query}`);
+    expect(
+      await screen.findByRole('heading', { name: 'Требования для проектирования' }),
+    ).toBeVisible();
+    if (matches) {
+      expect(await screen.findByRole('button', { name: 'Предложить архитектуру' })).toBeEnabled();
+    } else {
+      expect(screen.queryByText('Импортировать готовый каталог JSON')).not.toBeInTheDocument();
+    }
+  },
+);
 it('opens the existing proposal list first and reveals preparation only on request', async () => {
   server.use(http.get('/api/tasks/:task/proposals', () => HttpResponse.json([proposalFixture])));
   show();
   expect(await screen.findByRole('link', { name: proposalFixture.request_text })).toBeVisible();
   expect(
-    screen.queryByRole('heading', { name: 'Основание проектирования' }),
+    screen.queryByRole('heading', { name: 'Требования для проектирования' }),
   ).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Подготовить новое предложение' }));
-  expect(await screen.findByRole('heading', { name: 'Основание проектирования' })).toBeVisible();
+  expect(
+    await screen.findByRole('heading', { name: 'Требования для проектирования' }),
+  ).toBeVisible();
 });
 
 it('keeps preparation immediately available for an explicit completed-analysis entry', async () => {
   server.use(http.get('/api/tasks/:task/proposals', () => HttpResponse.json([proposalFixture])));
   show(`/tasks/${taskId}/proposals?run=${runId}`);
-  expect(await screen.findByRole('heading', { name: 'Основание проектирования' })).toBeVisible();
+  expect(
+    await screen.findByRole('heading', { name: 'Требования для проектирования' }),
+  ).toBeVisible();
   expect(
     screen.queryByRole('button', { name: 'Подготовить новое предложение' }),
   ).not.toBeInTheDocument();
@@ -336,17 +358,15 @@ it.each([
       }),
     );
     show(`/tasks/${taskId}/proposals?run=${runId}&cycle=2&resume=3`);
-    const confirmation = await screen.findByRole('checkbox', { name: /Использовать анализ/ });
-    const accept = screen.getByRole('button', { name: 'Принять анализ в черновик' });
+    const accept = await screen.findByRole('button', { name: 'Подготовить черновик' });
     expect(screen.getByText(/PDF: порядок текста и таблицы/)).toBeVisible();
-    expect(confirmation).not.toBeChecked();
-    expect(accept).toBeDisabled();
+    expect(screen.queryByRole('checkbox', { name: /Использовать анализ/ })).not.toBeInTheDocument();
+    expect(commands).toHaveLength(0);
     if (!ready) {
-      expect(confirmation).toBeDisabled();
+      expect(accept).toBeDisabled();
       return;
     }
-    await userEvent.click(confirmation);
-    expect(commands).toHaveLength(0);
+    expect(accept).toBeEnabled();
     await userEvent.click(accept);
     await waitFor(() => expect(commands).toHaveLength(1));
     expect(commands[0]).toMatchObject({
@@ -357,3 +377,39 @@ it.each([
     });
   },
 );
+it('guides a legacy task to preparation before offering any chat or design command', async () => {
+  server.use(
+    http.get('/api/tasks/:task/architecture-draft', () =>
+      HttpResponse.json({ ...basis, base_head: null }),
+    ),
+    http.get('/api/tasks/:task/architecture/history', () =>
+      HttpResponse.json({
+        status: {
+          binding: {
+            task_id: taskId,
+            project_id: fixtureId('project'),
+            workspace_id: fixtureId('workspace'),
+            repository_id: fixtureId('repository'),
+            branch_ref: null,
+            base_main_sha: null,
+            head_sha: null,
+            git_state: 'uninitialized',
+          },
+          observed_head: null,
+          published_draft_version: null,
+          published_head: null,
+          draft_version: 2,
+          draft_base: null,
+          pending_operations: [],
+        },
+        observed_main_head: null,
+        drafts: [],
+        publications: [],
+      }),
+    ),
+  );
+  show();
+  expect(await screen.findByRole('button', { name: 'Подготовить ветку Git' })).toBeEnabled();
+  expect(screen.getByText('task/' + taskId)).toBeVisible();
+  expect(screen.queryByLabelText('Обсуждение для предложения')).toBeNull();
+});

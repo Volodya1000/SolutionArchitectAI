@@ -136,7 +136,7 @@ function identifiers(draft: z.infer<typeof zDraftView>) {
 }
 async function verifySourceAndChat(page: Page, task: Task, child: Proposal) {
   const card = page.locator(`#proposal-${child.proposal_id}`);
-  const source = card.getByRole('link', { name: 'Строки 1', exact: true }).first();
+  const source = card.getByRole('link', { name: 'Открыть цитату', exact: true }).first();
   await expect(source).toHaveAttribute(
     'href',
     new RegExp(`^/tasks/${task.task_id}/documents\\?version=`),
@@ -214,12 +214,14 @@ async function layoutEvidence(page: Page) {
     }));
     expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.width + 1);
     expect(metrics.documentWidth).toBeLessThanOrEqual(width);
-    await expect(page.getByRole('heading', { name: 'Предложения', exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Проектирование архитектуры', exact: true }),
+    ).toBeVisible();
     results.push({ theme, ...metrics });
   }
   await page.getByRole('button', { name: 'Меню', exact: true }).click();
   const menu = page.getByRole('dialog', { name: 'Меню', exact: true });
-  const proposals = menu.getByRole('link', { name: 'Предложения', exact: true });
+  const proposals = menu.getByRole('link', { name: 'Проектирование', exact: true });
   await proposals.focus();
   await page.keyboard.press('Enter');
   await expect(menu).not.toBeVisible();
@@ -231,7 +233,7 @@ async function indexFirstViewport(page: Page, taskId: string) {
   await page.goto(`/tasks/${taskId}/proposals`);
   const first = page.getByRole('region', { name: 'История предложений' }).getByRole('link').first();
   await expect(first).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Основание проектирования' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Требования для проектирования' })).toHaveCount(0);
   const result = [];
   for (const width of [1440, 390]) {
     const height = width === 390 ? 844 : 900;
@@ -393,7 +395,6 @@ test('P05 · свой BRD без каталога, отказ, выбор сос
   const root = '/api/tasks/' + task.task_id;
   await uploadAndImport(page, task);
   const baseline = await architectureState(page, root);
-  await page.getByRole('button', { name: 'Новое обсуждение проектирования' }).click();
   const first = await firstDesign(page, root);
   const rejection = await rejectProposal(page, root, first);
   expect(await architectureState(page, root)).toEqual(baseline);

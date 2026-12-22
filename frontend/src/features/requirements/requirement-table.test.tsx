@@ -40,7 +40,7 @@ it('keeps local candidate labels stable through filtering and preserves source l
     'Справочник',
   );
   const row = screen.getByRole('row', { name: /Кандидат №2/ });
-  expect(within(row).getByRole('link', { name: 'Открыть цитату · Строка 2' })).toHaveAttribute(
+  expect(within(row).getByRole('link', { name: 'Открыть цитату' })).toHaveAttribute(
     'href',
     `/documents?version=${fixtureId('old-version')}&fragment=${fixtureId('old-fragment')}&run=${fixtureId('old-run')}`,
   );

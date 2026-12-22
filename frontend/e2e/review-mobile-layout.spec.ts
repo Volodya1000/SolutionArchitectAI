@@ -187,12 +187,11 @@ test('a narrow results workspace keeps warning and tabs fixed while the table sc
   const tabs = page.getByRole('tablist', { name: 'Результаты анализа' });
   await tabs.scrollIntoViewIfNeeded();
   const row = page.locator(`#requirement-${run.requirements[0]!.id}`);
-  const sourceLink = row.getByRole('link', { name: /^Открыть цитату ·/ });
+  const sourceLink = row.getByRole('link', { name: /^Открыть цитату(?: ·|$)/ });
   await sourceLink.focus();
   await expect(sourceLink).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(row.getByText('Оригинал цитаты', { exact: true })).toBeFocused();
-  await page.keyboard.press('Tab');
+  await expect(row.getByText('Оригинал цитаты', { exact: true })).toHaveCount(0);
   await expect(row.getByRole('button', { name: 'Обсудить', exact: true })).toBeFocused();
   const tableScroll = page.locator('.table-scroll');
   expect(await tableScroll.evaluate((element) => element.scrollWidth)).toBeLessThanOrEqual(

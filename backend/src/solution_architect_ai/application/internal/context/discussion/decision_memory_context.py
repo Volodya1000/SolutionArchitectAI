@@ -7,6 +7,10 @@ from uuid import UUID, uuid4
 from solution_architect_ai.application.internal.context.chat.chat_context_builder import (
     pending_question_index,
 )
+from solution_architect_ai.application.internal.context.discussion.task_requirements import (
+    RequirementsContext,
+    TaskRequirements,
+)
 from solution_architect_ai.application.internal.prompts.chat_prompts import MEMORY_INSTRUCTIONS
 from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.application.models.inbound.chat_dto import MessageView
@@ -50,10 +54,11 @@ class MemoryDecision(DTO):
 
 
 class MemoryContext(DTO):
-    version: int
-    model_digest: str
+    version: int | None
+    model_digest: str | None
     decisions: list[MemoryDecision]
     omitted_decisions: int
+    requirements: RequirementsContext | None = None
 
 
 def memory_record(
@@ -101,22 +106,19 @@ def memory_record(
     )
 
 
-def prepare_memory(
-    snapshot: DecisionMemoryView, focus: UUID | None, prepared: PreparedDiscussion | None
-) -> PreparedDiscussion | None:
+def decision_context(
+    snapshot: DecisionMemoryView, focus: UUID | None, references: dict[str, str]
+) -> MemoryContext:
     entries: list[DecisionMemoryEntry] = sorted(
         (entry for entry in snapshot.decisions if entry.applicable or entry.decision.id == focus),
         key=lambda entry: (entry.decision.id != focus, str(entry.decision.id)),
     )
-    if not entries:
-        return prepared
     context: MemoryContext = MemoryContext(
         version=snapshot.version,
         model_digest=snapshot.model_digest,
         decisions=[],
         omitted_decisions=0,
     )
-    references: dict[str, str] = dict(prepared.references) if prepared else {}
     for index, entry in enumerate(entries):
         candidate_references: dict[str, str] = {}
         record: MemoryDecision = memory_record(entry, snapshot.version, index, candidate_references)
@@ -125,6 +127,29 @@ def prepare_memory(
             continue
         context.decisions.append(record)
         references.update(candidate_references)
+    return context
+
+
+def prepare_memory(
+    snapshot: DecisionMemoryView | None,
+    focus: UUID | None,
+    prepared: PreparedDiscussion | None,
+    requirements: TaskRequirements | None = None,
+) -> PreparedDiscussion | None:
+    references: dict[str, str] = dict(prepared.references) if prepared else {}
+    context: MemoryContext = (
+        decision_context(snapshot, focus, references)
+        if snapshot
+        else MemoryContext(version=None, model_digest=None, decisions=[], omitted_decisions=0)
+    )
+    if requirements and prepared is None:
+        context.requirements = requirements.context.model_copy(deep=True)
+        references.update(requirements.references)
+        while context.requirements.items and len(context.model_dump_json()) > MEMORY_CHARACTERS:
+            references.pop(context.requirements.items.pop().ref)
+            context.requirements.omitted += 1
+    if not context.decisions and not context.omitted_decisions and context.requirements is None:
+        return prepared
     prefix: list[MessageView] = prepared.messages if prepared else []
     return PreparedDiscussion(
         [
@@ -149,6 +174,25 @@ def prepare_memory(
     )
 
 
+def prune_requirements(
+    context: MemoryContext,
+    references: dict[str, str],
+    messages: list[MessageView],
+    question: MessageView,
+    budget: int,
+    tokens: TokenCounter,
+) -> None:
+    if context.requirements is None:
+        return
+    while context.requirements.items and tokens.count([*messages, question]) > budget:
+        references.pop(context.requirements.items.pop().ref)
+        context.requirements.omitted += 1
+        messages[-1] = messages[-1].model_copy(update={"content": context.model_dump_json()})
+    if not context.requirements.items and tokens.count([*messages, question]) > budget:
+        context.requirements = None
+        messages[-1] = messages[-1].model_copy(update={"content": context.model_dump_json()})
+
+
 def fit_memory(
     prepared: PreparedDiscussion, history: list[MessageView], budget: int, tokens: TokenCounter
 ) -> PreparedDiscussion:
@@ -158,6 +202,7 @@ def fit_memory(
     question: MessageView = history[pending_question_index(history)]
     messages: list[MessageView] = list(prepared.messages)
     references: dict[str, str] = dict(prepared.references)
+    prune_requirements(context, references, messages, question, budget, tokens)
     while tokens.count([*messages, question]) > budget and context.decisions:
         removed: MemoryDecision = context.decisions.pop()
         context.omitted_decisions += 1

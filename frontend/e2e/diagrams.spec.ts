@@ -103,7 +103,7 @@ test('real model diagrams retain old and newly published names across reload', a
     await (await page.request.post('/api/chats', { data: { title: 'Приёмка PlantUML' } })).json(),
   );
   await page.goto(`/chats/${chat.id}`);
-  await page.getByRole('button', { name: 'Показать схему модели' }).click();
+  await page.getByRole('button', { name: 'Прикрепить схему' }).click();
   const revisions = page.getByRole('combobox', { name: 'Редакция' });
   await expect(revisions.getByRole('option', { name: /Публикация черновика №1/ })).toHaveCount(1);
   await revisions.selectOption({

@@ -1201,6 +1201,19 @@ export const zFirstSelection = z.object({
 });
 
 /**
+ * NewProvider
+ */
+export const zNewProvider = z.object({
+  base_url: z.string().min(1).max(512),
+  model: z
+    .string()
+    .min(1)
+    .max(160)
+    .regex(/^[a-zA-Z0-9](?:[a-zA-Z0-9_.:-]|\/)*$/),
+  name: z.string().min(1).max(64),
+});
+
+/**
  * ObjectKind
  */
 export const zObjectKind = z.enum([
@@ -1723,6 +1736,13 @@ export const zProposalChoices = z.object({
   observed_head: z.string(),
   requirements: z.array(zProposalRequirement),
   views: z.array(zProposalViewChoice),
+});
+
+/**
+ * ProviderConnection
+ */
+export const zProviderConnection = z.object({
+  base_url: z.string().min(1).max(512),
 });
 
 /**
@@ -2274,6 +2294,36 @@ export const zSaveBrdAddendum = z.object({
   operation_id: z.uuid(),
   refinements: z.array(zAddendumRefinementPin).optional(),
   text: z.string().min(1).max(50000),
+});
+
+/**
+ * SavedProvider
+ */
+export const zSavedProvider = z.object({
+  base_url: z.string().min(1).max(512),
+  id: z.uuid(),
+  model: z
+    .string()
+    .min(1)
+    .max(160)
+    .regex(/^[a-zA-Z0-9](?:[a-zA-Z0-9_.:-]|\/)*$/),
+  name: z.string().min(1).max(64),
+});
+
+/**
+ * ProviderCatalog
+ */
+export const zProviderCatalog = z.object({
+  active_id: z.uuid().nullable(),
+  providers: z.array(zSavedProvider),
+});
+
+/**
+ * SelectProvider
+ */
+export const zSelectProvider = z.object({
+  expected_active_id: z.uuid().nullable(),
+  id: z.uuid().nullable(),
 });
 
 /**
@@ -4387,6 +4437,28 @@ export const zViewProjection = z.object({
   view: zViewOutput,
 });
 
+/**
+ * NewProvider
+ */
+export const zNewProviderWritable = z.object({
+  api_key: z.string(),
+  base_url: z.string().min(1).max(512),
+  model: z
+    .string()
+    .min(1)
+    .max(160)
+    .regex(/^[a-zA-Z0-9](?:[a-zA-Z0-9_.:-]|\/)*$/),
+  name: z.string().min(1).max(64),
+});
+
+/**
+ * ProviderConnection
+ */
+export const zProviderConnectionWritable = z.object({
+  api_key: z.string(),
+  base_url: z.string().min(1).max(512),
+});
+
 export const zResolveApiAssumptionsAssumptionIdResolvePostBody = zResolveAssumption;
 
 export const zResolveApiAssumptionsAssumptionIdResolvePostPath = z.object({
@@ -4901,6 +4973,43 @@ export const zCheckModelApiModelCheckPostResponse = zModelCheckResult;
  * Successful Response
  */
 export const zModelConnectionApiModelConnectionGetResponse = zModelConnection;
+
+/**
+ * Successful Response
+ */
+export const zListProvidersApiModelProvidersGetResponse = zProviderCatalog;
+
+export const zAddProviderApiModelProvidersPostBody = zNewProviderWritable;
+
+/**
+ * Successful Response
+ */
+export const zAddProviderApiModelProvidersPostResponse = zProviderCatalog;
+
+export const zActivateProviderApiModelProvidersActivatePostBody = zSelectProvider;
+
+/**
+ * Successful Response
+ */
+export const zActivateProviderApiModelProvidersActivatePostResponse = zProviderCatalog;
+
+export const zListModelsApiModelProvidersModelsPostBody = zProviderConnectionWritable;
+
+/**
+ * Response List Models Api Model Providers Models Post
+ *
+ * Successful Response
+ */
+export const zListModelsApiModelProvidersModelsPostResponse = z.array(z.string());
+
+export const zRemoveProviderApiModelProvidersProviderIdDeletePath = z.object({
+  provider_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zRemoveProviderApiModelProvidersProviderIdDeleteResponse = zProviderCatalog;
 
 /**
  * Successful Response

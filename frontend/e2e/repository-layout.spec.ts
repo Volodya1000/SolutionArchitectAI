@@ -165,11 +165,12 @@ test('publication and immutable files stay readable with keyboard on desktop and
         name: 'Изменения черновика №1 относительно HEAD',
         exact: true,
       });
+      const fileChanges = diff.getByRole('article');
       await expect(
-        diff.getByText('Загрузка справочника в 06:00 UTC', { exact: true }),
+        fileChanges.getByText('Загрузка справочника в 06:00 UTC', { exact: true }),
       ).toBeVisible();
       await expect(
-        diff.getByText('Загрузка справочника в 05:30 UTC', { exact: true }),
+        fileChanges.getByText('Загрузка справочника в 05:30 UTC', { exact: true }),
       ).toBeVisible();
       await changes.focus();
       await page.keyboard.press('Enter');

@@ -1,3 +1,5 @@
+import { sourceLocation } from '../../../shared/ui/labels/resource-labels';
+import { DesignPreview } from './design-preview';
 import { useReviewDraft } from './use-review-draft';
 import { useState } from 'react';
 import type { ProposalView, StartFirstDesign } from '../../../shared/api/resources/proposals';
@@ -93,7 +95,6 @@ function ItemSources({ item, proposal }: { item?: Item; proposal: ProposalView }
       {evidence.map((e) => (
         <div className="proposal-evidence" key={e.ref}>
           <strong>
-            {e.ref} ·{' '}
             {e.analysis_ref
               ? e.analysis_ref.unverified_assumption
                 ? 'Допущение анализа'
@@ -111,7 +112,7 @@ function ItemSources({ item, proposal }: { item?: Item; proposal: ProposalView }
               {s.quote === e.quote ? null : s.quote}{' '}
               {s.view_url && (
                 <TaskLink to={s.view_url} target="_blank" rel="noreferrer">
-                  {s.locator}
+                  {sourceLocation(s.locator)}
                 </TaskLink>
               )}
             </p>
@@ -349,11 +350,20 @@ function FirstHeader({ proposal, review, editing, edit }: Props) {
   return (
     <>
       <ExtractionWarnings warnings={proposal.coverage} />
-      <h4>Состав проекта · {design.system.name}</h4>
+      <h4>Состав проекта</h4>
       <p>
-        Участники и компоненты · {design.participants.length} · Данные · {design.datasets.length}·
+        Участники и компоненты · {design.participants.length} · Данные · {design.datasets.length} ·
         Связи · {links}
       </p>
+      {!editing && proposal.status === 'ready' && (
+        <DesignPreview
+          system={design.system.name}
+          participants={design.participants}
+          flows={design.flows}
+          calls={design.calls}
+          name={rows(design).name}
+        />
+      )}
       {proposal.accepted_version && (
         <TaskLink
           to={
@@ -386,11 +396,9 @@ function FirstHeader({ proposal, review, editing, edit }: Props) {
               <Button variant="outline" onClick={() => edit(true)}>
                 Изменить состав
               </Button>
-              <span>
-                {review.design.assumptions.length && !review.selection
-                  ? 'Рассмотрите допущения перед принятием.'
-                  : 'Принятие создаст одну редакцию без публикации.'}
-              </span>
+              {review.design.assumptions.length > 0 && !review.selection && (
+                <span>Рассмотрите допущения перед принятием.</span>
+              )}
             </>
           )}
         </div>

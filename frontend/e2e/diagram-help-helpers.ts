@@ -20,7 +20,9 @@ export async function checkDiagramHelpReturn(page: Page, scope: Locator) {
     await page.keyboard.press('Enter');
     const help = page.getByRole('dialog', { name: 'Как читать схему', exact: true });
     await expect(help).toBeVisible();
-    await expect(help).toContainText('PlantUML — средство описания и визуализации');
+    await expect(help).toContainText('Обозначения ArchiMate');
+    await expect(help).toContainText('Пунктир показывает поток или доступ к данным');
+    await expect(help).toContainText('сплошная стрелка — вызов');
     await expect(help.getByRole('button')).toHaveCount(1);
     if (close === 'button') await help.getByRole('button', { name: 'Вернуться к схеме' }).click();
     else await page.keyboard.press('Escape');

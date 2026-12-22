@@ -1,6 +1,8 @@
+import { useState } from 'react';
+import { categories } from '../../shared/api/resources/extractions';
 import { z } from 'zod';
 import type { EntityDiff, ModelDiff } from '../../shared/api/generated/types.gen';
-import { displayText } from '../../shared/ui/content/display-text';
+import { displayText, displayTitle } from '../../shared/ui/content/display-text';
 
 const recordSchema = z.record(z.string(), z.unknown());
 const attributesSchema = z.array(z.object({ name: z.string(), value: z.unknown() }));
@@ -16,6 +18,20 @@ const collections: Readonly<Record<string, string>> = {
 };
 const fields: Readonly<Record<string, string>> = {
   name: 'Название',
+  category: 'Категория',
+  original_name: 'Имя файла',
+  evidence_status: 'Проверка цитаты',
+  section: 'Раздел',
+  result: 'Результат',
+  subject: 'Что проверяется',
+  freshness: 'Актуальность',
+  original_text: 'Исходный текст',
+  coverage: 'Полнота анализа',
+  proposal: 'Предложение',
+  code: 'Обозначение',
+  quote: 'Цитата',
+  title: 'Заголовок',
+  text: 'Текст',
   normalized_text: 'Формулировка',
   attributes: 'Свойства',
   source_id: 'Откуда',
@@ -56,6 +72,21 @@ const referenceFields = new Set([
 const technicalFields = new Set([
   'id',
   'revision',
+  'media_type',
+  'size_bytes',
+  'path',
+  'evaluated_scope',
+  'input_digest',
+  'validator_id',
+  'validator_version',
+  'layout_dependent',
+  'coverage',
+  'evidence',
+  'locator',
+  'document_id',
+  'parser_version',
+  'parse_digest',
+  'hash',
   'quality',
   'provenance',
   'approval',
@@ -85,7 +116,7 @@ function record(content: string | null | undefined): Record<string, unknown> {
   }
 }
 function display(value: unknown): string {
-  if (value === undefined || value === null) return 'Отсутствует';
+  if (value === undefined || value === null) return '—';
   if (Array.isArray(value) && value.length > 0) {
     const attributes = attributesSchema.safeParse(value);
     if (attributes.success)
@@ -139,53 +170,126 @@ export function RepositoryDiffSummary({ diff }: { diff: ModelDiff }) {
   );
 }
 
+type DiffFile = ModelDiff['files'][number];
+
+const fileTypes: Readonly<Record<string, string>> = {
+  analyses: 'Результат анализа',
+  'check-reports': 'Отчёт о проверках',
+  'model.json': 'Сведения о модели',
+};
+
+function shortFilename(path: string) {
+  return path
+    .split('/')
+    .at(-1)
+    ?.replace(/^([\da-f]{8})[\da-f-]{24,}(?=\.json$)/iu, '$1…');
+}
+
+function fileOrder(entity: EntityDiff | undefined) {
+  if (!entity) return 3;
+  if (entity.collection === 'checks') return 2;
+  if (entity.collection === 'sources') return 1;
+  return 0;
+}
+
+function fileLabel(file: DiffFile, entity: EntityDiff | undefined) {
+  if (!entity) return fileTypes[file.path.split('/')[0]!] ?? file.path;
+  const data = record(file.after ?? file.before);
+  if (entity.collection === 'checks')
+    return displayField('subject', data['subject'] ?? data['status'] ?? '');
+  const text = [
+    'name',
+    'title',
+    'original_text',
+    'normalized_text',
+    'quote',
+    'proposal',
+    'original_name',
+    'code',
+  ]
+    .map((key) => data[key])
+    .find((value) => typeof value === 'string' && value.trim());
+  return typeof text === 'string' ? displayTitle(text, '', 74) : '';
+}
+
 export function RepositoryModelDiff({ diff, label }: { diff: ModelDiff; label: string }) {
-  const checks = diff.entities.filter((entity) => entity.collection === 'checks');
+  const [path, select] = useState<string>();
+  const entities = new Map(
+    diff.entities.map((entity) => [entity.collection + '/' + entity.id + '.json', entity]),
+  );
+  const files = diff.files
+    .map((file) => ({ file, entity: entities.get(file.path) }))
+    .sort((a, b) => fileOrder(a.entity) - fileOrder(b.entity));
+  const selected = files.find((item) => item.file.path === path) ?? files[0];
   return (
     <section className="repository-diff" aria-label={label}>
       <h3>{label}</h3>
-      {diff.files.length === 0 && <p>Предметных изменений относительно этой базы нет.</p>}
-      {diff.entities
-        .filter((entity) => entity.collection !== 'checks')
-        .map((entity) => (
-          <EntityChange key={`${entity.collection}/${entity.id}`} entity={entity} diff={diff} />
-        ))}
-      {checks.length > 0 && (
-        <details>
-          <summary>Изменения проверок ({checks.length})</summary>
-          {checks.map((entity) => (
-            <EntityChange key={entity.id} entity={entity} diff={diff} />
-          ))}
-        </details>
-      )}
-      {diff.files.length > 0 && (
-        <details>
-          <summary>Полный diff файлов ({diff.files.length})</summary>
-          {diff.files.map((file) => (
-            <details key={file.path}>
-              <summary>
-                {changes[file.change]} · {file.path}
-              </summary>
+      {!selected ? (
+        <p>Предметных изменений относительно этой базы нет.</p>
+      ) : (
+        <div className="repository-comparison">
+          <nav aria-label="Изменённые файлы">
+            {files.map(({ file, entity }, index) => (
+              <button
+                key={file.path}
+                type="button"
+                aria-pressed={selected.file.path === file.path}
+                onClick={() => select(file.path)}
+              >
+                <strong>
+                  {index + 1}.{' '}
+                  {entity ? (collections[entity.collection] ?? entity.collection) : 'Файл'} ·{' '}
+                  {changes[file.change]}
+                </strong>
+                <span>{fileLabel(file, entity)}</span>
+                <small title={file.path}>{shortFilename(file.path)}</small>
+              </button>
+            ))}
+          </nav>
+          <div key={selected.file.path}>
+            {selected.entity && <EntityChange entity={selected.entity} diff={diff} />}
+            {!selected.entity && (
+              <article className="repository-entity-change">
+                <h4>{fileLabel(selected.file, selected.entity)}</h4>
+                <p>
+                  {changes[selected.file.change]} · {selected.file.path.split('/').at(-1)}
+                </p>
+                <p>Служебные данные модели. При необходимости раскройте файл для сравнения.</p>
+              </article>
+            )}
+            <details>
+              <summary>Файл целиком</summary>
+              <code>{selected.file.path}</code>
               <div className="repository-diff-values">
                 <div>
-                  <h4>В HEAD</h4>
-                  <pre>{file.before ?? 'Отсутствует'}</pre>
+                  <h4>Было</h4>
+                  <pre>{selected.file.before ?? '—'}</pre>
                 </div>
                 <div>
-                  <h4>В выбранном черновике</h4>
-                  <pre>{file.after ?? 'Отсутствует'}</pre>
+                  <h4>В черновике</h4>
+                  <pre>{selected.file.after ?? '—'}</pre>
                 </div>
               </div>
             </details>
-          ))}
-        </details>
+          </div>
+        </div>
       )}
     </section>
   );
 }
+
 function EntityChange({ entity, diff }: { entity: EntityDiff; diff: ModelDiff }) {
   const { before, after } = entityRecords(diff, entity);
-  const technical = entity.fields.filter((field) => technicalFields.has(field));
+  const technical = entity.fields.filter(
+    (field) =>
+      technicalFields.has(field) ||
+      (entity.collection === 'checks' &&
+        !['subject', 'result', 'status', 'freshness'].includes(field)) ||
+      (field === 'normalized_text' &&
+        entity.fields.includes('original_text') &&
+        before['original_text'] === before[field] &&
+        after['original_text'] === after[field]),
+  );
   const title = after['name'] ?? after['code'] ?? before['name'] ?? before['code'];
   return (
     <article className="repository-entity-change">
@@ -196,7 +300,7 @@ function EntityChange({ entity, diff }: { entity: EntityDiff; diff: ModelDiff })
       <p className="repository-change-label">{changedFields(entity)}</p>
       <ReferenceNames entity={entity} diff={diff} before={before} after={after} />
       <ChangedValues
-        names={entity.fields.filter((field) => !technicalFields.has(field))}
+        names={entity.fields.filter((field) => !technical.includes(field))}
         before={before}
         after={after}
       />
@@ -231,12 +335,16 @@ function ChangedValues({
       <h5>{fields[field] ?? field}</h5>
       <div className="repository-diff-values">
         <div>
-          <span>В HEAD</span>
-          <pre>{displayField(field, before[field])}</pre>
+          <span>Было</span>
+          <pre className={before[field] == null ? 'empty-value' : undefined}>
+            {displayField(field, before[field])}
+          </pre>
         </div>
         <div>
           <span>В черновике</span>
-          <pre>{displayField(field, after[field])}</pre>
+          <pre className={after[field] == null ? 'empty-value' : undefined}>
+            {displayField(field, after[field])}
+          </pre>
         </div>
       </div>
     </div>
@@ -248,15 +356,28 @@ function semanticProperties(value: unknown): Record<string, unknown> {
   return parsed.success ? parsed.data : {};
 }
 
-function displayField(field: string, value: unknown): string {
-  if (field !== 'access_mode' || typeof value !== 'string') return display(value);
-  const labels: Readonly<Record<string, string>> = {
+const fieldValues: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  category: categories,
+  access_mode: {
     read: 'Чтение',
     write: 'Запись',
     read_write: 'Чтение и запись',
     not_applicable: 'Не применимо',
-  };
-  return labels[value] ?? display(value);
+  },
+  status: { needs_review: 'Требует проверки', accepted: 'Принято', confirmed: 'Подтверждено' },
+  evidence_status: { verified: 'Подтверждена' },
+  result: { passed: 'Пройдена', failed: 'Не пройдена', not_run: 'Не запускалась' },
+  freshness: { current: 'Актуально', stale: 'Устарело' },
+  subject: {
+    'Source fragment evidence': 'Цитата из документа',
+    'Architecture rules': 'Архитектурные правила',
+  },
+};
+
+function displayField(field: string, value: unknown): string {
+  if (typeof value !== 'string') return display(value);
+  const labels = fieldValues[field];
+  return labels && Object.hasOwn(labels, value) ? labels[value]! : value;
 }
 
 function ReferenceNames({

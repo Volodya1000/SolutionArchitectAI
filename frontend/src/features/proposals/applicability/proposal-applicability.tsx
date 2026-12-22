@@ -1,3 +1,4 @@
+import { sourceLocation } from '../../../shared/ui/labels/resource-labels';
 import { commandOutcomeUnknown } from '../../../shared/api/errors/command-errors';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -210,7 +211,7 @@ function ApplicabilityRow({
             target="_blank"
             rel="noreferrer"
           >
-            {source.locator}
+            {sourceLocation(source.locator)}
           </a>
           <OriginalText text={source.quote} label="Исходная цитата" />
         </div>

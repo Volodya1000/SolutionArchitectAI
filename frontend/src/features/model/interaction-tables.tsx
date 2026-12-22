@@ -21,7 +21,6 @@ export function InteractionCatalog({ interactions, open }: InteractionTableProps
   return (
     <section aria-label="Каталог систем и интерфейсов">
       <div className="data-table-heading">
-        <span className="data-artifact">A-04</span>
         <p>
           Системы и компоненты · {interactions.systems.length}. Интерфейсы ·{' '}
           {interactions.interfaces.length}
@@ -100,7 +99,6 @@ export function InteractionMatrix({
   return (
     <section aria-label="Матрица вызовов">
       <div className="data-table-heading">
-        <span className="data-artifact">A-04</span>
         <p>Технические вызовы · {interactions.interactions.length}</p>
       </div>
       <p className="interaction-direction-note">

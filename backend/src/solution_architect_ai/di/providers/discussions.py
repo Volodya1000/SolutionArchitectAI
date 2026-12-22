@@ -13,6 +13,9 @@ from solution_architect_ai.application.internal.context.actor_context import Act
 from solution_architect_ai.application.internal.context.discussion.discussion_context_builder import (
     DiscussionContextBuilder,
 )
+from solution_architect_ai.application.internal.context.discussion.task_requirements import (
+    TaskRequirementsReader,
+)
 from solution_architect_ai.application.internal.workflows.review_generation import ReviewGeneration
 from solution_architect_ai.application.protocols.outbound.answer_review_protocols import (
     AnswerReviewStore,
@@ -83,6 +86,7 @@ class DiscussionProvider(Provider):
         return memory
 
     discussion_service: CompositeDependencySource = provide(DiscussionService, scope=Scope.APP)
+    task_requirements: CompositeDependencySource = provide(TaskRequirementsReader, scope=Scope.APP)
 
     @provide(scope=Scope.APP)
     def discussion_context(
@@ -92,6 +96,7 @@ class DiscussionProvider(Provider):
         clarification_service: ClarificationService,
         decision_memory: DecisionMemoryService | None,
         refinements: StoreContext[RequirementRefinementStore],
+        task_requirements: TaskRequirementsReader,
     ) -> DiscussionContext:
         return DiscussionContextBuilder(
             discussion_service,
@@ -99,6 +104,7 @@ class DiscussionProvider(Provider):
             clarification_service,
             decision_memory,
             refinements,
+            task_requirements,
         )
 
     @provide(scope=Scope.APP)

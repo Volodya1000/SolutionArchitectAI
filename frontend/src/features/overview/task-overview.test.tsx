@@ -250,6 +250,14 @@ it('offers real BRD upload for an empty task and does not invent analysis result
   expect(screen.queryByRole('combobox', { name: 'Выбранный анализ' })).not.toBeInTheDocument();
   expect(screen.getByText(/Сохранённой архитектурной модели пока нет/)).toBeVisible();
   expect(
+    screen.queryByRole('list', { name: 'Состав итогового комплекта' }),
+  ).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('link', { name: 'Посмотреть артефакты' }));
+  expect(
+    await screen.findByRole('heading', { level: 1, name: 'Итоговые артефакты' }),
+  ).toBeVisible();
+  expect(screen.queryByRole('heading', { name: 'Обзор проектирования' })).not.toBeInTheDocument();
+  expect(
     within(screen.getByRole('list', { name: 'Состав итогового комплекта' })).getAllByRole(
       'listitem',
     ),
@@ -309,6 +317,57 @@ it('does not mark clarification complete while a mandatory conflict remains', as
   expect(within(clarification).getByText('Не завершено')).toBeVisible();
   expect(within(clarification).getByText(/Блокирующих условий: 1/)).toBeVisible();
 });
+
+it.each([true, false])(
+  'counts only diagrams matching the selected requirements (match %s)',
+  async (matches) => {
+    const data = overviewFixture();
+    if (!data.selected_analysis) throw new Error('Missing fixture analysis');
+    Object.assign(data.selected_analysis, {
+      status: 'completed',
+      open_questions_count: 0,
+      blocking_questions_count: 0,
+    });
+    data.questions = [];
+    data.next_action = {
+      kind: 'view_architecture',
+      href: '/model',
+      question_id: null,
+      question: null,
+    };
+    data.architecture = {
+      draft_version: 3,
+      last_valid_version: 3,
+      valid: true,
+      analysis_id: matches ? runId : secondRunId,
+      cycle: 1,
+      selected_analysis_matches: matches,
+      views_count: 1,
+      has_more_views: false,
+      ready_artifacts_count: 0,
+      expected_artifacts_count: 7,
+      views: [
+        { id: fixtureId('view'), name: 'Карточка зала', kind: 'data_flow', href: '/model?draft=3' },
+      ],
+      available_artifacts: [],
+    };
+    server.use(
+      http.get('/api/tasks/:id/overview', () => HttpResponse.json(data)),
+      http.get('/api/tasks/:id/proposals', () => HttpResponse.json([])),
+    );
+    show();
+    const progress = within(await screen.findByRole('region', { name: 'Ход проектирования' }));
+    expect(progress.getByText(matches ? '4 из 4' : '3 из 4')).toBeVisible();
+    expect(progress.getByRole('link', { name: /Спроектировать архитектуру/ })).toHaveTextContent(
+      matches ? 'Схемы готовы' : 'Другая версия',
+    );
+    expect(progress.queryByText('Недоступно')).not.toBeInTheDocument();
+    expect(progress.getByRole('link', { name: 'Открыть итоговые артефакты' })).toHaveAttribute(
+      'href',
+      '/artifacts',
+    );
+  },
+);
 
 it('marks clarification complete only for a completed analysis without open questions or blockers', async () => {
   const data = overviewFixture();
@@ -401,12 +460,16 @@ it('separates saved intermediate projections from the seven unfinished final art
     `/tasks/${taskId}/model?draft=5&view=${fixtureId('overview-view')}`,
   );
   expect(screen.getByText(/Модель основана на другом анализе или цикле/)).toBeVisible();
+  expect(screen.getByText('Черновик №5 · цикл анализа 3')).toBeVisible();
+  expect(screen.queryByRole('combobox', { name: 'Редакция комплекта' })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('link', { name: 'Посмотреть артефакты' }));
   await userEvent.selectOptions(
     await screen.findByRole('combobox', { name: 'Редакция комплекта' }),
     '4',
   );
   expect(await screen.findByRole('button', { name: 'Скачать A-01 · HTML' })).toBeEnabled();
   expect(screen.getByRole('button', { name: 'Скачать ZIP' })).toBeDisabled();
+  expect(screen.queryByRole('button', { name: 'Перейти к редакции №5' })).not.toBeInTheDocument();
   expect(screen.getByText('Нет оценки нагрузки')).toBeVisible();
   await userEvent.click(screen.getByText('Исходные записи анализа · JSON'));
   expect(screen.getByRole('link', { name: 'Открыть A-01 (JSON)' })).toHaveAttribute(
@@ -417,8 +480,14 @@ it('separates saved intermediate projections from the seven unfinished final art
   expect(
     within(screen.getByRole('list', { name: 'Состав итогового комплекта' })).getAllByRole('link'),
   ).toHaveLength(1);
-  expect(screen.getByText('Черновик №5 · цикл анализа 3')).toBeVisible();
   expect(screen.getByText('0 из 7 согласовано')).toBeVisible();
+  server.use(
+    http.post('/api/tasks/:id/draft-export/A-06.json', () => HttpResponse.json({ title: 'Музей' })),
+  );
+  await userEvent.click(screen.getByRole('button', { name: /Открыть A-06/ }));
+  expect(await screen.findByText(/"Музей"/)).toBeVisible();
+  await userEvent.click(screen.getByRole('button', { name: 'Закрыть просмотр' }));
+  expect(screen.queryByText(/"Музей"/)).not.toBeInTheDocument();
 });
 
 it('distinguishes unavailable overview data from empty results and recovers with retry', async () => {
@@ -590,4 +659,95 @@ it('links an open risk to its basis even with no open questions', async () => {
   const link = await screen.findByRole('link', { name: /Переполнение/ });
   expect(within(link).getByText('Квоты')).toBeVisible();
   expect(link).toHaveAttribute('href', '/questions?run=' + runId + '&tab=risks&risk=' + risk);
+});
+it('opens the matching first design before acceptance and offers a switch from an older draft', async () => {
+  const data = overviewFixture();
+  data.architecture = {
+    draft_version: 3,
+    last_valid_version: 3,
+    valid: true,
+    analysis_id: runId,
+    cycle: 0,
+    selected_analysis_matches: true,
+    views_count: 0,
+    has_more_views: false,
+    ready_artifacts_count: 0,
+    expected_artifacts_count: 7,
+    views: [],
+    available_artifacts: [],
+  };
+  const current = { kind: 'draft', version: 3, digest: 'a'.repeat(64) };
+  const previous = { kind: 'draft', version: 2, digest: 'b'.repeat(64) };
+  const id = fixtureId('matching-proposal');
+  const ready = {
+    base_version: 3,
+    base_digest: current.digest,
+    chat_id: fixtureId('chat'),
+    created_at: '2026-01-01T12:00:00Z',
+    parent_proposal_id: null,
+    proposal_id: id,
+    request_text: 'Создать проект',
+    requirement: {
+      cycle: 0,
+      digest: 'c'.repeat(64),
+      namespace: fixtureId('namespace'),
+      resume_version: 0,
+      run_id: runId,
+      title: 'Проект',
+    },
+    status: 'ready',
+    task_id: taskId,
+  };
+  server.use(
+    http.get('/api/tasks/:id/overview', () => HttpResponse.json(data)),
+    http.get('/api/tasks/:id/diagram-sources', () =>
+      HttpResponse.json(
+        [current, previous].map((source) => ({ source, label: 'Снимок ' + source.version })),
+      ),
+    ),
+    http.get('/api/tasks/:id/proposals', () =>
+      HttpResponse.json([
+        { ...ready, base_digest: previous.digest, proposal_id: fixtureId('stale') },
+        ready,
+      ]),
+    ),
+    http.post('/api/tasks/:id/draft-export/A-04.html', () =>
+      HttpResponse.html(
+        '<main><h1>A-04</h1><section class="empty-catalog"><h2>Здесь пока нет систем</h2></section></main>',
+      ),
+    ),
+    http.post('/api/tasks/:id/draft-export/preview', async ({ request }) =>
+      HttpResponse.json({
+        pin: {
+          task_id: taskId,
+          draft: (await request.text()).includes(previous.digest) ? previous : current,
+          journal_digest: 'c'.repeat(64),
+        },
+        available: ['A-01.html', 'A-02.html', 'A-04.html', 'A-06.json', 'A-07.html'],
+        questions: [],
+        risks: [],
+      }),
+    ),
+  );
+  show('/artifacts', createTaskScope(taskId));
+  expect(await screen.findByRole('link', { name: 'Проверить предложение' })).toHaveAttribute(
+    'href',
+    '/tasks/' + taskId + '/proposals/' + id,
+  );
+  expect(screen.queryByText('A-04')).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: /Открыть .*Каталог систем/ }));
+  const preview = within(
+    await screen.findByRole('dialog', {
+      name: 'Каталог систем и матрица интеграций · Черновик №3',
+    }),
+  );
+  expect(await preview.findByText('Здесь пока нет систем')).toBeVisible();
+  expect(preview.getByRole('link', { name: 'Проверить предложение' })).toHaveAttribute(
+    'href',
+    '/tasks/' + taskId + '/proposals/' + id,
+  );
+  await userEvent.click(preview.getByRole('button', { name: 'Закрыть просмотр' }));
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Редакция комплекта' }), '2');
+  await userEvent.click(await screen.findByRole('button', { name: 'Перейти к редакции №3' }));
+  expect(await screen.findByRole('link', { name: 'Проверить предложение' })).toBeVisible();
 });

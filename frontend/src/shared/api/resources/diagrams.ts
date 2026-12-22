@@ -6,6 +6,14 @@ import { ApiError } from '../errors/api-error';
 
 export type DiagramSource = DiagramSourceOutput;
 export type { DiagramView };
+export function latestDiagramSource(choices: readonly { source: DiagramSource }[] | undefined) {
+  let newest: Extract<DiagramSource, { kind: 'draft' }> | undefined;
+  for (const { source } of choices ?? []) {
+    if (source.kind === 'draft' && (!newest || source.version > newest.version)) newest = source;
+  }
+  return newest ?? choices?.[0]?.source;
+}
+
 export const diagramSourceKey = (source: DiagramSource) =>
   source.kind === 'git' ? `git:${source.sha}` : `draft:${source.version}:${source.digest}`;
 export type ModelView = z.infer<typeof zModelView>;

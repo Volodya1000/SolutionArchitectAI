@@ -221,10 +221,10 @@ function ArtifactAccess(props: ViewProps) {
   return (
     <div className="model-artifact-access" role="group" aria-label="Артефакты выбранной редакции">
       <Button variant="outline" aria-pressed={!selected} onClick={() => choose('data')}>
-        Данные и потоки · A-02/A-03
+        Данные и потоки
       </Button>
       <Button variant="outline" aria-pressed={selected} onClick={() => choose('interactions')}>
-        Системы и вызовы · A-04/A-05
+        Системы и вызовы
       </Button>
     </div>
   );
@@ -340,12 +340,11 @@ function DiagramMeaning({ view }: { view: ModelView }) {
         <p>Вызов показывает, кто обращается к системе; поток — откуда и куда передаются данные.</p>
       )}
       <p>
-        PlantUML — средство описания и визуализации. Профиль {view.projection.profile} использует
-        базовые фигуры. Метки N и E соответствуют объектам и связям в каталоге и матрице этой
-        редакции.
+        Обозначения ArchiMate · VIEW-01. Голубым показаны приложения и данные, зелёным — платформы,
+        жёлтым — участники. Пунктир показывает поток или доступ к данным, сплошная стрелка — вызов.
       </p>
       <p>
-        Ctrl/⌘ + колесо или +/− — масштаб; 0 — 100%; стрелки — прокрутка. «По ширине» автоматически
+        Ctrl/⌘ + колесо или +/− — масштаб; 0 — 100%; стрелки — прокрутка. «Вся схема» автоматически
         подстраивается под окно.
       </p>
     </div>

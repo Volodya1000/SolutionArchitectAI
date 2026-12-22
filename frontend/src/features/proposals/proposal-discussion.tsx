@@ -1,8 +1,9 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { z } from 'zod';
 import { chatSchema } from '../../shared/api/contracts/chat-contracts';
+import { discussionLabel } from '../../shared/api/resources/design-discussion';
 import { useCreateDiscussion } from './hooks/use-create-discussion';
 import { useTaskScope } from '../../shared/api/scope/task-context';
 import { chatListOptions } from '../../shared/api/queries/workspace-queries';
@@ -11,7 +12,7 @@ import { QueryError } from '../../shared/ui/feedback/query-error';
 import { TaskLink } from '../../shared/ui/navigation/task-link';
 import { ProposalForm } from './creation/proposal-form';
 import type { DraftView } from '../../shared/api/resources/architecture-entry';
-import { FirstLaunch } from './first-launch';
+import { FirstLaunch, FirstDesignContext } from './first-launch';
 export function ProposalDiscussion({ initial }: { initial?: DraftView }) {
   const scope = useTaskScope();
   const [search, setSearch] = useSearchParams();
@@ -21,7 +22,7 @@ export function ProposalDiscussion({ initial }: { initial?: DraftView }) {
     retry: false,
   });
   const create = useCreateDiscussion(
-    'Проектирование архитектуры',
+    initial ? 'Первая схема · черновик №' + initial.version : 'Проектирование архитектуры',
     (id) => {
       setChatId(id);
       const next = new URLSearchParams(search);
@@ -30,29 +31,23 @@ export function ProposalDiscussion({ initial }: { initial?: DraftView }) {
     },
     chatId,
   );
+  if (initial)
+    return <InitialDiscussion initial={initial} chats={chats} create={create} chatId={chatId} />;
   return (
     <section className="entry-panel">
-      <h2>{initial ? 'Первый проект по принятому анализу' : 'Подбор архитектурного решения'}</h2>
-      {initial ? (
-        <p>
-          Создайте обсуждение или выберите открытое. Вы сможете проверить состав и изменить его до
-          принятия в черновик.
-        </p>
-      ) : (
-        <p>
-          Предложение закрепляется в обсуждении и в истории задачи. Выберите требование и вид, затем
-          подтвердите основание.
-        </p>
-      )}
+      <h2>Подбор архитектурного решения</h2>
+      <p>Для изменений существующей модели выберите, где сохранить обсуждение предложения.</p>
       <label>
         Обсуждение для предложения
         <select value={chatId} onChange={(event) => setChatId(event.target.value)}>
           <option value="">Выберите обсуждение</option>
-          {chats.data?.map((chat) => (
-            <option key={chat.id} value={chat.id}>
-              {chat.title}
-            </option>
-          ))}
+          {chats.data
+            ?.filter((chat) => chat.state === 'open')
+            .map((chat) => (
+              <option key={chat.id} value={chat.id}>
+                {discussionLabel(chat, chats.data ?? [])}
+              </option>
+            ))}
         </select>
       </label>
       <Button variant="outline" disabled={create.isPending} onClick={() => create.mutate()}>
@@ -67,12 +62,7 @@ export function ProposalDiscussion({ initial }: { initial?: DraftView }) {
         />
       )}
       {create.isError && <QueryError error={create.error} retry={() => create.mutate()} />}
-      <SelectedDiscussion
-        chatId={chatId}
-        taskId={scope.taskId}
-        chats={chats.data}
-        initial={initial}
-      />
+      <SelectedDiscussion chatId={chatId} taskId={scope.taskId} chats={chats.data} />
     </section>
   );
 }
@@ -81,9 +71,7 @@ function SelectedDiscussion({
   chatId,
   taskId,
   chats,
-  initial,
 }: {
-  initial: DraftView | undefined;
   chatId: string;
   taskId: string;
   chats: z.infer<typeof chatSchema>[] | undefined;
@@ -97,6 +85,54 @@ function SelectedDiscussion({
         <TaskLink to={`/chats/${chatId}`}>Открыть обсуждение и возобновить тему</TaskLink>
       </p>
     );
-  if (initial) return <FirstLaunch draft={initial} chatId={chatId} key={chatId} />;
+
   return <ProposalForm key={chatId} taskId={taskId} chatId={chatId} />;
+}
+function InitialDiscussion({
+  initial,
+  chats,
+  create,
+  chatId,
+}: {
+  initial: DraftView;
+  chats: UseQueryResult<z.infer<typeof chatSchema>[]>;
+  create: ReturnType<typeof useCreateDiscussion>;
+  chatId: string;
+}) {
+  if (chats.isPending) return <p role="status">Проверяем историю задачи…</p>;
+  if (chats.isError) return <QueryError error={chats.error} retry={() => void chats.refetch()} />;
+  const available = chats.data.filter((chat) => chat.state === 'open' && !chat.discussion_kind);
+  const selected =
+    available.find((chat) => chat.id === chatId) ??
+    available.find(
+      (chat) =>
+        chat.title === 'Первая схема · черновик №' + initial.version ||
+        chat.title === 'Проектирование архитектуры',
+    );
+  return (
+    <section className="entry-panel">
+      <h2>Первая схема</h2>
+      <p>
+        ИИ предложит компоненты, потоки данных и вызовы систем. Вы сможете проверить связи до
+        принятия. Полные схемы появятся в черновике после вашего подтверждения.
+      </p>
+      {selected ? (
+        <FirstLaunch
+          draft={initial}
+          chatId={selected.id}
+          key={selected.id}
+          launch={chatId === selected.id && create.data?.id === selected.id}
+        />
+      ) : (
+        <>
+          <FirstDesignContext draft={initial} />
+          <p>Приложение создаст обсуждение для результата и отправит требования модели.</p>
+          <Button disabled={create.isPending} onClick={() => create.mutate()}>
+            {create.isPending ? 'Создаём обсуждение…' : 'Предложить архитектуру'}
+          </Button>
+        </>
+      )}
+      {create.isError && <QueryError error={create.error} retry={() => create.mutate()} />}
+    </section>
+  );
 }

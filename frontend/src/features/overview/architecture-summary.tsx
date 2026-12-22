@@ -80,7 +80,7 @@ export function ExpectedArtifacts({ overview }: { overview: TaskOverviewData }) 
       aria-labelledby="overview-artifacts-title"
     >
       <div className="overview-card-heading">
-        <h2 id="overview-artifacts-title">Итоговые артефакты</h2>
+        <h2 id="overview-artifacts-title">Файлы комплекта</h2>
         <span className="overview-count">
           {architecture?.ready_artifacts_count ?? 0} из 7 согласовано
         </span>
@@ -94,7 +94,20 @@ export function ExpectedArtifacts({ overview }: { overview: TaskOverviewData }) 
           <ExpectedList drafts={drafts} />
         </details>
       ) : (
-        !architecture && <ExpectedList drafts={drafts} />
+        !architecture && (
+          <>
+            <p>
+              Чтобы увидеть схемы, завершите анализ документа и примите первый проект в черновик.
+            </p>
+            <TaskLink
+              className="text-link"
+              to={overview.selected_analysis ? '/proposals' : '/documents'}
+            >
+              {overview.selected_analysis ? 'Перейти к проектированию' : 'Добавить документ'}
+            </TaskLink>
+            <ExpectedList drafts={drafts} />
+          </>
+        )
       )}
     </section>
   );

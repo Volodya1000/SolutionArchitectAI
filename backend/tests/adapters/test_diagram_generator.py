@@ -19,7 +19,28 @@ from solution_architect_ai.application.models.outbound.diagram_models import (
 from solution_architect_ai.infrastructure.rendering.plantuml import PlantUMLRenderer
 from solution_architect_ai.infrastructure.rendering.plantuml_generator import PlantUMLGenerator
 from solution_architect_ai.infrastructure.rendering.plantuml_projection import project_diagram
+from solution_architect_ai.infrastructure.rendering.svg_sanitization import sanitize_svg
 from tools.diagram_demo_model import demo_id, demo_model
+
+
+def test_scoped_components_keep_view_identity_and_link_direction_after_rendering() -> None:
+    identity: DiagramSourceIdentity = DiagramSourceIdentity(
+        UUID(int=1), DraftDiagramSource(version=1, digest="a" * 64), "Черновик №1", "a" * 64
+    )
+    projection: PlantUMLProjection = project_diagram(
+        demo_model(UUID(int=2), identity.task_id), demo_id(6), "light-v1", identity
+    )
+    raw: bytes = (
+        '<svg xmlns="http://www.w3.org/2000/svg">'
+        f'<g class="entity" data-qualified-name="scope_{demo_id(1).hex}.n_{demo_id(8).hex}" id="ent0002"><rect/></g>'
+        f'<g class="entity" data-qualified-name="n_{demo_id(7).hex}" id="ent0003"><rect/></g>'
+        f'<g class="link" data-entity-1="ent0002" data-entity-2="ent0003"><path/><a href="saa:edge:{demo_id(9).hex}"><text>Часы</text></a></g>'
+        "</svg>"
+    ).encode()
+    assert svg_matches_manifest(sanitize_svg(raw).encode(), projection)
+    assert not svg_matches_manifest(
+        sanitize_svg(raw.replace(b"scope_", b"unknown_")).encode(), projection
+    )
 
 
 def test_svg_completeness_requires_each_instance_uuid_and_its_directed_endpoints() -> None:

@@ -42,6 +42,17 @@ function label(id: string, dative: boolean) {
 
 function labelLink(node: CitationNode) {
   const single = node.children?.length === 1 ? node.children[0] : undefined;
-  if (single?.type === 'text' && single.value && /^\[?[rfqm]\d+\]?$/u.test(single.value))
-    single.value = label(single.value, false);
+  if (single?.type !== 'text' || !single.value) return;
+  const aliases: Record<string, string> = {
+    source: 'f',
+    fragment: 'f',
+    requirement: 'r',
+    question: 'q',
+    model: 'm',
+  };
+  single.value = single.value.replace(
+    /^(?:\[?([rfqm]\d+)\]?|(source|fragment|requirement|question|model)(?:\s+\[?[rfqm]\d+\]?)?|(?:вопрос|источник|требование|модель)\s+\[?([rfqm]\d+)\]?)$/iu,
+    (_: string, id: string | undefined, word: string | undefined, ru: string | undefined) =>
+      label(id ?? ru ?? aliases[word?.toLowerCase() ?? ''] ?? 'f', false),
+  );
 }

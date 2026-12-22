@@ -9,6 +9,7 @@ import {
 } from '../../../shared/api/resources/documents';
 import { useTaskScope } from '../../../shared/api/scope/task-context';
 import {
+  displayText,
   isMarkdownSeparator,
   parseCodedRow,
   sourceLabel,
@@ -21,6 +22,10 @@ import { DiscussButton } from '../../clarifications';
 import { BrdAddendums } from '../addendums/brd-addendums';
 import { SourceTables } from './source-tables';
 import { SourceReturnLink } from '../../../shared/ui/navigation/source-return';
+
+function findFragment(parsed: ParsedDocument | undefined, fragmentId: string | null) {
+  return parsed?.fragments.find((fragment) => fragment.fragment_id === fragmentId);
+}
 
 export function VersionViewer({
   versionId,
@@ -36,9 +41,10 @@ export function VersionViewer({
   const parsed = useQuery({
     ...parsedDocumentOptions(scope, versionId),
   });
+  const addendums = version.data && <Addendums versionId={versionId} />;
   return (
     <section className="surface-card source-viewer" aria-label={label}>
-      <SourceReturnLink />
+      <SourceReturnLink fragmentText={findFragment(parsed.data, fragmentId)?.text} />
       <div className="section-heading">
         <h2>{label}</h2>
         <a
@@ -78,9 +84,9 @@ export function VersionViewer({
           }}
         />
       )}
-      {version.data && search.has('addendum') && <Addendums versionId={versionId} />}
+      {search.has('addendum') && addendums}
       {parsed.data && <SourceFragments parsed={parsed.data} fragmentId={fragmentId} />}
-      {version.data && !search.has('addendum') && <Addendums versionId={versionId} />}
+      {!search.has('addendum') && addendums}
     </section>
   );
 }
@@ -102,7 +108,7 @@ function SourceFragments({
   parsed: ParsedDocument;
   fragmentId: string | null;
 }) {
-  const focused = parsed.fragments.find((fragment) => fragment.fragment_id === fragmentId);
+  const focused = findFragment(parsed, fragmentId);
   useEffect(() => {
     if (!fragmentId) return;
     if (sourceNavigationHasFocus()) return;
@@ -199,7 +205,9 @@ function SourceFragment({
         text={fragment.text}
         showCode={parseCodedRow(fragment.text)?.code !== label}
       />
-      <OriginalText text={fragment.text} label="Оригинал фрагмента" />
+      {displayText(fragment.text) !== fragment.text && (
+        <OriginalText text={fragment.text} label="Оригинал фрагмента" />
+      )}
       {selected && !isMarkdownSeparator(fragment.text) && (
         <DiscussButton
           subject={{

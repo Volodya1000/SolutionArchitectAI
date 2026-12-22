@@ -69,7 +69,11 @@ test('the task overview opens its blocking question and keeps the answered analy
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.reload();
   const stages = page.getByRole('region', { name: 'Ход проектирования' }).getByRole('listitem');
-  await expect(stages).toHaveCount(8);
+  await expect(stages).toHaveCount(4);
+  await expect(stages.last()).toContainText('Спроектировать архитектуру');
+  await expect(
+    page.getByRole('link', { name: 'Открыть итоговые артефакты', exact: true }).first(),
+  ).toBeVisible();
   await expect(stages.last()).toBeInViewport({ ratio: 1 });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(analysis).toHaveValue(run);

@@ -86,7 +86,11 @@ function WorkspaceLinks({
   onNavigate: (() => void) | undefined;
 }) {
   const [search] = useSearchParams();
-  const { hash } = useLocation();
+  const { hash, pathname } = useLocation();
+  const artifacts =
+    section === 'artifacts' ||
+    pathname.endsWith('/artifacts') ||
+    (section === 'overview' && hash === '#overview-artifacts');
   const questions = resultLocation(search, hash).tab === 'clarifications';
   const questionQuery = new URLSearchParams(query);
   questionQuery.set('tab', 'clarifications');
@@ -96,7 +100,7 @@ function WorkspaceLinks({
       <NavigationLink
         to={`/${query}`}
         icon={LayoutGrid}
-        active={section === 'overview' && hash !== '#overview-artifacts'}
+        active={section === 'overview' && !artifacts}
         onNavigate={onNavigate}
       >
         Обзор проектирования
@@ -134,14 +138,6 @@ function WorkspaceLinks({
       >
         Обсуждения
       </NavigationLink>
-      <NavigationLink
-        to="/decisions"
-        icon={Layers3}
-        active={section === 'decisions'}
-        onNavigate={onNavigate}
-      >
-        Решения и основания
-      </NavigationLink>
       <p className="navigation-label">Архитектура</p>
       <NavigationLink
         to={`/proposals${query}`}
@@ -149,7 +145,7 @@ function WorkspaceLinks({
         active={section === 'proposals'}
         onNavigate={onNavigate}
       >
-        Предложения
+        Проектирование
       </NavigationLink>
       <NavigationLink
         to={`/model${query}`}
@@ -158,6 +154,14 @@ function WorkspaceLinks({
         onNavigate={onNavigate}
       >
         Модель и схемы
+      </NavigationLink>
+      <NavigationLink
+        to="/decisions"
+        icon={Layers3}
+        active={section === 'decisions'}
+        onNavigate={onNavigate}
+      >
+        Решения и основания
       </NavigationLink>
       <NavigationLink
         to="/checks"
@@ -176,10 +180,9 @@ function WorkspaceLinks({
         Публикация и репозиторий
       </NavigationLink>
       <NavigationLink
-        to={`/${query}#overview-artifacts`}
+        to={`/artifacts${query}`}
         icon={Package}
-        active={section === 'overview' && hash === '#overview-artifacts'}
-        current="location"
+        active={artifacts}
         onNavigate={onNavigate}
       >
         Итоговые артефакты
