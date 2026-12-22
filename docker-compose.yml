@@ -8,6 +8,7 @@ services:
     environment: &backend-environment
       SAA_PLANTUML__BASE_URL: ${SAA_PLANTUML__BASE_URL:-http://plantuml:8080}
       SAA_MODE: production
+      SAA_SERVER__PROVIDER_BIND: ${COMPOSE_BIND_HOST:-127.0.0.1}
       SAA_SERVER__HOST: ${SAA_SERVER__HOST:-0.0.0.0}
       SAA_SERVER__PORT: ${SAA_SERVER__PORT:-8000}
       SAA_DATABASE__CREDENTIALS__PASSWORD: ${SAA_DATABASE__CREDENTIALS__PASSWORD:-local-development-only}
@@ -33,7 +34,8 @@ services:
       SAA_LLM__RETRY__BACKOFF_INITIAL:
       SAA_LLM__RETRY__BACKOFF_MAX:
       SAA_LLM__RETRY__JITTER:
-    volumes: &backend-volumes
+    volumes:
+      - provider-data:/data/providers
       - git-data:/data/git
       - file-data:/data/files
       - ./config:/app/config:ro
@@ -56,7 +58,10 @@ services:
       dockerfile: backend/Dockerfile
       target: base
     environment: *backend-environment
-    volumes: *backend-volumes
+    volumes:
+      - git-data:/data/git
+      - file-data:/data/files
+      - ./config:/app/config:ro
     command: ["python", "-m", "solution_architect_ai.di.migrate"]
     depends_on:
       postgres:
@@ -121,6 +126,7 @@ services:
       timeout: 3s
       retries: 10
 volumes:
+  provider-data:
   postgres-data:
   git-data:
   file-data:

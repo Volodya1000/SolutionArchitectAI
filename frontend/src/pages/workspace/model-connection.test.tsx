@@ -19,7 +19,9 @@ function showSettings() {
   return client;
 }
 
-const server = setupServer();
+const server = setupServer(
+  http.get('/api/model/providers', () => HttpResponse.json({ active_id: null, providers: [] })),
+);
 beforeAll(() => server.listen());
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
@@ -139,4 +141,36 @@ it('ignores a late success for the previous profile while the next one is unveri
   await waitFor(() => expect(client.isMutating()).toBe(0));
   expect(screen.getByText('Не проверено')).toBeVisible();
   expect(screen.queryByText(/успешно/)).toBeNull();
+});
+
+it('stores a new provider without selecting it or keeping the key in the form', async () => {
+  const user = userEvent.setup();
+  let saves = 0;
+  const item = { name: 'My model', base_url: 'https://provider.example.org/v1', model: 'example' };
+  server.use(
+    http.get('/api/model/connection', () => HttpResponse.json(local)),
+    http.post('/api/model/providers', async ({ request }) => {
+      expect(await request.json()).toEqual({ ...item, api_key: 'sample-only' });
+      saves++;
+      return HttpResponse.json({
+        active_id: null,
+        providers: [{ ...item, id: '1a7d91c5-212a-49e7-af99-b29d453e9177' }],
+      });
+    }),
+  );
+  showSettings();
+  await user.click(await screen.findByRole('button', { name: 'Добавить провайдера' }));
+  await user.type(screen.getByLabelText('Название'), item.name);
+  await user.type(screen.getByLabelText('Базовый URL'), item.base_url);
+  await user.type(screen.getByLabelText('Модель'), item.model);
+  const key = screen.getByLabelText('API-ключ');
+  expect(key).toHaveAttribute('type', 'password');
+  await user.type(key, 'sample-only');
+  await user.click(screen.getByRole('button', { name: 'Сохранить провайдера' }));
+  expect(await screen.findByText(item.name)).toBeVisible();
+  expect(saves).toBe(1);
+  expect(screen.queryByDisplayValue('sample-only')).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'Использовать' }));
+  await user.click(screen.getByRole('button', { name: 'Отмена' }));
+  expect(screen.getByText(local.model)).toBeVisible();
 });
