@@ -58,6 +58,12 @@ function DecisionOutcome({ proposal: p }: { proposal: ProposalView }) {
       <ProposalImpact proposal={p} />
       {ready && p.actions.includes('accept') && (
         <p>
+          {p.first_design && (
+            <>
+              Связи пока видны только в предложении. Чтобы добавить схемы и каталоги в итоговые
+              артефакты, нажмите «Принять в черновик».{' '}
+            </>
+          )}
           Принятие создаст черновик №{p.base_version + 1} без публикации.{' '}
           {p.actions.includes('reject') && (
             <>Отказ сохранит причину и оставит №{p.base_version} без изменений.</>

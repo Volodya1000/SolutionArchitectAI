@@ -37,6 +37,48 @@
   font-weight: 600;
 }
 
+.repository-comparison {
+  display: grid;
+  grid-template-columns: minmax(180px, 30%) minmax(0, 1fr);
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+.repository-comparison nav {
+  display: grid;
+  gap: 4px;
+  max-height: 52vh;
+  overflow-y: auto;
+  align-self: start;
+  padding: 4px;
+}
+.repository-comparison button {
+  display: grid;
+  width: 100%;
+  text-align: left;
+  gap: 4px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  color: var(--ink);
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.repository-comparison button:hover,
+.repository-comparison button[aria-pressed='true'] {
+  background: var(--wash);
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.repository-comparison button[aria-pressed='true'] {
+  box-shadow: inset 3px 0 var(--brand);
+}
+.repository-comparison > div {
+  max-height: 55vh;
+  overflow: auto;
+  padding: 0 5px;
+}
 .repository-entity-change {
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -104,6 +146,10 @@
     margin-top: 7px;
   }
 
+  .repository-comparison nav {
+    max-height: 24vh;
+  }
+  .repository-comparison,
   .repository-branches,
   .repository-file-layout,
   .repository-diff-values {

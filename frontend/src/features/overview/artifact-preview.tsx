@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { X } from 'lucide-react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import type { ExportFile, ExportPinOutput } from '../../shared/api/generated/types.gen';
 import { downloadExport, exportError } from '../../shared/api/resources/draft-export';
 import { useTaskScope } from '../../shared/api/scope/task-context';
@@ -7,13 +8,15 @@ import { Button } from '../../shared/ui/button';
 import { TaskLink } from '../../shared/ui/navigation/task-link';
 
 type Props = {
+  diagramAction: ReactNode;
+  guidance: ReactNode;
   title: string;
   files: readonly ExportFile[];
   pin: ExportPinOutput;
   close: () => void;
 };
 
-export function ArtifactPreview({ title, files, pin, close }: Props) {
+export function ArtifactPreview({ title, files, pin, close, guidance, diagramAction }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [source, setSource] = useState(false);
   const file = files[source ? 1 : 0]!;
@@ -40,8 +43,9 @@ export function ArtifactPreview({ title, files, pin, close }: Props) {
     >
       <header>
         <h2 id="artifact-title">
-          {title} · №{pin.draft.version}
+          {title} · Черновик №{pin.draft.version}
         </h2>
+        {diagramAction}
         {files.length > 1 && (
           <>
             {viewId && (
@@ -63,7 +67,7 @@ export function ArtifactPreview({ title, files, pin, close }: Props) {
             dialog.current?.open && dialog.current.close ? dialog.current.close() : close()
           }
         >
-          Закрыть просмотр
+          <X className="artifact-close-icon" aria-hidden="true" size={18} /> Закрыть просмотр
         </Button>
       </header>
       {content.isPending ? (
@@ -74,20 +78,40 @@ export function ArtifactPreview({ title, files, pin, close }: Props) {
           <Button onClick={() => void content.refetch()}>Повторить</Button>
         </div>
       ) : (
-        <FileContent file={file} title={title} text={content.data} />
+        <FileContent guidance={guidance} file={file} title={title} text={content.data} />
       )}
     </dialog>
   );
 }
 
-function FileContent({ file, title, text }: { file: ExportFile; title: string; text: string }) {
+function FileContent({
+  file,
+  title,
+  text,
+  guidance,
+}: {
+  guidance: ReactNode;
+  file: ExportFile;
+  title: string;
+  text: string;
+}) {
   if (file.endsWith('.svg'))
     return <img alt={title} src={'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(text)} />;
   if (file.endsWith('.html')) {
     // Navigation inside the offline ZIP has no targets in a single-file preview.
     const doc = new DOMParser().parseFromString(text, 'text/html');
-    doc.querySelectorAll('nav a, footer').forEach((element) => element.remove());
-    doc.querySelectorAll('a').forEach((link) => link.replaceWith(...link.childNodes));
+    const empty = doc.querySelector('.empty-catalog h2');
+    if (empty && guidance)
+      return (
+        <div>
+          <h3>{empty.textContent}</h3>
+          {guidance}
+        </div>
+      );
+    doc
+      .querySelectorAll('main > .eyebrow, main > h1, main > nav, footer')
+      .forEach((element) => element.remove());
+    doc.querySelectorAll('a').forEach((link) => previewLink(doc, link, file));
     return (
       <iframe
         title={title}
@@ -98,4 +122,14 @@ function FileContent({ file, title, text }: { file: ExportFile; title: string; t
     );
   }
   return <pre>{text}</pre>;
+}
+function previewLink(doc: Document, link: HTMLAnchorElement, file: ExportFile) {
+  const [path, anchor] = (link.getAttribute('href') ?? '').split('#');
+  if (path === 'index.html') {
+    link.remove();
+  } else if ((!path || path === file) && anchor && doc.getElementById(anchor)) {
+    link.setAttribute('href', 'about:srcdoc#' + anchor);
+  } else {
+    link.replaceWith(...link.childNodes);
+  }
 }

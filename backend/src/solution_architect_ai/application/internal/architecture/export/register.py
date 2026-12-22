@@ -128,44 +128,58 @@ def _references(model: ArchitectureModel, req: Requirement) -> str:
 
 
 def _requirement(model: ArchitectureModel, req: Requirement) -> str:
+    wording: str = f"<strong>{text(req.original_text)}</strong>{identifier(req.id, req.revision)}"
+    if req.normalized_text and req.normalized_text != req.original_text:
+        wording += f"<p>Формулировка модели</p><p>{text(req.normalized_text)}</p>"
     quotes: str = "".join(
-        f"<p>{link('#' + str(p.id), source_label(p))} · {text(p.evidence_status)}<br>{text(p.quote)}</p>"
+        f"<p>{link('#' + str(p.id), source_label(p))} · "
+        f"{'Цитата проверена' if p.evidence_status == 'verified' else 'Цитата не подтверждена'}</p>"
         for p in req.evidence
     )
     return row(
         req.id,
-        f"<strong>{text(req.original_text)}</strong>{identifier(req.id, req.revision)}<p>{text(req.normalized_text)}</p>",
+        wording,
         text(
             {"accepted": "Принято", "needs_review": "Требует проверки"}.get(req.status, req.status)
         ),
-        f"<details><summary>Цитаты · {len(req.evidence)}</summary>{quotes}</details>",
+        quotes or "Источник не указан",
         _references(model, req),
+    )
+
+
+def _source_rows(model: ArchitectureModel) -> str:
+    repeated: dict[UUID, UUID] = {
+        pin.id: req.id
+        for req in model.requirements
+        for pin in req.evidence
+        if pin.quote and pin.quote in (req.original_text, req.normalized_text)
+    }
+    return table(
+        ("Файл и фрагмент", "Версия источника", "Выдержка"),
+        (
+            row(
+                pin.id,
+                text(source_label(pin)) + identifier(pin.id),
+                f"<details><summary>Версия и SHA-256</summary><code>{pin.version_id}</code><code>{text(pin.sha256)}</code></details>",
+                link("#" + str(repeated[pin.id]), "Текст совпадает. Открыть требование")
+                if pin.id in repeated
+                else text(pin.quote),
+            )
+            for pin in model.sources
+            if isinstance(pin, SourcePin)
+        ),
     )
 
 
 def register_page(snapshot: ExportSnapshot) -> bytes:
     model: ArchitectureModel = snapshot.model
     analysis: AnalysisSnapshot | None = model.analysis
-    origin: str = (
-        f"Анализ {analysis.run_id} · цикл {analysis.cycle + 1}" if analysis else "Без анализа"
-    )
+    origin: str = "Требования из принятого анализа" if analysis else "Без анализа"
     registry: str = table(
-        ("Требование и формулировка", "Статус", "Основания", "Связи"),
+        ("Требование", "Статус", "Основания", "Связи"),
         (_requirement(model, r) for r in sorted(model.requirements, key=lambda r: r.original_text)),
     )
-    sources: str = table(
-        ("Файл и фрагмент", "Версия документа / SHA-256", "Выдержка"),
-        (
-            row(
-                p.id,
-                text(source_label(p)) + identifier(p.id),
-                f"<code>{p.version_id}</code><code>{text(p.sha256)}</code>",
-                text(p.quote),
-            )
-            for p in model.sources
-            if isinstance(p, SourcePin)
-        ),
-    )
+    sources: str = _source_rows(model)
     return page(
         snapshot,
         ExportFile.REQUIREMENTS,

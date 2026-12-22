@@ -281,7 +281,11 @@ function ReviewChanges({
   const diff = (
     <RepositoryModelDiff
       diff={review.diff}
-      label={'Исправление черновика №' + review.draft_version + ' на новой базе'}
+      label={
+        initial
+          ? 'Состав черновика №' + review.draft_version
+          : 'Исправление черновика №' + review.draft_version + ' на новой базе'
+      }
     />
   );
   if (!initial) return diff;

@@ -39,7 +39,7 @@ def _flow(flow: DataFlowRow, data_ids: set[UUID]) -> str:
         AccessMode.NOT_APPLICABLE: "Не применимо",
     }
     interaction: str = (
-        anchor(ExportFile.SYSTEMS, flow.interaction_id, "Открыть вызов →")
+        anchor(ExportFile.SYSTEMS, flow.interaction_id, "Связанный вызов")
         if flow.interaction_id
         else "—"
     )
@@ -56,7 +56,18 @@ def _flow(flow: DataFlowRow, data_ids: set[UUID]) -> str:
     )
 
 
+def _empty_catalog(contents: str) -> str:
+    return (
+        f'<section class="empty-catalog"><h2>Эта редакция пока не содержит {contents}</h2>'
+        "<p>Комплект содержит только принятые изменения. Если проект уже принят, выберите более новую редакцию.</p>"
+        "<p>Иначе откройте «Предложения», проверьте состав первого проекта и нажмите "
+        "«Принять в черновик». После этого откройте новую редакцию комплекта.</p></section>"
+    )
+
+
 def data_page(snapshot: ModelData) -> bytes:
+    if not snapshot.data_sets and not snapshot.flows:
+        return page(snapshot, ExportFile.DATA, _empty_catalog("наборов данных и потоков"))
     data_ids: set[UUID] = {d.id for d in snapshot.data_sets}
     catalog: str = table(
         (
@@ -97,16 +108,17 @@ def data_page(snapshot: ModelData) -> bytes:
             "Вызов / интерфейс",
         ),
         (_flow(flow, data_ids) for flow in snapshot.flows),
+        empty="Потоки данных в модели не заданы. Укажите, кто передаёт данные и кто их получает, и примите изменение в черновик.",
     )
     diagram: str = (
         link("index.html#A-03", "Открыть схему потоков →")
         if snapshot.diagram.views
-        else "Нет полного вида"
+        else "Чтобы появилась схема, добавьте потоки в представление модели"
     )
     return page(
         snapshot,
         ExportFile.DATA,
-        f"<h2>Наборы данных</h2>{catalog}<h2>Матрица потоков</h2>{matrix}<p>{diagram} · Прочерк означает, что значение не указано.</p>",
+        f"<h2>Наборы данных</h2>{catalog}<h2>Матрица потоков</h2>{matrix}<p>{diagram}</p><p>Прочерк означает, что значение не указано.</p>",
     )
 
 
@@ -129,6 +141,8 @@ def _call(call: InteractionRow, data_ids: set[UUID]) -> str:
 
 
 def systems_page(snapshot: ModelInteractions) -> bytes:
+    if not snapshot.systems and not snapshot.interfaces and not snapshot.interactions:
+        return page(snapshot, ExportFile.SYSTEMS, _empty_catalog("систем и вызовов"))
     known: set[UUID] = {s.id for s in (*snapshot.systems, *snapshot.interfaces)}
     data_ids: set[UUID] = {item.id for item in snapshot.diagram.nodes if item.id not in known}
     catalog: str = table(
@@ -167,6 +181,7 @@ def systems_page(snapshot: ModelInteractions) -> bytes:
             )
             for i in snapshot.interfaces
         ),
+        empty="Отдельные интерфейсы в модели не заданы. Если они нужны, добавьте их в предложение и примите изменения в черновик.",
     )
     matrix: str = table(
         (
@@ -177,17 +192,18 @@ def systems_page(snapshot: ModelInteractions) -> bytes:
             "Протокол / порт",
             "Защита",
             "Режим",
-            "Потоки A-02",
+            "Потоки данных",
         ),
         (_call(call, data_ids) for call in snapshot.interactions),
+        empty="Системы пока не связаны вызовами. Укажите, кто к кому обращается, и примите изменение в черновик.",
     )
     diagram: str = (
         link("index.html#A-05", "Открыть схему вызовов →")
         if snapshot.diagram.views
-        else "Нет полного вида"
+        else "Чтобы появилась схема, добавьте вызовы в представление модели"
     )
     return page(
         snapshot,
         ExportFile.SYSTEMS,
-        f"<h2>Каталог систем</h2>{catalog}<h2>Интерфейсы</h2>{interfaces}<h2>Матрица вызовов</h2>{matrix}<p>{diagram} · Прочерк означает, что значение не указано.</p>",
+        f"<h2>Каталог систем</h2>{catalog}<h2>Интерфейсы</h2>{interfaces}<h2>Матрица вызовов</h2>{matrix}<p>{diagram}</p><p>Прочерк означает, что значение не указано.</p>",
     )

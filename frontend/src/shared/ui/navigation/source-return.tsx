@@ -1,4 +1,5 @@
 import { useLocation, useSearchParams, useNavigate, Link } from 'react-router';
+import { sameDisplayText } from '../content/display-text';
 import { useTaskScope } from '../../api/scope/task-context';
 import type { MouseEvent, ReactNode } from 'react';
 import {
@@ -60,7 +61,7 @@ function plainActivation(event: MouseEvent<HTMLAnchorElement>): boolean {
   return event.button === 0 && !(event.ctrlKey || event.metaKey || event.altKey || event.shiftKey);
 }
 
-export function SourceReturnLink() {
+export function SourceReturnLink({ fragmentText }: { fragmentText?: string | undefined } = {}) {
   const [search] = useSearchParams();
   const scope = useTaskScope();
   const address = search.get('returnTo');
@@ -68,7 +69,9 @@ export function SourceReturnLink() {
   const saved = readSourceReturn(address);
   return (
     <div className="notice">
-      {saved && <p>Проверяем требование: {saved.label}</p>}
+      {saved && (!fragmentText || !sameDisplayText(saved.label, fragmentText)) && (
+        <p>Проверяем требование: {saved.label}</p>
+      )}
       <Link className="text-link" to={address}>
         Вернуться к требованию
       </Link>

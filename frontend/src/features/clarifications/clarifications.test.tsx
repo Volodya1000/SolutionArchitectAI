@@ -345,7 +345,8 @@ it.each(['confirm', 'reject'] as const)(
     );
     expect(screen.getByText('Архитектор', { exact: true })).toBeVisible();
     expect(screen.getAllByText('Подлежит верификации', { exact: true })).toHaveLength(1);
-    expect(screen.getByText('Завершённые циклы: 1')).toBeVisible();
+    expect(screen.queryByText(/Завершённые циклы/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^История [0-9a-f-]{36}/)).not.toBeInTheDocument();
     await userEvent.selectOptions(screen.getByLabelText('Решение по допущению'), resolution);
     await userEvent.type(screen.getByLabelText('Причина решения'), 'Проверено');
     await userEvent.click(screen.getByRole('button', { name: 'Сохранить решение' }));

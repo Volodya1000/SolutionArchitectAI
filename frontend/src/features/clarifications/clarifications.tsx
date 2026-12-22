@@ -154,17 +154,6 @@ export function ClarificationQuestions({
           </section>
         ))}
       </div>
-      {view.completed_cycles.length > 0 && (
-        <details>
-          <summary>Завершённые циклы: {view.completed_cycles.length}</summary>
-          <p className="version-meta">История {view.history_id}</p>
-          {view.completed_cycles.map((cycle) => (
-            <p key={cycle.cycle}>
-              Цикл {cycle.cycle + 1} · {new Date(cycle.completed_at).toLocaleString('ru-RU')}
-            </p>
-          ))}
-        </details>
-      )}
     </section>
   );
 }

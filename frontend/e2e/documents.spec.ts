@@ -46,7 +46,7 @@ test('immutable BRD versions produce a persisted A-01 registry with exact source
   await expect(registry.getByRole('row')).not.toHaveCount(1);
   await expect(page.getByText('Весь текст документа обработан.')).toBeVisible();
   const registryUrl = page.url();
-  const evidence = registry.getByRole('link', { name: /^Открыть цитату ·/ }).first();
+  const evidence = registry.getByRole('link', { name: /^Открыть цитату(?: ·|$)/ }).first();
   await expect(evidence).toHaveAttribute('href', new RegExp(`version=${versionId}&fragment=`));
   await evidence.click();
   await expect(page.getByRole('region', { name: `${name} · v1` })).toBeVisible();
@@ -55,7 +55,9 @@ test('immutable BRD versions produce a persisted A-01 registry with exact source
   );
   await page.goto(registryUrl);
   await openAnalysisDetails(page, 'Извлечение завершено');
-  await expect(registry.getByRole('link', { name: /^Открыть цитату ·/ }).first()).toBeVisible();
+  await expect(
+    registry.getByRole('link', { name: /^Открыть цитату(?: ·|$)/ }).first(),
+  ).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
@@ -100,8 +102,15 @@ test('a document can be selected and analyzed with history and optional clarific
   await start.click();
   await openAnalysisDetails(page, 'Извлечение завершено');
   const row = page.getByRole('table', { name: 'Кандидаты требований' }).getByRole('row').nth(1);
-  await row.getByText('Оригинал цитаты', { exact: true }).click();
-  await expect(row.locator('pre.source-original')).toHaveCount(1);
-  await expect(row.getByText('Технические сведения', { exact: true })).toBeVisible();
+  await expect(row.getByText('Оригинал цитаты', { exact: true })).toHaveCount(0);
+  await row
+    .getByRole('link', { name: /^Открыть цитату/ })
+    .first()
+    .click();
+  await expect(page.locator('.selected-fragment')).toBeVisible();
+  await page.getByText('Технические сведения об источнике', { exact: true }).click();
+  await expect(page.getByText(/SHA-256/).first()).toBeVisible();
+  await page.getByRole('link', { name: 'Вернуться к требованию' }).click();
+  await expect(row).toBeFocused();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });

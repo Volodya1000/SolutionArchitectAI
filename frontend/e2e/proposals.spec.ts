@@ -241,8 +241,11 @@ async function checkHistoricalSource(
     const selected = sourcePage.locator('.selected-fragment').first();
     await expect(selected).toBeVisible();
     await expect(selected).toBeFocused();
-    await selected.getByText('Оригинал фрагмента', { exact: true }).press('Enter');
-    await expect(selected.locator('pre').filter({ hasText: source.quote })).toBeVisible();
+    const original = selected.getByText('Оригинал фрагмента', { exact: true });
+    if (await original.count()) {
+      await original.press('Enter');
+      await expect(selected.locator('pre').filter({ hasText: source.quote })).toBeVisible();
+    } else await expect(selected).toContainText(source.quote);
   }
   await sourcePage.close();
   const parsedResponse = await page.request.get(pinnedSource);

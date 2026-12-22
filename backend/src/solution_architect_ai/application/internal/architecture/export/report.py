@@ -107,8 +107,9 @@ def _risks(snapshot: ExportSnapshot) -> str:
             f'<p id="{r.id}">{text(r.status)} · {text(r.consequences)} · Меры — {text(r.mitigation)} · {text(r.resolution_reason)}</p>'
             for r in model.analysis.risks
         )
+    if not risks and not assumptions:
+        return '<section id="risks"><h2>Открытых рисков нет</h2></section>'
     return f"""<section id="risks" class="risks"><h2>Открытые риски · {len(snapshot.journal.risks)}</h2>
-<strong>Срок загрузки не подтверждает производительность. Нужен отдельный замер.</strong>
 <ul>{risks}</ul>{assumptions}</section>"""
 
 
@@ -140,7 +141,8 @@ def report_page(snapshot: ExportSnapshot) -> bytes:
     )
     missing: str = (
         ""
-        if any(
+        if not history
+        or any(
             r.outcome and r.command.operation_id in snapshot.journal.current_ids for r in history
         )
         else "<p>Актуальной проверки срока нет.</p>"
@@ -148,8 +150,9 @@ def report_page(snapshot: ExportSnapshot) -> bytes:
     return page(
         snapshot,
         ExportFile.REPORT,
-        f"<p>{link('#checks', 'Журнал P08')} · {link('#decisions', 'Решения и альтернативы')} · {link('#model', 'Проверки модели')}</p>"
-        f'{_risks(snapshot)}<h2 id="checks">Журнал P08 · {len(history)}</h2>{missing}'
+        f"<p>{link('#checks', 'Проверки срока загрузки')} · {link('#decisions', 'Решения и альтернативы')} · {link('#model', 'Проверки модели')}</p>"
+        f'{_risks(snapshot)}<h2 id="checks">Проверки срока загрузки · {len(history)}</h2>{missing}'
+        f"{'<p>Срок загрузки не подтверждает производительность. Нужен отдельный замер.</p>' if history else ''}"
         f"{reports or '<p>Проверки не запускались.</p>'}"
         f'<h2 id="decisions">Решения и альтернативы</h2>{decisions or "<p>Решений нет.</p>"}'
         f'<details id="model"><summary>Записи модели · {summary}</summary>'
