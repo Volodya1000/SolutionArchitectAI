@@ -40,7 +40,8 @@ export function Evidence({
                     selection={{ id: requirementId, label: requirementText }}
                     runId={runId}
                   >
-                    Открыть цитату · {sourceLabel(source)}
+                    Открыть цитату
+                    {!/^Строк/iu.test(sourceLabel(source)) && <> · {sourceLabel(source)}</>}
                     {sources.length > 1 && <> · {displayTitle(source.quote, 'Фрагмент', 80)}</>}
                   </SourceLink>
                 ) : (
@@ -55,7 +56,8 @@ export function Evidence({
                     <details>
                       <summary>Технические сведения</summary>
                       <p className="version-meta">
-                        Версия {source.version_id} · SHA-256: {source.sha256}
+                        {sourceLabel(source)} · Версия {source.version_id} · SHA-256:{' '}
+                        {source.sha256}
                       </p>
                     </details>
                   </details>

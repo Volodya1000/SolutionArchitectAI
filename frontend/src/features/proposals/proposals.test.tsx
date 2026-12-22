@@ -127,9 +127,7 @@ it('explains the clean entry and keeps the upload link in the selected task', as
     'href',
     `/tasks/${taskId}/documents`,
   );
-  expect(
-    screen.getByText('Предложений пока нет. Подготовьте основание и запросите первое решение.'),
-  ).toBeVisible();
+  expect(screen.getByText('Здесь появятся проекты и результаты их проверки.')).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Получить предложение' })).not.toBeInTheDocument();
 });
 it('opens the same saved card through its immutable task URL and links the originating discussion', async () => {
@@ -357,3 +355,38 @@ it.each([
     });
   },
 );
+it('guides a legacy task to preparation before offering any chat or design command', async () => {
+  server.use(
+    http.get('/api/tasks/:task/architecture-draft', () =>
+      HttpResponse.json({ ...basis, base_head: null }),
+    ),
+    http.get('/api/tasks/:task/architecture/history', () =>
+      HttpResponse.json({
+        status: {
+          binding: {
+            task_id: taskId,
+            project_id: fixtureId('project'),
+            workspace_id: fixtureId('workspace'),
+            repository_id: fixtureId('repository'),
+            branch_ref: null,
+            base_main_sha: null,
+            head_sha: null,
+            git_state: 'uninitialized',
+          },
+          observed_head: null,
+          published_draft_version: null,
+          published_head: null,
+          draft_version: 2,
+          draft_base: null,
+          pending_operations: [],
+        },
+        observed_main_head: null,
+        drafts: [],
+        publications: [],
+      }),
+    ),
+  );
+  show();
+  expect(await screen.findByRole('button', { name: 'Подготовить рабочую ветку' })).toBeEnabled();
+  expect(screen.queryByLabelText('Обсуждение для предложения')).toBeNull();
+});

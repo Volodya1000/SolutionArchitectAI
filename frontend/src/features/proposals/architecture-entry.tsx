@@ -1,7 +1,9 @@
+import { PrepareWorkspace } from './prepare-workspace';
 import { useQuery } from '@tanstack/react-query';
 import { entryError, type DraftView } from '../../shared/api/resources/architecture-entry';
 import { useTaskScope } from '../../shared/api/scope/task-context';
 import { architectureDraftOptions } from '../../shared/api/queries/workspace-queries';
+import { TaskLink } from '../../shared/ui/navigation/task-link';
 import { Button } from '../../shared/ui/button';
 import { QueryError } from '../../shared/ui/feedback/query-error';
 import { AnalysisBasis } from './analysis-basis';
@@ -29,15 +31,6 @@ export function ArchitectureEntry() {
     <>
       <AnalysisBasis draft={draft.data} command={command} />
       <EntryCommandStatus command={command} />
-      <Button
-        variant="ghost"
-        disabled={command.blocked || draft.isFetching}
-        onClick={() => {
-          void draft.refetch();
-        }}
-      >
-        Обновить основание
-      </Button>
       <PreparedArchitecture draft={draft.data} command={command} />
     </>
   );
@@ -87,7 +80,11 @@ function PreparedArchitecture({
     <>
       {model.objects.length === 0 && model.views.length === 0 ? (
         <>
-          <ProposalDiscussion initial={draft} key={draft.version} />
+          {draft.base_head ? (
+            <ProposalDiscussion initial={draft} key={draft.version} />
+          ) : (
+            <PrepareWorkspace key={draft.version} />
+          )}
           <details open={command.pending?.kind === 'catalog'}>
             <summary>Импортировать готовый каталог JSON</summary>
             <CatalogImport key={draft.version} draft={draft} command={command} />
@@ -105,6 +102,11 @@ function AvailableViews({ draft }: { draft: DraftView }) {
   return (
     <section className="entry-panel">
       <h2>Доступные виды</h2>
+      {Boolean(draft.model?.views.length) && (
+        <TaskLink className="text-link" to="/model">
+          Открыть архитектурные схемы
+        </TaskLink>
+      )}
       <p>
         Черновик №{draft.version}. Каталог: {draft.model?.objects.length ?? 0} объектов.
       </p>

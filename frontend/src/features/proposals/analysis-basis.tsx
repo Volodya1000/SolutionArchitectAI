@@ -1,3 +1,4 @@
+import { questionable } from '../../shared/ui/content/answer-quality';
 import { extractionOptions } from '../../shared/api/queries/extraction-queries';
 import { AnalysisOption } from '../../shared/ui/labels/analysis-option';
 import { analysisLabel } from '../../shared/ui/labels/resource-labels';
@@ -37,7 +38,7 @@ export function AnalysisBasis({ draft, command }: BasisProps) {
   return (
     <section className="entry-panel" aria-labelledby="basis-title">
       <h2 id="basis-title">Основание проектирования</h2>
-      <p>Выберите завершённый анализ, чтобы перенести требования в черновик.</p>
+      {!runId && <p>Выберите завершённый анализ, чтобы перенести требования в черновик.</p>}
       <AnalysisChoices runs={runs} runId={runId} blocked={command.blocked} select={select} />
       <AnalysisHistoryStatus history={history} empty={runs.length === 0} />
       {runId && (
@@ -62,6 +63,7 @@ function AnalysisChoices({
   blocked: boolean;
   select: (id: string) => void;
 }) {
+  if (runs.length === 1 && runs[0]?.id === runId) return null;
   return (
     <label>
       Версия анализа
@@ -155,9 +157,10 @@ function exactLink(search: URLSearchParams, view: ClarificationView) {
     (!search.has('resume') || search.get('resume') === String(view.resume_version))
   );
 }
-function isImported(draft: DraftView | null, run: Extraction, view: ClarificationView) {
-  const analysis = draft?.model?.analysis;
+function isImported(draft: DraftView, run: Extraction, view: ClarificationView, exact: boolean) {
+  const analysis = draft.model?.analysis;
   return (
+    exact &&
     analysis?.run_id === run.id &&
     analysis.cycle === view.cycle &&
     analysis.resume_version === view.resume_version
@@ -192,6 +195,8 @@ function AnalysisImportForm({
         expected_resume_version: view.resume_version,
       },
     });
+  if (draft && isImported(draft, run, view, exact))
+    return <ImportedSummary draft={draft} run={run} count={view.requirements.length} />;
   return (
     <div className="selected-basis">
       <p className="entry-identity">
@@ -216,25 +221,81 @@ function AnalysisImportForm({
       </details>
       <ExtractionWarnings warnings={run.coverage.warnings} />
       <AnalysisReadiness run={run} complete={complete} exact={exact} view={view} />
-      {isImported(draft, run, view) ? (
-        <p role="status">Требования этого анализа уже в черновике.</p>
-      ) : (
-        <>
-          <label className="entry-confirm">
-            <input
-              type="checkbox"
-              checked={confirmed === identity}
-              disabled={!allowed}
-              onChange={(event) => setConfirmed(event.target.checked ? identity : null)}
-            />{' '}
-            Использовать анализ для проектирования
-          </label>
-          <Button disabled={confirmed !== identity || !allowed} onClick={submit}>
-            Принять анализ в черновик
-          </Button>
-        </>
+      <ConfirmImport
+        allowed={allowed}
+        confirmed={confirmed === identity}
+        toggle={(checked) => setConfirmed(checked ? identity : null)}
+        submit={submit}
+      />
+    </div>
+  );
+}
+function ImportedSummary({
+  draft,
+  run,
+  count,
+}: {
+  draft: DraftView;
+  run: Extraction;
+  count: number;
+}) {
+  const analysis = draft.model?.analysis;
+  const deferred = analysis?.answers.find(
+    (a) =>
+      a.resolution !== 'rejected' &&
+      !a.assumption &&
+      questionable(a.text) &&
+      analysis.questions.some(
+        (q) => q.id === a.question_id && q.revision === a.question_revision && q.status !== 'open',
+      ),
+  );
+  return (
+    <div className="selected-basis">
+      <p>
+        Черновик №{draft.version} · требований {count}.{' '}
+        <TaskLink to={`/requirements?run=${run.id}`}>Открыть анализ и источники</TaskLink>
+      </p>
+      {run.version_ids.map((id) => (
+        <DocumentVersionLabel versionId={id} key={id} />
+      ))}
+      <ExtractionWarnings warnings={run.coverage.warnings} />
+      {!draft.base_head && deferred && (
+        <p role="alert">
+          <strong>Проверьте ответ «{deferred.text}».</strong> Похоже, решение отложено. Модель учтёт
+          этот ответ при проектировании.{' '}
+          <TaskLink to="/documents">Перейти к документам для нового анализа</TaskLink>
+        </p>
       )}
     </div>
+  );
+}
+function ConfirmImport({
+  allowed,
+  confirmed,
+  toggle,
+  submit,
+}: {
+  allowed: boolean;
+  confirmed: boolean;
+  toggle: (checked: boolean) => void;
+  submit: () => void;
+}) {
+  return (
+    <>
+      <label className="entry-confirm">
+        <input
+          type="checkbox"
+          checked={confirmed}
+          disabled={!allowed}
+          onChange={(event) => toggle(event.target.checked)}
+        />{' '}
+        Использовать анализ для проектирования
+      </label>
+      {allowed && !confirmed && <p>Чтобы продолжить, подтвердите выбор анализа выше.</p>}
+      <Button disabled={!confirmed || !allowed} onClick={submit}>
+        Принять анализ в черновик
+      </Button>
+    </>
   );
 }
 function AnalysisReadiness({

@@ -64,6 +64,9 @@ INSTRUCTIONS: Final = " ".join(
         "own fields. Keep local records separate. Show a path for the user's change and an explicit "
         "write of the changed record to its own storage, not just an owner or a constraint. Show "
         "how users view state and who may undo whose changes when specified. Do not assume credentials.",
+        "Every route MUST have a nonempty data list of existing dataset keys, including pushes. "
+        "A read carries the returned dataset in data even when query_inputs is empty. "
+        "When no data moves, do not invent a dataset or an empty route. "
         "Use one route per end-to-end operation. call_path ALWAYS lists participant keys in CALL "
         "order, including every intermediary exactly once. For a read by X via B from Y return "
         'operation=read, call_path=["X","B","Y"], data=[result key]. The server generates X calling '

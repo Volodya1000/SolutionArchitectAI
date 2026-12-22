@@ -393,7 +393,7 @@ test('P05 · свой BRD без каталога, отказ, выбор сос
   const root = '/api/tasks/' + task.task_id;
   await uploadAndImport(page, task);
   const baseline = await architectureState(page, root);
-  await page.getByRole('button', { name: 'Новое обсуждение проектирования' }).click();
+  await page.getByRole('button', { name: 'Перейти к созданию проекта' }).click();
   const first = await firstDesign(page, root);
   const rejection = await rejectProposal(page, root, first);
   expect(await architectureState(page, root)).toEqual(baseline);

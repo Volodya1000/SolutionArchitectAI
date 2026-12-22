@@ -28,11 +28,11 @@ def validate_references(
         raise DiscussionStateConflict(code)
     messages: dict[UUID, MessageView] = {m.id: m for m in context.messages}
     if any(not exact_user_quote(ref, messages) for ref in candidate.references):
-        raise DiscussionStateConflict(code)
+        raise DiscussionStateConflict(code + "_quote")
     validate_latest_message(candidate, support, context, code)
     # This proves provenance only. The model evaluates meaning against the full conversation.
     if candidate.intent in UNSUPPORTED_REVIEW_INTENTS:
-        raise DiscussionStateConflict(code)
+        raise DiscussionStateConflict(code + "_intent")
 
 
 def validate_answer(candidate: AnswerCandidate, context: ReviewContext) -> AnswerCandidate:
@@ -90,7 +90,7 @@ def validate_latest_message(
     if latest_user is None or not any(
         ref.message_id == latest_user.id and support in ref.quote for ref in candidate.references
     ):
-        raise DiscussionStateConflict(code)
+        raise DiscussionStateConflict(code + "_latest")
 
 
 def validate_retained_question(
@@ -118,7 +118,7 @@ def validate_content(
     command: PrepareAssumption,
 ) -> None:
     if not any(content.assumption.responsible in quote for quote in quotes):
-        raise DiscussionStateConflict("assumption_support_missing")
+        raise DiscussionStateConflict("assumption_support_missing_owner")
     remainder: NewRemainder | RetainedRemainder | None = content.remainder
     if isinstance(remainder, RetainedRemainder):
         validate_retained_question(remainder, context, command)

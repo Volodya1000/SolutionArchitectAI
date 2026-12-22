@@ -95,7 +95,7 @@ it('restores saved register positions without a second centering of the selected
   register.scrollTop = 250;
   register.scrollLeft = 20;
   content.scrollTop = 50;
-  await userEvent.click(within(row).getByRole('link', { name: 'Открыть цитату · Строка 1' }));
+  await userEvent.click(within(row).getByRole('link', { name: 'Открыть цитату' }));
   center.mockClear();
   await userEvent.click(screen.getByRole('link', { name: 'Вернуться к требованию' }));
   const returned = await screen.findByRole('row', { name: /Исходный выбранный анализ/ });
@@ -119,7 +119,7 @@ it('returns to the originating analysis when history changes while the source is
     </QueryClientProvider>,
   );
   await screen.findByText('Исходный выбранный анализ');
-  await userEvent.click(screen.getByRole('link', { name: 'Открыть цитату · Строка 1' }));
+  await userEvent.click(screen.getByRole('link', { name: 'Открыть цитату' }));
   expect(screen.getByText(/Проверяем требование: Исходный выбранный анализ/)).toBeVisible();
   server.use(...mockExtractions([latest, run]));
   client.clear();
@@ -148,7 +148,7 @@ it('returns to the row whose source was opened even when the register had anothe
     </QueryClientProvider>,
   );
   const row = await screen.findByRole('row', { name: /Вторая выбранная строка/ });
-  const source = within(row).getByRole('link', { name: 'Открыть цитату · Строка 1' });
+  const source = within(row).getByRole('link', { name: 'Открыть цитату' });
   await userEvent.click(source);
   await userEvent.click(screen.getByRole('link', { name: 'Вернуться к требованию' }));
   const returned = await screen.findByRole('row', { name: /Вторая выбранная строка/ });

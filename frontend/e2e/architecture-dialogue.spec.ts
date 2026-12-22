@@ -37,7 +37,7 @@ async function initialModel(page: Page) {
   const path = '/tasks/' + task.task_id;
   const root = '/api' + path;
   await uploadAndImport(page, task);
-  await button(page, 'Новое обсуждение проектирования').click();
+  await button(page, 'Перейти к созданию проекта').click();
   const parent = await firstDesign(page, root);
   await button(page, 'Изменить состав').click();
   await page.getByLabel('Включить Оператор сверки').uncheck();

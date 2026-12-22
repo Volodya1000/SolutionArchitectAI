@@ -19,3 +19,13 @@ it('renders only display references, keeping code and existing link targets inta
     children: [{ type: 'text', value: 'источник' }],
   });
 });
+it('labels model-supplied English aliases without changing their targets', () => {
+  const links = ['source', 'requirement'].map((value) => ({
+    type: 'link',
+    url: '/documents?version=1',
+    children: [{ type: 'text', value }],
+  }));
+  remarkCitationLabels()({ type: 'root', children: links });
+  expect(links.map((l) => l.children[0]?.value)).toEqual(['источник', 'связанное требование']);
+  expect(links.map((l) => l.url)).toEqual(['/documents?version=1', '/documents?version=1']);
+});

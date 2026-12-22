@@ -26,14 +26,7 @@ export function Proposals() {
             {useContext(TaskTitle) ?? 'Основание, варианты решений и изменения текущего черновика.'}
           </p>
         </div>
-        <Button
-          variant="outline"
-          onClick={() => {
-            void index.refetch();
-          }}
-        >
-          Обновить список
-        </Button>
+        {index.isFetching && <p role="status">Проверяем предложения…</p>}
       </div>
       {proposalId ? (
         <>

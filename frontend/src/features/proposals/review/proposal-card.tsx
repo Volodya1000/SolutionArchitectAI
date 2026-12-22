@@ -37,6 +37,7 @@ export function ProposalCard({
   standalone?: boolean;
 }) {
   const { progress, review, refresh } = useProposalQueries(taskId, messageId);
+  const waiting = progress.isSuccess && progress.data.status === 'running';
   const article = useRef<HTMLElement>(null);
   useEffect(() => {
     if (window.location.hash === `#proposal-${messageId}` && article.current && review.isSuccess) {
@@ -73,15 +74,22 @@ export function ProposalCard({
           />
         </article>
       )}
-      <Button
-        variant="ghost"
-        disabled={progress.isFetching || review.isFetching}
-        onClick={() => {
-          void refresh();
-        }}
-      >
-        Обновить предложение
-      </Button>
+      {waiting ? (
+        <p className="notice">
+          Результат появится здесь автоматически. Можно закрыть страницу и вернуться через историю
+          предложений. Повторно запускать генерацию не нужно.
+        </p>
+      ) : (
+        <Button
+          variant="ghost"
+          disabled={progress.isFetching || review.isFetching}
+          onClick={() => {
+            void refresh();
+          }}
+        >
+          Обновить предложение
+        </Button>
+      )}
     </>
   );
 }

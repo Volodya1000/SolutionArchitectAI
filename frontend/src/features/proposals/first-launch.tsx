@@ -1,3 +1,4 @@
+import { questionable } from '../../shared/ui/content/answer-quality';
 import { useQuery } from '@tanstack/react-query';
 import { taskKeys } from '../../shared/api/queries/query-keys';
 import { type DraftView } from '../../shared/api/resources/architecture-entry';
@@ -7,6 +8,12 @@ import { Button } from '../../shared/ui/button';
 import { TaskLink } from '../../shared/ui/navigation/task-link';
 import { useFirstCommand } from './hooks/use-proposal-command';
 
+function isCurrent(
+  pins: Awaited<ReturnType<typeof proposalChoices>> | undefined,
+  draft: DraftView,
+) {
+  return pins?.base_version === draft.version;
+}
 export function FirstLaunch({ draft, chatId }: { draft: DraftView; chatId: string }) {
   const scope = useTaskScope();
   const command = useFirstCommand(chatId);
@@ -20,8 +27,8 @@ export function FirstLaunch({ draft, chatId }: { draft: DraftView; chatId: strin
   const analysis = draft.model?.analysis;
   if (!analysis) return null;
   const pins = choices.data;
-  const current = pins?.base_version === draft.version;
-  const busy = [command.mutation.isPending, command.pending].some(Boolean);
+  const current = isCurrent(pins, draft);
+  const busy = [command.mutation.isPending, choices.isFetching].some(Boolean);
   const start = () => {
     if (!pins) return;
     command.mutation.mutate({
@@ -39,8 +46,8 @@ export function FirstLaunch({ draft, chatId }: { draft: DraftView; chatId: strin
   return (
     <div className="proposal-form">
       <p>
-        Принятый цикл {analysis.cycle + 1} · требований {analysis.requirement_refs.length}.
-        Предложение не изменит черновик №{draft.version} до вашего подтверждения.
+        Требований в проекте · {analysis.requirement_refs.length}. Предложение не изменит черновик №
+        {draft.version} до вашего подтверждения.
       </p>
       {analysis.answers
         .filter(
@@ -54,6 +61,13 @@ export function FirstLaunch({ draft, chatId }: { draft: DraftView; chatId: strin
         .map((a) => (
           <p key={a.operation_id}>
             <strong>{a.assumption ? 'Допущение' : 'Ответ архитектора'}</strong> · {a.text}
+            {!a.assumption && questionable(a.text) && (
+              <strong role="alert">
+                {' '}
+                Похоже, решение отложено. Проект будет учитывать этот текст как ответ. Чтобы
+                заменить его, начните новый анализ документа без прежних ответов.
+              </strong>
+            )}
             {a.scope && <> · Область: {a.scope}</>}
           </p>
         ))}
@@ -84,11 +98,27 @@ export function FirstLaunch({ draft, chatId }: { draft: DraftView; chatId: strin
           ))}
         </details>
       )}
-      {choices.isError && <p role="alert">{proposalError(choices.error)}</p>}
-      {pins && !current && <p role="alert">Изменилась редакция черновика. Обновите основание.</p>}
-      <Button disabled={choices.isFetching || !current || busy} onClick={start}>
-        Предложить первый проект
-      </Button>
+      {choices.isFetching && <p role="status">Сверяем принятый анализ с рабочей веткой…</p>}
+      {choices.isError && (
+        <div role="alert">
+          <p>{proposalError(choices.error)}</p>
+          <TaskLink to="/repository">Проверить рабочую ветку</TaskLink>{' '}
+          <Button variant="ghost" onClick={() => void choices.refetch()}>
+            Повторить проверку
+          </Button>
+        </div>
+      )}
+      {pins && !current && (
+        <p role="alert">
+          Черновик изменился.{' '}
+          <Button onClick={() => window.location.reload()}>Загрузить актуальную версию</Button>
+        </p>
+      )}
+      {current && !command.pending && (
+        <Button disabled={busy} onClick={start}>
+          Предложить первый проект
+        </Button>
+      )}
       <FirstOutcome command={command} />
     </div>
   );

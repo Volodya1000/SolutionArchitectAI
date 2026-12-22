@@ -55,7 +55,7 @@ def test_assistant_claim_cannot_ground_user_decision() -> None:
         references=[MessageEvidence(message_id=UUID(int=1), quote="Безусловно.")],
         question=None,
     )
-    with pytest.raises(Conflict, match="answer_support_missing"):
+    with pytest.raises(Conflict, match="answer_support_missing_quote"):
         validate_answer(candidate, conversation("Возможно, AD?"))
 
 
@@ -68,7 +68,7 @@ def test_ambiguous_agreement_requires_clarification_and_structural_consistency()
         intent="ambiguous_agreement",
         references=[MessageEvidence(message_id=UUID(int=1), quote="Да")],
     )
-    with pytest.raises(Conflict, match="answer_support_missing"):
+    with pytest.raises(Conflict, match="answer_support_missing_intent"):
         validate_answer(candidate, conversation("Да"))
     ambiguous: AnswerCandidate = AnswerCandidate(
         kind="clarify",

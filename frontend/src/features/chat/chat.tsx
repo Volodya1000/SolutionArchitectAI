@@ -218,6 +218,7 @@ function Conversation({
                 key={chatId}
                 chatId={chatId}
                 lastMessage={data?.messages.at(-1)?.id}
+                userText={latestUserText(data)}
                 closed={closed}
                 running={Boolean(state.run)}
               />
@@ -231,6 +232,9 @@ function Conversation({
   );
 }
 
+function latestUserText(data: Snapshot | undefined) {
+  return data?.messages.findLast((message) => message.role === 'user')?.content;
+}
 function canUseModel(data: Snapshot | undefined, question: boolean) {
   return Boolean(data && data.chat.state !== 'closed' && !question);
 }

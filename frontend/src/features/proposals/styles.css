@@ -28,8 +28,25 @@
   min-width: 0;
 }
 .entry-panel h2 {
-  margin-top: 0;
+  font-weight: 650;
+  margin: 0 0 8px;
   font-size: 1.13rem;
+}
+.entry-panel a:not(.button) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.entry-panel p[role='alert'] {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: var(--lilac);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 5px;
+  overflow-wrap: anywhere;
+}
+.entry-panel p + button {
+  margin-top: 12px;
 }
 .entry-panel p {
   line-height: 1.6;

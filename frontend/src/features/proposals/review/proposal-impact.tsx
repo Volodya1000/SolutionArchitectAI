@@ -43,17 +43,34 @@ export function ProposalImpact({ proposal }: { proposal: ProposalView }) {
   return (
     <section className="dialogue-impact" aria-label="Последствия изменения">
       <DecisionChanges proposal={proposal} />
-      {objects.length > 0 && (
-        <p>
-          Объекты ({objects.length}) · {objects.join(', ')}
-        </p>
+      {proposal.first_design ? (
+        <details
+          open={proposal.diff.some(
+            (row) => row.before !== null && /^(objects|relationships|views)\//u.test(row.path),
+          )}
+        >
+          <summary>Что изменится в черновике</summary>
+          <ul>
+            {[...objects, ...links, ...views].map((change, index) => (
+              <li key={index}>{change}</li>
+            ))}
+          </ul>
+        </details>
+      ) : (
+        <>
+          {objects.length > 0 && (
+            <p>
+              Объекты ({objects.length}) · {objects.join(', ')}
+            </p>
+          )}
+          {links.length > 0 && (
+            <p>
+              Связи ({links.length}) · {links.join(', ')}
+            </p>
+          )}
+          {views.length > 0 && <p>Представления · {views.join(', ')}</p>}
+        </>
       )}
-      {links.length > 0 && (
-        <p>
-          Связи ({links.length}) · {links.join(', ')}
-        </p>
-      )}
-      {views.length > 0 && <p>Представления · {views.join(', ')}</p>}
       {projections.has('data') && <span>Данные и потоки</span>}
       {projections.has('interactions') && <span>Системы и вызовы</span>}
       {projections.has('both') && <span>Общие объекты обеих проекций</span>}

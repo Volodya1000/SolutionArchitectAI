@@ -34,7 +34,7 @@ export function QuestionDetails({
   return (
     <>
       <p className="notice question-metadata">
-        <span>{questionStatuses[question.status]}</span> ·{' '}
+        <span>{questionStatuses[question.status]}</span>
         <span>{question.blocking ? 'Блокирующий' : 'Неблокирующий'}</span>
       </p>
       {unresolvedMandatoryConflict(question) ? (

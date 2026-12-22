@@ -76,7 +76,7 @@ afterEach(() => {
   status = 409;
 });
 
-function show() {
+function show(userText?: string) {
   review = {
     chat_id: fixtureId('chat'),
     events: [proposal],
@@ -92,6 +92,7 @@ function show() {
     <QueryClientProvider client={client}>
       <MemoryRouter>
         <AnswerReviewCard
+          userText={userText}
           chatId={chatId}
           lastMessage={lastMessage}
           closed={false}
@@ -102,6 +103,22 @@ function show() {
   );
   return { ...render(content()), content, refresh: () => client.invalidateQueries() };
 }
+it('offers a manual review of the architect’s own message after an inaccurate model quote', async () => {
+  server.use(
+    http.post(endpoint, () =>
+      HttpResponse.json({ code: 'answer_support_missing_quote' }, { status: 409 }),
+    ),
+  );
+  const view = show('Срок согласован, 7 суток с момента создания копии.');
+  review = { ...review, events: [] };
+  await view.refresh();
+  await userEvent.click(await screen.findByRole('button', { name: 'Подготовить ответ' }));
+  expect(await screen.findByText(/Модель сослалась на неточную цитату/)).toBeVisible();
+  const manual = screen.getByRole('link', { name: /Проверить свой текст в вопросе/ });
+  expect(manual.getAttribute('href')).toMatch(/\/questions$/u);
+  expect(screen.queryByText(/Команда не выполнена/)).not.toBeInTheDocument();
+});
+
 async function edit() {
   await userEvent.click(await screen.findByRole('button', { name: 'Исправить' }));
   await userEvent.clear(screen.getByLabelText('Ответ со всеми условиями'));

@@ -1,3 +1,4 @@
+import { ApiError } from '../../../shared/api/errors/api-error';
 import type { ClarificationView } from '../../../shared/api/resources/clarifications';
 import { useState, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -22,7 +23,13 @@ import { AssumptionActions, AssumptionDetails } from './assumption-review';
 import { useClarificationSync } from '../../../shared/api/queries/clarification-sync';
 import { usePersistedCommand } from '../commands/use-persisted-command';
 
-type Props = { chatId: string; lastMessage: string | undefined; closed: boolean; running: boolean };
+type Props = {
+  userText?: string | undefined;
+  chatId: string;
+  lastMessage: string | undefined;
+  closed: boolean;
+  running: boolean;
+};
 type Variant = Extract<ReviewEvent, { kind: 'answer' | 'assumption' | 'verification' }>;
 type Submit = (command: ReviewCommand) => void;
 
@@ -37,6 +44,7 @@ export function AnswerReviewCard(props: Props) {
 function ChatReview({
   subject,
   chatId,
+  userText,
   lastMessage,
   closed,
   running,
@@ -65,6 +73,7 @@ function ChatReview({
     true,
   );
   const review = query.data;
+  const allowTransfer = canTransfer(review, disabled, Boolean(pending));
   const version = review?.events.length;
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -87,8 +96,64 @@ function ChatReview({
           latest={lastMessage}
         />
       )}
-      <ReviewStatus state={state} disabled={disabled} review={review} />{' '}
+      <ReviewStatus state={state} disabled={disabled} review={review} />
+      {allowTransfer && (
+        <TransferAnswer
+          subject={subject}
+          text={userText}
+          latest={lastMessage}
+          command={state.mutation.variables}
+          error={state.mutation.error}
+        />
+      )}
     </section>
+  );
+}
+function canTransfer(review: Review | undefined, disabled: boolean, pending: boolean) {
+  return review?.current_basis && !disabled && !pending;
+}
+function supportFailure(error: unknown) {
+  return error instanceof ApiError && error.code?.includes('_support_missing');
+}
+function TransferAnswer({
+  subject,
+  text,
+  latest,
+  command,
+  error,
+}: {
+  subject: DiscussionBinding;
+  text: string | undefined;
+  latest: string | undefined;
+  command: ReviewCommand | undefined;
+  error: unknown;
+}) {
+  if (
+    !subject.question ||
+    !text ||
+    text.length > 8000 ||
+    !supportFailure(error) ||
+    !command ||
+    !('last_message_id' in command) ||
+    command.last_message_id !== latest
+  )
+    return null;
+  return (
+    <TaskLink
+      className="text-link"
+      to={subject.backlink}
+      state={{
+        manualAnswer: {
+          id: subject.question.question_id,
+          run: subject.question.run_id,
+          revision: subject.question.revision,
+          text,
+          assumption: command.action === 'prepare_assumption',
+        },
+      }}
+    >
+      Проверить свой текст в вопросе без запроса к модели
+    </TaskLink>
   );
 }
 
@@ -339,9 +404,9 @@ function ReviewStatus({
       {' '}
       {state.mutation.isPending && (
         <p role="status">
-          {state.mutation.variables.action === 'prepare'
+          {['prepare', 'prepare_assumption'].includes(state.mutation.variables.action)
             ? 'Готовим предложение…'
-            : 'Проверяем результат…'}
+            : 'Проверяем сохранение решения…'}
         </p>
       )}
       {pending && !disabled && (
@@ -352,7 +417,7 @@ function ReviewStatus({
       )}
       {state.mutation.isError && !pending && (
         <p role="alert">
-          Команда не выполнена. Проверьте актуальность вопроса, источников и редакции.{' '}
+          {!supportFailure(state.mutation.error) && 'Команда не выполнена. '}
           {state.mutation.error.message}
         </p>
       )}
@@ -436,6 +501,15 @@ function AssumptionPrepareButtons({
   return (
     <>
       {' '}
+      {!assumption && (
+        <details>
+          <summary>Как подготовить допущение?</summary>
+          <p>
+            Напишите свою гипотезу, ответственного, срок и способ проверки, риск и меру защиты.
+            Ассистент подготовит текст для проверки. Для сохранения потребуется ваше подтверждение.
+          </p>
+        </details>
+      )}
       {(assumption
         ? ([
             ['replace', 'Подготовить пересмотр'],

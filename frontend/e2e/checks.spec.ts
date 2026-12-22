@@ -39,7 +39,7 @@ async function prepare(page: Page) {
     .getByRole('checkbox', { name: 'Использовать анализ и этот цикл как основание' })
     .check();
   await button(page, 'Принять анализ в черновик').click();
-  await button(page, 'Новое обсуждение проектирования').click();
+  await button(page, 'Перейти к созданию проекта').click();
   const first = await firstDesign(page, root);
   await acceptChild(page, root, first);
   return id;
