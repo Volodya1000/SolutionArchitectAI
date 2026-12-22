@@ -44,7 +44,11 @@ const server = setupServer(
   http.get('/api/chats/:id/discussion', () => HttpResponse.json(null)),
 );
 
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
+beforeAll(async () => {
+  server.listen({ onUnhandledFrame: 'error' });
+  // Keep Vite's first transform of the chat bundle outside the navigation test.
+  await import('../features/chat');
+});
 afterEach(() => {
   server.resetHandlers();
   window.history.replaceState(null, '', '/');
