@@ -41,6 +41,8 @@ services:
       - file-data:/data/files
       - ./config:/app/config:ro
     depends_on:
+      plantuml:
+        condition: service_started
       migrate:
         condition: service_completed_successfully
     ports:

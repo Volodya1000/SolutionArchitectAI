@@ -14,6 +14,7 @@ import type { WorkspaceSection } from './workspace-types';
 import { RouteContent } from './route-content';
 
 export const workspaceSections = [
+  { path: 'artifacts', element: <TaskOverview />, handle: { section: 'artifacts' } },
   { index: true, element: <TaskOverview />, handle: { section: 'overview' } },
   { path: 'chats/:chatId?', element: <WorkspaceChat />, handle: { section: 'chat' } },
   { path: 'documents', element: <WorkspaceDocuments />, handle: { section: 'documents' } },

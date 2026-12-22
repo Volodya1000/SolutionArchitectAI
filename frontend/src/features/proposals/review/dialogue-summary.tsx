@@ -1,3 +1,4 @@
+import { TaskLink } from '../../../shared/ui/navigation/task-link';
 import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { proposalIndexOptions } from '../../../shared/api/queries/workspace-queries';
@@ -51,6 +52,9 @@ function DecisionOutcome({ proposal: p }: { proposal: ProposalView }) {
   const ready = p.status === 'ready';
   return (
     <>
+      {p.first_design && p.accepted_version && p.accepted_digest && (
+        <AcceptedDiagrams proposal={p} />
+      )}
       <ProposalImpact proposal={p} />
       {ready && p.actions.includes('accept') && (
         <p>
@@ -67,6 +71,28 @@ function DecisionOutcome({ proposal: p }: { proposal: ProposalView }) {
         </>
       )}
     </>
+  );
+}
+
+function AcceptedDiagrams({ proposal: p }: { proposal: ProposalView }) {
+  const snapshot = { kind: 'draft', version: p.accepted_version, digest: p.accepted_digest };
+  const model = `/model?snapshot=${encodeURIComponent(JSON.stringify(snapshot))}&view=${p.view_id}&tab=diagram`;
+  return (
+    <div className="proposal-action-buttons">
+      {p.first_design?.design.flows.length ? (
+        <TaskLink className="button button-primary" to={model + '&section=data'}>
+          Открыть потоки данных
+        </TaskLink>
+      ) : null}
+      {p.first_design?.design.calls.length ? (
+        <TaskLink className="button button-outline" to={model + '&section=interactions'}>
+          Открыть вызовы систем
+        </TaskLink>
+      ) : null}
+      <TaskLink className="text-link" to={`/artifacts?exportDraft=${p.accepted_version}`}>
+        Все артефакты
+      </TaskLink>
+    </div>
   );
 }
 

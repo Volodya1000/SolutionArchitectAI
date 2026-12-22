@@ -80,9 +80,10 @@ it('marks the artifact location and restores the overview page on return', async
   expect(architecture).toHaveAttribute('href', `/model?run=${run}`);
   expect(architecture).not.toHaveAttribute('aria-current');
 
+  expect(artifacts).toHaveAttribute('href', `/artifacts?run=${run}`);
   await userEvent.click(artifacts);
 
-  expect(artifacts).toHaveAttribute('aria-current', 'location');
+  expect(artifacts).toHaveAttribute('aria-current', 'page');
   expect(architecture).not.toHaveAttribute('aria-current');
   expect(overview).not.toHaveAttribute('aria-current');
 

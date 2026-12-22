@@ -87,11 +87,45 @@ def test_two_views_keep_instance_identity_and_opposite_semantic_directions() -> 
     assert [(e.entity_id, e.source_id, e.target_id) for e in calls.edges] == [
         (uid(5), uid(2), uid(3))
     ]
-    assert f"n_{uid(9).hex} --> n_{uid(8).hex}" in flow.puml
+    assert (
+        'archimate #C5F1FF "Общий сервис" as n_' + uid(8).hex + " <<application-component>>"
+        in flow.puml
+    )
+    assert (
+        'archimate #C5F1FF "Общий сервис" as n_' + uid(9).hex + " <<application-data-object>>"
+        in flow.puml
+    )
+    assert f"n_{uid(9).hex} -[dotted]-> n_{uid(8).hex}" in flow.puml
     assert f"n_{uid(12).hex} --> n_{uid(13).hex}" in calls.puml
     assert flow == project_diagram(source, uid(7), "light-v1", identity())
     assert "Данные" in flow.puml
     assert "Вызов" in calls.puml
+
+
+def test_component_transfer_uses_flow_not_access() -> None:
+    source: ArchitectureModel = model()
+    source = replace(
+        source, objects=(source.objects[0], replace(source.objects[1], kind=ObjectKind.SYSTEM))
+    )
+    result: PlantUMLProjection = project_diagram(source, uid(7), "light-v1", identity())
+    assert f"n_{uid(9).hex} -[dashed]->> n_{uid(8).hex}" in result.puml
+
+
+def test_archimate_boundary_groups_only_components_with_a_known_system_owner() -> None:
+    source: ArchitectureModel = model()
+    system: ArchitectureObject = replace(
+        source.objects[0], id=uid(20), name="Музей", kind=ObjectKind.SYSTEM
+    )
+    source = replace(
+        source, objects=(replace(source.objects[0], owner_id=system.id), source.objects[1], system)
+    )
+    result: PlantUMLProjection = project_diagram(source, uid(7), "light-v1", identity())
+    boundary: str = result.puml.split(f'rectangle "Музей" as scope_{system.id.hex} {{')[1].split(
+        "}"
+    )[0]
+    assert f"as n_{uid(8).hex} " in boundary
+    assert f"as n_{uid(9).hex} " not in boundary
+    assert len(result.nodes) == 2
 
 
 def test_projection_rejects_invalid_structure_and_missing_view() -> None:

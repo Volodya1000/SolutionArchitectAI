@@ -24,36 +24,42 @@ export function ModelWorkspace() {
         <div className="model-selectors">
           <SourcePicker state={state} />
           <QueryNotice query={views} pending="Загружаем виды…" />
-          <div className="model-view-tiles" role="group" aria-label="Представление модели">
-            {views.data?.views.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className="model-view-tile"
-                aria-pressed={item.id === viewId}
-                onClick={() => changeView(item.id)}
-              >
-                <span className="model-view-icon">
-                  {data.data?.diagram.views.some((entry) => entry.id === item.id) ? (
-                    <Layers3 size={20} aria-hidden="true" />
-                  ) : (
-                    <Network size={20} aria-hidden="true" />
-                  )}
-                </span>
-                <span>
-                  <strong>{displayText(item.name)}</strong>{' '}
-                  <small>
-                    {data.data?.diagram.views.some((entry) => entry.id === item.id)
-                      ? 'Каталог данных и направления потоков'
-                      : interactions.data?.diagram.views.some((entry) => entry.id === item.id)
-                        ? 'Каталог систем и технические вызовы'
-                        : 'Общие объекты и связи представления'}
-                  </small>
-                </span>
-                {item.id === viewId && <Check size={18} aria-hidden="true" />}
-              </button>
-            ))}
-          </div>
+          {views.data?.views.length === 1 &&
+          views.data.views[0] &&
+          views.data.views[0].id === viewId ? (
+            <strong>{displayText(views.data.views[0].name)}</strong>
+          ) : (
+            <div className="model-view-tiles" role="group" aria-label="Представление модели">
+              {views.data?.views.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="model-view-tile"
+                  aria-pressed={item.id === viewId}
+                  onClick={() => changeView(item.id)}
+                >
+                  <span className="model-view-icon">
+                    {data.data?.diagram.views.some((entry) => entry.id === item.id) ? (
+                      <Layers3 size={20} aria-hidden="true" />
+                    ) : (
+                      <Network size={20} aria-hidden="true" />
+                    )}
+                  </span>
+                  <span>
+                    <strong>{displayText(item.name)}</strong>{' '}
+                    <small>
+                      {data.data?.diagram.views.some((entry) => entry.id === item.id)
+                        ? 'Каталог данных и направления потоков'
+                        : interactions.data?.diagram.views.some((entry) => entry.id === item.id)
+                          ? 'Каталог систем и технические вызовы'
+                          : 'Общие объекты и связи представления'}
+                    </small>
+                  </span>
+                  {item.id === viewId && <Check size={18} aria-hidden="true" />}
+                </button>
+              ))}
+            </div>
+          )}
           {views.data?.views.length === 0 && (
             <div className="model-empty">
               <p>
@@ -66,7 +72,7 @@ export function ModelWorkspace() {
             </div>
           )}
         </div>
-        <QueryNotice query={view} pending="Строим проекцию выбранного снимка…" />
+        <QueryNotice query={view} pending="Открываем схему…" />
         <QueryNotice query={data} pending="Загружаем данные выбранной редакции…" />
         <QueryNotice query={interactions} pending="Загружаем взаимодействия выбранной редакции…" />
         {view.data && (

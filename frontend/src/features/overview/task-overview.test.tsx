@@ -250,6 +250,14 @@ it('offers real BRD upload for an empty task and does not invent analysis result
   expect(screen.queryByRole('combobox', { name: 'Выбранный анализ' })).not.toBeInTheDocument();
   expect(screen.getByText(/Сохранённой архитектурной модели пока нет/)).toBeVisible();
   expect(
+    screen.queryByRole('list', { name: 'Состав итогового комплекта' }),
+  ).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('link', { name: 'Посмотреть артефакты' }));
+  expect(
+    await screen.findByRole('heading', { level: 1, name: 'Итоговые артефакты' }),
+  ).toBeVisible();
+  expect(screen.queryByRole('heading', { name: 'Обзор проектирования' })).not.toBeInTheDocument();
+  expect(
     within(screen.getByRole('list', { name: 'Состав итогового комплекта' })).getAllByRole(
       'listitem',
     ),
@@ -401,6 +409,9 @@ it('separates saved intermediate projections from the seven unfinished final art
     `/tasks/${taskId}/model?draft=5&view=${fixtureId('overview-view')}`,
   );
   expect(screen.getByText(/Модель основана на другом анализе или цикле/)).toBeVisible();
+  expect(screen.getByText('Черновик №5 · цикл анализа 3')).toBeVisible();
+  expect(screen.queryByRole('combobox', { name: 'Редакция комплекта' })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('link', { name: 'Посмотреть артефакты' }));
   await userEvent.selectOptions(
     await screen.findByRole('combobox', { name: 'Редакция комплекта' }),
     '4',
@@ -417,8 +428,14 @@ it('separates saved intermediate projections from the seven unfinished final art
   expect(
     within(screen.getByRole('list', { name: 'Состав итогового комплекта' })).getAllByRole('link'),
   ).toHaveLength(1);
-  expect(screen.getByText('Черновик №5 · цикл анализа 3')).toBeVisible();
   expect(screen.getByText('0 из 7 согласовано')).toBeVisible();
+  server.use(
+    http.post('/api/tasks/:id/draft-export/A-06.json', () => HttpResponse.json({ title: 'Музей' })),
+  );
+  await userEvent.click(screen.getByRole('button', { name: /Открыть A-06/ }));
+  expect(await screen.findByText(/"Музей"/)).toBeVisible();
+  await userEvent.click(screen.getByRole('button', { name: 'Закрыть просмотр' }));
+  expect(screen.queryByText(/"Музей"/)).not.toBeInTheDocument();
 });
 
 it('distinguishes unavailable overview data from empty results and recovers with retry', async () => {

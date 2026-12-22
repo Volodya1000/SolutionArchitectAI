@@ -20,7 +20,7 @@ export function DiagramSurface({
 }) {
   const localCanvas = useRef<HTMLDivElement>(null);
   const canvas = canvasRef ?? localCanvas;
-  const { zoom, width, setWidth, manual, setManual, adjust } = useDiagramZoom(
+  const { zoom, width, setSize, manual, setManual, adjust } = useDiagramZoom(
     canvas,
     fitWidth,
     focusPoint,
@@ -42,7 +42,7 @@ export function DiagramSurface({
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
       <div
         ref={canvas}
-        className="diagram-zoom-canvas"
+        className={fitWidth ? 'diagram-zoom-canvas diagram-fit' : 'diagram-zoom-canvas'}
         role="region"
         aria-label="Прокрутка увеличенной схемы"
         // Keyboard users need a focus target for scrolling and diagram shortcuts.
@@ -60,7 +60,10 @@ export function DiagramSurface({
           alt={title}
           style={{ width: width ? (width * zoom) / 100 : undefined, maxWidth: 'none' }}
           onLoad={(event) => {
-            setWidth(event.currentTarget.naturalWidth);
+            setSize({
+              width: event.currentTarget.naturalWidth,
+              height: event.currentTarget.naturalHeight,
+            });
           }}
           onError={() => setError(true)}
         />

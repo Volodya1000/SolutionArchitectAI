@@ -231,7 +231,7 @@ it('keeps the selected analysis in real overview section links', () => {
   );
   expect(screen.getByRole('link', { name: 'Итоговые артефакты' })).toHaveAttribute(
     'href',
-    `/?run=${run}#overview-artifacts`,
+    `/artifacts?run=${run}`,
   );
   expect(screen.getByRole('link', { name: 'Требования' })).toHaveAttribute(
     'href',

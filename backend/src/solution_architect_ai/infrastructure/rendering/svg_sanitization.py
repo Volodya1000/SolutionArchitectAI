@@ -114,7 +114,12 @@ def _bind_nodes(root: ET.Element) -> dict[str, str]:
     group: ET.Element
     for group in root.iter("{http://www.w3.org/2000/svg}g"):
         alias: str = group.get("data-qualified-name", group.get("data-entity", ""))
-        if group.get("class") == "entity" and re.fullmatch(r"n_[0-9a-f]{32}", alias):
+        # PlantUML qualifies a component inside its generated system boundary.
+        match: re.Match[str] | None = re.fullmatch(
+            r"(?:scope_[0-9a-f]{32}\.)?(n_[0-9a-f]{32})", alias
+        )
+        if group.get("class") == "entity" and match:
+            alias = match.group(1)
             renderer_id: str = group.get("id", "")
             if renderer_id:
                 aliases[renderer_id] = alias

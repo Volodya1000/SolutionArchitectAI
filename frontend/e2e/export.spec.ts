@@ -157,9 +157,12 @@ test('A · комплект после проверки и чтение без �
   expect(before.history[0]?.outcome).toBe('passed');
   await page.goto(path);
   const zip = page.getByRole('button', { name: 'Скачать ZIP' });
-  await expect(zip).toBeEnabled({ timeout: 15000 });
+  await expect(page.getByRole('heading', { level: 1, name: 'Обзор проектирования' })).toBeVisible();
+  await expect(zip).toHaveCount(0);
   await capture(page, 'overview');
-  await page.getByRole('link', { name: 'Скачать черновик' }).press('Enter');
+  await page.getByRole('link', { name: 'Посмотреть артефакты' }).press('Enter');
+  await expect(page.getByRole('heading', { level: 1, name: 'Итоговые артефакты' })).toBeVisible();
+  await expect(zip).toBeEnabled({ timeout: 15000 });
   const section = page.locator('#overview-artifacts');
   await expect(section).toBeFocused();
   await expect(section).toContainText('N-01');
@@ -168,6 +171,21 @@ test('A · комплект после проверки и чтение без �
     ratio: 1,
   });
   await capture(page, 'artifacts');
+  await page.getByRole('button', { name: /Открыть A-03/ }).click();
+  const preview = page.getByRole('dialog');
+  const image = preview.getByRole('img');
+  await expect(image).toBeVisible();
+  await expect
+    .poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth))
+    .toBeGreaterThan(0);
+  await expect(preview.getByRole('link', { name: 'Открыть в модели' })).toHaveAttribute(
+    'href',
+    /view=[a-f0-9-]{36}&section=data/,
+  );
+  await preview.getByRole('button', { name: 'Показать PlantUML' }).click();
+  await expect(preview.locator('pre')).toContainText('@startuml');
+  await page.keyboard.press('Escape');
+  await expect(preview).toHaveCount(0);
   const archive = info.outputPath('draft.zip');
   const dir = info.outputPath('offline');
   await download(page, 'Скачать ZIP', archive);

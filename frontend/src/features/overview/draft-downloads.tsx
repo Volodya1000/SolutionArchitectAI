@@ -1,5 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Download } from 'lucide-react';
+import { useState } from 'react';
+import { ArtifactPreview } from './artifact-preview';
+import { Download, Eye } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router';
 import { useTaskScope } from '../../shared/api/scope/task-context';
 import { diagramSourcesOptions } from '../../shared/api/queries/diagram-queries';
@@ -97,6 +99,7 @@ function SelectedDraft({ draft }: { draft: DraftDiagramSourceOutput }) {
 }
 
 function Downloads({ preview, refresh }: { preview: ExportPreview; refresh: () => void }) {
+  const [opened, setOpened] = useState<(typeof artifacts)[number] | null>(null);
   const download = useMutation({
     mutationFn: (file: ExportFile) => downloadExport(preview.pin, file),
     retry: false,
@@ -131,7 +134,7 @@ function Downloads({ preview, refresh }: { preview: ExportPreview; refresh: () =
       </div>
       <p className="overview-description">
         {ready
-          ? 'Распакуйте архив и откройте index.html без сети. Таблицы можно читать и отдельно.'
+          ? 'Нажмите на название, чтобы посмотреть файл. Для работы без сети скачайте ZIP и откройте index.html.'
           : 'Для ZIP нужны сохранённые виды со всеми потоками и вызовами.'}
       </p>
       {download.isPending && <p role="status">Готовим {download.variables}…</p>}
@@ -145,30 +148,53 @@ function Downloads({ preview, refresh }: { preview: ExportPreview; refresh: () =
         />
       )}
       <ul className="overview-artifact-list" aria-label="Файлы черновика">
-        {artifacts.map(([id, name, files]) => (
-          <li key={id}>
-            <span className="overview-artifact-code">{id}</span>
-            <span>{name}</span>
-            <div className="export-actions">
-              {files.map((file) => {
-                const label = file.endsWith('puml') ? 'PlantUML' : file.slice(5).toUpperCase();
-                return (
-                  <Button
-                    key={file}
-                    variant="outline"
-                    aria-label={`Скачать ${id} · ${label}`}
-                    disabled={download.isPending || !preview.available.includes(file)}
-                    onClick={() => download.mutate(file)}
-                  >
-                    <Download size={14} aria-hidden="true" />
-                    {label}
-                  </Button>
-                );
-              })}
-            </div>
-          </li>
-        ))}
+        {artifacts.map((artifact) => {
+          const [id, name, files] = artifact;
+          return (
+            <li key={id}>
+              <span className="overview-artifact-code">{id}</span>
+              {preview.available.includes(files[0]) ? (
+                <button
+                  type="button"
+                  className="artifact-open"
+                  aria-label={`Открыть ${id} · ${name}`}
+                  onClick={() => setOpened(artifact)}
+                >
+                  <Eye size={16} aria-hidden="true" />
+                  {name}
+                </button>
+              ) : (
+                <span>{name} · Недоступно в этой редакции</span>
+              )}
+              <div className="export-actions">
+                {files.map((file) => {
+                  const label = file.endsWith('puml') ? 'PlantUML' : file.slice(5).toUpperCase();
+                  return (
+                    <Button
+                      key={file}
+                      variant="outline"
+                      aria-label={`Скачать ${id} · ${label}`}
+                      disabled={download.isPending || !preview.available.includes(file)}
+                      onClick={() => download.mutate(file)}
+                    >
+                      <Download size={14} aria-hidden="true" />
+                      {label}
+                    </Button>
+                  );
+                })}
+              </div>
+            </li>
+          );
+        })}
       </ul>
+      {opened && (
+        <ArtifactPreview
+          title={opened[0] + ' · ' + opened[1]}
+          files={opened[2].filter((file) => preview.available.includes(file))}
+          pin={preview.pin}
+          close={() => setOpened(null)}
+        />
+      )}
     </>
   );
 }

@@ -40,7 +40,7 @@ export function DiagramZoomControls({ zoom, manual, setManual, adjust, fitWidth 
               setManual(event.target.value === 'fit' ? null : Number(event.target.value))
             }
           >
-            <option value="fit">По ширине</option>
+            <option value="fit">Вся схема</option>
             {[
               ...new Set([
                 50,

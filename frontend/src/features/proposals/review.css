@@ -154,8 +154,8 @@
   margin: 8px 0;
 }
 
-.proposal-card a,
-.proposal-evidence a {
+.proposal-card a:not(.button),
+.proposal-evidence a:not(.button) {
   color: var(--accent);
   text-decoration: underline;
 }
@@ -190,6 +190,7 @@
 
 .proposal-action-buttons {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;

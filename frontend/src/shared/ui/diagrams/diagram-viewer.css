@@ -49,6 +49,12 @@
 .diagram-zoom-canvas {
   max-height: 65vh;
 }
+.diagram-zoom-canvas.diagram-fit {
+  height: 70dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: safe center;
+}
 .diagram-zoom-canvas img {
   display: block;
   margin-inline: auto;

@@ -1,7 +1,7 @@
 """Closed diagram projection: all syntax is generated, every user label is escaped."""
 
 from textwrap import shorten, wrap
-from typing import Final, Literal
+from typing import Final
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.models.inbound.sketch_graph_models import (
@@ -9,39 +9,23 @@ from solution_architect_ai.application.models.inbound.sketch_graph_models import
     SketchEdgeKind,
     SketchGraph,
     SketchNode,
-    SketchNodeKind,
 )
 from solution_architect_ai.application.models.outbound.sketch_models import GeneratedSketch
 from solution_architect_ai.application.protocols.outbound.diagram_protocols import DiagramRenderer
+from solution_architect_ai.domain.architecture.model import ObjectKind
 from solution_architect_ai.infrastructure.rendering.plantuml_projection import (
     MAX_SOURCE_BYTES,
     PLANTUML_HEADER,
+    archimate_element,
     safe_label,
 )
 from solution_architect_ai.infrastructure.rendering.svg_sanitization import sanitize_svg
 
-type SketchShape = Literal["rectangle", "component", "node", "actor", "database"]
-_SHAPES: Final[dict[SketchNodeKind, SketchShape]] = {
-    SketchNodeKind.SYSTEM: "rectangle",
-    SketchNodeKind.COMPONENT: "component",
-    SketchNodeKind.PLATFORM: "node",
-    SketchNodeKind.ACTOR: "actor",
-    SketchNodeKind.DATA: "database",
-    SketchNodeKind.INTERFACE: "rectangle",
-}
-_COLORS: Final[dict[SketchNodeKind, str]] = {
-    SketchNodeKind.SYSTEM: "#F0EDFF",
-    SketchNodeKind.COMPONENT: "#EAF8F1",
-    SketchNodeKind.PLATFORM: "#F1EDFA",
-    SketchNodeKind.ACTOR: "#F6F3FF",
-    SketchNodeKind.DATA: "#E8F6F2",
-    SketchNodeKind.INTERFACE: "#F1F5F9",
-}
 _ARROWS: Final[dict[SketchEdgeKind, str]] = {
-    SketchEdgeKind.FLOW: "-[#7863C9]->",
-    SketchEdgeKind.CALL: "-[#475569,dashed]->",
-    SketchEdgeKind.READ: "-[#4A9D82]->",
-    SketchEdgeKind.WRITE: "-[#4A9D82]->",
+    SketchEdgeKind.FLOW: "-[#34495E,dashed]->>",
+    SketchEdgeKind.CALL: "-[#34495E]->",
+    SketchEdgeKind.READ: "-[#34495E,dotted]->",
+    SketchEdgeKind.WRITE: "-[#34495E,dotted]->",
 }
 
 
@@ -122,9 +106,7 @@ def project_sketch(graph: SketchGraph) -> str:
     aliases: dict[str, str] = {node.id: "n_" + node.id.encode().hex() for node in graph.nodes}
     node: SketchNode
     for node in graph.nodes:
-        lines.append(
-            f'{_SHAPES[node.kind]} "{_wrapped_label(node.label)}" as {aliases[node.id]} {_COLORS[node.kind]}'
-        )
+        lines.append(archimate_element(ObjectKind(node.kind.value), aliases[node.id], node.label))
     edge: SketchEdge
     for edge in graph.edges:
         lines.extend(_edge_metadata(edge))

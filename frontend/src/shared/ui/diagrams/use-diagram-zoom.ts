@@ -7,12 +7,18 @@ export function useDiagramZoom(
   fitWidth: boolean,
   focusPoint?: Point,
 ) {
-  const [manual, setManual] = useState<number | null>(() =>
-    fitWidth && window.matchMedia('(min-width: 900px)').matches ? null : 100,
-  );
-  const [width, setWidth] = useState(0);
-  const [available, setAvailable] = useState(0);
-  const zoom = manual ?? (width && available ? (available / width) * 100 : 100);
+  const [manual, setManual] = useState<number | null>(fitWidth ? null : 100);
+  const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
+  const [available, setAvailable] = useState({ width: 0, height: 0 });
+  const fit =
+    width && available.width
+      ? Math.min(
+          available.width / width,
+          height && available.height ? available.height / height : Infinity,
+          2,
+        )
+      : 1;
+  const zoom = manual ?? fit * 100;
   const currentZoom = useRef(zoom);
   useEffect(() => {
     currentZoom.current = zoom;
@@ -22,7 +28,7 @@ export function useDiagramZoom(
     const element = canvas.current;
     if (!element) return;
     const observer = new ResizeObserver(([entry]) => {
-      if (entry) setAvailable(entry.contentRect.width);
+      if (entry) setAvailable(entry.contentRect);
     });
     observer.observe(element);
     const wheel = (event: WheelEvent) => {
@@ -46,7 +52,7 @@ export function useDiagramZoom(
       top: Math.max(0, (y * zoom) / 100 - element.clientHeight / 2),
     });
   }, [canvas, x, y, zoom, width]);
-  return { zoom, width, setWidth, manual, setManual, adjust };
+  return { zoom, width, setSize, manual, setManual, adjust };
 }
 
 function clampZoom(value: number) {
