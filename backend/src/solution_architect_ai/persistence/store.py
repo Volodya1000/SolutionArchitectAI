@@ -71,7 +71,7 @@ class SqlAlchemyStore:
         if command.pinned is not None:
             row.pinned = command.pinned
         await self.session.flush()
-        return chat_view(row)
+        return await self.queries.get_chat(chat_id)
 
     async def start(self, chat_id: UUID, command: StartRun, model: str, digest: str) -> RunView:
         chat: ChatRow = await self.queries.chat_row(chat_id, lock=True)

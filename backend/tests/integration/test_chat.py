@@ -122,7 +122,11 @@ async def create_source_discussion(
     assert created.status_code == 201
     chat: ChatView = ChatView.model_validate_json(created.content)
     assert (chat.state, chat.state_revision) == ("open", 0)
-    await client.patch(f"/api/chats/{chat.id}", json={"title": "R-02@BRD v1", "pinned": True})
+    assert chat.discussion_kind == "source"
+    updated: httpx.Response = await client.patch(
+        f"/api/chats/{chat.id}", json={"title": "R-02@BRD v1", "pinned": True}
+    )
+    assert ChatView.model_validate_json(updated.content).discussion_kind == "source"
     source: DiscussionView = DiscussionView.model_validate_json(
         (await client.get(f"/api/chats/{chat.id}/discussion")).content
     )
@@ -159,6 +163,7 @@ async def test_finish_history_reopen_and_resume_preserve_messages_model_and_sour
         "R-02@BRD v1",
         True,
     )
+    assert closed.chat.discussion_kind == "source"
     assert closed.messages == before.messages
     assert closed.runs == before.runs
     assert closed.runs[0].model == "fake-chat"

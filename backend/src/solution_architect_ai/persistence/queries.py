@@ -97,21 +97,33 @@ class Queries:
         self.session: AsyncSession = session
         self.task_id: UUID = task_id
 
-    async def list_chats(self) -> list[ChatView]:
-        # Project only the subject kind; the pinned document and review stay out of the list.
-        rows: Result[ChatRow, str | None] = await self.session.execute(
+    def _chat_views(self) -> Select[ChatRow, str | None]:
+        # Include only the subject kind, without loading the pinned document or review.
+        return (
             select(
                 ChatRow,
                 Nullable(cast(DiscussionRow.binding_json, JSON)["view"]["kind"].as_string()),
             )
             .outerjoin(DiscussionRow, DiscussionRow.chat_id == ChatRow.id)
             .where(ChatRow.task_id == self.task_id)
-            .order_by(ChatRow.pinned.desc(), ChatRow.created_at.desc(), ChatRow.id)
+        )
+
+    async def list_chats(self) -> list[ChatView]:
+        rows: Result[ChatRow, str | None] = await self.session.execute(
+            self._chat_views().order_by(
+                ChatRow.pinned.desc(), ChatRow.created_at.desc(), ChatRow.id
+            )
         )
         return [chat_view(row, discussion_kind=kind) for row, kind in rows]
 
     async def get_chat(self, chat_id: UUID) -> ChatView:
-        return chat_view(await self.chat_row(chat_id))
+        result: Result[ChatRow, str | None] = await self.session.execute(
+            self._chat_views().where(ChatRow.id == chat_id)
+        )
+        pair: Row[ChatRow, str | None] | None = result.one_or_none()
+        if pair is None:
+            raise Missing("chat")
+        return chat_view(pair[0], discussion_kind=pair[1])
 
     async def chat_row(
         self, chat_id: UUID, *, lock: bool = False, require_open: bool = False
@@ -144,7 +156,7 @@ class Queries:
         return run_view(*pair)
 
     async def snapshot(self, chat_id: UUID) -> ChatSnapshot:
-        chat: ChatRow = await self.chat_row(chat_id)
+        chat: ChatView = await self.get_chat(chat_id)
         result: Result[MessageRow, RunRow | None] = await self.session.execute(
             select(MessageRow, Nullable(RunRow))
             .outerjoin(RunRow, RunRow.assistant_message_id == MessageRow.id)
@@ -154,7 +166,7 @@ class Queries:
         )
         pairs: Sequence[Row[MessageRow, RunRow | None]] = result.all()
         return ChatSnapshot(
-            chat=chat_view(chat),
+            chat=chat,
             messages=[
                 read_stored_model(
                     MessageView, message, failure=StoredDataCorrupt("stored_data_corrupt")

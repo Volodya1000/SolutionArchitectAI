@@ -136,7 +136,7 @@ class SqlAlchemyDiscussionStore:
         )
         self.session.add(chat)
         await self.session.flush()
-        result: ChatView = chat_view(chat)
+        result: ChatView = chat_view(chat, discussion_kind=binding.view.kind)
         self.session.add(DiscussionRow(chat_id=chat.id, binding_json=binding.model_dump_json()))
         self.session.add(
             DiscussionOperationRow(

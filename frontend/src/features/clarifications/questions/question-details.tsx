@@ -142,6 +142,9 @@ function QuestionRequirementLinks({
   const selectedRequirement = search.get('requirement');
   return question.requirement_ids.map((id, index) => {
     const item = requirements.find((r) => r.id === id);
+    const label = item
+      ? requirementLabel(item, requirements.indexOf(item))
+      : 'Требование ' + (index + 1);
     return (
       <Link
         key={id}
@@ -149,12 +152,12 @@ function QuestionRequirementLinks({
         title={item?.normalized_text}
         aria-label={
           id === selectedRequirement
-            ? 'Вернуться к выбранному требованию'
-            : 'К связанному требованию ' + (index + 1)
+            ? 'Вернуться к выбранному требованию · ' + label
+            : 'К связанному требованию · ' + label
         }
         to={`/requirements?run=${encodeURIComponent(runId)}&tab=requirements&requirement=${encodeURIComponent(id)}`}
       >
-        {item ? requirementLabel(item, requirements.indexOf(item)) : 'Требование ' + (index + 1)}
+        {label}
       </Link>
     );
   });

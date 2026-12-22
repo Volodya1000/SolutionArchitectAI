@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { snapshotSchema } from '../src/shared/api/contracts/chat-contracts';
-import { zProjectSummary, zTaskSummary } from '../src/shared/api/generated/zod.gen';
+import { zDraftView, zProjectSummary, zTaskSummary } from '../src/shared/api/generated/zod.gen';
 import { defaultTaskId } from '../src/shared/api/scope/task-address';
 import {
   emptyChecks,
@@ -93,6 +93,28 @@ for (const width of [1440, 390, 360]) {
       },
       [`/api/tasks/${defaultTaskId}/overview`]: emptyOverview(defaultTaskId, task.title),
       [`/api/tasks/${defaultTaskId}/architecture-checks/runs`]: emptyChecks,
+      [`/api/tasks/${defaultTaskId}/architecture-draft`]: zDraftView.parse({
+        task_id: defaultTaskId,
+        version: 1,
+        last_valid_version: 1,
+        raw_json: '{}',
+        canonical_json: '{}',
+        author_id: fixtureId('architect'),
+        author_name: 'Архитектор',
+        created_at: '2026-12-10T12:00:00Z',
+        base_head: 'a'.repeat(40),
+        validation: { valid: true, issues: [] },
+        model: {
+          workspace_id: project.workspace_id,
+          name: task.title,
+          check_report: { approval: {} },
+          scope: null,
+          analysis: null,
+        },
+      }),
+      [`/api/tasks/${defaultTaskId}/diagram-sources`]: [
+        { label: 'Сохранённая редакция', source: { kind: 'git', sha: 'a'.repeat(40) } },
+      ],
       '/api/chats': [snapshot.chat],
       [`/api/chats/${chatId}`]: snapshot,
       [`/api/chats/${chatId}/discussion`]: null,
@@ -105,6 +127,9 @@ for (const width of [1440, 390, 360]) {
       async (route) => {
         expect(route.request().method()).toBe('GET');
         const pathname = new URL(route.request().url()).pathname;
+        if (empty && pathname.endsWith('/architecture-draft'))
+          return route.fulfill({ status: 404 });
+        if (empty && pathname.endsWith('/diagram-sources')) return route.fulfill({ json: [] });
         const response =
           empty && pathname === `/api/chats/${chatId}`
             ? { ...snapshot, messages: [], runs: [] }
@@ -125,6 +150,8 @@ for (const width of [1440, 390, 360]) {
       const bounds = (await send.boundingBox())!;
       expect(bounds.y + bounds.height).toBeLessThanOrEqual(height);
       await expect(page.getByText('Обсудим вашу архитектуру', { exact: true })).toBeHidden();
+      await expect(page.getByRole('link', { name: 'Открыть решения и основания' })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Показать схему модели' })).toHaveCount(0);
       await input.focus();
       await page.keyboard.type('Первый вопрос по справочнику');
       await expect(input).toHaveValue('Первый вопрос по справочнику');

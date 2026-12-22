@@ -124,7 +124,10 @@ test('mandatory conflict survives assumption confirmation and accepts factual re
   expect(completed.decisions[1]).toMatchObject({ kind: 'answer', question_revision: 2 });
   expect(completed.risks).toHaveLength(1);
   expect(completed.risks[0]?.status).toBe('closed');
-  await factual.getByRole('link', { name: 'К связанному требованию 1', exact: true }).click();
+  await factual
+    .getByRole('link', { name: /^К связанному требованию · / })
+    .and(page.locator(`a[href*="requirement=${question.requirement_ids[0]}"]`))
+    .click();
   const requirement = page.getByRole('row').filter({
     hasText: 'Записи хранятся не менее 30 дней; удаление через 7 дней отменено',
   });

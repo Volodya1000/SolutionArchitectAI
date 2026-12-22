@@ -5,6 +5,7 @@ import {
   fillAnswer,
   openAnalysisDetails,
   openAllQuestions,
+  questionLink,
   readClarifications,
   removeSelectedTestSource,
   restartWithVolumes,
@@ -195,8 +196,7 @@ test('two independent blockers expose the first effective requirement before the
   ).toContain('Первое уточнение архитектора');
   expect(partial.questions.find((item) => item.id === second.id)?.status).toBe('open');
   expect((await runStatus(page, run)).status).toBe('waiting_input');
-  const secondLink = page.getByTitle(second.text, { exact: true });
-  if (await secondLink.isVisible()) await secondLink.click();
+  await questionLink(page, second).click();
   const remaining = page
     .getByRole('region', { name: second.text, exact: true })
     .filter({ has: page.getByRole('textbox', { name: 'Ответ архитектора', exact: true }) })

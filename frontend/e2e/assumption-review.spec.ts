@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { send, waitForCompletedResponse } from './chat-helpers';
 import {
+  openAllQuestions,
+  questionLink,
   readClarifications,
   runStatus,
   uploadTextAndAnalyze,
@@ -105,8 +107,11 @@ test('assumption alternative, partial acceptance, two-tab revision and verificat
   });
   expect(remainder.sources).toEqual(question.sources);
   await page.goto('/questions?run=' + run + '&question=' + question.id);
+  await openAllQuestions(page);
+  await questionLink(page, remainder).click();
   await expect(page.locator('#question-' + remainder.id)).toBeVisible();
   await screenshot(page, '03-accepted-remainder');
+  await questionLink(page, question).click();
   await page
     .locator('#decision-' + decision.decision_id)
     .getByRole('button', { name: 'Обсудить', exact: true })

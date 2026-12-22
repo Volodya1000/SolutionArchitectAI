@@ -59,6 +59,12 @@ export async function uploadTextAndAnalyze(page: Page, buffer: Buffer) {
   return { run, version, name, storageKey };
 }
 
+export function questionLink(page: Page, question: Question) {
+  return page
+    .getByRole('navigation', { name: 'Список вопросов' })
+    .locator(`a[href*="question=${question.id}"]`);
+}
+
 export async function fillAnswer(
   page: Page,
   question: Question,
@@ -67,13 +73,12 @@ export async function fillAnswer(
   if (new URL(page.url()).pathname === '/requirements') {
     await page.getByRole('tab', { name: /^Уточнения / }).click();
   }
-  const subject = page
-    .getByRole('navigation', { name: 'Список вопросов' })
-    .getByTitle(question.text, { exact: true });
+  const subject = questionLink(page, question);
   if (await subject.isVisible()) await subject.click();
   const card = page.getByRole('region', { name: question.text, exact: true }).first();
   await card.getByRole('textbox', { name: 'Ответ архитектора', exact: true }).fill(text);
-  await card.getByText('Добавить обоснование').click();
+  if (!(await card.getByRole('textbox', { name: 'Основание ответа', exact: true }).isVisible()))
+    await card.getByText('Добавить обоснование').click();
   await card
     .getByRole('textbox', { name: 'Основание ответа', exact: true })
     .fill('Решение архитектора по результатам обсуждения');
