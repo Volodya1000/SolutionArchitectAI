@@ -5,7 +5,11 @@ import {
   diagramSourcesOptions,
   diagramViewsOptions,
 } from '../../shared/api/queries/diagram-queries';
-import { readModelView, type DiagramSource } from '../../shared/api/resources/diagrams';
+import {
+  latestDiagramSource,
+  readModelView,
+  type DiagramSource,
+} from '../../shared/api/resources/diagrams';
 import type { DiagramChoice } from '../../shared/api/generated/types.gen';
 import { zDiagramSourceOutput } from '../../shared/api/generated/zod.gen';
 import { readModelData } from '../../shared/api/resources/model-data';
@@ -32,7 +36,7 @@ function selectedSource(
     return choices.find(
       (choice) => choice.source.kind === 'draft' && String(choice.source.version) === draft,
     )?.source;
-  return choices[0]?.source;
+  return latestDiagramSource(choices);
 }
 
 export function useModelWorkspace() {

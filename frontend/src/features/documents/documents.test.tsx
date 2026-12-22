@@ -95,6 +95,7 @@ function show(path = '/documents') {
 
 it('keeps selected versions and analysis instructions after navigation and a fresh mount', async () => {
   const view = show();
+  expect(screen.getByRole('heading', { name: 'Извлечение требований' })).toBeVisible();
   await userEvent.click(
     await screen.findByRole('checkbox', { name: 'Выбрать последнюю версию BRD.md' }),
   );

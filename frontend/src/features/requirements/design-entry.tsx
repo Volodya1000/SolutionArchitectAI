@@ -17,11 +17,8 @@ export function DesignEntry({
     resume: String(view.resume_version),
   });
   return (
-    <section className="waiting-notice" aria-label="Анализ готов к проектированию">
-      <div>
-        <strong>Анализ завершён</strong>
-      </div>
-      <TaskLink to={`/proposals?${query.toString()}`}>Перейти к проектированию</TaskLink>
-    </section>
+    <TaskLink className="button button-primary" to={`/proposals?${query.toString()}`}>
+      Перейти к проектированию
+    </TaskLink>
   );
 }

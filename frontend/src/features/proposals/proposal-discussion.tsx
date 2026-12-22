@@ -11,7 +11,7 @@ import { QueryError } from '../../shared/ui/feedback/query-error';
 import { TaskLink } from '../../shared/ui/navigation/task-link';
 import { ProposalForm } from './creation/proposal-form';
 import type { DraftView } from '../../shared/api/resources/architecture-entry';
-import { FirstLaunch } from './first-launch';
+import { FirstLaunch, FirstDesignContext } from './first-launch';
 export function ProposalDiscussion({ initial }: { initial?: DraftView }) {
   const scope = useTaskScope();
   const [search, setSearch] = useSearchParams();
@@ -112,18 +112,24 @@ function InitialDiscussion({
     );
   return (
     <section className="entry-panel">
-      <h2>Первый проект по принятому анализу</h2>
+      <h2>Первая схема</h2>
       <p>
-        Потоки данных и вызовы можно посмотреть в готовом предложении. После принятия проекта в
-        черновик откроются полные схемы.
+        ИИ предложит компоненты, потоки данных и вызовы систем. Вы сможете проверить связи до
+        принятия. Полные схемы появятся в черновике после вашего подтверждения.
       </p>
       {selected ? (
-        <FirstLaunch draft={initial} chatId={selected.id} key={selected.id} />
+        <FirstLaunch
+          draft={initial}
+          chatId={selected.id}
+          key={selected.id}
+          launch={chatId === selected.id && create.data?.id === selected.id}
+        />
       ) : (
         <>
-          <p>Подготовим место для проекта в истории задачи. Вызов модели будет отдельным шагом.</p>
+          <FirstDesignContext draft={initial} />
+          <p>Приложение создаст обсуждение для результата и отправит требования модели.</p>
           <Button disabled={create.isPending} onClick={() => create.mutate()}>
-            {create.isPending ? 'Готовим…' : 'Перейти к созданию проекта'}
+            {create.isPending ? 'Создаём обсуждение…' : 'Предложить архитектуру'}
           </Button>
         </>
       )}

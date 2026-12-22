@@ -49,6 +49,10 @@ test('immutable BRD versions produce a persisted A-01 registry with exact source
   const evidence = registry.getByRole('link', { name: /^Открыть цитату(?: ·|$)/ }).first();
   await expect(evidence).toHaveAttribute('href', new RegExp(`version=${versionId}&fragment=`));
   await evidence.click();
+  const quote = page.getByRole('dialog', { name: 'Цитата из документа' });
+  await expect(quote).toBeVisible();
+  await expect(page).toHaveURL(registryUrl);
+  await quote.getByRole('link', { name: 'Открыть в документе' }).click();
   await expect(page.getByRole('region', { name: `${name} · v1` })).toBeVisible();
   await expect(page.getByRole('region', { name: `${name} · v1` })).toContainText(
     'Система должна сохранять отчёты.',
@@ -107,6 +111,9 @@ test('a document can be selected and analyzed with history and optional clarific
     .getByRole('link', { name: /^Открыть цитату/ })
     .first()
     .click();
+  const quote = page.getByRole('dialog', { name: 'Цитата из документа' });
+  await expect(quote.getByText('Система должна сохранять отчёты.', { exact: true })).toHaveCount(1);
+  await quote.getByRole('link', { name: 'Открыть в документе' }).click();
   await expect(page.locator('.selected-fragment')).toBeVisible();
   await page.getByText('Технические сведения об источнике', { exact: true }).click();
   await expect(page.getByText(/SHA-256/).first()).toBeVisible();

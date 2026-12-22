@@ -35,11 +35,8 @@ async function prepare(page: Page) {
   await page.getByRole('checkbox', { name: 'Выбрать последнюю версию parts-i-ii.pdf' }).check();
   await button(page, 'Извлечь требования').click();
   await page.getByRole('link', { name: 'Перейти к проектированию' }).click({ timeout: 35000 });
-  await page
-    .getByRole('checkbox', { name: 'Использовать анализ и этот цикл как основание' })
-    .check();
-  await button(page, 'Принять анализ в черновик').click();
-  await button(page, 'Перейти к созданию проекта').click();
+  await expect(page.getByRole('checkbox', { name: /Использовать анализ/ })).toHaveCount(0);
+  await button(page, 'Подготовить черновик').click();
   const first = await firstDesign(page, root);
   await acceptChild(page, root, first);
   return id;

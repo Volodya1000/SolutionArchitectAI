@@ -52,7 +52,6 @@ export function RunResult({
   if (questionsPage) return <QuestionResult query={query} />;
   return (
     <div className="run-result">
-      <DesignEntry run={run} view={view} />
       <div className="register-result-context">
         <ResultTabs
           selected={tab}
@@ -60,6 +59,7 @@ export function RunResult({
           counts={tabCounts(view, requirements)}
         />
         <AnalysisRound view={view} />
+        <DesignEntry run={run} view={view} />
       </div>
       {query.isError && (
         <QueryError

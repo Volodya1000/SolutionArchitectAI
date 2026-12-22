@@ -61,7 +61,14 @@ function useBaseReview(
   });
   const accept = () => {
     const value = review.data;
-    if (!value || confirmed !== value.reviewed_diff_digest) return;
+    if (
+      !value ||
+      review.isFetching ||
+      mutation.isPending ||
+      pending ||
+      (!initial && confirmed !== value.reviewed_diff_digest)
+    )
+      return;
     mutation.mutate({
       operation_id: crypto.randomUUID(),
       expected_version: value.draft_version,
@@ -75,6 +82,9 @@ function useBaseReview(
 
 function showIntroduction(needed: boolean, initial?: boolean) {
   return needed && !initial;
+}
+function bindingName(history: RepositoryHistory) {
+  return history.status.binding.branch_ref?.replace('refs/heads/', '');
 }
 export function DraftBaseReview({
   history,
@@ -94,8 +104,9 @@ export function DraftBaseReview({
     <section className="repository-base-review" aria-label="Новое основание текущего черновика">
       {initial ? (
         <p>
-          Проверьте состав изменений и подтвердите, что по этому анализу можно создать проект.
-          Исходная редакция черновика сохранится.
+          Проверьте требования в списке ниже. По кнопке «Использовать эти требования» мы сохраним
+          новую редакцию черновика с привязкой к ветке Git <code>{bindingName(history)}</code>.
+          Файлы в Git не изменятся.
         </p>
       ) : (
         <h3>Новое основание текущего черновика</h3>
@@ -186,14 +197,16 @@ function BaseReviewConfirmation({
   const confirmed = state.confirmed === review.reviewed_diff_digest;
   return (
     <>
-      <p className="repository-head-label">
-        Новое основание
-        <strong>
-          {publishedVersion === null
-            ? 'Редакция рабочей ветки'
-            : `Опубликованная редакция №${String(publishedVersion)}`}
-        </strong>
-      </p>
+      {!initial && (
+        <p className="repository-head-label">
+          Новое основание
+          <strong>
+            {publishedVersion === null
+              ? 'Редакция рабочей ветки'
+              : `Опубликованная редакция №${String(publishedVersion)}`}
+          </strong>
+        </p>
+      )}
       <details>
         <summary>Технические сведения основания</summary>
         <dl>
@@ -212,26 +225,24 @@ function BaseReviewConfirmation({
         </dl>
       </details>
       <ReviewChanges initial={Boolean(initial)} review={review} />
-      <label className="repository-confirmation">
-        <input
-          type="checkbox"
-          checked={confirmed}
-          disabled={busy}
-          onChange={(event) =>
-            state.confirm(event.target.checked ? review.reviewed_diff_digest : null)
-          }
-        />
-        <span>
-          {initial
-            ? 'Я проверил изменения и хочу использовать этот черновик для проекта'
-            : 'Я рассмотрел diff и принимаю новое основание текущего черновика'}
-        </span>
-      </label>
-      {initial && !confirmed && (
-        <p>Проверьте изменения и поставьте галочку выше, чтобы продолжить.</p>
+      {!initial && (
+        <label className="repository-confirmation">
+          <input
+            type="checkbox"
+            checked={confirmed}
+            disabled={busy}
+            onChange={(event) =>
+              state.confirm(event.target.checked ? review.reviewed_diff_digest : null)
+            }
+          />
+          <span>Я рассмотрел diff и принимаю новое основание текущего черновика</span>
+        </label>
       )}
-      <Button disabled={!confirmed || busy} onClick={state.accept}>
-        {initial ? 'Связать черновик с рабочей веткой' : 'Принять новое основание'}
+      <Button
+        disabled={(!initial && !confirmed) || busy || state.review.isFetching}
+        onClick={state.accept}
+      >
+        {initial ? 'Использовать эти требования' : 'Принять новое основание'}
       </Button>
     </>
   );

@@ -18,7 +18,7 @@ export function ProposalHistory({ index }: { index: ProposalIndexQuery }) {
           }}
         />
       )}
-      {index.data?.length === 0 && <p>Здесь появятся проекты и результаты их проверки.</p>}
+
       {index.data && <ProposalList items={index.data} />}
     </section>
   );

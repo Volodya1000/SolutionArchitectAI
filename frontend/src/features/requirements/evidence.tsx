@@ -1,4 +1,4 @@
-import { SourceLink } from '../../shared/ui/navigation/source-return';
+import { CitationLink } from './citation-link';
 import { displayTitle, sameDisplayText, sourceLabel } from '../../shared/ui/content/display-text';
 import { SourceGroupLabel } from '../../shared/ui/labels/source-group-label';
 import { groupSources } from '../../shared/ui/labels/group-sources';
@@ -35,15 +35,16 @@ export function Evidence({
                   <p className="evidence-warning">Цитата не подтверждена исходным текстом.</p>
                 )}
                 {source.version_id && source.locator ? (
-                  <SourceLink
-                    to={`/documents?version=${encodeURIComponent(source.version_id)}&fragment=${encodeURIComponent(source.fragment_id)}&run=${encodeURIComponent(runId)}`}
+                  <CitationLink
+                    versionId={source.version_id}
+                    source={source}
                     selection={{ id: requirementId, label: requirementText }}
                     runId={runId}
                   >
                     Открыть цитату
                     {!/^Строк/iu.test(sourceLabel(source)) && <> · {sourceLabel(source)}</>}
                     {sources.length > 1 && <> · {displayTitle(source.quote, 'Фрагмент', 80)}</>}
-                  </SourceLink>
+                  </CitationLink>
                 ) : (
                   <>
                     <p className="notice">

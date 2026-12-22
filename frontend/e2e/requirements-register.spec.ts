@@ -63,6 +63,18 @@ test('the real register exposes search and scoped actions on the first desktop a
         new RegExp(`version=${version.version_id}.*run=${run}`),
       );
       await source.click();
+      const quote = page.getByRole('dialog', { name: 'Цитата из документа' });
+      await expect(quote).toContainText('20 пользователей');
+      await expect(page).toHaveURL(address);
+      expect(await quote.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
+        true,
+      );
+      await page.keyboard.press('Escape');
+      await expect(quote).toHaveCount(0);
+      await expect(source).toBeFocused();
+      await expect(search).toHaveValue('20 пользователей');
+      await source.click();
+      await quote.getByRole('link', { name: 'Открыть в документе' }).click();
       await expect(page.getByRole('region', { name: `${name} · v1`, exact: true })).toBeVisible();
       await expect(page.locator('.selected-fragment')).toContainText('20 пользователей');
       await page.reload();

@@ -62,14 +62,12 @@ export async function uploadAndImport(page: Page, task: Task) {
   await entry.focus();
   await page.keyboard.press('Enter');
   const runId = new URL(page.url()).searchParams.get('run');
-  await page
-    .getByRole('checkbox', { name: 'Использовать анализ и этот цикл как основание' })
-    .check();
+  await expect(page.getByRole('checkbox', { name: /Использовать анализ/ })).toHaveCount(0);
   const imported = page.waitForResponse(
     (response) =>
       response.url().endsWith('/import-analysis') && response.request().method() === 'POST',
   );
-  await page.getByRole('button', { name: 'Принять анализ в черновик', exact: true }).click();
+  await page.getByRole('button', { name: 'Подготовить черновик', exact: true }).click();
   const response = await imported;
   expect(response.status()).toBe(200);
   const basis = zDraftView.parse(await response.json());
@@ -132,7 +130,7 @@ export async function acceptChild(page: Page, root: string, child: Proposal) {
   await expect(page.getByText('Принято в черновик', { exact: true })).toBeVisible();
   return { receipt, command };
 }
-export async function firstDesign(page: Page, root: string, submit = 'Предложить первый проект') {
+export async function firstDesign(page: Page, root: string, submit = 'Предложить архитектуру') {
   const started = page.waitForResponse(
     (response) => response.url().endsWith('/proposals') && response.request().method() === 'POST',
   );

@@ -112,3 +112,19 @@ it('keeps reference identifiers collapsed while showing named endpoints, access 
   await userEvent.click(screen.getByText('Технические поля объекта'));
   expect(screen.getAllByText(oldSource)[0]).toBeVisible();
 });
+it('names repository files and keeps raw metadata behind an explicit action', async () => {
+  const model = {
+    path: 'model.json',
+    before: null,
+    after: '{"workspace_id":"old-internal-name"}',
+    change: 'added' as const,
+  };
+  render(
+    <RepositoryModelDiff diff={{ ...diff, files: [...diff.files, model] }} label="Черновик" />,
+  );
+  expect(screen.queryByText('Отсутствует')).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: /model\.json/ }));
+  expect(screen.getByText(model.after)).not.toBeVisible();
+  await userEvent.click(screen.getByText('Файл целиком'));
+  expect(screen.getByText(model.after)).toBeVisible();
+});

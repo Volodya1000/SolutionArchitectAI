@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router';
 import { PrepareWorkspace } from './prepare-workspace';
 import { useQuery } from '@tanstack/react-query';
 import { entryError, type DraftView } from '../../shared/api/resources/architecture-entry';
@@ -17,6 +18,7 @@ export function ArchitectureEntry() {
     retry: false,
   });
   const command = useEntryCommand();
+  const [search] = useSearchParams();
   if (draft.isPending) return <p role="status">Загружаем основание модели…</p>;
   if (draft.isError)
     return (
@@ -31,8 +33,20 @@ export function ArchitectureEntry() {
     <>
       <AnalysisBasis draft={draft.data} command={command} />
       <EntryCommandStatus command={command} />
-      <PreparedArchitecture draft={draft.data} command={command} />
+      {matchesSelection(draft.data, search) && (
+        <PreparedArchitecture draft={draft.data} command={command} />
+      )}
     </>
+  );
+}
+
+function matchesSelection(draft: DraftView | null, search: URLSearchParams) {
+  const source = draft?.model?.analysis;
+  if (!source) return false;
+  return (
+    (!search.has('run') || search.get('run') === source.run_id) &&
+    (!search.has('cycle') || search.get('cycle') === String(source.cycle)) &&
+    (!search.has('resume') || search.get('resume') === String(source.resume_version))
   );
 }
 
@@ -60,6 +74,15 @@ function EntryCommandStatus({ command }: { command: ReturnType<typeof useEntryCo
   );
 }
 
+function justImported(command: ReturnType<typeof useEntryCommand>, draft: DraftView) {
+  const mutation = command.mutation;
+  return (
+    mutation.isSuccess &&
+    mutation.variables.kind === 'analysis' &&
+    mutation.data.version === draft.version
+  );
+}
+
 function PreparedArchitecture({
   draft,
   command,
@@ -83,10 +106,15 @@ function PreparedArchitecture({
           {draft.base_head ? (
             <ProposalDiscussion initial={draft} key={draft.version} />
           ) : (
-            <PrepareWorkspace key={draft.version} />
+            <PrepareWorkspace key={draft.version} prepared={justImported(command, draft)} />
           )}
           <details open={command.pending?.kind === 'catalog'}>
             <summary>Импортировать готовый каталог JSON</summary>
+            <p>
+              Необязательно. Если у команды уже есть перечень систем и компонентов, можно взять его
+              из другого инструмента или заполнить шаблон вручную. Для первой схемы по BRD этот файл
+              не нужен.
+            </p>
             <CatalogImport key={draft.version} draft={draft} command={command} />
           </details>
         </>

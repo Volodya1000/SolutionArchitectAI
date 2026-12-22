@@ -243,8 +243,8 @@ it('guides a task without a model to the product entry point', async () => {
     ),
   );
   mount('/decisions');
-  expect(await screen.findByRole('heading', { name: 'Модель ещё не подготовлена' })).toBeVisible();
-  expect(screen.getByRole('link', { name: 'Открыть предложения' })).toHaveAttribute(
+  expect(await screen.findByRole('heading', { name: 'Принятых решений пока нет' })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Перейти к проектированию' })).toHaveAttribute(
     'href',
     `/tasks/${taskId}/proposals`,
   );

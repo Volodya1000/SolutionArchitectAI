@@ -560,7 +560,7 @@ it('polls progress while running and rereads protected details when the attempt 
     }),
   );
   show(<ProposalCard taskId="task" messageId={proposalFixture.proposal_id} />);
-  expect(await screen.findByText('Готовим предложение…')).toBeVisible();
+  expect(await screen.findByText('ИИ готовит предложение…')).toBeVisible();
   expect(screen.getByText(/Результат появится здесь автоматически/)).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Обновить предложение' })).not.toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Отменить предложение' })).toBeEnabled();

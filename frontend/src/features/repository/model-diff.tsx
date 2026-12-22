@@ -116,7 +116,7 @@ function record(content: string | null | undefined): Record<string, unknown> {
   }
 }
 function display(value: unknown): string {
-  if (value === undefined || value === null) return 'Отсутствует';
+  if (value === undefined || value === null) return '—';
   if (Array.isArray(value) && value.length > 0) {
     const attributes = attributesSchema.safeParse(value);
     if (attributes.success)
@@ -178,6 +178,13 @@ const fileTypes: Readonly<Record<string, string>> = {
   'model.json': 'Сведения о модели',
 };
 
+function shortFilename(path: string) {
+  return path
+    .split('/')
+    .at(-1)
+    ?.replace(/^([\da-f]{8})[\da-f-]{24,}(?=\.json$)/iu, '$1…');
+}
+
 function fileOrder(entity: EntityDiff | undefined) {
   if (!entity) return 3;
   if (entity.collection === 'checks') return 2;
@@ -235,22 +242,32 @@ export function RepositoryModelDiff({ diff, label }: { diff: ModelDiff; label: s
                   {changes[file.change]}
                 </strong>
                 <span>{fileLabel(file, entity)}</span>
+                <small title={file.path}>{shortFilename(file.path)}</small>
               </button>
             ))}
           </nav>
           <div key={selected.file.path}>
             {selected.entity && <EntityChange entity={selected.entity} diff={diff} />}
-            <details open={!selected.entity}>
+            {!selected.entity && (
+              <article className="repository-entity-change">
+                <h4>{fileLabel(selected.file, selected.entity)}</h4>
+                <p>
+                  {changes[selected.file.change]} · {selected.file.path.split('/').at(-1)}
+                </p>
+                <p>Служебные данные модели. При необходимости раскройте файл для сравнения.</p>
+              </article>
+            )}
+            <details>
               <summary>Файл целиком</summary>
               <code>{selected.file.path}</code>
               <div className="repository-diff-values">
                 <div>
                   <h4>Было</h4>
-                  <pre>{selected.file.before ?? 'Отсутствует'}</pre>
+                  <pre>{selected.file.before ?? '—'}</pre>
                 </div>
                 <div>
                   <h4>В черновике</h4>
-                  <pre>{selected.file.after ?? 'Отсутствует'}</pre>
+                  <pre>{selected.file.after ?? '—'}</pre>
                 </div>
               </div>
             </details>
@@ -319,11 +336,15 @@ function ChangedValues({
       <div className="repository-diff-values">
         <div>
           <span>Было</span>
-          <pre>{displayField(field, before[field])}</pre>
+          <pre className={before[field] == null ? 'empty-value' : undefined}>
+            {displayField(field, before[field])}
+          </pre>
         </div>
         <div>
           <span>В черновике</span>
-          <pre>{displayField(field, after[field])}</pre>
+          <pre className={after[field] == null ? 'empty-value' : undefined}>
+            {displayField(field, after[field])}
+          </pre>
         </div>
       </div>
     </div>

@@ -43,6 +43,25 @@
   border: 1px solid var(--border);
   border-radius: 12px;
 }
+.diagram-dialog-heading {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap-reverse;
+}
+.diagram-dialog-heading .button {
+  margin-inline-start: auto;
+}
+.diagram-dialog-heading h3 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  flex: 1 1 14rem;
+  margin: 0;
+}
+.diagram-dialog-heading svg {
+  color: var(--red);
+}
 .diagram-dialog::backdrop {
   background: #0009;
 }

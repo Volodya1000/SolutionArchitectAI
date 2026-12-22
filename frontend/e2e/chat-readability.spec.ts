@@ -151,7 +151,7 @@ for (const width of [1440, 390, 360]) {
       expect(bounds.y + bounds.height).toBeLessThanOrEqual(height);
       await expect(page.getByText('Обсудим вашу архитектуру', { exact: true })).toBeHidden();
       await expect(page.getByRole('link', { name: 'Открыть решения и основания' })).toHaveCount(0);
-      await expect(page.getByRole('button', { name: 'Показать схему модели' })).toHaveCount(0);
+      await expect(page.getByRole('button', { name: 'Прикрепить схему' })).toHaveCount(0);
       await input.focus();
       await page.keyboard.type('Первый вопрос по справочнику');
       await expect(input).toHaveValue('Первый вопрос по справочнику');
@@ -194,9 +194,7 @@ for (const width of [1440, 390, 360]) {
     await expect(memory).toBeFocused();
     await expect(memory).toHaveAttribute('href', `/decisions?chat=${chatId}`);
     await expect(page.getByRole('button', { name: 'Завершить тему', exact: true })).toBeVisible();
-    await expect(
-      page.getByRole('button', { name: 'Показать схему модели', exact: true }),
-    ).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Прикрепить схему', exact: true })).toBeVisible();
     await expect(
       page.getByRole('button', { name: 'Предложить изменение', exact: true }),
     ).toBeVisible();

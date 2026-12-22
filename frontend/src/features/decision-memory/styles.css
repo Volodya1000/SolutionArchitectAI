@@ -338,6 +338,10 @@
   font-size: 13px;
   color: var(--muted);
 }
+.memory-panel.memory-empty {
+  padding: 24px;
+}
+.memory-empty h2,
 .memory-empty h3,
 .memory-empty p {
   margin: 0;

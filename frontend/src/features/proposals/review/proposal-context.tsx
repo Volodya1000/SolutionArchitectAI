@@ -9,9 +9,14 @@ export function ProposalContext({ proposalId }: { proposalId: string }) {
   const p = review.data;
   return (
     <section className="surface-card chat-attention">
-      <h2>Предмет предложения</h2>
-      <strong>{p.requirement.title}</strong>
-      <TaskLink to={'/proposals/' + p.proposal_id}>Базовая редакция №{p.base_version}</TaskLink>
+      <h2>{p.first_design ? 'Архитектура' : 'Предмет предложения'}</h2>
+      <strong>{p.first_design?.design.system.name ?? p.requirement.title}</strong>
+      <TaskLink to={'/proposals/' + p.proposal_id}>
+        {p.first_design ? 'Состав и связи проекта' : 'Базовая редакция №' + p.base_version}
+      </TaskLink>
+      {p.first_design && p.status === 'ready' && (
+        <p>Схемы появятся после принятия предложения в черновик.</p>
+      )}
     </section>
   );
 }

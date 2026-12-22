@@ -71,6 +71,9 @@ test('a requirement opens its question and returns with focus and a separately a
     .getByRole('link', { name: /^Открыть цитату/ })
     .first()
     .click();
+  const quote = page.getByRole('dialog', { name: 'Цитата из документа' });
+  await expect(quote).toContainText('R-04');
+  await quote.getByRole('link', { name: 'Открыть в документе' }).click();
   await expect(page.locator('.selected-fragment')).toContainText('R-04');
   await page.getByRole('link', { name: 'Вернуться к требованию' }).click();
   await expect(row).toBeFocused();

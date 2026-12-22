@@ -1,5 +1,3 @@
-import { useContext } from 'react';
-import { TaskTitle } from '../../shared/api/scope/task-context';
 import { extractionOptions } from '../../shared/api/queries/extraction-queries';
 import { AnalysisOption } from '../../shared/ui/labels/analysis-option';
 import { analysisLabel } from '../../shared/ui/labels/resource-labels';
@@ -45,7 +43,6 @@ export function Requirements({ questionsPage = false }: { questionsPage?: boolea
     >
       <div className="page-intro register-intro">
         <h1>{heading.title}</h1>
-        <p className="notice">{useContext(TaskTitle)}</p>
       </div>
       {history.isPending && <p role="status">Загружаем историю извлечений…</p>}
       {history.isError && (

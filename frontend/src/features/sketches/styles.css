@@ -3,12 +3,6 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-.chat-tools > .sketch-picker {
-  min-width: 0;
-}
-.chat-tools > .sketch-picker:has(.sketch-form) {
-  flex-basis: 100%;
-}
 .sketch-form {
   display: grid;
   gap: 10px;
@@ -66,21 +60,8 @@
   padding-left: 12px;
 }
 @media (max-width: 520px) {
-  .chat-tools {
-    gap: 4px;
-    padding-block: 4px;
-  }
-  .chat-tools:not(:has(button[aria-expanded='true'])) .button {
-    min-height: 36px;
-    padding: 5px 6px;
-    font-size: 11px;
-    line-height: 1.2;
-  }
   .sketch-picker .sketch-type-actions {
     gap: 4px;
-  }
-  .chat-tools > .sketch-picker {
-    flex-basis: 100%;
   }
   .sketch-picker .sketch-type-actions > .button {
     flex: 1 1 calc(50% - 4px);

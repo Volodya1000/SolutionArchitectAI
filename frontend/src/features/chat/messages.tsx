@@ -46,6 +46,19 @@ export function UserMessage() {
 }
 export function AssistantMessage() {
   const anchor = useMessageAnchor();
+  const metadata = useAuiState((s) => s.message.metadata.custom);
+  if (
+    metadata['proposal'] === true &&
+    typeof metadata['taskId'] === 'string' &&
+    typeof metadata['messageId'] === 'string'
+  ) {
+    return (
+      <MessagePrimitive.Root {...anchor} className="chat-project-card">
+        <div className="chat-project-heading">Предложение архитектуры</div>
+        <ProposalCard taskId={metadata['taskId']} messageId={metadata['messageId']} />
+      </MessagePrimitive.Root>
+    );
+  }
   return (
     <MessagePrimitive.Root
       {...anchor}
@@ -85,11 +98,9 @@ function AssistantAuthor() {
       ? run.data.model
       : typeof metadata['sketchId'] === 'string'
         ? 'Эскиз для обсуждения'
-        : metadata['proposal'] === true
-          ? 'Предложение архитектуры'
-          : metadata['diagram'] === true
-            ? 'Без вызова модели'
-            : 'Модель не записана';
+        : metadata['diagram'] === true
+          ? 'Без вызова модели'
+          : 'Модель не записана';
   return (
     <div className="message-author">
       SolutionArchitectAI · <span>{label}</span>
@@ -107,12 +118,6 @@ function AssistantContent() {
         readOnly={metadata['readOnly'] === true}
       />
     );
-  if (
-    metadata['proposal'] === true &&
-    typeof metadata['taskId'] === 'string' &&
-    typeof metadata['messageId'] === 'string'
-  )
-    return <ProposalCard taskId={metadata['taskId']} messageId={metadata['messageId']} />;
   if (
     metadata['diagram'] !== true ||
     typeof metadata['taskId'] !== 'string' ||

@@ -103,7 +103,6 @@ export function RequirementTable({
               </td>
               <td>
                 <EffectiveRequirement runId={runId} requirementId={requirement.id} />
-                <small>Исходное требование выбранного анализа</small>
                 <RequirementContent requirement={requirement} query={query} />
               </td>
               <td>

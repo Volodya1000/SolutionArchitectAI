@@ -89,6 +89,41 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
+it('starts with the newest available draft even if the server lists old drafts first, and hides an empty view list', async () => {
+  const newest = { ...source, version: 8, digest: 'f'.repeat(64) };
+  server.use(
+    http.get('/api/tasks/:task/diagram-sources', () =>
+      HttpResponse.json([
+        { source, label: 'Черновик №1' },
+        { source: newest, label: 'Черновик №8' },
+        { source: { kind: 'git', sha: 'a'.repeat(40) }, label: 'История' },
+      ]),
+    ),
+    http.post('/api/tasks/:task/diagram-views', async ({ request }) =>
+      HttpResponse.json({
+        views: (await request.text()).includes(newest.digest)
+          ? []
+          : [{ id: '50000000-0000-4000-8000-000000000006', name: 'Старая схема' }],
+      }),
+    ),
+  );
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <DiagramPicker taskId="task" chatId="chat" />
+    </QueryClientProvider>,
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Прикрепить схему' }));
+  expect(await screen.findByText(/В этой редакции нет схем/)).toBeVisible();
+  expect(screen.getByRole('combobox', { name: 'Редакция' })).toHaveDisplayValue('Черновик №8');
+  expect(screen.queryByRole('combobox', { name: 'Представление' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Добавить схему в чат' })).not.toBeInTheDocument();
+  await userEvent.selectOptions(
+    screen.getByRole('combobox', { name: 'Редакция' }),
+    screen.getByRole('option', { name: 'Черновик №1' }),
+  );
+  expect(await screen.findByRole('option', { name: 'Старая схема' })).toBeVisible();
+});
+
 it('selects named revisions and views without a run, and explains renderer failure', async () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
@@ -96,7 +131,7 @@ it('selects named revisions and views without a run, and explains renderer failu
       <DiagramPicker taskId="task" chatId="chat" />
     </QueryClientProvider>,
   );
-  await userEvent.click(screen.getByRole('button', { name: 'Показать схему модели' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Прикрепить схему' }));
   expect(await screen.findByRole('option', { name: 'Черновик №1 · сегодня' })).toBeVisible();
   await userEvent.selectOptions(
     screen.getByRole('combobox', { name: 'Редакция' }),
@@ -117,7 +152,7 @@ it('retains the chosen immutable source when a newer revision is inserted', asyn
       <DiagramPicker taskId="task" chatId="chat" />
     </QueryClientProvider>,
   );
-  await userEvent.click(screen.getByRole('button', { name: 'Показать схему модели' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Прикрепить схему' }));
   await userEvent.selectOptions(
     screen.getByRole('combobox', { name: 'Редакция' }),
     await screen.findByRole('option', { name: 'Черновик №1 · сегодня' }),

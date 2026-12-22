@@ -1,7 +1,8 @@
+import { TaskLink } from '../../../shared/ui/navigation/task-link';
 import { DecisionSummary, NextVariants } from './dialogue-summary';
 import { DialogueAdjustment } from './dialogue-adjustment';
 import { FirstComposition } from './first-composition';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import {
   proposalError,
   type ProposalProgress,
@@ -13,7 +14,7 @@ import { ProposalActions } from './proposal-actions';
 
 import { ProposalReview } from './proposal-review';
 const statuses: Readonly<Record<ProposalView['status'], string>> = {
-  running: 'Готовим предложение…',
+  running: 'ИИ готовит предложение…',
   ready: 'Готово к рассмотрению',
   needs_input: 'Нужно уточнение',
   invalid: 'Предложение не прошло проверку',
@@ -37,7 +38,7 @@ export function ProposalCard({
   standalone?: boolean;
 }) {
   const { progress, review, refresh } = useProposalQueries(taskId, messageId);
-  const waiting = progress.isSuccess && progress.data.status === 'running';
+  const waiting = progress.data?.status === 'running';
   const article = useRef<HTMLElement>(null);
   useEffect(() => {
     if (window.location.hash === `#proposal-${messageId}` && article.current && review.isSuccess) {
@@ -47,6 +48,8 @@ export function ProposalCard({
   }, [messageId, review.isSuccess]);
   const proposal = review.isSuccess ? review.data : undefined;
   if (progress.isPending) return <p role="status">Открываем сохранённое предложение…</p>;
+  if (isChatDesign(standalone, proposal))
+    return <ChatDesign proposal={proposal} article={article} />;
   return (
     <>
       {progress.isError && <div role="alert">{proposalError(progress.error)}</div>}
@@ -82,7 +85,7 @@ export function ProposalCard({
       ) : (
         <Button
           variant="ghost"
-          disabled={progress.isFetching || review.isFetching}
+          disabled={[progress.isFetching, review.isFetching].some(Boolean)}
           onClick={() => {
             void refresh();
           }}
@@ -91,6 +94,42 @@ export function ProposalCard({
         </Button>
       )}
     </>
+  );
+}
+
+function isChatDesign(
+  standalone: boolean,
+  proposal: ProposalView | undefined,
+): proposal is ProposalView & { first_design: NonNullable<ProposalView['first_design']> } {
+  return !standalone && Boolean(proposal?.first_design);
+}
+
+function ChatDesign({
+  article,
+  proposal,
+}: {
+  article: RefObject<HTMLElement | null>;
+  proposal: ProposalView & { first_design: NonNullable<ProposalView['first_design']> };
+}) {
+  return (
+    <article
+      ref={article}
+      tabIndex={-1}
+      className="proposal-card chat-design-summary"
+      aria-label="Предложение изменения модели"
+      id={'proposal-' + proposal.proposal_id}
+    >
+      <h3>{proposal.first_design.design.system.name}</h3>
+      <span role="status">{statuses[proposal.status]}</span>
+      <TaskLink className="text-link" to={'/proposals/' + proposal.proposal_id}>
+        Открыть предложение
+      </TaskLink>
+      {proposal.accepted_version && (
+        <TaskLink className="text-link" to={'/artifacts?exportDraft=' + proposal.accepted_version}>
+          Схемы и каталоги
+        </TaskLink>
+      )}
+    </article>
   );
 }
 
@@ -124,7 +163,12 @@ function ProposalHeading({
         )}
       </p>
       <p className="proposal-status">
-        <span role="status">{proposalStatus(proposal, progress)}</span>
+        <span role="status">
+          {progress.status === 'running' && (
+            <span className="proposal-loading" aria-hidden="true" />
+          )}
+          {proposalStatus(proposal, progress)}
+        </span>
         {(!proposal || proposal.accepted_version) && (
           <small>
             {' '}

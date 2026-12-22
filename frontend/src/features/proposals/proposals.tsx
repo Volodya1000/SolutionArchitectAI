@@ -1,5 +1,3 @@
-import { useContext } from 'react';
-import { TaskTitle } from '../../shared/api/scope/task-context';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useParams, useSearchParams } from 'react-router';
@@ -19,13 +17,7 @@ export function Proposals() {
   return (
     <section className="workspace-content proposals-page" aria-labelledby="proposals-title">
       <div className="proposals-heading">
-        <div>
-          <p className="eyebrow">Архитектура</p>
-          <h1 id="proposals-title">Предложения</h1>
-          <p>
-            {useContext(TaskTitle) ?? 'Основание, варианты решений и изменения текущего черновика.'}
-          </p>
-        </div>
+        <h1 id="proposals-title">Проектирование архитектуры</h1>
         {index.isFetching && <p role="status">Проверяем предложения…</p>}
       </div>
       {proposalId ? (
@@ -50,7 +42,7 @@ function ProposalWorkspace({ index }: { index: ProposalIndexQuery }) {
     return (
       <>
         <ArchitectureEntry />
-        <ProposalHistory index={index} />
+        {!empty && <ProposalHistory index={index} />}
       </>
     );
   return (
