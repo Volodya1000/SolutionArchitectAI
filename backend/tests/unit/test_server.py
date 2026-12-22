@@ -1,20 +1,13 @@
 from pathlib import Path
-from typing import Final, TypedDict, Unpack
+from typing import Final
 
 import pytest
 import uvicorn
 
 from solution_architect_ai.di import container
+from solution_architect_ai.infrastructure.llm.provider_reload import ProviderReloadGuard
 
 BIND_ALL_HOST: Final[str] = "0.0.0.0"  # nosec B104
-
-
-class LaunchOptions(TypedDict):
-    factory: bool
-    host: str
-    port: int
-    workers: int
-    timeout_graceful_shutdown: int
 
 
 @pytest.mark.parametrize("host", [None, "127.0.0.1"])
@@ -26,16 +19,17 @@ def test_container_entrypoint_defaults_to_reachable_host_and_honors_env(
     monkeypatch.delenv("SAA_SERVER__HOST", raising=False)
     if host is not None:
         monkeypatch.setenv("SAA_SERVER__HOST", host)
-    launches: list[LaunchOptions] = []
+    launches: list[uvicorn.Config] = []
 
-    def launch(_app: str, **kwargs: Unpack[LaunchOptions]) -> None:
-        launches.append(kwargs)
+    def launch(server: uvicorn.Server) -> None:
+        launches.append(server.config)
 
-    monkeypatch.setattr(uvicorn, "run", launch)
+    monkeypatch.setattr(uvicorn.Server, "run", launch)
     container.main()
     assert len(launches) == 1
-    options: LaunchOptions = launches[0]
-    assert options["host"] == (host or BIND_ALL_HOST)
-    assert options["port"] == 8200
-    assert options["factory"] is True
-    assert options["workers"] == 1
+    options: uvicorn.Config = launches[0]
+    assert options.host == (host or BIND_ALL_HOST)
+    assert options.port == 8200
+    assert isinstance(options.app, ProviderReloadGuard)
+    assert options.workers == 1
+    assert options.timeout_graceful_shutdown == 3

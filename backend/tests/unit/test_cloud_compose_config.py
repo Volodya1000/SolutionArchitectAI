@@ -98,11 +98,15 @@ def test_project_option_isolates_images_volumes_networks_and_ports(cloud: bool) 
         "cloud-review-a_postgres-data",
         "cloud-review-a_git-data",
         "cloud-review-a_file-data",
+        "cloud-review-a_provider-data",
+        "cloud-review-a_provider-keys",
     }
     assert {volume.name for volume in second.volumes.values()} == {
         "cloud-review-b_postgres-data",
         "cloud-review-b_git-data",
         "cloud-review-b_file-data",
+        "cloud-review-b_provider-data",
+        "cloud-review-b_provider-keys",
     }
     assert first.networks["default"].name == "cloud-review-a_default"
     assert second.networks["default"].name == "cloud-review-b_default"
@@ -122,6 +126,10 @@ def test_project_option_isolates_images_volumes_networks_and_ports(cloud: bool) 
 
 def test_cloud_overlay_replaces_source_mount_and_preserves_data_volumes() -> None:
     config: ComposeConfig = compose_config("cloud-review-a", cloud=True)
+    provider_mounts: list[Mount] = [
+        Mount(type="volume", source="provider-keys", target="/data/provider-keys"),
+        Mount(type="volume", source="provider-data", target="/data/providers"),
+    ]
     service: str
     for service in ("backend", "migrate"):
         assert config.services[service].environment["SAA_LLM__TRUST_ENV"] == "true"
@@ -134,6 +142,7 @@ def test_cloud_overlay_replaces_source_mount_and_preserves_data_volumes() -> Non
             ),
             Mount(type="volume", source="file-data", target="/data/files"),
             Mount(type="volume", source="git-data", target="/data/git"),
+            *(provider_mounts if service == "backend" else []),
             Mount(
                 type="bind",
                 source="/unused-test-ca.pem",

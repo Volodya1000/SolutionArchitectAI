@@ -12,7 +12,7 @@ from solution_architect_ai.application.models.dto import DTO
 class ProviderDetails(DTO):
     name: str = Field(min_length=1, max_length=64)
     base_url: str = Field(min_length=1, max_length=512)
-    model: str = Field(min_length=1, max_length=160, pattern=r"^[a-zA-Z0-9][a-zA-Z0-9_.:/-]*$")
+    model: str = Field(min_length=1, max_length=160, pattern=r"^[a-zA-Z0-9](?:[a-zA-Z0-9_.:-]|/)*$")
 
 
 class ProviderConnection(DTO):

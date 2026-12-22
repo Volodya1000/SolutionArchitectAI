@@ -28,6 +28,30 @@ def provider(url: str = "https://model.example.org/api/v1/") -> NewProvider:
     return NewProvider(name="Example", base_url=url, model="example-model", api_key=SecretStr(_KEY))
 
 
+def test_model_identifier_preserves_provider_namespace() -> None:
+    profile: NewProvider = NewProvider(
+        name="Example",
+        base_url="https://model.example.org/api/v1",
+        model="vendor/model-a_v1.2:free",
+        api_key=SecretStr(_KEY),
+    )
+    assert profile.model == "vendor/model-a_v1.2:free"
+
+
+@pytest.mark.parametrize("model", ["/model", "vendor/model?key=value", "vendor/model name"])
+def test_reject_invalid_model_identifier(model: str) -> None:
+    with pytest.raises(ValidationError) as error:
+        NewProvider(
+            name="Example",
+            base_url="https://model.example.org/api/v1",
+            model=model,
+            api_key=SecretStr(_KEY),
+        )
+    assert [(item["loc"], item["type"]) for item in error.value.errors()] == [
+        (("model",), "string_pattern_mismatch")
+    ]
+
+
 def test_save_does_not_switch_or_expose_key_and_selection_survives_restart(tmp_path: Path) -> None:
     store: LocalProviderStore = LocalProviderStore(tmp_path, tmp_path)
     default: LLMSettings = LLMSettings()

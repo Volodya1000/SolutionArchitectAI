@@ -8988,7 +8988,7 @@
           "model": {
             "maxLength": 160,
             "minLength": 1,
-            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:/-]*$",
+            "pattern": "^[a-zA-Z0-9](?:[a-zA-Z0-9_.:-]|/)*$",
             "title": "Model",
             "type": "string"
           },
@@ -13597,7 +13597,7 @@
           "model": {
             "maxLength": 160,
             "minLength": 1,
-            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:/-]*$",
+            "pattern": "^[a-zA-Z0-9](?:[a-zA-Z0-9_.:-]|/)*$",
             "title": "Model",
             "type": "string"
           },

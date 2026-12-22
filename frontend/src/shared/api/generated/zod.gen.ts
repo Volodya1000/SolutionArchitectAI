@@ -1209,7 +1209,7 @@ export const zNewProvider = z.object({
     .string()
     .min(1)
     .max(160)
-    .regex(/^[a-zA-Z0-9][a-zA-Z0-9_.:\/-]*$/),
+    .regex(/^[a-zA-Z0-9](?:[a-zA-Z0-9_.:-]|\/)*$/),
   name: z.string().min(1).max(64),
 });
 
@@ -2306,7 +2306,7 @@ export const zSavedProvider = z.object({
     .string()
     .min(1)
     .max(160)
-    .regex(/^[a-zA-Z0-9][a-zA-Z0-9_.:\/-]*$/),
+    .regex(/^[a-zA-Z0-9](?:[a-zA-Z0-9_.:-]|\/)*$/),
   name: z.string().min(1).max(64),
 });
 
@@ -4447,7 +4447,7 @@ export const zNewProviderWritable = z.object({
     .string()
     .min(1)
     .max(160)
-    .regex(/^[a-zA-Z0-9][a-zA-Z0-9_.:\/-]*$/),
+    .regex(/^[a-zA-Z0-9](?:[a-zA-Z0-9_.:-]|\/)*$/),
   name: z.string().min(1).max(64),
 });
 
