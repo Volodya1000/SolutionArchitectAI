@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from solution_architect_ai.application.models.inbound.providers import (
     NewProvider,
     ProviderCatalog,
+    ProviderConnection,
     SelectProvider,
 )
 from solution_architect_ai.application.services.provider_service import ProviderService
@@ -58,6 +59,11 @@ async def list_providers(service: FromDishka[ProviderService]) -> ProviderCatalo
 @router.post("")
 async def add_provider(body: NewProvider, service: FromDishka[ProviderService]) -> ProviderCatalog:
     return service.add(body)
+
+
+@router.post("/models")
+async def list_models(body: ProviderConnection, service: FromDishka[ProviderService]) -> list[str]:
+    return await service.models(body)
 
 
 @router.post("/activate")

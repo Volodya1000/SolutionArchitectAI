@@ -15,7 +15,8 @@ class ProviderDetails(DTO):
     model: str = Field(min_length=1, max_length=160, pattern=r"^[a-zA-Z0-9][a-zA-Z0-9_.:/-]*$")
 
 
-class NewProvider(ProviderDetails):
+class ProviderConnection(DTO):
+    base_url: str = Field(min_length=1, max_length=512)
     model_config: ClassVar[ConfigDict] = ConfigDict(
         hide_input_in_errors=True, str_strip_whitespace=True
     )
@@ -63,6 +64,10 @@ def validate_hostname(host: str) -> None:
         ):
             return
     raise ValueError("invalid_hostname")
+
+
+class NewProvider(ProviderConnection, ProviderDetails):
+    pass
 
 
 class SavedProvider(ProviderDetails):

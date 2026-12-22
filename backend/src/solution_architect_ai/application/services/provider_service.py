@@ -6,6 +6,7 @@ from solution_architect_ai.application.errors.clarification_errors import Permis
 from solution_architect_ai.application.models.inbound.providers import (
     NewProvider,
     ProviderCatalog,
+    ProviderConnection,
     SelectProvider,
 )
 from solution_architect_ai.application.protocols.outbound.provider_protocols import ProviderStore
@@ -17,11 +18,22 @@ class ProviderService:
         store: ProviderStore | None,
         busy: Callable[[], Awaitable[bool]],
         restart: Callable[[], None] | None,
+        discover: Callable[[ProviderConnection], Awaitable[list[str]]] | None = None,
     ) -> None:
         self.store: ProviderStore | None = store
         self.busy: Callable[[], Awaitable[bool]] = busy
         self.restart: Callable[[], None] | None = restart
         self.switching: bool = False
+        self.discover: Callable[[ProviderConnection], Awaitable[list[str]]] | None = discover
+
+    async def models(self, connection: ProviderConnection) -> list[str]:
+        self._available()
+        if self.discover is None:
+            raise PermissionDenied
+        try:
+            return await self.discover(connection)
+        except ValueError:
+            raise Conflict("model_list_unavailable") from None
 
     def _available(self) -> ProviderStore:
         if self.store is None:

@@ -8,7 +8,7 @@ RUN --mount=type=secret,id=proxy_ca \
     if [ -s /run/secrets/proxy_ca ]; then export SSL_CERT_FILE=/run/secrets/proxy_ca; fi; \
     uv sync --locked --no-dev --no-install-project \
     && mkdir -p /data/git /data/files && chmod -R g=u /data /app \
-    && install -d -m 0700 -o 10001 -g 0 /data/providers
+    && install -d -m 0700 -o 10001 -g 0 /data/providers /data/provider-keys
 COPY backend/src ./src
 COPY tools/__init__.py tools/diagram_demo.py tools/diagram_demo_model.py tools/design_demo.py tools/design_demo_model.py tools/llm_smoke.py /app/tools/
 COPY tools/design_demo_data /app/tools/design_demo_data

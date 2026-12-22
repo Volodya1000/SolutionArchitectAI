@@ -6,6 +6,7 @@ from tempfile import NamedTemporaryFile
 from typing import Final
 from uuid import UUID, uuid4
 
+from cryptography.fernet import Fernet, InvalidToken
 from pydantic import BaseModel, Field, ValidationError
 
 from solution_architect_ai.application.models.inbound.providers import (
@@ -28,14 +29,33 @@ class Registry(BaseModel):
 
 
 class LocalProviderStore:
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, key_root: Path) -> None:
+        self.key_path: Final[Path] = key_root / "provider.key"
         self.path: Final[Path] = root / "providers.json"
+        self.records: Registry = self._load()
+
+    def _load(self) -> Registry:
+        if not self.path.exists():
+            return Registry()
+        raw: bytes = self.path.read_bytes()
         try:
-            self.records: Registry = Registry.model_validate_json(self.path.read_bytes())
-        except FileNotFoundError:
-            self.records = Registry()
-        except ValidationError:
-            raise ValueError("Invalid provider configuration") from None
+            if not self.key_path.exists() and raw.lstrip().startswith(b"{"):
+                # Upgrade the previous local format only after validating the complete record.
+                legacy: Registry = Registry.model_validate_json(raw)
+                self._save(legacy)
+                return legacy
+            return Registry.model_validate_json(Fernet(self.key_path.read_bytes()).decrypt(raw))
+        except (InvalidToken, ValidationError, ValueError, FileNotFoundError):
+            raise ValueError("Provider registry or encryption key unavailable") from None
+
+    def _encrypt(self, data: bytes) -> bytes:
+        if not self.key_path.exists():
+            if self.path.exists() and not self.path.read_bytes().lstrip().startswith(b"{"):
+                raise OSError("Provider key unavailable")
+            with self.key_path.open("xb") as key:
+                self.key_path.chmod(0o600)
+                key.write(Fernet.generate_key())
+        return Fernet(self.key_path.read_bytes()).encrypt(data)
 
     def selected(self) -> Entry | None:
         if self.records.active_id is None:
@@ -96,7 +116,7 @@ class LocalProviderStore:
         with NamedTemporaryFile(dir=self.path.parent, delete=False) as temporary:
             temp_path: Path = Path(temporary.name)
             try:
-                temporary.write(data.encode())
+                temporary.write(self._encrypt(data.encode()))
                 temporary.close()
                 temp_path.replace(self.path)
             finally:

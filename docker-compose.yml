@@ -36,6 +36,7 @@ services:
       SAA_LLM__RETRY__JITTER:
     volumes:
       - provider-data:/data/providers
+      - provider-keys:/data/provider-keys
       - git-data:/data/git
       - file-data:/data/files
       - ./config:/app/config:ro
@@ -127,6 +128,7 @@ services:
       retries: 10
 volumes:
   provider-data:
+  provider-keys:
   postgres-data:
   git-data:
   file-data:

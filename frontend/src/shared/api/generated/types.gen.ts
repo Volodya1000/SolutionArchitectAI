@@ -6267,6 +6267,16 @@ export type ProviderCatalog = {
 };
 
 /**
+ * ProviderConnection
+ */
+export type ProviderConnection = {
+  /**
+   * Base Url
+   */
+  base_url: string;
+};
+
+/**
  * PublicationHistoryEntry
  */
 export type PublicationHistoryEntry = {
@@ -9229,6 +9239,20 @@ export type NewProviderWritable = {
    * Name
    */
   name: string;
+};
+
+/**
+ * ProviderConnection
+ */
+export type ProviderConnectionWritable = {
+  /**
+   * Api Key
+   */
+  api_key: string;
+  /**
+   * Base Url
+   */
+  base_url: string;
 };
 
 export type ResolveApiAssumptionsAssumptionIdResolvePostData = {
@@ -13900,6 +13924,89 @@ export type ActivateProviderApiModelProvidersActivatePostResponses = {
 
 export type ActivateProviderApiModelProvidersActivatePostResponse =
   ActivateProviderApiModelProvidersActivatePostResponses[keyof ActivateProviderApiModelProvidersActivatePostResponses];
+
+export type ListModelsApiModelProvidersModelsPostData = {
+  body: ProviderConnectionWritable;
+  path?: never;
+  query?: never;
+  url: '/api/model/providers/models';
+};
+
+export type ListModelsApiModelProvidersModelsPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 List Models Api Model Providers Models Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ListModelsApiModelProvidersModelsPostError =
+  ListModelsApiModelProvidersModelsPostErrors[keyof ListModelsApiModelProvidersModelsPostErrors];
+
+export type ListModelsApiModelProvidersModelsPostResponses = {
+  /**
+   * Response List Models Api Model Providers Models Post
+   *
+   * Successful Response
+   */
+  200: Array<string>;
+};
+
+export type ListModelsApiModelProvidersModelsPostResponse =
+  ListModelsApiModelProvidersModelsPostResponses[keyof ListModelsApiModelProvidersModelsPostResponses];
 
 export type RemoveProviderApiModelProvidersProviderIdDeleteData = {
   body?: never;

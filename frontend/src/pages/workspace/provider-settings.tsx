@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Server, Trash2 } from 'lucide-react';
-import type { z } from 'zod';
+import { z } from 'zod';
 import { InputValidationError } from '../../shared/api/errors/validation';
 import { ApiError } from '../../shared/api/errors/api-error';
 import { zProviderCatalog } from '../../shared/api/generated/zod.gen';
@@ -36,9 +36,43 @@ function providerError(error: unknown) {
 function ProviderForm({ close, saved }: { close: () => void; saved: (value: Catalog) => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [models, setModels] = useState<string[]>([]);
+  const [manual, setManual] = useState(true);
+  const [loading, setLoading] = useState(false);
+  function resetList() {
+    setModels([]);
+    setManual(true);
+    setError('');
+  }
+  async function discover(form: HTMLFormElement) {
+    const data = new FormData(form);
+    if (!data.get('api_key') || !data.get('base_url')) {
+      setError('Сначала укажите базовый URL и ключ.');
+      return;
+    }
+    setError('');
+    setLoading(true);
+    try {
+      const list = await request(endpoint + '/models', z.array(z.string()), {
+        method: 'POST',
+        redirect: 'error',
+        body: JSON.stringify({ base_url: data.get('base_url'), api_key: data.get('api_key') }),
+      });
+      setModels(list);
+      setManual(list.length === 0);
+      if (!list.length) setError('Провайдер вернул пустой список. Введите модель вручную.');
+    } catch {
+      setError(
+        'Не удалось загрузить модели. Проверьте URL, ключ и доступ к /models или введите модель вручную.',
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+  const locked = busy || loading;
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || loading) return;
     const form = event.currentTarget;
     const data = new FormData(form);
     setError('');
@@ -66,19 +100,11 @@ function ProviderForm({ close, saved }: { close: () => void; saved: (value: Cata
           <input name="name" placeholder="Например, OpenAI" required maxLength={64} />
         </label>
         <label>
-          Модель
-          <input
-            name="model"
-            placeholder="Идентификатор из кабинета провайдера"
-            required
-            maxLength={160}
-            spellCheck={false}
-          />
-        </label>
-        <label>
           Базовый URL
           <input
             name="base_url"
+            onChange={resetList}
+            disabled={locked}
             type="url"
             placeholder="https://api.openai.com/v1"
             required
@@ -91,6 +117,8 @@ function ProviderForm({ close, saved }: { close: () => void; saved: (value: Cata
           API-ключ
           <input
             name="api_key"
+            onChange={resetList}
+            disabled={locked}
             type="password"
             required
             maxLength={4096}
@@ -98,15 +126,58 @@ function ProviderForm({ close, saved }: { close: () => void; saved: (value: Cata
             placeholder="Ключ от выбранного провайдера"
           />
         </label>
+        <label>
+          Модель
+          {manual ? (
+            <input
+              name="model"
+              placeholder="Введите ID модели"
+              required
+              maxLength={160}
+              spellCheck={false}
+            />
+          ) : (
+            <select name="model" required defaultValue="">
+              <option value="">Выберите модель</option>
+              {models.map((m) => (
+                <option key={m}>{m}</option>
+              ))}
+            </select>
+          )}
+        </label>
+      </div>
+      <div className="provider-actions">
+        <Button
+          type="button"
+          variant="outline"
+          disabled={locked}
+          onClick={(event) => {
+            if (event.currentTarget.form) void discover(event.currentTarget.form);
+          }}
+        >
+          {loading ? 'Загружаем модели…' : 'Загрузить модели'}
+        </Button>
+        {models.length > 0 && (
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={locked}
+            onClick={() => setManual(!manual)}
+          >
+            {manual ? 'Выбрать из списка' : 'Ввести вручную'}
+          </Button>
+        )}
       </div>
       <p>
-        Укажите HTTPS-адрес API без /chat/completions. Ключ хранится в отдельном томе Docker на этом
-        компьютере без шифрования. Он не показывается после сохранения.
+        Укажите базовый HTTPS-адрес без /chat/completions. Для загрузки списка ключ отправляется на
+        этот адрес по пути /models. Выберите модель с поддержкой Chat Completions или введите её ID
+        вручную.
       </p>
+      <p>Ключ сохраняется в зашифрованном виде на этом компьютере.</p>
       <p>Сохранение не меняет активную модель и не отправляет запросы провайдеру.</p>
       {error && <p role="alert">{error}</p>}
       <div className="provider-actions">
-        <Button type="submit" disabled={busy}>
+        <Button type="submit" disabled={locked}>
           Сохранить провайдера
         </Button>
         <Button type="button" variant="outline" onClick={close} disabled={busy}>

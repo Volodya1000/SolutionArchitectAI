@@ -174,3 +174,27 @@ it('stores a new provider without selecting it or keeping the key in the form', 
   await user.click(screen.getByRole('button', { name: 'Отмена' }));
   expect(screen.getByText(local.model)).toBeVisible();
 });
+it('lets an architect choose a returned model and reset it on endpoint change', async () => {
+  const user = userEvent.setup();
+  server.use(
+    http.get('/api/model/connection', () => HttpResponse.json(local)),
+    http.post('/api/model/providers/models', async ({ request }) => {
+      expect(await request.json()).toEqual({
+        base_url: 'https://models.example.org/v1',
+        api_key: 'synthetic',
+      });
+      return HttpResponse.json(['model-a', 'model-b']);
+    }),
+  );
+  showSettings();
+  await user.click(await screen.findByRole('button', { name: 'Добавить провайдера' }));
+  const url = screen.getByLabelText('Базовый URL');
+  await user.type(url, 'https://models.example.org/v1');
+  await user.type(screen.getByLabelText('API-ключ'), 'synthetic');
+  await user.click(screen.getByRole('button', { name: 'Загрузить модели' }));
+  await user.selectOptions(await screen.findByRole('combobox', { name: 'Модель' }), 'model-b');
+  expect(screen.getByLabelText('Модель')).toHaveValue('model-b');
+  await user.clear(url);
+  expect(screen.getByLabelText('Модель')).toHaveValue('');
+  expect(screen.queryByRole('option', { name: 'model-b' })).toBeNull();
+});

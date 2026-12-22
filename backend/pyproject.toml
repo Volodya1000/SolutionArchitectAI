@@ -5,6 +5,7 @@ description = "Local architecture assistant"
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "alembic==1.20.1",
+    "cryptography==51.0.1",
     "dishka==1.10.1",
     "fastapi==0.165.0",
     "httpx==0.28.1",

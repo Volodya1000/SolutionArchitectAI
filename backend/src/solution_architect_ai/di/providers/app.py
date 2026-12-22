@@ -1,6 +1,6 @@
 import json
 from collections.abc import AsyncGenerator
-from contextlib import AsyncExitStack
+from contextlib import AsyncExitStack, asynccontextmanager
 from hashlib import sha256
 
 import httpx
@@ -65,6 +65,13 @@ from solution_architect_ai.infrastructure.resilience.transaction_retry import Sq
 from solution_architect_ai.infrastructure.workers.chat_worker import RunWorker
 from solution_architect_ai.persistence.store import SqlAlchemyStore
 from solution_architect_ai.persistence.store_context import SqlAlchemyStoreContext
+
+
+@asynccontextmanager
+async def discovery_client() -> AsyncGenerator[httpx.AsyncClient]:
+    # Never share cookies or proxy settings between user-specified providers.
+    async with httpx.AsyncClient(timeout=8, follow_redirects=False, trust_env=False) as client:
+        yield client
 
 
 class AppProvider(Provider):
