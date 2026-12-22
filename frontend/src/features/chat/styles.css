@@ -434,8 +434,8 @@
   width: 14px;
   height: 14px;
   margin-right: 8px;
-  border: 2px solid var(--border);
-  border-top-color: var(--brand);
+  background: conic-gradient(transparent, var(--accent));
+  mask: radial-gradient(closest-side, transparent 65%, #000 70%);
   border-radius: 50%;
   vertical-align: middle;
 }
@@ -542,10 +542,6 @@
 .chat-attention a {
   color: var(--accent);
   text-decoration: underline;
-}
-.chat-attention .check-summary small {
-  display: block;
-  margin-top: 4px;
 }
 .chat-attention .chat-risk {
   padding: 12px;

@@ -7,7 +7,7 @@ import { useTaskScope } from '../../shared/api/scope/task-context';
 import { useExtractionApi } from '../../shared/api/resources/extractions';
 import { errorText } from '../../shared/api/transport/resource-client';
 import { ExtractionWarnings } from '../../shared/ui/content/extraction-status-details';
-import { Activity, ChevronRight } from 'lucide-react';
+import { CircleHelp, ChevronRight } from 'lucide-react';
 import { TaskLink as Link } from '../../shared/ui/navigation/task-link';
 import type { TaskOverviewData } from '../../shared/api/resources/overview';
 
@@ -19,7 +19,7 @@ export function Attention({ overview }: { overview: TaskOverviewData }) {
     <section className="overview-card" aria-labelledby="overview-attention-title">
       <div className="overview-card-heading">
         <h2 id="overview-attention-title">Требует внимания</h2>
-        <Activity size={18} aria-hidden="true" />
+        <CircleHelp size={18} aria-hidden="true" />
       </div>
       {overview.selected_analysis && <AnalysisObstacles run={overview.selected_analysis} />}
       {questions.map((question) => (

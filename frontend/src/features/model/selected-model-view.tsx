@@ -221,10 +221,10 @@ function ArtifactAccess(props: ViewProps) {
   return (
     <div className="model-artifact-access" role="group" aria-label="Артефакты выбранной редакции">
       <Button variant="outline" aria-pressed={!selected} onClick={() => choose('data')}>
-        Данные и потоки · A-02/A-03
+        Данные и потоки
       </Button>
       <Button variant="outline" aria-pressed={selected} onClick={() => choose('interactions')}>
-        Системы и вызовы · A-04/A-05
+        Системы и вызовы
       </Button>
     </div>
   );

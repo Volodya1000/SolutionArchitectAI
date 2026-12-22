@@ -1,15 +1,4 @@
-import {
-  Boxes,
-  Check,
-  FileText,
-  GitBranch,
-  Layers,
-  ListChecks,
-  MessageCircle,
-  ShieldCheck,
-  Stamp,
-  type LucideIcon,
-} from 'lucide-react';
+import { Check, FileText, Layers, ListChecks, MessageCircle, type LucideIcon } from 'lucide-react';
 import { TaskLink as Link } from '../../shared/ui/navigation/task-link';
 import type { TaskOverviewData } from '../../shared/api/resources/overview';
 
@@ -17,7 +6,7 @@ type Stage = {
   title: string;
   description?: string | undefined;
   icon: LucideIcon;
-  state: 'done' | 'current' | 'pending' | 'unknown';
+  state: 'done' | 'current' | 'pending';
   label: string;
   href?: string;
 };
@@ -39,6 +28,9 @@ export function DesignProgress({
           {done} из {stages.length}
         </span>
       </div>
+      <p className="overview-description">
+        Этапы до первой схемы. Проверки и публикация выполняются отдельно.
+      </p>
       <div className="overview-progress" aria-hidden="true">
         {stages.map((stage) => (
           <span key={stage.title} className={`is-${stage.state}`} />
@@ -63,6 +55,20 @@ export function DesignProgress({
           </li>
         ))}
       </ol>
+      <div className="overview-followup">
+        <Link className="text-link" to="/artifacts">
+          Открыть итоговые артефакты
+        </Link>
+        <p>Комплект можно посмотреть до публикации. Просмотр не означает согласования.</p>
+        <div>
+          <Link className="text-link" to="/checks">
+            Проверить решение
+          </Link>
+          <Link className="text-link" to="/repository">
+            Публикация и репозиторий
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }
@@ -123,57 +129,38 @@ function clarificationStage(overview: TaskOverviewData): Stage {
 }
 
 function designStages(overview: TaskOverviewData, proposal: string | undefined): Stage[] {
-  const designing = isDesignStage(overview);
-  return [
-    ...initialStages(overview),
-    {
-      title: 'Спроектировать архитектуру',
-      description: proposal
-        ? 'Сравните изменения. Принятие создаст новую редакцию черновика.'
-        : overview.architecture
-          ? 'Откройте схемы, чтобы проверить состав и связи модели.'
-          : 'Перейдите от анализа к проектированию, чтобы создать рабочий черновик.',
-      icon: Layers,
-      state: designing ? 'current' : 'pending',
-      label: overview.architecture?.valid
-        ? 'Черновик №' + overview.architecture.draft_version
-        : 'Состояние модели',
-      href: proposal
-        ? '/proposals/' + proposal
-        : designing
-          ? overview.next_action.href
-          : overview.links.architecture,
-    },
-    {
-      title: 'Проверить решение',
-      icon: ShieldCheck,
-      state: 'unknown',
-      label: 'К проверкам',
-      href: '/checks',
-    },
-    {
-      title: 'Опубликовать редакцию',
-      icon: GitBranch,
-      state: 'unknown',
-      label: 'К репозиторию',
-      href: '/repository',
-    },
-    {
-      title: 'Согласовать результат',
-      icon: Stamp,
-      state: 'unknown',
-      label: 'Недоступно',
-    },
-    {
-      title: 'Открыть итоговые артефакты',
-      icon: Boxes,
-      state: 'pending',
-      label: 'Состав комплекта',
-      href:
-        overview.metrics.find((metric) => metric.kind === 'artifacts')?.href ??
-        '#overview-artifacts',
-    },
-  ];
+  return [...initialStages(overview), architectureStage(overview, proposal)];
+}
+
+function architectureStage(overview: TaskOverviewData, proposal: string | undefined): Stage {
+  const model = overview.architecture;
+  const active = isDesignStage(overview);
+  const ready = active && model?.valid && model.selected_analysis_matches && model.views_count > 0;
+  return {
+    title: 'Спроектировать архитектуру',
+    icon: Layers,
+    state: ready ? 'done' : active ? 'current' : 'pending',
+    label: ready ? 'Схемы готовы' : designLabel(model, proposal),
+    description: proposal
+      ? 'Сравните изменения. Принятие создаст новую редакцию черновика.'
+      : 'Откройте проектирование и примите предложение, чтобы получить схемы.',
+    href: ready
+      ? '/model?draft=' + model.draft_version + '&tab=diagram'
+      : proposalLink(overview, proposal),
+  };
+}
+
+function designLabel(model: TaskOverviewData['architecture'], proposal?: string) {
+  if (proposal) return 'Проверить предложение';
+  if (model && !model.selected_analysis_matches) return 'Другая версия';
+  if (model && !model.valid) return 'Проверьте черновик';
+  return 'К проектированию';
+}
+
+function proposalLink(overview: TaskOverviewData, proposal?: string) {
+  if (proposal) return '/proposals/' + proposal;
+  const run = overview.selected_analysis;
+  return run ? '/proposals?run=' + run.id : '/proposals';
 }
 
 function analysisStage(overview: TaskOverviewData): Stage {
@@ -195,11 +182,11 @@ function analysisStage(overview: TaskOverviewData): Stage {
 }
 
 function isDesignStage(overview: TaskOverviewData) {
+  const run = overview.selected_analysis;
   return (
-    overview.next_action.kind === 'view_architecture' ||
-    (overview.selected_analysis?.status === 'completed' &&
-      overview.selected_analysis.coverage_complete &&
-      !overview.selected_analysis.open_questions_count &&
-      !overview.selected_analysis.blocking_questions_count)
+    run?.status === 'completed' &&
+    run.coverage_complete &&
+    !run.open_questions_count &&
+    !run.blocking_questions_count
   );
 }

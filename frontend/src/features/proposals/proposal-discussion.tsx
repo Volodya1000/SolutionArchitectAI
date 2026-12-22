@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { z } from 'zod';
 import { chatSchema } from '../../shared/api/contracts/chat-contracts';
+import { discussionLabel } from '../../shared/api/resources/design-discussion';
 import { useCreateDiscussion } from './hooks/use-create-discussion';
 import { useTaskScope } from '../../shared/api/scope/task-context';
 import { chatListOptions } from '../../shared/api/queries/workspace-queries';
@@ -21,9 +22,7 @@ export function ProposalDiscussion({ initial }: { initial?: DraftView }) {
     retry: false,
   });
   const create = useCreateDiscussion(
-    initial
-      ? 'Первая схема · черновик №' + initial.version
-      : 'Проектирование архитектуры · ' + new Date().toLocaleString('ru-RU'),
+    initial ? 'Первая схема · черновик №' + initial.version : 'Проектирование архитектуры',
     (id) => {
       setChatId(id);
       const next = new URLSearchParams(search);
@@ -46,7 +45,7 @@ export function ProposalDiscussion({ initial }: { initial?: DraftView }) {
             ?.filter((chat) => chat.state === 'open')
             .map((chat) => (
               <option key={chat.id} value={chat.id}>
-                {chat.title} · {new Date(chat.created_at).toLocaleString('ru-RU')}
+                {discussionLabel(chat, chats.data ?? [])}
               </option>
             ))}
         </select>

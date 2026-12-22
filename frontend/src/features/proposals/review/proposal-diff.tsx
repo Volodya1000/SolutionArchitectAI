@@ -110,8 +110,8 @@ export function SubjectDiff({ changes }: { changes: ProposalView['diff'] }) {
             <h5>
               {
                 {
-                  data: 'Данные и потоки · A-02/A-03',
-                  interactions: 'Системы и вызовы · A-04/A-05',
+                  data: 'Данные и потоки',
+                  interactions: 'Системы и вызовы',
                   both: 'Общие объекты',
                 }[kind]
               }

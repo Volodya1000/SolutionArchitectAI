@@ -311,9 +311,7 @@ it('keeps the first-interaction command available before calls or interface rows
     ),
   );
   mount('matrix', { view: dataViewId });
-  await userEvent.click(
-    await screen.findByRole('button', { name: 'Системы и вызовы · A-04/A-05' }),
-  );
+  await userEvent.click(await screen.findByRole('button', { name: 'Системы и вызовы' }));
   expect(screen.getByRole('region', { name: 'Матрица вызовов' })).toHaveTextContent(
     'взаимодействия ещё не описаны',
   );

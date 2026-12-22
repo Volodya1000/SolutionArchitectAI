@@ -1,3 +1,4 @@
+import re
 from collections import Counter
 from typing import Final
 from uuid import UUID
@@ -74,28 +75,46 @@ def _record(snapshot: ExportSnapshot, record: CheckRecord) -> str:
 <code>Модель {record.command.draft.digest} · Зависимости {text(record.dependency_digest)}</code></details></article>"""
 
 
-def _decision(model: ArchitectureModel, decision: Decision) -> str:
+def _requirement_label(content: str) -> str:
+    code: re.Match[str] | None = re.match(r"^R-\d+\b", content)
+    if code:
+        return code.group()
+    return content if len(content) <= 55 else content[:54].rstrip() + "…"
+
+
+def _decision_sources(model: ArchitectureModel, decision: Decision) -> list[str]:
+    documents: dict[tuple[UUID, UUID], list[SourcePin]] = {}
+    for pin in model.sources:
+        if isinstance(pin, SourcePin) and pin.id in decision.provenance.source_ids:
+            documents.setdefault((pin.document_id, pin.version_id), []).append(pin)
+    return [
+        text(pins[0].original_name or "Документ")
+        + " · "
+        + ", ".join(
+            anchor(ExportFile.REQUIREMENTS, pin.id, f"Цитата {n}")
+            for n, pin in enumerate(pins, start=1)
+        )
+        for pins in documents.values()
+    ]
+
+
+def _decision(model: ArchitectureModel, decision: Decision, number: int) -> str:
     current: str = (
         "Актуально" if decision.freshness == Freshness.CURRENT else "Требует перепроверки"
     )
     links: list[str] = [
-        anchor(ExportFile.REQUIREMENTS, r.id, r.code or r.original_text[:55])
+        anchor(ExportFile.REQUIREMENTS, r.id, r.code or _requirement_label(r.original_text))
         for r in model.requirements
         if any(
             ref.id == r.id and ref.revision == r.revision
             for ref in (*decision.requirement_refs, *decision.provenance.requirement_refs)
         )
     ]
-    links.extend(
-        anchor(ExportFile.REQUIREMENTS, p.id, source_label(p))
-        for p in model.sources
-        if isinstance(p, SourcePin) and p.id in decision.provenance.source_ids
-    )
-    return f"""<article id="{decision.id}"><b>{_DECISION[decision.status]}</b> · {current}
+    documents: str = "<br>".join(_decision_sources(model, decision))
+    return f"""<article id="{decision.id}"><b>Решение №{number} · {_DECISION[decision.status]}</b> · {current}
 <h3>{text(decision.proposal)}</h3><p>Основание — {text(" · ".join(decision.provenance.basis))}</p>
 <p>Альтернатива — {text(decision.alternative)}</p>
-<p>{" · ".join(links)}</p>{identifier(decision.id, decision.revision)}
-{link("#risks", "Открытые риски ↑")}</article>"""
+<p>{" · ".join(links)}</p><p>{documents}</p>{identifier(decision.id, decision.revision)}</article>"""
 
 
 def _risks(snapshot: ExportSnapshot) -> str:
@@ -113,11 +132,28 @@ def _risks(snapshot: ExportSnapshot) -> str:
 <ul>{risks}</ul>{assumptions}</section>"""
 
 
+_CHECK_LABELS: Final[dict[str, str]] = {
+    "Source fragment evidence": "Проверка цитаты",
+    "Architecture rules": "Правила архитектуры",
+    "No architecture validator has run": "Проверка архитектурных правил ещё не запускалась",
+    "Server-owned immutable document metadata, original bytes and saved parse": (
+        "Исходный файл, версия документа и сохранённый текст"
+    ),
+    "Original bytes, immutable metadata, saved parse and fragment evidence match": (
+        "Цитата совпала. Файл, версия и фрагмент проверены."
+    ),
+}
+
+
+def _check_label(value: str) -> str:
+    return text(_CHECK_LABELS.get(value, value))
+
+
 def report_page(snapshot: ExportSnapshot) -> bytes:
     model: ArchitectureModel = snapshot.model
     history: tuple[CheckRecord, ...] = snapshot.journal.history
     reports: str = "".join(_record(snapshot, r) for r in history)
-    decisions: str = "".join(_decision(model, d) for d in model.decisions)
+    decisions: str = "".join(_decision(model, d, n) for n, d in enumerate(model.decisions, start=1))
     labels: dict[CheckOutcome, str] = {
         CheckOutcome.PASSED: "успешно",
         CheckOutcome.VIOLATION: "нарушение",
@@ -126,15 +162,22 @@ def report_page(snapshot: ExportSnapshot) -> bytes:
     }
     totals: Counter[str] = Counter(labels[c.result] for c in model.checks)
     summary: str = " · ".join(f"{key} — {count}" for key, count in totals.items()) or "нет записей"
+    sources: dict[UUID, str] = {
+        pin.id: anchor(ExportFile.REQUIREMENTS, pin.id, f"Цитата №{n}")
+        for n, pin in enumerate(model.sources, start=1)
+        if isinstance(pin, SourcePin)
+    }
     checks: str = table(
         ("Условие", "Результат", "Основание", "Пояснение"),
         (
             row(
                 c.id,
-                text(c.subject),
-                f"{labels[c.result]} · {text(c.freshness)}",
-                text(c.basis),
-                text(c.details),
+                _check_label(c.subject)
+                + "".join("<br>" + sources[pin_id] for pin_id in c.source_ids if pin_id in sources),
+                f"{labels[c.result]} · "
+                + ("Актуально" if c.freshness == Freshness.CURRENT else "Требует перепроверки"),
+                _check_label(c.basis),
+                _check_label(c.details),
             )
             for c in model.checks
         ),
@@ -156,5 +199,5 @@ def report_page(snapshot: ExportSnapshot) -> bytes:
         f"{reports or '<p>Проверки не запускались.</p>'}"
         f'<h2 id="decisions">Решения и альтернативы</h2>{decisions or "<p>Решений нет.</p>"}'
         f'<details id="model"><summary>Записи модели · {summary}</summary>'
-        f"<p>Проверка цитаты не подтверждает выполнение требования.</p>{checks}</details>",
+        f"<p>Проверка цитаты не подтверждает выполнение требования. После изменения модели прежние результаты требуют перепроверки.</p>{checks}</details>",
     )

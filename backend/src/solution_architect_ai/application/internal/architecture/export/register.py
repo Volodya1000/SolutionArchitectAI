@@ -25,8 +25,9 @@ from solution_architect_ai.domain.architecture.requirements import Requirement, 
 
 
 def source_label(pin: SourcePin) -> str:
-    location: str = f" · {pin.locator.path}" if pin.locator else ""
-    return f"{pin.original_name or pin.document_id}{location}"
+    name: str = pin.original_name or "Документ"
+    section: str = pin.locator.path.strip() if pin.locator else ""
+    return f"{name} · {section}" if section and section != name else name
 
 
 def answer_record(answer: AnalysisAnswer) -> str:
@@ -113,8 +114,8 @@ def _references(model: ArchitectureModel, req: Requirement) -> str:
         elif relation.kind == RelationshipKind.INTERACTION:
             links.append(anchor(ExportFile.SYSTEMS, relation.id, relation.name))
     links.extend(
-        anchor(ExportFile.REPORT, d.id, "Решение · " + str(d.id)[:8])
-        for d in model.decisions
+        anchor(ExportFile.REPORT, d.id, f"Решение №{number}")
+        for number, d in enumerate(model.decisions, start=1)
         if ref in (*d.requirement_refs, *d.provenance.requirement_refs)
     )
     if model.analysis:
@@ -123,8 +124,13 @@ def _references(model: ArchitectureModel, req: Requirement) -> str:
             for q in model.analysis.questions
             if req.id in q.requirement_ids
         )
-    links.append(link("A-07.html#risks", "Открытые риски"))
-    return "<br>".join(links)
+    if not links:
+        return "—"
+    return (
+        f"<details><summary>Показать связи ({len(links)})</summary>"
+        + "<br>".join(links)
+        + "</details>"
+    )
 
 
 def _requirement(model: ArchitectureModel, req: Requirement) -> str:
@@ -175,6 +181,7 @@ def register_page(snapshot: ExportSnapshot) -> bytes:
     model: ArchitectureModel = snapshot.model
     analysis: AnalysisSnapshot | None = model.analysis
     origin: str = "Требования из принятого анализа" if analysis else "Без анализа"
+    risks: str = " · " + link("A-07.html#risks", "Открытые риски") if snapshot.journal.risks else ""
     registry: str = table(
         ("Требование", "Статус", "Основания", "Связи"),
         (_requirement(model, r) for r in sorted(model.requirements, key=lambda r: r.original_text)),
@@ -183,7 +190,7 @@ def register_page(snapshot: ExportSnapshot) -> bytes:
     return page(
         snapshot,
         ExportFile.REQUIREMENTS,
-        f"<p>{origin} · {link('#questions', 'Вопросы и ответы')} · {link('#sources', 'Источники')}</p>"
+        f"<p>{origin} · {link('#questions', 'Вопросы и ответы')} · {link('#sources', 'Источники')}{risks}</p>"
         f'<h2>Реестр · {len(model.requirements)}</h2>{registry}<h2 id="questions">Вопросы и ответы</h2>{_questions(analysis)}'
         f'<h2 id="sources">Версии и цитаты источников</h2>{sources}',
     )

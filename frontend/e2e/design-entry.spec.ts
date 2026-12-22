@@ -136,7 +136,7 @@ function identifiers(draft: z.infer<typeof zDraftView>) {
 }
 async function verifySourceAndChat(page: Page, task: Task, child: Proposal) {
   const card = page.locator(`#proposal-${child.proposal_id}`);
-  const source = card.getByRole('link', { name: 'Строки 1', exact: true }).first();
+  const source = card.getByRole('link', { name: 'Открыть цитату', exact: true }).first();
   await expect(source).toHaveAttribute(
     'href',
     new RegExp(`^/tasks/${task.task_id}/documents\\?version=`),

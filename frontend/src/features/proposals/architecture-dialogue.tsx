@@ -5,6 +5,7 @@ import { useReturnPoint } from '../../shared/ui/navigation/use-return-point';
 import { type UseQueryResult, useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
+import { discussionLabel } from '../../shared/api/resources/design-discussion';
 import { useCreateDiscussion } from './hooks/use-create-discussion';
 import { taskKeys } from '../../shared/api/queries/query-keys';
 import { chatListOptions } from '../../shared/api/queries/workspace-queries';
@@ -124,14 +125,14 @@ function DialogueSelection({ view, calls, selected }: DialogueProps) {
           ))}
         </select>
       </label>
-      {subject && <p>{subject.name}</p>}
+
       <label>
         Обсуждение проекта
         <select value={chatId} onChange={(event) => choose(event.target.value)}>
           <option value="">Выберите обсуждение</option>
           {available.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.title}
+              {discussionLabel(c, available)}
             </option>
           ))}
         </select>
@@ -139,6 +140,9 @@ function DialogueSelection({ view, calls, selected }: DialogueProps) {
       <Button variant="outline" disabled={create.isPending} onClick={() => create.mutate()}>
         Создать обсуждение проекта
       </Button>
+      {create.isSuccess && (
+        <p role="status">Пока обсуждение пустое, повторное нажатие откроет его снова.</p>
+      )}
       {failed && <p role="alert">Не удалось открыть обсуждение.</p>}
       {subject && available.some((c) => c.id === chatId) && (
         <DialogueRequest

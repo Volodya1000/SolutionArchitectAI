@@ -315,7 +315,7 @@ it('groups four fragments of one version and separates same-name documents and v
   const sources = [0, 0, 0, 0, 1, 2].map((v, index) => ({
     id: fixtureId('pin' + index),
     quote: 'Условие ' + index,
-    locator: 'Страницы 1',
+    locator: index === 0 ? 'Строки 5 · Каталог' : 'Страницы 1',
     view_url:
       '/documents?version=' +
       versions[v]!.version_id +
@@ -340,7 +340,8 @@ it('groups four fragments of one version and separates same-name documents and v
   expect(await screen.findByText('Источники · №1 · BRD.pdf · v1')).toBeVisible();
   expect(await screen.findByText('Источники · №2 · BRD.pdf · v2')).toBeVisible();
   expect(await screen.findByText('Источники · №3 · BRD.pdf · v1')).toBeVisible();
-  const links = screen.getAllByRole('link', { name: /Страницы 1/ });
+  expect(screen.queryByText(/Строки 5/)).not.toBeInTheDocument();
+  const links = screen.getAllByRole('link', { name: /Каталог|Страницы 1/ });
   expect(links.map((link) => link.getAttribute('href'))).toEqual(
     sources.map((source) => source.view_url),
   );

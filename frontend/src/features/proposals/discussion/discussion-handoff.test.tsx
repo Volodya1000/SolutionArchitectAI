@@ -174,8 +174,8 @@ it('preserves the chosen snapshot and text after a conflict until the architect 
 
 it('shows both projections, exact diff, risks and pins, then corrects a rejected variant on its original basis', async () => {
   show(<ProposalCard taskId={taskId} messageId={proposalId} />);
-  expect(await screen.findByText('Данные и потоки · A-02/A-03')).toBeVisible();
-  expect(screen.getByText('Системы и вызовы · A-04/A-05')).toBeVisible();
+  expect(await screen.findByText('Данные и потоки')).toBeVisible();
+  expect(screen.getByText('Системы и вызовы')).toBeVisible();
   expect(screen.getByRole('region', { name: 'Согласованность проекций' })).toBeVisible();
   expect(screen.getByText('Загрузчик отвечает за R-01.')).toBeVisible();
   expect(screen.getByText('Пилот ограничен 45 днями.')).toBeVisible();

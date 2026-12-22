@@ -1,3 +1,4 @@
+import { sourceLocation } from '../../../shared/ui/labels/resource-labels';
 import { DesignPreview } from './design-preview';
 import { useReviewDraft } from './use-review-draft';
 import { useState } from 'react';
@@ -94,7 +95,6 @@ function ItemSources({ item, proposal }: { item?: Item; proposal: ProposalView }
       {evidence.map((e) => (
         <div className="proposal-evidence" key={e.ref}>
           <strong>
-            {e.ref} ·{' '}
             {e.analysis_ref
               ? e.analysis_ref.unverified_assumption
                 ? 'Допущение анализа'
@@ -112,7 +112,7 @@ function ItemSources({ item, proposal }: { item?: Item; proposal: ProposalView }
               {s.quote === e.quote ? null : s.quote}{' '}
               {s.view_url && (
                 <TaskLink to={s.view_url} target="_blank" rel="noreferrer">
-                  {s.locator}
+                  {sourceLocation(s.locator)}
                 </TaskLink>
               )}
             </p>
@@ -356,7 +356,13 @@ function FirstHeader({ proposal, review, editing, edit }: Props) {
         Связи · {links}
       </p>
       {!editing && proposal.status === 'ready' && (
-        <DesignPreview flows={design.flows} calls={design.calls} name={rows(design).name} />
+        <DesignPreview
+          system={design.system.name}
+          participants={design.participants}
+          flows={design.flows}
+          calls={design.calls}
+          name={rows(design).name}
+        />
       )}
       {proposal.accepted_version && (
         <TaskLink

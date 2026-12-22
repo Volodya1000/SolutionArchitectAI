@@ -15,7 +15,6 @@ export function DataCatalog({ data, open, showFlow }: DataTableProps) {
   return (
     <section aria-label="Каталог наборов данных">
       <div className="data-table-heading">
-        <span className="data-artifact">A-02</span>
         <p>Наборы данных · {data.data_sets.length}</p>
       </div>
       {data.data_sets.length === 0 ? (
@@ -106,7 +105,6 @@ export function FlowMatrix({ data, open, showFlow, showInteraction }: DataTableP
   return (
     <section aria-label="Матрица потоков данных">
       <div className="data-table-heading">
-        <span className="data-artifact">A-02</span>
         <p>Направления передачи данных · {data.flows.length}</p>
       </div>
       {data.flows.length === 0 ? (

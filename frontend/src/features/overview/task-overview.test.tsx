@@ -318,6 +318,57 @@ it('does not mark clarification complete while a mandatory conflict remains', as
   expect(within(clarification).getByText(/Блокирующих условий: 1/)).toBeVisible();
 });
 
+it.each([true, false])(
+  'counts only diagrams matching the selected requirements (match %s)',
+  async (matches) => {
+    const data = overviewFixture();
+    if (!data.selected_analysis) throw new Error('Missing fixture analysis');
+    Object.assign(data.selected_analysis, {
+      status: 'completed',
+      open_questions_count: 0,
+      blocking_questions_count: 0,
+    });
+    data.questions = [];
+    data.next_action = {
+      kind: 'view_architecture',
+      href: '/model',
+      question_id: null,
+      question: null,
+    };
+    data.architecture = {
+      draft_version: 3,
+      last_valid_version: 3,
+      valid: true,
+      analysis_id: matches ? runId : secondRunId,
+      cycle: 1,
+      selected_analysis_matches: matches,
+      views_count: 1,
+      has_more_views: false,
+      ready_artifacts_count: 0,
+      expected_artifacts_count: 7,
+      views: [
+        { id: fixtureId('view'), name: 'Карточка зала', kind: 'data_flow', href: '/model?draft=3' },
+      ],
+      available_artifacts: [],
+    };
+    server.use(
+      http.get('/api/tasks/:id/overview', () => HttpResponse.json(data)),
+      http.get('/api/tasks/:id/proposals', () => HttpResponse.json([])),
+    );
+    show();
+    const progress = within(await screen.findByRole('region', { name: 'Ход проектирования' }));
+    expect(progress.getByText(matches ? '4 из 4' : '3 из 4')).toBeVisible();
+    expect(progress.getByRole('link', { name: /Спроектировать архитектуру/ })).toHaveTextContent(
+      matches ? 'Схемы готовы' : 'Другая версия',
+    );
+    expect(progress.queryByText('Недоступно')).not.toBeInTheDocument();
+    expect(progress.getByRole('link', { name: 'Открыть итоговые артефакты' })).toHaveAttribute(
+      'href',
+      '/artifacts',
+    );
+  },
+);
+
 it('marks clarification complete only for a completed analysis without open questions or blockers', async () => {
   const data = overviewFixture();
   if (!data.selected_analysis) throw new Error('Fixture must have an analysis');

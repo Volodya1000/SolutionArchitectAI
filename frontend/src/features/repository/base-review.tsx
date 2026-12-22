@@ -207,6 +207,7 @@ function BaseReviewConfirmation({
           </strong>
         </p>
       )}
+      <ReviewChanges initial={Boolean(initial)} review={review} />
       <details>
         <summary>Технические сведения основания</summary>
         <dl>
@@ -224,7 +225,6 @@ function BaseReviewConfirmation({
           </dd>
         </dl>
       </details>
-      <ReviewChanges initial={Boolean(initial)} review={review} />
       {!initial && (
         <label className="repository-confirmation">
           <input
@@ -315,8 +315,8 @@ function ReviewChanges({
           детали.
         </p>
       )}
-      <details open={changed > 0}>
-        <summary>Все изменения по файлам ({review.diff.files.length})</summary>
+      <details open>
+        <summary>Просмотр изменений файлов ({review.diff.files.length})</summary>
         {diff}
       </details>
     </>

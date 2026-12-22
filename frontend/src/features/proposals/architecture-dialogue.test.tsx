@@ -135,6 +135,11 @@ it('previews returned data in the opposite direction to the call without accepti
       ]}
     />,
   );
+  expect(screen.getByRole('img', { name: /Предварительная схема потоков/ })).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Развернуть схему' }));
+  expect(screen.getByRole('dialog')).toHaveTextContent('Продажи');
+  await user.click(screen.getByRole('button', { name: 'Закрыть схему' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(screen.getByRole('listitem')).toHaveTextContent(/Архив.*Продажи.*Отчёты/);
   await user.click(screen.getByRole('button', { name: /Вызовы/ }));
   expect(screen.getByRole('listitem')).toHaveTextContent(/Отчёты.*Чтение.*Архив/);
