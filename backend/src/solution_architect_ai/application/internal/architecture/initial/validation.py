@@ -342,9 +342,9 @@ def _contract_calls(
                 "missing_explicit_call",
                 rule="missing_explicit_call",
                 feedback=(
-                    f"{contract.ref}: use current caller/receiver names, not prior names. "
-                    "Put their keys consecutively in call_path and cite this ref in invocation.refs. "
-                    "Check all hops."
+                    f"{contract.ref}: copy call_bindings.participants keys AND names exactly. "
+                    f"Include hops[{index}].call_path in order and cite {contract.ref} in "
+                    "invocation.refs. Check all hops."
                 ),
             )
         by_ref.setdefault(contract.ref, set()).update(bindings[contract])

@@ -461,6 +461,59 @@ def test_a_similar_old_participant_name_must_be_corrected_against_the_current_co
     assert "R2" in failed.value.feedback
     assert prior not in failed.value.feedback
     assert failed.value.feedback.isascii()
+    with pytest.raises(StructuredGenerationFailure) as invalid:
+        validate_value(RoutedResponse(result=old), lambda value: validate_response(value, active))
+    assert invalid.value.safe_reason == (
+        "evidence_invalid missing_explicit_call directed_calls[1].receiver"
+    )
+    assert prior not in invalid.value.safe_reason
+
+
+def test_revision_supplies_current_participant_keys_shared_by_both_required_hops() -> None:
+    context: FirstDesignContext = call_context(DIRECTED)
+    packet: RoutedPacket = project(request(("operator", "intake", "archive"), "outbound"))
+    renamed: RoutedPacket = packet.model_copy(
+        update={
+            "participants": tuple(
+                p.model_copy(update={"name": "Экран посетителя"}) if p.key == "operator" else p
+                for p in packet.participants
+            )
+        }
+    )
+    previous: PriorDesign = previous_design(
+        candidate(call_context(SHARED).model, renamed), "Обновить по BRD v2", "draft"
+    )
+    active: FirstDesignContext = first_context(context.model, previous=previous)
+    payload: object = json.loads(first_messages(active)[1].content)
+    assert isinstance(payload, dict)
+    assert payload["call_bindings"] == {
+        "participants": [
+            {"key": "api_1", "name": "Экран"},
+            {"key": "api_2", "name": "Сервис расписания"},
+            {"key": "api_3", "name": "Каталог музея"},
+        ],
+        "hops": [
+            {"call_path": ["api_1", "api_2"], "invocation": {"refs": ["R2"]}},
+            {"call_path": ["api_2", "api_3"], "invocation": {"refs": ["R2"]}},
+        ],
+    }
+    assert "Экран посетителя" in json.dumps(payload["previous_design"], ensure_ascii=False)
+
+
+def test_an_inferred_shared_call_never_creates_an_explicit_route() -> None:
+    payload: object = json.loads(first_messages(call_context(SHARED))[1].content)
+    assert isinstance(payload, dict)
+    assert "call_bindings" not in payload
+
+
+@pytest.mark.parametrize(
+    "path", ["meeting-name", "directed_calls[1].caller\nsecret", "directed_calls[1].name"]
+)
+def test_binding_diagnostics_never_publish_untrusted_field_names(path: str) -> None:
+    failure: EvidenceValidationFailure = EvidenceValidationFailure(
+        path, "private source", rule="missing_explicit_call"
+    )
+    assert failure.safe_rule == "missing_explicit_call"
 
 
 def test_independently_documented_reverse_api_is_not_a_reply() -> None:

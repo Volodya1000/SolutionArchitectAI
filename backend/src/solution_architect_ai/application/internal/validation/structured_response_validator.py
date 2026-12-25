@@ -34,7 +34,7 @@ def validate_value[T: BaseModel](value: T, validator: Callable[[T], None] | None
             StructuredErrorCode.EVIDENCE_INVALID,
             retryable=True,
             diagnostic=ValidationDiagnostic(
-                f"{error.field_path}: {error.feedback}"[:200], error.rule
+                f"{error.field_path}: {error.feedback}"[:200], error.safe_rule
             ),
             source=error.source,
             payload_json=value.model_dump_json(),

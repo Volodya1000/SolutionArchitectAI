@@ -5,7 +5,9 @@ from typing import Final
 from pydantic import JsonValue
 
 from solution_architect_ai.application.internal.architecture.initial.connection_evidence import (
+    DirectedCall,
     directed_calls,
+    endpoint_identity,
     paired_call_refs,
 )
 from solution_architect_ai.application.internal.architecture.initial.context import (
@@ -23,7 +25,7 @@ from solution_architect_ai.domain.architecture.requirements import Requirement, 
 from solution_architect_ai.domain.documents import SourceLocator
 from solution_architect_ai.domain.messages import MessageRole
 
-FIRST_PROMPT_VERSION: Final = "initial-design/25"
+FIRST_PROMPT_VERSION: Final = "initial-design/26"
 INSTRUCTIONS: Final = " ".join(
     (
         "Design a first logical draft from the accepted analysis. Return one result. "
@@ -176,12 +178,11 @@ INSTRUCTIONS: Final = " ".join(
         "common basis. Keep authorization, directory lookups and end-user results separate. "
         "When copying an existence_quote, take only the participant's exact name as spelled in "
         "the cited text including inflection. Do not rewrite it. Keep all these checks on every repair.",
-        "FINAL API CHECK. When directed_calls is present, treat these as current evidence. Each pair "
-        "must match participant names exactly. Replace conflicting old names everywhere. For each "
-        "pair put the caller key immediately before the receiver key in a route.call_path. Include "
-        "its ref in invocation.refs. Each paired_call_refs entry governs EXACTLY TWO call hops. "
-        "Cite it in invocation.refs on both. Count adjacent pairs in call_path, including when "
-        "revising a previous design. A response never adds a reverse invocation.",
+        "For directed_calls, start with call_bindings.participants. Copy their key and name "
+        "literally, overriding previous_design names. Supply their remaining fields. Include each "
+        "hops[].call_path as an adjacent pair in route.call_path with its invocation.refs. "
+        "Combine successive hops of one read. Each paired_call_refs entry governs EXACTLY TWO "
+        "hops. Cite it in invocation.refs on both. A response never adds a reverse invocation.",
     )
 )
 
@@ -197,6 +198,25 @@ def document_position(item: Requirement) -> tuple[str, int, int]:
         location.start,
         int(suffix) if re.fullmatch(r"[0-9]{1,10}", suffix) else 0,
     )
+
+
+def _call_bindings(calls: tuple[DirectedCall, ...]) -> JsonValue:
+    # Local keys avoid making the model reconcile display names in a superseded
+    # design with current BRD literals. Keep distinct calls distinct even when
+    # the path, method and payload are the same. Never infer a reverse request.
+    endpoints: dict[str, str] = {}
+    participants: list[JsonValue] = []
+    hops: list[JsonValue] = []
+    for call in calls:
+        path: list[JsonValue] = []
+        for name in (call.caller, call.receiver):
+            identity: str = endpoint_identity(name)
+            if identity not in endpoints:
+                endpoints[identity] = f"api_{len(endpoints) + 1}"
+                participants.append({"key": endpoints[identity], "name": name})
+            path.append(endpoints[identity])
+        hops.append({"call_path": path, "invocation": {"refs": [call.ref]}})
+    return {"participants": participants, "hops": hops}
 
 
 def reading_order(context: FirstDesignContext) -> str:
@@ -229,6 +249,7 @@ def reading_order(context: FirstDesignContext) -> str:
         payload["directed_calls"] = [
             {"ref": call.ref, "caller": call.caller, "receiver": call.receiver} for call in calls
         ]
+        payload["call_bindings"] = _call_bindings(calls)
     if pairs := paired_call_refs(context):
         payload["paired_call_refs"] = list(pairs)
     return json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":"))

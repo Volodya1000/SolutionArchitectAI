@@ -67,7 +67,7 @@ def _endpoint(value: str) -> str:
     return name
 
 
-def _identity(name: str) -> str:
+def endpoint_identity(name: str) -> str:
     # Same equivalence as participant uniqueness. Do not infer abbreviations or old names.
     return " ".join(name.casefold().split())
 
@@ -75,9 +75,9 @@ def _identity(name: str) -> str:
 def _directed(quote: str, source: str, target: str) -> bool:
     contract: re.Match[str] | None = _DIRECTED.fullmatch(quote)
     if contract:
-        return _identity(_endpoint(contract["caller"])) == _identity(source) and _identity(
-            _endpoint(contract["receiver"])
-        ) == _identity(target)
+        return endpoint_identity(_endpoint(contract["caller"])) == endpoint_identity(
+            source
+        ) and endpoint_identity(_endpoint(contract["receiver"])) == endpoint_identity(target)
     left: str = re.escape(source)
     right: str = re.escape(target)
     return bool(
@@ -216,23 +216,23 @@ def directed_bindings(
     context: FirstDesignContext, design: FirstDesign
 ) -> dict[DirectedCall, tuple[str, ...]]:
     """Match the same aliases and ordered endpoints supplied as structured evidence."""
-    names: dict[str, str] = {p.key: _identity(p.name) for p in design.participants}
+    names: dict[str, str] = {p.key: endpoint_identity(p.name) for p in design.participants}
     return {
         route: tuple(
             call.key
             for call in design.calls
             if route.ref in call.refs
-            and names[call.caller] == _identity(route.caller)
-            and names[call.target] == _identity(route.receiver)
+            and names[call.caller] == endpoint_identity(route.caller)
+            and names[call.target] == endpoint_identity(route.receiver)
         )
         for route in directed_calls(context)
     }
 
 
 def missing_binding_field(route: DirectedCall, design: FirstDesign) -> str:
-    keys: dict[str, str] = {_identity(p.name): p.key for p in design.participants}
-    caller: str | None = keys.get(_identity(route.caller))
-    receiver: str | None = keys.get(_identity(route.receiver))
+    keys: dict[str, str] = {endpoint_identity(p.name): p.key for p in design.participants}
+    caller: str | None = keys.get(endpoint_identity(route.caller))
+    receiver: str | None = keys.get(endpoint_identity(route.receiver))
     if caller is None:
         return "caller"
     if receiver is None:
