@@ -19,13 +19,15 @@ const categories: Readonly<Record<string, string>> = {
 
 function groupChanges(diff: ModelDiff) {
   const groups = new Map<string, Category>();
+  const total: Category = { added: 0, changed: 0, deleted: 0 };
   for (const change of diff.entities) {
     const category = categories[change.collection] ?? 'Другие элементы модели';
     const totals = groups.get(category) ?? { added: 0, changed: 0, deleted: 0 };
     totals[change.change] += 1;
+    total[change.change] += 1;
     groups.set(category, totals);
   }
-  return [...groups];
+  return { groups: [...groups], total };
 }
 
 function describe(group: Category) {
@@ -36,6 +38,28 @@ function describe(group: Category) {
   ]
     .filter(Boolean)
     .join(' · ');
+}
+
+export function PublicationChanges({ diff }: { diff: ModelDiff }) {
+  if (diff.entities.length <= 3) return <RepositoryDiffSummary diff={diff} />;
+  const { groups, total } = groupChanges(diff);
+  const list = (
+    <ul aria-label="Изменения по категориям" className="publication-categories">
+      {groups.map(([label, counts]) => (
+        <li key={label}>
+          <strong>{label}</strong>
+          <span>{describe(counts)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+  if (groups.length <= 3) return list;
+  return (
+    <details>
+      <summary>По категориям · {describe(total)}</summary>
+      {list}
+    </details>
+  );
 }
 
 function origin(history: RepositoryHistory, draft: Draft) {
@@ -85,18 +109,7 @@ export function PublicationOverview({
         <BranchTitle history={history} />. Основная ветка main и сохранённые черновики останутся без
         изменений.
       </p>
-      {diff.entities.length > 3 ? (
-        <ul aria-label="Изменения по категориям">
-          {groupChanges(diff).map(([label, counts]) => (
-            <li key={label}>
-              <strong>{label}</strong>
-              <span>{describe(counts)}</span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <RepositoryDiffSummary diff={diff} />
-      )}
+      <PublicationChanges diff={diff} />
     </div>
   );
 }

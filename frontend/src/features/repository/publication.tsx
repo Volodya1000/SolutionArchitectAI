@@ -39,9 +39,6 @@ export function RepositoryPublication({ history }: { history: RepositoryHistory 
         <Upload size={18} aria-hidden="true" />
         Публикация рабочей редакции
       </h2>
-      <p className="repository-description">
-        Выберите редакцию, проверьте изменения и объясните, зачем их сохранять в истории Git.
-      </p>
       <PublicationForm controller={controller} history={history} />
       <PublicationFeedback state={controller.state} />
       <DraftBaseReview history={history} onAccepted={controller.choose} />
@@ -77,11 +74,9 @@ function PublicationForm({
             {version === null && <option value="">Нет рабочей редакции</option>}
             {history.drafts.map((draft) => (
               <option key={draft.version} value={draft.version}>
-                Черновик №{draft.version} · {new Date(draft.created_at).toLocaleDateString('ru-RU')}{' '}
-                ·{' '}
-                {draft.version === history.status.draft_version
-                  ? 'текущая редакция'
-                  : 'прошлая редакция'}
+                №{draft.version} ·{' '}
+                {draft.version === history.status.draft_version ? 'текущая' : 'прошлая'} ·{' '}
+                {new Date(draft.created_at).toLocaleDateString('ru-RU')}
               </option>
             ))}
           </select>

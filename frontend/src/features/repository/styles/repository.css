@@ -153,7 +153,16 @@
   color: var(--muted);
   overflow-wrap: anywhere;
 }
-.publication-overview > ul {
+.repository-panel .publication-overview details {
+  margin-top: 0;
+  font-size: inherit;
+  color: inherit;
+}
+.publication-overview summary {
+  color: var(--brand);
+  font-weight: 600;
+}
+.publication-categories {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
   margin: 0;
@@ -161,20 +170,23 @@
   gap: 8px;
   list-style: none;
 }
-.publication-overview > ul > li {
-  display: grid;
-  gap: 4px;
-  padding: 10px;
+.publication-categories > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+  padding: 6px 10px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--panel);
 }
-.publication-overview > ul > li span {
+.publication-categories > li span {
   color: var(--muted);
   font-size: 13px;
 }
 .repository-page .repository-review-details > summary {
-  padding: 12px;
+  padding: 8px 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
   font-size: 14px;
@@ -218,7 +230,7 @@
   gap: 9px !important;
   font-size: 13px;
   font-weight: 500;
-  margin: 8px 0;
+  margin: 2px 0;
 }
 
 .repository-publish-form > .repository-warning {
@@ -300,6 +312,15 @@
 }
 
 @media (max-width: 650px) {
+  .repository-publish-form {
+    gap: 8px;
+  }
+
+  .publication-overview {
+    gap: 6px;
+    padding: 10px 12px;
+  }
+
   .repository-choice-row {
     gap: 10px;
   }
