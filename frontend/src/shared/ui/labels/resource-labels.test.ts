@@ -104,7 +104,7 @@ it('distinguishes revisions with identical filenames and timestamps using the co
     task_id: fixtureId('task'),
     version_id: fixtureId('v1'),
     original_name: 'BRD.md',
-    uploaded_at: '2026-11-27T12:00:00Z',
+    uploaded_at: new Date('2026-11-27T12:00:00').toISOString(),
     mime_type: 'text/markdown',
     size: 1,
     sha256: 'source',
