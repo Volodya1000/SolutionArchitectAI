@@ -46,12 +46,14 @@ asyncio ожидал selector без завершения, итог `KeyboardInt
 повтора asyncio-тестов использовалось разрешённое исполнение вне sandbox;
 pytest во всех тестовых прогонах блокировал внешние сокеты.
 
-Обычный воспроизводимый запуск из корня с установленными locked зависимостями:
+На исходном коммите `037b367c` набор проектирования был в
+`backend/tests/unit/test_design_core.py`. Для повторения с закреплёнными зависимостями
+после переноса сценариев запускайте из корня те же проверки в каталоге `design`.
 
 ```sh
 uv run --locked --offline --project backend pytest -c backend/pyproject.toml \
   backend/tests/unit/test_catalog_import.py \
-  backend/tests/unit/test_design_core.py \
+  backend/tests/unit/design \
   backend/tests/unit/test_design_agent.py \
   backend/tests/unit/test_data_flows.py \
   backend/tests/unit/test_interactions.py \
