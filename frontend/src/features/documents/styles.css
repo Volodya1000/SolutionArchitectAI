@@ -1,3 +1,84 @@
+.document-card {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+
+.document-actions,
+.archive-dialog footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.document-card .document-version-table td:first-child {
+  min-width: 0;
+}
+
+.document-card .document-version-table td:nth-child(2) {
+  overflow-wrap: anywhere;
+}
+
+.archive-label {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.document-archive {
+  margin-bottom: 20px;
+}
+
+.document-archive .document-list {
+  background: var(--sidebar);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.document-archive .document-card {
+  margin-bottom: 0;
+}
+
+.archive-status:empty {
+  margin: 0;
+}
+
+.archive-dialog {
+  width: min(460px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  margin: auto;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.archive-dialog::backdrop {
+  background: rgb(16 22 43 / 60%);
+}
+
+.archive-dialog h2 {
+  font-size: 18px;
+  font-weight: 650;
+  margin: 0 0 14px;
+}
+
+.archive-dialog p {
+  margin-block: 10px;
+}
+
+.archive-dialog footer {
+  margin-top: 18px;
+  justify-content: flex-end;
+}
+
 .document-list {
   display: grid;
   gap: 16px;
@@ -250,7 +331,7 @@
   white-space: pre-wrap;
 }
 
-@media (max-width: 680px) {
+@container (max-width: 700px) {
   .document-version-table,
   .document-version-table tbody {
     display: block;
@@ -283,7 +364,7 @@
     min-width: 0;
   }
 
-  .document-version-table td:last-child::before {
+  .document-version-table td:nth-child(4)::before {
     content: 'Загружена: ';
   }
 }

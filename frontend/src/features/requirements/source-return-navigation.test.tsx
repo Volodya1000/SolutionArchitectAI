@@ -93,6 +93,12 @@ it('shows the exact quote alongside a distinct formulation without leaving or sc
   const dialog = screen.getByRole('dialog', { name: 'Цитата из документа' });
   expect(within(dialog).getByText('Старое требование')).toBeVisible();
   expect(within(dialog).getByText('Исходный выбранный анализ')).toBeVisible();
+  expect(within(dialog).getByText('Строка 1')).not.toBeVisible();
+  await userEvent.click(within(dialog).getByText('Технические сведения источника'));
+  expect(within(dialog).getByText('Строка 1')).toBeVisible();
+  expect(
+    within(dialog).getByText(`Версия ${fixtureId('version')} · Фрагмент ${fixtureId('fragment')}`),
+  ).toBeVisible();
   expect(within(dialog).getByRole('link', { name: 'Открыть в документе' })).toHaveAttribute(
     'href',
     link.getAttribute('href'),

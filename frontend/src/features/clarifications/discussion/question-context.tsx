@@ -58,7 +58,8 @@ export function QuestionContext({
             source={s}
             runId={question.run_id}
             displayedText={s.quote}
-            linkLabel={'Открыть источник' + (target.sources.length > 1 ? ' ' + (i + 1) : '')}
+            index={i}
+            count={target.sources.length}
           />
         ))}
         {view && <Dependencies view={view} id={contextQuestionId(question, target)} />}{' '}

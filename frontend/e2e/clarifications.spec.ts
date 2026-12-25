@@ -364,7 +364,10 @@ test('обзор → вопрос → закреплённая цитата → 
   await card.getByText('Добавить обоснование').press('Enter');
   await basis.fill('Согласование с владельцем');
   await card.getByText(/^Источники вопроса/).press('Enter');
-  const link = card.getByRole('link', { name: /Источник ·/ }).first();
+  const link = card.getByRole('link', {
+    name: question.sources.length > 1 ? 'Открыть источник 1' : 'Открыть источник',
+    exact: true,
+  });
   await link.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await link.focus();
   const top = () => link.evaluate((el) => el.getBoundingClientRect().top);

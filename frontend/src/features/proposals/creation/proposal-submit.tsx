@@ -7,6 +7,27 @@ import {
 import { Button } from '../../../shared/ui/button';
 import { useProposalCommand } from '../hooks/use-proposal-command';
 import { proposalEvidenceKey, type ProposalDraft } from './proposal-draft';
+
+function selectionHints(requirement: boolean, view: boolean): string[] {
+  if (!requirement && !view) return ['Выберите требование и представление.'];
+  if (!requirement) return ['Выберите требование.'];
+  if (!view) return ['Выберите представление.'];
+  return [];
+}
+
+function missingFields(choices: ProposalChoices, draft: ProposalDraft, revising: boolean) {
+  const selected = choices.requirements.find((item) => item.id === draft.requirementId);
+  const view = choices.views.some((item) => item.id === draft.viewId);
+  const steps = selectionHints(Boolean(selected), view);
+  if (selected?.blockers.length) steps.push('Ответьте на вопросы по требованию.');
+  if (!draft.request.trim()) steps.push('Опишите нужное изменение.');
+  if (revising && !draft.feedback.trim()) steps.push('Уточните, что исправить.');
+  if (selected && draft.confirmed !== proposalEvidenceKey(choices, draft)) {
+    steps.push('Подтвердите основание после проверки запроса.');
+  }
+  return steps;
+}
+
 export function ProposalSubmit({
   choices,
   draft,
@@ -25,14 +46,7 @@ export function ProposalSubmit({
   sourceSketchId: string | undefined;
 }) {
   const selected = choices.requirements.find((item) => item.id === draft.requirementId);
-  const view = choices.views.find((item) => item.id === draft.viewId);
-  const validText = Boolean(draft.request.trim() && (!parent || draft.feedback.trim()));
-  const canSubmit =
-    selected &&
-    selected.blockers.length === 0 &&
-    view &&
-    draft.confirmed === proposalEvidenceKey(choices, draft) &&
-    validText;
+  const missing = missingFields(choices, draft, !!parent);
   const submit = () => {
     if (!selected) return;
     command.mutation.mutate({
@@ -60,7 +74,12 @@ export function ProposalSubmit({
         baseVersion={choices.base_version}
         contextual={Boolean(context)}
       />
-      <Button disabled={!canSubmit || refreshing} onClick={submit}>
+      {refreshing ? (
+        <p className="notice">Проверьте актуальность основания и дождитесь обновления.</p>
+      ) : (
+        missing.length > 0 && <p className="notice">{missing.join(' ')}</p>
+      )}
+      <Button disabled={missing.length > 0 || refreshing} onClick={submit}>
         {parent ? 'Получить исправленное предложение' : 'Получить предложение'}
       </Button>
     </>

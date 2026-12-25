@@ -2,6 +2,7 @@ from enum import StrEnum
 
 
 class DocumentErrorCode(StrEnum):
+    ARCHIVED = "document_archived"
     INVALID_FILENAME = "invalid_filename"
     UNSUPPORTED_FORMAT = "unsupported_format"
     INVALID_MIME = "invalid_mime"

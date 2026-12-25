@@ -111,8 +111,9 @@ class MemoryRun:
             self.checked_output.set()
         return self.record
 
-    async def append(self, run_id: UUID, text: str) -> bool:
+    async def append(self, run_id: UUID, text: str, *, source_check: bool = False) -> bool:
         assert run_id == self.record.id
+        self.record.source_check = source_check
         self.record.content += text
         return True
 

@@ -105,6 +105,9 @@ async def test_actual_model_call_produces_a_nontrivial_title_and_persists(
     chat: UUID = await start(client, prompt)
     view: ChatView = await wait_for_title(client, chat)
     assert view.title == expected
+    assert view.last_question is not None
+    assert view.last_question.text == prompt
+    assert view.last_question.asked_at == (await snapshot(client, chat)).runs[0].created_at
     assert view.title_state == "completed"
     assert (await snapshot(client, chat)).runs[0].status == RunStatus.COMPLETED
     assert len(await matching_calls(token)) == 1

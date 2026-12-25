@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useChatAction } from '../../../shared/ui/navigation/chat-action';
 import type { DiscussionBinding } from '../../../shared/api/resources/discussions';
 import { startProposalSchema } from '../../../shared/api/resources/proposals';
 import { readStoredCommand } from '../../../shared/storage/stored-command';
@@ -16,7 +16,8 @@ export function ProposalPicker({
   discussion?: DiscussionBinding | null | undefined;
   disabled?: boolean;
 }) {
-  const [open, setOpen] = useState(() =>
+  const panel = useChatAction(
+    'change',
     Boolean(readStoredCommand(`pending-proposal:${taskId}:${chatId}:new`, startProposalSchema)),
   );
   return (
@@ -24,17 +25,22 @@ export function ProposalPicker({
       <Button
         variant="outline"
         disabled={disabled}
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
+        aria-expanded={panel.open}
+        onClick={() => panel.show(!panel.open)}
       >
         Предложить изменение
       </Button>
-      {open && !disabled && (
-        <ProposalForm
-          taskId={taskId}
-          chatId={chatId}
-          context={discussionProposalContext(discussion)}
-        />
+      {panel.mounted && !disabled && (
+        <div hidden={!panel.open} className="chat-action-sheet">
+          <p className="chat-action-hint">
+            ИИ подготовит вариант изменения. Черновик обновится только после вашего подтверждения.
+          </p>
+          <ProposalForm
+            taskId={taskId}
+            chatId={chatId}
+            context={discussionProposalContext(discussion)}
+          />
+        </div>
       )}
     </div>
   );

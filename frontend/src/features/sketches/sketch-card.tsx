@@ -11,6 +11,7 @@ import {
 import { readStoredCommand } from '../../shared/storage/stored-command';
 import { Button } from '../../shared/ui/button';
 import { DiagramComparison } from '../../shared/ui/diagrams/diagram-comparison';
+import { DiagramDiagnostics } from '../../shared/ui/diagrams/diagram-diagnostics';
 import { DiagramViewer } from '../../shared/ui/diagrams/diagram-viewer';
 import { proposalCommandKey, ProposalForm } from '../proposals';
 import { SketchForm } from './sketch-picker';
@@ -20,10 +21,12 @@ export function SketchCard({
   taskId,
   sketchId,
   readOnly = false,
+  position,
 }: {
   taskId: string;
   sketchId: string;
   readOnly?: boolean;
+  position?: number | undefined;
 }) {
   const sketch = useSavedSketch(taskId, sketchId);
   if (sketch.isPending) return <p role="status">Открываем сохранённый эскиз…</p>;
@@ -41,10 +44,18 @@ export function SketchCard({
         </Button>
       </div>
     );
-  return <SavedSketch sketch={sketch.data} readOnly={readOnly} />;
+  return <SavedSketch sketch={sketch.data} readOnly={readOnly} position={position} />;
 }
 
-function SavedSketch({ sketch, readOnly }: { sketch: SketchView; readOnly: boolean }) {
+function SavedSketch({
+  sketch,
+  readOnly,
+  position,
+}: {
+  sketch: SketchView;
+  readOnly: boolean;
+  position: number | undefined;
+}) {
   const [editing, setEditing] = useState(() =>
     Boolean(
       readStoredCommand(
@@ -72,7 +83,10 @@ function SavedSketch({ sketch, readOnly }: { sketch: SketchView; readOnly: boole
       <DiagramViewer
         compact
         toolsInDialog
-        readablePreview
+        previewLabel={{
+          title: `Прокрутка эскиза: ${sketch.graph.title} · вариант ${sketch.version}`,
+          position,
+        }}
         title={sketch.graph.title}
         src={src}
         puml={sketch.puml}
@@ -145,7 +159,10 @@ function SketchCaption({ sketch }: { sketch: SketchView }) {
     <figcaption>
       <h3>{sketch.graph.title}</h3>
       <p className="diagram-revision">
-        Эскиз обсуждения · вариант {sketch.version} · {sketchKinds[sketch.kind]}
+        Эскиз обсуждения · вариант {sketch.version} · {sketchKinds[sketch.kind]} ·{' '}
+        <time dateTime={sketch.created_at}>
+          {new Date(sketch.created_at).toLocaleString('ru-RU')}
+        </time>
       </p>
       <p className="sketch-hint">
         {sketch.source.kind === 'draft'
@@ -158,8 +175,7 @@ function SketchCaption({ sketch }: { sketch: SketchView }) {
 
 function SketchTechnical({ sketch }: { sketch: SketchView }) {
   return (
-    <details className="proposal-technical">
-      <summary>Технические сведения</summary>
+    <DiagramDiagnostics className="proposal-technical">
       <p>Эскиз: {sketch.sketch_id}</p>
       <p>Сообщение: {sketch.message_id}</p>
       {sketch.parent_sketch_id && <p>Исходный эскиз: {sketch.parent_sketch_id}</p>}
@@ -177,7 +193,7 @@ function SketchTechnical({ sketch }: { sketch: SketchView }) {
           2,
         )}
       </pre>
-    </details>
+    </DiagramDiagnostics>
   );
 }
 

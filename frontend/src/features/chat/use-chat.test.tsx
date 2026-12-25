@@ -45,6 +45,7 @@ const active: Snapshot = {
       incomplete: true,
       error_code: null,
       model: 'fake-chat',
+      source_check: false,
     },
   ],
 };

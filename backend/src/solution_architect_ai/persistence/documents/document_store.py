@@ -1,9 +1,10 @@
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from typing import Final
 from uuid import UUID, uuid4
 
 from pydantic import TypeAdapter, ValidationError
-from sqlalchemy import Result, ScalarResult, Select, select
+from sqlalchemy import Nullable, Result, ScalarResult, Select, func, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
@@ -66,24 +67,45 @@ class SqlAlchemyDocumentStore:
         self.session: AsyncSession = session
         self.task_id: UUID = task_id
 
-    async def list_documents(self) -> list[DocumentView]:
+    async def list_documents(self, *, include_archived: bool = False) -> list[DocumentView]:
         latest_version_id: Select[UUID] = (
             select(DocumentVersionRow.version_id)
             .where(
                 DocumentVersionRow.file_id == DocumentRow.file_id,
                 DocumentVersionRow.task_id == self.task_id,
+                DocumentVersionRow.archived_at.is_(None),
+                DocumentRow.archived_at.is_(None),
             )
             .order_by(DocumentVersionRow.uploaded_at.desc(), DocumentVersionRow.version_id)
             .limit(1)
             .correlate(DocumentRow)
         )
+        # Send only hidden IDs with the card. History, version labels and old
+        # source links continue to use the complete immutable sequence.
+        exclusions: Select[Sequence[UUID] | None] = (
+            select(Nullable(func.array_agg(DocumentVersionRow.version_id)))
+            .where(
+                DocumentVersionRow.file_id == DocumentRow.file_id,
+                DocumentVersionRow.task_id == self.task_id,
+                or_(
+                    DocumentRow.archived_at.is_not(None),
+                    DocumentVersionRow.archived_at.is_not(None),
+                ),
+            )
+            .correlate(DocumentRow)
+        )
         latest_version: type[DocumentVersionRow] = aliased(DocumentVersionRow)
-        rows: Result[DocumentRow, DocumentVersionRow | None] = await self.session.execute(
-            select(DocumentRow, latest_version)
+        rows: Result[
+            DocumentRow, DocumentVersionRow | None, Sequence[UUID] | None
+        ] = await self.session.execute(
+            select(DocumentRow, latest_version, exclusions.scalar_subquery())
             .outerjoin(
                 latest_version, latest_version.version_id == latest_version_id.scalar_subquery()
             )
-            .where(DocumentRow.task_id == self.task_id)
+            .where(
+                DocumentRow.task_id == self.task_id,
+                true() if include_archived else DocumentRow.archived_at.is_(None),
+            )
             .order_by(DocumentRow.created_at.desc(), DocumentRow.file_id)
         )
         return [
@@ -97,11 +119,29 @@ class SqlAlchemyDocumentStore:
                         failure=DocumentFailure(DocumentErrorCode.CORRUPT_METADATA),
                     )
                     if version
-                    else None
+                    else None,
+                    "archived_version_ids": sorted(excluded or []),
                 }
             )
-            for document, version in rows
+            for document, version, excluded in rows
         ]
+
+    async def set_archive(self, file_id: UUID, version_id: UUID | None, *, archived: bool) -> None:
+        # Use the same lock order as version publication. A repeated PUT is a
+        # no-op, including its timestamp. A parent never modifies child flags.
+        await self._lock_task()
+        document: DocumentRow = await self.document_row(file_id)
+        target: DocumentRow | DocumentVersionRow = document
+        if version_id is not None:
+            version: DocumentVersionRow = await self.version_row(version_id, lock=True)
+            if version.file_id != file_id:
+                raise Missing("document_version")
+            if document.archived_at is not None:
+                raise DocumentFailure(DocumentErrorCode.ARCHIVED)
+            target = version
+        if (target.archived_at is not None) != archived:
+            target.archived_at = datetime.now(UTC) if archived else None
+            await self.session.flush()
 
     async def document_row(self, file_id: UUID) -> DocumentRow:
         row: DocumentRow | None = await self.session.scalar(
@@ -250,8 +290,8 @@ class SqlAlchemyDocumentStore:
                 )
             )
             await self.session.flush()
-        else:
-            await self.document_row(file_id)
+        elif (await self.document_row(file_id)).archived_at is not None:
+            raise DocumentFailure(DocumentErrorCode.ARCHIVED)
         version_id: UUID = uuid4()
         version: DocumentVersionView = DocumentVersionView(
             file_id=file_id,

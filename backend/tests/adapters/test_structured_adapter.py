@@ -186,13 +186,19 @@ async def test_adapter_preserves_trusted_instructions_and_untrusted_source_roles
 
 
 @pytest.mark.anyio
-async def test_rate_limit_does_not_retry_in_sdk_and_preserves_server_delay() -> None:
+@pytest.mark.parametrize(
+    ("status", "reason"),
+    [(429, StructuredErrorCode.RATE_LIMITED), (503, StructuredErrorCode.UNAVAILABLE)],
+)
+async def test_temporary_failure_preserves_server_delay_without_sdk_retries(
+    status: int, reason: StructuredErrorCode
+) -> None:
     requests: list[httpx.Request] = []
 
     def respond(incoming: httpx.Request) -> httpx.Response:
         requests.append(incoming)
         return httpx.Response(
-            429, headers={"Retry-After": "3"}, json={"error": {"message": "limit"}}
+            status, headers={"Retry-After": "3"}, json={"error": {"message": "limit"}}
         )
 
     async with model_http_clients(respond) as clients:
@@ -209,7 +215,8 @@ async def test_rate_limit_does_not_retry_in_sdk_and_preserves_server_delay() -> 
         )
         with pytest.raises(StructuredGenerationFailure) as error:
             await LangChainStructuredModel(model).invoke(request(StructuredMode.JSON_TEXT), Answer)
-    assert error.value.reason == StructuredErrorCode.RATE_LIMITED
+    assert error.value.reason == reason
+    assert error.value.retryable
     assert error.value.retry_after == 3
     assert len(requests) == 1
 

@@ -46,6 +46,7 @@ from solution_architect_ai.application.models.inbound.sketch_graph_models import
     SketchSource,
 )
 from solution_architect_ai.application.models.outbound.sketch_models import (
+    DocumentSketchSource,
     GeneratedSketch,
     SketchGenerationContext,
 )
@@ -205,7 +206,9 @@ async def test_arbitrary_brd_generates_pinned_graph_through_real_structured_work
 
 
 @pytest.mark.anyio
-async def test_invalid_citation_is_corrected_within_bounded_requests() -> None:
+async def test_invalid_citation_is_corrected_within_bounded_requests(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     valid: str = response_fixture().model_dump_json()
     model: ScriptedModel = ScriptedModel([valid.replace(SOURCE_TEXT, "Invented quote"), valid])
     result: SketchGraph = await agent_fixture(model).generate_sketch(
@@ -215,6 +218,9 @@ async def test_invalid_citation_is_corrected_within_bounded_requests() -> None:
     )
     assert result.edges[0].evidence[0].quote == SOURCE_TEXT
     assert len(model.requests) == 2
+    assert "reason=evidence_invalid quote_not_in_referenced_source" in caplog.text
+    assert "Invented quote" not in caplog.text
+    assert SOURCE_TEXT not in caplog.text
 
 
 @pytest.mark.anyio
@@ -229,6 +235,14 @@ async def test_oversized_input_is_rejected_before_provider_call(window: int, tex
     assert not model.requests
 
 
+@pytest.mark.parametrize("note", ["Уточнить данные (S42).", "Уточнить требование R-42."])
+def test_sketch_rejects_unverified_prose_even_with_valid_edge_evidence(note: str) -> None:
+    context: SketchGenerationContext = context_fixture()
+    response: SketchResponse = response_fixture().model_copy(update={"notes": (note,)})
+    with pytest.raises(EvidenceValidationFailure, match="prose"):
+        validated_sketch(response, context, response.kind, sketch_sources(context), None)
+
+
 def test_complete_small_document_can_have_more_than_160_fragments() -> None:
     context: SketchGenerationContext = context_fixture()
     fragment: ContextFragment = context.source_fragments[0]
@@ -239,6 +253,33 @@ def test_complete_small_document_can_have_more_than_160_fragments() -> None:
     sources: tuple[SketchSource, ...] = sketch_sources(replace(context, source_fragments=fragments))
     assert len(sources) == 189
     assert sources[-1].text == "Строка 188"
+
+
+def test_only_document_previews_omit_detached_nodes_without_inventing_connections() -> None:
+    context: SketchGenerationContext = context_fixture()
+    preview: SketchGenerationContext = replace(
+        context, source=DocumentSketchSource(context.source_fragments[0].version_id)
+    )
+    original: SketchResponse = response_fixture()
+    bystander: SketchNode = SketchNode(
+        id="observer",
+        kind=SketchNodeKind.ACTOR,
+        label="Наблюдатель",
+        description="Внешний наблюдатель",
+        evidence=original.nodes[0].evidence,
+    )
+    response: SketchResponse = SketchResponse(
+        **original.model_dump(exclude={"nodes"}), nodes=(*original.nodes, bystander)
+    )
+    sources: tuple[SketchSource, ...] = sketch_sources(preview)
+
+    graph: SketchGraph = validated_sketch(response, preview, original.kind, sources, None)
+    normal: SketchGraph = validated_sketch(response, context, original.kind, sources, None)
+
+    assert graph.nodes == original.nodes
+    assert graph.edges == original.edges
+    assert graph.sources == sources
+    assert normal.nodes == (*original.nodes, bystander)
 
 
 @pytest.mark.anyio

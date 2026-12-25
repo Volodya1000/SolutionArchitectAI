@@ -7,9 +7,19 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { TaskContext, createTaskScope } from '../../shared/api/scope/task-context';
 import type { DecisionMemory } from '../../shared/api/resources/decision-memory';
+import { emptyOverview } from '../../shared/api/resources/test-network-fixtures';
 import { DecisionMemoryPage } from './memory-page';
 import { DecisionReturn, TaskMemoryLink } from './memory-links';
 import { historicalDecisionFixture } from './memory-real-test-fixtures';
+import {
+  analyzed,
+  changedFile,
+  firstText,
+  overview,
+  savedChoice,
+  secondText,
+  storedFile,
+} from './basis-test-fixtures';
 import {
   createdAt,
   decisionId,
@@ -25,6 +35,8 @@ import {
 } from './memory-test-fixtures';
 
 const server = setupServer(
+  http.get('/api/tasks/:task/overview', () => HttpResponse.json(emptyOverview(taskId, 'Задача'))),
+  http.get('/api/tasks/:task/documents/:file/versions', () => HttpResponse.json([])),
   http.get('/api/tasks/:task/architecture/history', () =>
     HttpResponse.json({
       drafts: [1, 2].map((version) => ({
@@ -140,6 +152,25 @@ it('shows the reviewed persisted record as a concise list row without repeated t
   expect(row.textContent).not.toContain('Черновик');
 });
 
+it('preserves the full title and searches by words after the first hundred characters', async () => {
+  const entry = memoryEntry();
+  entry.display_title =
+    'Вызов из публичного интерфейса к каталогу проходит через сервис получения карточки, ' +
+    'который обращается к внешнему каталогу через порт 8443.';
+  server.use(
+    http.get('/api/tasks/:task/decision-memory', () =>
+      HttpResponse.json({ ...memorySnapshot(), decisions: [entry] }),
+    ),
+  );
+  mount();
+  await userEvent.type(await screen.findByRole('searchbox'), '8443');
+  expect(screen.getByRole('link', { name: entry.display_title })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Открыть обоснование' })).toHaveAttribute(
+    'href',
+    '/tasks/' + taskId + '/decisions/' + decisionId + '?version=1&chat=' + secondChatId,
+  );
+});
+
 it('refreshes an unpinned visit before pinning a previously cached current revision', async () => {
   mount('/decisions', memorySnapshot(1));
   const decision = await screen.findByRole('link', { name: decisionTitle });
@@ -201,6 +232,115 @@ it('reads the older decision when revision changes and preserves the selected se
     'href',
     `/tasks/${taskId}/decisions?version=1&chat=${secondChatId}`,
   );
+});
+
+it('distinguishes a newer file from an unrelated analysis, compares codes and links the right review', async () => {
+  const otherFile = {
+    ...changedFile,
+    original_name: 'BRD-05.md',
+    file_id: '91000000-0000-4000-8000-000000000001',
+  };
+  const original = analyzed(storedFile, firstText);
+  const latest = analyzed(otherFile, secondText);
+  const otherVersion = {
+    ...otherFile,
+    version_id: '50000000-0000-4000-8000-000000000099',
+    uploaded_at: createdAt,
+  };
+  server.use(
+    http.get('/api/tasks/:task/decision-memory/:decision', () => HttpResponse.json(savedChoice())),
+    http.get('/api/tasks/:task/overview', () =>
+      HttpResponse.json(overview(original.id, latest.id)),
+    ),
+    http.get('/api/tasks/:task/extractions/:id', ({ params }) =>
+      HttpResponse.json(params.id === latest.id ? latest : original),
+    ),
+    http.get('/api/tasks/:task/documents/:file/versions', ({ params }) =>
+      HttpResponse.json(
+        params.file === otherFile.file_id ? [otherFile, otherVersion] : [storedFile],
+      ),
+    ),
+  );
+  mount('/decisions/' + decisionId + '?version=2');
+  const source = within(await screen.findByRole('region', { name: 'Актуальность оснований' }));
+  expect(await source.findByText('Источники решения · BRD-04.md · v1')).toBeVisible();
+  expect(
+    await source.findByRole('link', { name: 'Последний анализ · BRD-05.md · v2' }),
+  ).toHaveAttribute('href', '/tasks/' + taskId + '/requirements?run=' + latest.id);
+  expect(source.getByText(/Модель опирается на другой анализ/u)).toBeVisible();
+  expect(source.queryByText(/более новая версия/u)).not.toBeInTheDocument();
+  expect(source.queryByText('Нужна проверка')).not.toBeInTheDocument();
+  await userEvent.click(source.getByText('Сравнить требования · 1'));
+  const pair = source.getByRole('region', { name: 'Сравнение R-02' });
+  expect(pair).toHaveTextContent(firstText);
+  expect(pair).toHaveTextContent(secondText);
+  expect(within(pair).getByText('443', { selector: 'mark' })).toBeVisible();
+  expect(within(pair).getByText('8443', { selector: 'mark' })).toBeVisible();
+  expect(source.getByText(/В разных документах совпали коды/u)).toBeVisible();
+  expect(
+    source.getByRole('link', { name: 'Пересмотреть решение по новым требованиям' }),
+  ).toHaveAttribute(
+    'href',
+    '/tasks/' + taskId + '/proposals?run=' + latest.id + '&cycle=2&resume=4',
+  );
+});
+
+it('shows a real file update while keeping the pinned source and historical revision', async () => {
+  const latest = analyzed(changedFile, secondText);
+  server.use(
+    http.get('/api/tasks/:task/overview', () => HttpResponse.json(overview(latest.id, latest.id))),
+    http.get('/api/tasks/:task/documents/:file/versions', () =>
+      HttpResponse.json([changedFile, storedFile]),
+    ),
+  );
+  mount('/decisions/' + decisionId + '?version=1');
+  expect(await screen.findByRole('link', { name: 'Открыть текущую редакцию №2' })).toHaveAttribute(
+    'href',
+    '/tasks/' + taskId + '/decisions',
+  );
+  const source = within(await screen.findByRole('region', { name: 'Актуальность оснований' }));
+  expect(source.getByText('Нужна проверка')).toBeVisible();
+  expect(source.getByText('Источники решения · BRD-04.md · v1')).toBeVisible();
+  expect(source.getByText(/Есть более новая версия этого файла — BRD-04.md · v2/u)).toBeVisible();
+  expect(source.getByRole('link', { name: 'Сравнить версии' })).toHaveAttribute(
+    'href',
+    '/tasks/' + taskId + '/documents?compare=' + storedFile.file_id,
+  );
+  expect(source.queryByText(/В этой модели приняты другие/u)).not.toBeInTheDocument();
+});
+
+it('explains a changed basis in the actual model without confusing it with a new upload', async () => {
+  const applied = analyzed(changedFile, secondText);
+  server.use(
+    http.get('/api/tasks/:task/decision-memory/:decision', () => HttpResponse.json(savedChoice())),
+    http.get('/api/tasks/:task/overview', () =>
+      HttpResponse.json(overview(applied.id, applied.id)),
+    ),
+    http.get('/api/tasks/:task/extractions/:id', () => HttpResponse.json(applied)),
+    http.get('/api/tasks/:task/documents/:file/versions', () =>
+      HttpResponse.json([changedFile, storedFile]),
+    ),
+  );
+  mount('/decisions/' + decisionId + '?version=2');
+  const link = await screen.findByRole('link', { name: 'Требования модели · BRD-04.md · v2' });
+  expect(link).toHaveAttribute('href', '/tasks/' + taskId + '/requirements?run=' + applied.id);
+  expect(screen.getByText(/В этой модели приняты другие исходные версии/u)).toBeVisible();
+  expect(screen.queryByText(/Модель опирается на другой анализ/u)).not.toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Перейти к пересмотру решения' })).toHaveAttribute(
+    'href',
+    '/tasks/' + taskId + '/proposals',
+  );
+});
+
+it('does not mark a byte-identical reupload as a change to the decision', async () => {
+  server.use(
+    http.get('/api/tasks/:task/documents/:file/versions', () =>
+      HttpResponse.json([{ ...changedFile, sha256: storedFile.sha256 }, storedFile]),
+    ),
+  );
+  mount('/decisions/' + decisionId + '?version=1');
+  expect(await screen.findByText(/Содержимое совпадает/u)).toBeVisible();
+  expect(screen.queryByText('Нужна проверка')).not.toBeInTheDocument();
 });
 
 it('shows old missing message history without inventing a message link', async () => {

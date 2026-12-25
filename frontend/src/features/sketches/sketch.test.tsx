@@ -23,7 +23,7 @@ import { SketchPicker } from './sketch-picker';
 
 const server = setupServer(
   http.get('/api/tasks/:task/diagram-sources', () =>
-    HttpResponse.json([{ source: sketchFixture.source, label: 'Черновик №7' }]),
+    HttpResponse.json([{ source: sketchFixture.source, created_at: null, label: 'Черновик №7' }]),
   ),
   http.get('/api/tasks/:task/sketches/:id', ({ params }) =>
     HttpResponse.json(
@@ -226,7 +226,7 @@ it('compares the stored parent and child with an accessible overlay and keeps ha
   expect(screen.getByText(`Эскиз: ${revisedSketchFixture.sketch_id}`)).not.toBeVisible();
   expect(screen.getByText(`SHA-256 SVG: ${revisedSketchFixture.svg_digest}`)).not.toBeVisible();
   await userEvent.click(screen.getByText('Описание и основания'));
-  await userEvent.click(screen.getByText('Технические сведения'));
+  await userEvent.click(screen.getByText('Диагностика для разработчика'));
   expect(screen.getByText(`Эскиз: ${revisedSketchFixture.sketch_id}`)).toBeVisible();
 });
 
@@ -276,7 +276,9 @@ it('keeps completed discussions readable while hiding sketch edit and proposal a
   expect(screen.getByRole('button', { name: 'Рассмотреть схему' })).toHaveFocus();
   await userEvent.tab();
   expect(
-    screen.getByRole('region', { name: `Прокрутка эскиза: ${sketchFixture.graph.title}` }),
+    screen.getByRole('region', {
+      name: `Прокрутка эскиза: ${sketchFixture.graph.title} · вариант ${sketchFixture.version}`,
+    }),
   ).toHaveFocus();
   expect(screen.getByRole('link', { name: 'Скачать SVG', hidden: true })).not.toBeVisible();
   expect(screen.getByRole('button', { name: 'Рассмотреть схему' })).toBeVisible();

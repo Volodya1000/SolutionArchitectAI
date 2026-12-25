@@ -27,6 +27,7 @@ from solution_architect_ai.application.models.inbound.publication_models import 
 )
 from solution_architect_ai.application.models.inbound.task_models import (
     CreateTask,
+    TaskArchitectureStatus,
     TaskBinding,
     TaskGitState,
 )
@@ -55,6 +56,18 @@ class WorkspaceInitializer:
             self.task.store_context, self.runtime, self.task.scope, seed
         )
 
+    async def _branch_binding(self, store: ArchitecturePublicationStore) -> TaskBinding:
+        workspace_id: UUID = self.task.scope.workspace_id
+        binding: TaskBinding = await store.publication.lock_task(workspace_id)
+        if binding.git_state not in (TaskGitState.UNINITIALIZED, TaskGitState.INITIALIZING):
+            raise ArchitectureFailure("task_already_initialized", "Task already has a Git branch")
+        if binding.branch_ref is not None:
+            return binding
+        status: TaskArchitectureStatus = await store.publication.architecture_status(workspace_id)
+        if status.planned_branch_ref is None:
+            raise ArchitectureFailure("invalid_git_ref", "A new task requires a server task ref")
+        return replace(binding, branch_ref=status.planned_branch_ref)
+
     async def initialize_owned(
         self, operation_id: UUID, creation: CreateTask | None
     ) -> TaskBinding:
@@ -77,17 +90,7 @@ class WorkspaceInitializer:
                 )
                 store: ArchitecturePublicationStore
                 async with self.task.store_context.open() as store:
-                    binding: TaskBinding = await store.publication.lock_task(
-                        self.task.scope.workspace_id
-                    )
-                    if binding.git_state not in (
-                        TaskGitState.UNINITIALIZED,
-                        TaskGitState.INITIALIZING,
-                    ):
-                        raise ArchitectureFailure(
-                            "task_already_initialized", "Task already has a Git branch"
-                        )
-                    binding = replace(binding, branch_ref=f"refs/heads/task/{binding.task_id}")
+                    binding: TaskBinding = await self._branch_binding(store)
                     operation = await store.publication.prepare_operation(
                         PublicationIntent(
                             operation_id,

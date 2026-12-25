@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { resourceRequest as request } from '../transport/resource-client';
 import { ApiError } from '../errors/api-error';
-import { zSketchCommand, zSketchView } from '../generated/zod.gen';
+import { zDocumentSketch, zSketchCommand, zSketchView } from '../generated/zod.gen';
 
 export const sketchCommandSchema = zSketchCommand;
 export type SketchCommand = z.infer<typeof sketchCommandSchema>;
@@ -9,6 +9,22 @@ export type SketchView = z.infer<typeof zSketchView>;
 export type SketchKind = SketchView['kind'];
 
 const root = (taskId: string) => `/tasks/${taskId}`;
+export type DocumentSketch = z.infer<typeof zDocumentSketch>;
+export async function previewDocument(
+  taskId: string,
+  versionId: string,
+  kind: SketchKind,
+  signal: AbortSignal,
+) {
+  const result = await request(
+    `${root(taskId)}/document-versions/${versionId}/sketch?kind=${kind}`,
+    zDocumentSketch,
+    { method: 'POST', signal },
+  );
+  if (result.version_id !== versionId || result.graph.kind !== kind)
+    throw new Error('Версия документа или вид эскиза изменились');
+  return result;
+}
 export const listSketches = (taskId: string, chatId: string) =>
   request(`${root(taskId)}/chats/${chatId}/sketches`, z.array(zSketchView));
 export const createSketch = (

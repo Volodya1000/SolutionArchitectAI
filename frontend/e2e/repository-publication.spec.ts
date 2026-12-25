@@ -107,6 +107,7 @@ async function acceptProposal(page: Page, root: string, draft: Draft) {
   const view = draft.model?.views[0]?.id;
   if (!requirement || !view)
     throw new Error('The imported own catalogue must expose a requirement and named view');
+  await page.getByText('Изменить отдельный элемент модели', { exact: true }).press('Enter');
   await page.getByRole('button', { name: 'Новое обсуждение проектирования' }).click();
   await page
     .getByRole('textbox', { name: 'Запрос изменения', exact: true })

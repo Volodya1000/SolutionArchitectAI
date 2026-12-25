@@ -1,4 +1,4 @@
-"""Real 0027 writes, process exit, additive migration, and 0028 continuation."""
+"""Real 0027 writes, exact 0028 preservation, then continuation on the current schema."""
 
 import asyncio
 import io
@@ -363,6 +363,16 @@ async def upgrade_database(
         )
         await connection.run_sync(migrate, "0028_evidence_recovery")
     assert await durable_rows(engine) == before
+    # Keep the byte-for-byte 0028 boundary above. Current stores also require
+    # later columns (e.g. document_versions.archived_at) to resume the run.
+    async with engine.begin() as connection:
+        await connection.run_sync(migrate, "head")
+        assert (
+            await connection.scalar(
+                text("SELECT bool_and(archived_at IS NULL) FROM document_versions")
+            )
+            is True
+        )
     return historical, before
 
 

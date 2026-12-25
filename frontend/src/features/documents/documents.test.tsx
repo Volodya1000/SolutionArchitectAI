@@ -57,6 +57,8 @@ const server = setupServer(
         task_id: fixtureId('task'),
         name: 'BRD.md',
         created_at: version.uploaded_at,
+        archived_at: null,
+        archived_version_ids: [],
         latest_version: version,
       },
     ]),
@@ -92,6 +94,33 @@ function show(path = '/documents') {
     </QueryClientProvider>,
   );
 }
+
+it('shows changes between saved texts and selects the newer BRD instead of both versions', async () => {
+  const newer = { ...version, version_id: fixtureId('v2'), sha256: fixtureHash('new') };
+  server.use(
+    http.get('/api/documents/:id/versions', () => HttpResponse.json([newer, version])),
+    http.get('/api/document-versions/:id/parsed', ({ params }) => {
+      const current = params['id'] === newer.version_id;
+      return HttpResponse.json({
+        ...(current ? newer : version),
+        parser_version: '1',
+        fragments: [],
+        text: 'Каталог\nХранить ' + (current ? '45' : '30') + ' дней.\n',
+      });
+    }),
+  );
+  show();
+  await userEvent.click(await screen.findByRole('button', { name: 'История версий BRD.md' }));
+  const previous = await screen.findByLabelText('Анализировать BRD.md · v1');
+  await userEvent.click(previous);
+  await userEvent.click(screen.getByRole('button', { name: 'Сравнить версии' }));
+  expect(await screen.findByText('30', { selector: 'del' })).toBeVisible();
+  expect(screen.getByText('45', { selector: 'ins' })).toBeVisible();
+  expect(previous).toBeChecked();
+  await userEvent.click(screen.getByRole('button', { name: 'Выбрать v2 для анализа' }));
+  expect(previous).not.toBeChecked();
+  expect(screen.getByLabelText('Анализировать BRD.md · v2')).toBeChecked();
+});
 
 it('keeps selected versions and analysis instructions after navigation and a fresh mount', async () => {
   const view = show();

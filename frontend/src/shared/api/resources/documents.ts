@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  zDocumentArchiveState,
   zDocumentVersionView,
   zDocumentView,
   zSourceLocator,
@@ -73,6 +74,12 @@ export function parserWarningText(warning: string): string {
   return warning;
 }
 
+export type ArchiveSelection = {
+  fileId: string;
+  versionId: string | null;
+  archived: boolean;
+};
+
 export function documentsApi(scope: TaskScope) {
   const resourceRequest = scope.resource;
   async function readUploadOperation(operationId: string) {
@@ -86,7 +93,19 @@ export function documentsApi(scope: TaskScope) {
       throw error;
     }
   }
-  const documentList = () => resourceRequest('/documents', z.array(documentSchema));
+  const documentList = (includeArchived = false) =>
+    resourceRequest(
+      includeArchived ? '/documents?include_archived=true' : '/documents',
+      z.array(documentSchema),
+    );
+  async function setArchive({ fileId, versionId, archived }: ArchiveSelection): Promise<void> {
+    const file = '/documents/' + encodeURIComponent(fileId);
+    const target = versionId === null ? file : file + '/versions/' + encodeURIComponent(versionId);
+    await resourceRequest(target + '/archive', zDocumentArchiveState, {
+      method: 'PUT',
+      body: JSON.stringify({ archived }),
+    });
+  }
   const documentVersions = (fileId: string) =>
     resourceRequest(`/documents/${encodeURIComponent(fileId)}/versions`, z.array(versionSchema));
   const parsedVersion = (versionId: string) =>
@@ -109,6 +128,7 @@ export function documentsApi(scope: TaskScope) {
   }
   return {
     readUploadOperation,
+    setArchive,
     documentList,
     documentVersions,
     parsedVersion,

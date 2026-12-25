@@ -1,5 +1,6 @@
 from functools import partial
 from time import monotonic
+from uuid import uuid4
 
 from solution_architect_ai.application.errors.structured_errors import (
     StructuredErrorCode,
@@ -57,6 +58,7 @@ class SketchGenerationAgent:
             request_timeout=self.sketch_policy.request_timeout,
             network_retries=self.sketch_policy.network_retries,
             correction_retries=self.sketch_policy.validation_retries,
+            sketch_id=uuid4(),
         )
         schema: type[SketchResponse] = (
             SketchResponse if context.model.objects else ColdStartSketchResponse

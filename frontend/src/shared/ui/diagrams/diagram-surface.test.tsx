@@ -1,26 +1,37 @@
+import type { ComponentProps } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { DiagramSurface } from './diagram-surface';
 
 let resize: (width: number, height?: number) => void;
 
-function mount(naturalHeight = 600) {
-  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+function mount(naturalHeight = 600, props: Partial<ComponentProps<typeof DiagramSurface>> = {}) {
   vi.stubGlobal(
     'ResizeObserver',
-    class {
-      constructor(callback: ResizeObserverCallback) {
-        resize = (width, height) =>
-          callback(
-            [{ contentRect: { width, height } } as ResizeObserverEntry],
-            this as unknown as ResizeObserver,
+    class implements ResizeObserver {
+      constructor(private readonly callback: ResizeObserverCallback) {}
+      observe(target: Element) {
+        resize = (width, height = 0) => {
+          const size = [{ inlineSize: width, blockSize: height }];
+          this.callback(
+            [
+              {
+                target,
+                contentRect: new DOMRectReadOnly(0, 0, width, height),
+                contentBoxSize: size,
+                borderBoxSize: size,
+                devicePixelContentBoxSize: size,
+              },
+            ],
+            this,
           );
+        };
       }
-      observe() {}
+      unobserve() {}
       disconnect() {}
     },
   );
-  render(<DiagramSurface src="/view.svg" title="Потоки" fitWidth />);
+  render(<DiagramSurface src="/view.svg" title="Потоки" fitWidth {...props} />);
   const image = screen.getByRole('img');
   Object.defineProperty(image, 'naturalWidth', { value: 1200 });
   Object.defineProperty(image, 'naturalHeight', { value: naturalHeight });
@@ -29,7 +40,6 @@ function mount(naturalHeight = 600) {
 }
 
 afterEach(() => {
-  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -48,6 +58,20 @@ it('fits tall diagrams vertically without cutting off downstream systems', () =>
   act(() => resize(960, 450));
   expect(image).toHaveStyle({ width: '300px' });
   act(() => resize(960, 900));
+  expect(image).toHaveStyle({ width: '600px' });
+});
+
+it('keeps readable labels by default and fits width independently of height on request', () => {
+  const image = mount(1000, { readable: true });
+  act(() => resize(1440, 770));
+  const scale = screen.getByRole('combobox', { name: 'Масштаб схемы' });
+  expect(scale).toHaveValue('readable');
+  expect(image).toHaveStyle({ width: '1200px' });
+  fireEvent.change(scale, { target: { value: 'width' } });
+  expect(image).toHaveStyle({ width: '1440px' });
+  act(() => resize(840, 500));
+  expect(image).toHaveStyle({ width: '840px' });
+  fireEvent.change(scale, { target: { value: 'fit' } });
   expect(image).toHaveStyle({ width: '600px' });
 });
 

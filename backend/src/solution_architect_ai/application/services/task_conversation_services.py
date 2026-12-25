@@ -11,6 +11,9 @@ from solution_architect_ai.application.services.document_service import Document
 from solution_architect_ai.application.services.extraction_retry_service import (
     ExtractionRetryService,
 )
+from solution_architect_ai.application.services.requirement_brief_service import (
+    RequirementBriefService,
+)
 from solution_architect_ai.application.services.requirement_refinement_service import (
     RequirementRefinementService,
 )
@@ -30,6 +33,7 @@ class TaskConversationServices:
     extraction_retries: ExtractionRetryService
     requirement_refinements: RequirementRefinementService
     answer_reviews: AnswerReviewService
+    requirement_briefs: RequirementBriefService
 
 
 class TaskConversationFactory(Protocol):

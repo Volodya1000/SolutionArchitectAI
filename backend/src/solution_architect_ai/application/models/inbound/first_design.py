@@ -16,7 +16,61 @@ type Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1
 type Digest = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
 
 
+class PreviousTransport(ImmutableDTO):
+    endpoint: str | None = None
+    protocol: str | None = None
+    port: str | None = None
+    security: str | None = None
+    mode: str | None = None
+
+    @property
+    def contract(self) -> tuple[str, ...]:
+        values: tuple[str | None, ...] = (
+            self.endpoint,
+            self.protocol,
+            self.port,
+            self.security,
+            self.mode,
+        )
+        return tuple(value for value in values if value)
+
+
+class PreviousItem(ImmutableDTO):
+    name: str
+    kind: str
+    purpose: str
+    source: str | None = None
+    target: str | None = None
+    data: tuple[str, ...] = ()
+    contract: tuple[str, ...] = ()
+    transport: PreviousTransport | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    owner: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    storage: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    call: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    access: str | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
+class PriorDesign(ImmutableDTO):
+    replaces_draft: bool
+    source: Literal["proposal", "draft"]
+    instruction: Description
+    objects: tuple[PreviousItem, ...]
+    links: tuple[PreviousItem, ...]
+    decisions: tuple[str, ...]
+    alternatives: tuple[str, ...] = Field(default_factory=tuple, exclude_if=lambda rows: not rows)
+
+
+class DesignChange(ImmutableDTO):
+    parent_id: UUID
+    review_digest: Digest
+    instruction: Description
+
+
 class FirstDesignBasis(ImmutableDTO):
+    replaced_draft: PriorDesign | None = Field(default=None, exclude_if=lambda value: value is None)
+    previous: PriorDesign | None = Field(default=None, exclude_if=lambda value: value is None)
     run_id: UUID
     cycle: int
     resume_version: int
@@ -128,13 +182,21 @@ class StartFirstDesign(ImmutableDTO):
     analysis_digest: Digest
     confirm_evidence: StrictBool
     selection: FirstSelection | None = None
+    change: DesignChange | None = Field(default=None, exclude_if=lambda value: value is None)
+    replace_existing: StrictBool = Field(default=False, exclude_if=lambda value: not value)
 
     @property
     def parent_proposal_id(self) -> UUID | None:
+        if self.change:
+            return self.change.parent_id
         return self.selection.parent_id if self.selection else None
 
     @property
     def request_text(self) -> str:
+        if self.change:
+            return self.change.instruction
+        if self.replace_existing and not self.selection:
+            return "Обновить архитектуру по выбранным требованиям"
         return (
             "Выбор состава первого проекта"
             if self.selection
@@ -145,7 +207,43 @@ class StartFirstDesign(ImmutableDTO):
     def confirmed(self) -> Self:
         if not self.confirm_evidence:
             raise ValueError("Confirm the accepted analysis")
+        if self.change and self.selection:
+            raise ValueError("Choose a manual edit or a request for revision")
         return self
+
+
+type ConnectionText = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True, min_length=1, max_length=160, pattern=r"^[^\x00-\x1F\x7F]+$"
+    ),
+    # JavaScript RegExp without the u flag works on UTF-16 code units. Both
+    # halves of a surrogate pair are in the upper range. Exclude C0 and DEL
+    # without emitting control characters in the generated client regex.
+    Field(json_schema_extra={"pattern": r"^[\x20-\x7E\u0080-\uFFFF]+$"}),
+]
+
+
+class ConnectionDetails(ImmutableDTO):
+    """Absent fields carry no assertion and leave existing settings unchanged."""
+
+    endpoint: ConnectionText | None = None
+    protocol: ConnectionText | None = None
+    port: Annotated[int, Field(strict=True, ge=1, le=65535)] | None = None
+    security: ConnectionText | None = None
+    mode: ConnectionText | None = None
+
+    @model_validator(mode="after")
+    def non_empty(self) -> Self:
+        if not any((self.endpoint, self.protocol, self.port, self.security, self.mode)):
+            raise ValueError("Provide at least one connection setting")
+        return self
+
+
+class ProvenConnection(ConnectionDetails):
+    call_key: LocalKey
+    ref: str
+    quote: str
 
 
 class FirstReview(ImmutableDTO):
@@ -153,6 +251,9 @@ class FirstReview(ImmutableDTO):
     selection: FirstSelection | None
     edited: tuple[LocalKey, ...]
     author_id: UUID
+    connections: tuple[ProvenConnection, ...] = Field(
+        default_factory=tuple, exclude_if=lambda rows: not rows
+    )
 
     @property
     def needs_consent(self) -> bool:
@@ -217,9 +318,23 @@ class StartDialogue(ImmutableDTO):
     adjustment: DialogueAdjustment | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    connection_edit: ConnectionDetails | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     request_text: Description
     confirm_evidence: Literal[True]
     parent_proposal_id: UUID | None = None
+
+    @model_validator(mode="after")
+    def scoped_connection_edit(self) -> Self:
+        if self.connection_edit is not None and (
+            self.intent != "change"
+            or self.projection != "interactions"
+            or self.adjustment is not None
+            or self.parent_proposal_id is not None
+        ):
+            raise ValueError("Only the selected interaction may be edited")
+        return self
 
     @property
     def focus(self) -> tuple[UUID, UUID, str]:

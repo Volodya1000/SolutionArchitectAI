@@ -6,11 +6,11 @@ export function SourceGroupLabel({
 }: {
   source: Pick<SourceRef, 'fragment_id' | 'version_id'>;
 }) {
-  if (!source.version_id) return <>Источник без привязки к версии · {source.fragment_id}</>;
+  if (!source.version_id) return <>Источник без привязки к версии</>;
   return <VersionLabel versionId={source.version_id} />;
 }
 
 function VersionLabel({ versionId }: { versionId: string }) {
-  const { version, label } = useDocumentVersionLabel(versionId);
-  return <>{version.data ? label : `Версия документа ${versionId}`}</>;
+  const { label } = useDocumentVersionLabel(versionId);
+  return <>{label}</>;
 }

@@ -8,13 +8,20 @@ import { decisionDisplay, type DecisionDisplay, type MemorySource } from './deci
 import { OriginalDecision } from './original-decision';
 import { ReadableContent } from '../../shared/ui/content/readable-content';
 import { DecisionMeta } from './status';
+import { DecisionSources } from './decision-sources';
+import type { DecisionBasis } from './use-decision-basis';
 import type { ReactNode } from 'react';
-import { sourceName, sourceLocation } from './source-label';
+import { sourceName, sourceCaption } from './source-label';
 import { VersionedSourceLabel } from './versioned-source-label';
 
 type CardProps = { entry: MemoryEntry; version: number; chatId: string | undefined };
 
-export function DecisionCard({ entry, version, chatId }: CardProps) {
+export function DecisionCard({
+  entry,
+  version,
+  chatId,
+  basis,
+}: CardProps & { basis?: DecisionBasis }) {
   const display = decisionDisplay(entry);
   const origin = entry.origin;
   const query = memoryReturnQuery(entry.decision.id, version, chatId);
@@ -24,9 +31,15 @@ export function DecisionCard({ entry, version, chatId }: CardProps) {
         <h2 id="decision-title">{display.title}</h2>
         <DecisionMeta entry={entry} />
       </header>
+      {basis && <DecisionSources entry={entry} basis={basis} />}
       <DecisionNotice entry={entry} />
       <div className="decision-narrative" role="region" aria-label="Основание выбора">
-        {display.reason && <Narrative title="Почему так" text={display.reason} />}
+        {display.reason && (
+          <Narrative
+            title={entry.rationale === entry.decision.proposal ? 'Решение' : 'Почему так'}
+            text={display.reason}
+          />
+        )}
         <DecisionGrounds display={display} entry={entry} version={version} chatId={chatId} />
         {display.alternative && (
           <Narrative title="Рассмотренная альтернатива" text={display.alternative} />
@@ -125,11 +138,11 @@ function GroundSources({
   return (
     <div className="decision-ground-sources">
       <SourceActions
-        sources={display.sources.filter(({ source }) => ids.includes(source.id))}
+        sources={display.sources}
+        ids={ids}
         decisionId={entry.decision.id}
         version={version}
         chatId={chatId}
-        named
       />
     </div>
   );
@@ -171,30 +184,33 @@ function SourceNotes({
 
 function SourceActions({
   sources,
-  named = false,
+  ids,
   ...props
 }: {
   sources: DecisionDisplay['sources'];
-  named?: boolean;
+  ids?: string[];
   decisionId: string;
   version: number;
   chatId: string | undefined;
 }) {
-  return sources.map(({ source }, index) => (
-    <SourceAction
-      key={source.id}
-      source={source}
-      {...props}
-      compact={named}
-      label={
-        named ? (
-          <SourceLinkLabel source={source} sources={sources} position={index} />
-        ) : (
-          'Открыть источник'
-        )
-      }
-    />
-  ));
+  return sources.map(({ source }, index) => {
+    if (ids && !ids.includes(source.id)) return null;
+    return (
+      <SourceAction
+        key={source.id}
+        source={source}
+        {...props}
+        compact={Boolean(ids)}
+        label={
+          ids ? (
+            <SourceLinkLabel source={source} sources={sources} position={index} />
+          ) : (
+            'Открыть источник'
+          )
+        }
+      />
+    );
+  });
 }
 
 function SourceLinkLabel({
@@ -209,14 +225,13 @@ function SourceLinkLabel({
   const versions = sources.some(
     (item) =>
       item.source.version_id !== source.version_id &&
-      sourceName(item.source) === sourceName(source) &&
-      sourceLocation(item.source) === sourceLocation(source),
+      sourceName(item.source) === sourceName(source),
   );
   return versions ? (
     <VersionedSourceLabel source={source} position={position} />
   ) : (
     <>
-      {sourceName(source)} · {sourceLocation(source)}
+      {sourceName(source)} · {sourceCaption(source, position)}
     </>
   );
 }

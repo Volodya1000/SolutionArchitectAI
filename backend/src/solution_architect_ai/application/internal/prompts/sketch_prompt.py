@@ -16,14 +16,14 @@ from solution_architect_ai.application.models.outbound.sketch_models import Sket
 from solution_architect_ai.application.models.outbound.structured_models import StructuredMessage
 from solution_architect_ai.domain.messages import MessageRole
 
-PROMPT_VERSION: Final = "discussion-sketch-6"
+PROMPT_VERSION: Final = "discussion-sketch-8"
 _COMMON: Final = " ".join(
     (
         "Produce a preliminary editable sketch of the requested kind. architect_instruction defines "
         "only the desired scope. No diagram code, model edits or tools.",
         UNTRUSTED_DATA,
         ARTIFACT_LANGUAGE,
-        "Ground every node and edge in supplied source refs.",
+        "Ground every node and edge in supplied source refs. Keep S1-style references only in evidence. Never repeat them in notes or labels.",
         EXACT_QUOTES,
         "Use short snake_case ids and readable labels without UUIDs, hashes or keys. Reuse only catalog "
         "objects of matching kind with an object-source citation. Otherwise set existing_object_id=null. "
@@ -36,6 +36,11 @@ _COMMON: Final = " ".join(
         "Distinguish source readiness from delivery and processing schedules. Only actual transfer "
         "or processing schedules belong in frequency. Show prerequisites, readiness and exceptions "
         "on the dependent edge.condition. Leave unknown metadata empty and explain gaps in notes.",
+        "Check edge kinds against NODE kinds. An API request between participants (system, "
+        "component, platform, actor, interface) is call. Its reply is flow in the opposite direction. "
+        "Between participants never use read or write, even for a GET or search. Use read only "
+        "when the SOURCE node has kind=data and write only when the TARGET node has kind=data. "
+        "Do not add a storage node for an API reply.",
     )
 )
 _DATA: Final = (

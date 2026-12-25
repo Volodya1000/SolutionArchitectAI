@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { expectModelActions } from './chat-helpers';
 import { snapshotSchema } from '../src/shared/api/contracts/chat-contracts';
 import { zDraftView, zProjectSummary, zTaskSummary } from '../src/shared/api/generated/zod.gen';
 import { defaultTaskId } from '../src/shared/api/scope/task-address';
@@ -58,14 +59,45 @@ const snapshot = snapshotSchema.parse({
   ],
 });
 
-for (const width of [1440, 390, 360]) {
+async function switchSketches(page: Page) {
+  const input = page.getByRole('textbox', { name: 'Сообщение', exact: true });
+  const flow = page.getByRole('button', { name: 'Эскиз потоков данных', exact: true });
+  const calls = page.getByRole('button', { name: 'Эскиз взаимодействий', exact: true });
+  const instruction = page.getByRole('textbox', { name: 'Что показать на эскизе', exact: true });
+  await input.fill('Что обновилось в справочнике?');
+  await page.getByRole('button', { name: 'Контекст и действия', exact: true }).press('Enter');
+  await flow.press('Enter');
+  await expect(input).toBeHidden();
+  await expect(flow).toHaveAttribute('aria-expanded', 'true');
+  await instruction.fill('Передача справочника');
+  await calls.press('Enter');
+  await expect(flow).toHaveAttribute('aria-expanded', 'false');
+  await expect(calls).toHaveAttribute('aria-expanded', 'true');
+  await expect(instruction).toHaveValue('');
+  await instruction.fill('Запрос обновления');
+  await flow.press('Enter');
+  await expect(instruction).toHaveValue('Передача справочника');
+  await page.getByRole('button', { name: 'Вернуться к сообщению', exact: true }).press('Enter');
+  await expect(instruction).toBeHidden();
+  await expect(input).toBeInViewport();
+  await expect(input).toHaveValue('Что обновилось в справочнике?');
+}
+
+for (const [width, height, columns] of [
+  [1440, 900, 2],
+  [1024, 576, 4],
+  [720, 450, 4],
+  [390, 844, 2],
+  [360, 844, 1],
+  [320, 780, 1],
+] as const) {
   test(`conversation actions and Markdown tables fit at ${width}px`, async ({ page }, testInfo) => {
     let empty = true;
     const project = zProjectSummary.parse({
       project_id: fixtureId('readability-project'),
       workspace_id: fixtureId('readability-workspace'),
       title: 'Проверка обсуждений',
-      can_create_tasks: false,
+      can_create_tasks: true,
     });
     const task = zTaskSummary.parse({
       title: 'Загрузка справочника',
@@ -113,7 +145,11 @@ for (const width of [1440, 390, 360]) {
         },
       }),
       [`/api/tasks/${defaultTaskId}/diagram-sources`]: [
-        { label: 'Сохранённая редакция', source: { kind: 'git', sha: 'a'.repeat(40) } },
+        {
+          created_at: null,
+          label: 'Сохранённая редакция',
+          source: { kind: 'git', sha: 'a'.repeat(40) },
+        },
       ],
       '/api/chats': [snapshot.chat],
       [`/api/chats/${chatId}`]: snapshot,
@@ -138,7 +174,6 @@ for (const width of [1440, 390, 360]) {
         await route.fulfill({ json: response });
       },
     );
-    const height = width < 500 ? 844 : 900;
     await page.setViewportSize({ width, height });
 
     await page.goto(`/chats/${chatId}`);
@@ -151,7 +186,9 @@ for (const width of [1440, 390, 360]) {
       expect(bounds.y + bounds.height).toBeLessThanOrEqual(height);
       await expect(page.getByText('Обсудим вашу архитектуру', { exact: true })).toBeHidden();
       await expect(page.getByRole('link', { name: 'Открыть решения и основания' })).toHaveCount(0);
-      await expect(page.getByRole('button', { name: 'Прикрепить схему' })).toHaveCount(0);
+      await page.getByRole('button', { name: 'Контекст и действия' }).click();
+      await expect(page.getByRole('button', { name: 'Выбрать схему' })).toHaveCount(0);
+      await page.getByRole('button', { name: 'Скрыть контекст' }).click();
       await input.focus();
       await page.keyboard.type('Первый вопрос по справочнику');
       await expect(input).toHaveValue('Первый вопрос по справочнику');
@@ -165,17 +202,35 @@ for (const width of [1440, 390, 360]) {
       exact: true,
     });
     await expect(heading).toBeVisible();
-    if (width < 500) expect((await heading.boundingBox())!.height).toBeLessThanOrEqual(40);
+    if (width < 500) {
+      const title = (await heading.boundingBox())!;
+      expect(title.height).toBeLessThanOrEqual(40);
+      expect(title.width).toBeGreaterThanOrEqual(width / 3);
+      const model = page.getByRole('link', { name: /Подключение модели/ });
+      await expect(model).toBeInViewport({ ratio: 1 });
+      expect(await model.evaluate((link) => link.scrollWidth <= link.clientWidth)).toBe(true);
+    }
     const history = page.getByRole('region', { name: 'История сообщений', exact: true });
+    await expect(history.getByRole('table')).toHaveCount(6);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
     await expect
       .poll(() => history.evaluate((element) => element.clientHeight))
       .toBeGreaterThanOrEqual(200);
     expect((await history.boundingBox())!.y).toBeLessThan(width < 500 ? 280 : 230);
-    await expect(history.getByRole('table')).toHaveCount(6);
     await expect(
       history.getByRole('cell', { name: 'Получать справочник', exact: true }),
     ).toHaveCount(2);
-    await expect(history.getByRole('cell', { name: 'HTTP/443', exact: true })).toHaveCount(2);
+    const protocol = history.getByRole('cell', { name: 'HTTP/443', exact: true });
+    await expect(protocol).toHaveCount(2);
+    for (const cell of await protocol.all()) {
+      expect(
+        await cell.evaluate((element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          return range.getClientRects().length;
+        }),
+      ).toBe(1);
+    }
     await expect(history.getByText('sales | directory', { exact: true })).toHaveCount(2);
     await expect(
       page.getByRole('article', { name: 'Ответ ассистента' }).getByText('historical/model-a'),
@@ -194,13 +249,30 @@ for (const width of [1440, 390, 360]) {
     await expect(memory).toBeFocused();
     await expect(memory).toHaveAttribute('href', `/decisions?chat=${chatId}`);
     await expect(page.getByRole('button', { name: 'Завершить тему', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Прикрепить схему', exact: true })).toBeVisible();
+    if (width <= 1100) {
+      await page.getByRole('button', { name: 'Контекст и действия' }).click();
+      await expect(history).toBeHidden();
+    }
+    await expect(page.getByRole('button', { name: 'Выбрать схему', exact: true })).toBeVisible();
     await expect(
       page.getByRole('button', { name: 'Предложить изменение', exact: true }),
     ).toBeVisible();
+    await expectModelActions(page, columns);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
+    await page.screenshot({ path: testInfo.outputPath('actions-' + width + '.png') });
+    await page.getByRole('button', { name: 'Скрыть контекст' }).click();
+    await expect(history).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Сообщение' })).toBeInViewport();
     await page.screenshot({ path: testInfo.outputPath(`conversation-${width}.png`) });
+    await switchSketches(page);
+    const input = page.getByRole('textbox', { name: 'Сообщение', exact: true });
+    await input.fill('Проверить ограничения.\n'.repeat(10));
+    await expect(page.getByRole('button', { name: 'Отправить сообщение' })).toBeInViewport({
+      ratio: 1,
+    });
+    await expect(history).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
   });
 }

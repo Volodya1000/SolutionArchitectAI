@@ -6,6 +6,8 @@ import {
 } from '../../shared/api/queries/diagram-queries';
 import {
   createDiagram,
+  diagramSourceKey,
+  readModelView,
   latestDiagramSource,
   diagramError,
   diagramViews,
@@ -14,16 +16,21 @@ import {
 import { taskKeys } from '../../shared/api/queries/query-keys';
 import { useTaskScope } from '../../shared/api/scope/task-context';
 import { Button } from '../../shared/ui/button';
-import { revisionLabel } from '../../shared/ui/labels/revision-label';
+import { diagramChoiceLabel, revisionLabel } from '../../shared/ui/labels/revision-label';
+import { useChatAction } from '../../shared/ui/navigation/chat-action';
 
 export function DiagramPicker({ taskId, chatId }: { taskId: string; chatId: string }) {
-  const [open, setOpen] = useState(false);
+  const panel = useChatAction('diagram');
   return (
     <div className="diagram-picker">
-      <Button variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>
-        Прикрепить схему
+      <Button variant="outline" aria-expanded={panel.open} onClick={() => panel.show(!panel.open)}>
+        Выбрать схему
       </Button>
-      {open && <DiagramForm taskId={taskId} chatId={chatId} />}
+      {panel.mounted && (
+        <div hidden={!panel.open} className="chat-action-sheet">
+          <DiagramForm taskId={taskId} chatId={chatId} />
+        </div>
+      )}
     </div>
   );
 }
@@ -90,9 +97,7 @@ function DiagramForm({ taskId, chatId }: { taskId: string; chatId: string }) {
             <option value="">Выберите редакцию</option>
             {options.map((choice) => (
               <option key={JSON.stringify(choice.source)} value={JSON.stringify(choice.source)}>
-                {choice.source.kind === 'git'
-                  ? revisionLabel(choice.label, choice.source.sha)
-                  : choice.label}
+                {diagramChoiceLabel(choice)}
               </option>
             ))}
           </select>
@@ -143,14 +148,14 @@ function ViewForm({
   });
   const selected = selectedDiagramView(views.data, viewId);
   const options = views.data?.views ?? [];
-  const selectedExists = options.some((view) => view.id === selected);
+  const chosen = options.find((view) => view.id === selected);
   const create = useMutation({
     retry: false,
     mutationFn: () =>
       createDiagram(taskId, chatId, {
         operation_id: operation.current,
         source,
-        view_id: selected ?? '',
+        view_id: selected,
         profile: 'light-v1',
       }),
     onSuccess: async () => {
@@ -168,7 +173,7 @@ function ViewForm({
           Представление
           <select
             aria-label="Представление"
-            value={selected ?? ''}
+            value={selected}
             disabled={create.isPending}
             onChange={(event) => {
               setViewId(event.target.value);
@@ -185,14 +190,65 @@ function ViewForm({
         </label>
       )}
       <ViewStatus query={views} />
-      {selectedExists && (
-        <Button disabled={create.isPending} onClick={() => create.mutate()}>
-          {create.isPending ? 'Строим схему…' : 'Добавить схему в чат'}
-        </Button>
+      {chosen && (
+        <>
+          {!initialViewId && <DiagramPreview taskId={taskId} source={source} view={chosen} />}
+          <p className="chat-action-hint">
+            Снимок этой схемы сохранится в истории без запроса к ИИ. Черновик не изменится.
+          </p>
+          <Button disabled={create.isPending} onClick={() => create.mutate()}>
+            {create.isPending ? 'Строим схему…' : 'Добавить в историю чата'}
+          </Button>
+        </>
       )}
       {create.isError && <p role="alert">{diagramError(create.error)}</p>}
       {create.isSuccess && <p role="status">Схема сохранена в истории чата.</p>}
     </div>
+  );
+}
+
+function DiagramPreview({
+  taskId,
+  source,
+  view,
+}: {
+  taskId: string;
+  source: DiagramSource;
+  view: { id: string; name: string };
+}) {
+  const scope = useTaskScope();
+  const preview = useQuery({
+    queryKey: [...scope.key, 'chat-preview', taskId, source, view.id],
+    queryFn: () => readModelView(taskId, source, view.id),
+    retry: false,
+    staleTime: 60_000,
+  });
+  const image = preview.data;
+  const pinned =
+    image &&
+    image.projection.view_id === view.id &&
+    diagramSourceKey(image.source) === diagramSourceKey(source);
+  return (
+    <figure className="chat-diagram-preview">
+      <figcaption>
+        <strong>{view.name}</strong>
+        <span>
+          {source.kind === 'draft'
+            ? 'Черновик №' + source.version
+            : revisionLabel('Git', source.sha)}
+        </span>
+      </figcaption>
+      {preview.isPending ? (
+        <p role="status">Загружаем миниатюру…</p>
+      ) : pinned ? (
+        <img
+          src={'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(image.svg)}
+          alt={'Миниатюра схемы «' + view.name + '»'}
+        />
+      ) : (
+        <p>Миниатюра недоступна. Проверьте название и версию схемы.</p>
+      )}
+    </figure>
   );
 }
 
@@ -214,5 +270,5 @@ function selectedDiagramView(
   views: Awaited<ReturnType<typeof diagramViews>> | undefined,
   viewId: string,
 ) {
-  return viewId || views?.views[0]?.id;
+  return viewId || views?.views[0]?.id || '';
 }

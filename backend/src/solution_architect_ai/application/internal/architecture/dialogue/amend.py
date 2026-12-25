@@ -15,7 +15,10 @@ from solution_architect_ai.application.internal.architecture.dialogue.candidate 
     touched_keys,
     validate_reply,
 )
-from solution_architect_ai.application.internal.architecture.dialogue.context import DialogueContext
+from solution_architect_ai.application.internal.architecture.dialogue.context import (
+    DialogueContext,
+    call_refs,
+)
 from solution_architect_ai.application.internal.models.dialogue import (
     Change,
     DialogueResponse,
@@ -198,14 +201,6 @@ def amend(context: DialogueContext, change: Change, adjustment: DialogueAdjustme
         return result
     except (ValidationError, EvidenceValidationFailure) as exc:
         raise invalid("Проверьте заполнение, источники и зависимости выбранных элементов") from exc
-
-
-def call_refs(context: DialogueContext, r: Relationship) -> tuple[str, ...]:
-    return tuple(
-        alias
-        for alias, g in context.grounds.items()
-        if alias.startswith("R") and set(g.requirements).intersection(r.provenance.requirement_refs)
-    )
 
 
 def check_dependencies(result: Change, change: Change) -> None:

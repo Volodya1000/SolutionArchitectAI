@@ -16,6 +16,7 @@ from solution_architect_ai.application.models.inbound.first_design import StartD
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,
     ObjectKind,
+    Relationship,
     RelationshipKind,
     View,
 )
@@ -25,6 +26,14 @@ from solution_architect_ai.domain.architecture.model import (
 class DialogueContext(FirstDesignContext):
     command: StartDialogue
     keys: dict[UUID, str]
+
+
+def call_refs(context: DialogueContext, r: Relationship) -> tuple[str, ...]:
+    return tuple(
+        alias
+        for alias, g in context.grounds.items()
+        if alias.startswith("R") and set(g.requirements).intersection(r.provenance.requirement_refs)
+    )
 
 
 def subject_keys(model: ArchitectureModel) -> dict[UUID, str]:
@@ -62,6 +71,17 @@ def selected_view(model: ArchitectureModel, command: StartDialogue) -> View:
     return view
 
 
+def connection_manifest(model: ArchitectureModel, command: StartDialogue) -> dict[str, JsonValue]:
+    if command.connection_edit is None:
+        return {}
+    if not any(
+        link.kind == RelationshipKind.INTERACTION and link.id == command.subject_id
+        for link in model.relationships
+    ):
+        raise ProposalBaseChanged()
+    return {"connection_edit": command.connection_edit.model_dump(mode="json")}
+
+
 def dialogue_context(
     model: ArchitectureModel, command: StartDialogue, feedback: str | None
 ) -> DialogueContext:
@@ -71,6 +91,7 @@ def dialogue_context(
     manifest: JsonValue = JSON_ADAPTER.validate_json(context.manifest_json)
     if not isinstance(manifest, dict):
         raise ValueError("Expected a design manifest")
+    manifest.update(connection_manifest(model, command))
     manifest.update(
         {
             "contract": "architecture-dialogue/v3",

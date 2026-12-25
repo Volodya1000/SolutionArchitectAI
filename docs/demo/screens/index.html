@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Снимки интерфейса SolutionArchitectAI</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0 auto; max-width:1220px; padding:28px clamp(15px,4vw,48px); color:#181932;
+  background:#f5f6fc; font:18px/1.45 Arial,"Liberation Sans",sans-serif }
+h1,h2 { line-height:1.17; text-wrap:balance }
+h1 { font-size:clamp(2rem,5vw,3rem) }
+h2 { margin:0; font-size:clamp(1.5rem,3vw,2rem) }
+a { color:#4f35b4; text-underline-offset:.18em }
+a:focus-visible { outline:3px solid #ae5a00; outline-offset:4px }
+nav,footer { display:flex; flex-wrap:wrap; gap:10px 24px }
+section { margin-top:46px; border-top:2px solid #b4b7d1; padding-top:25px }
+figure { margin:30px auto 40px }
+figcaption { margin-bottom:14px }
+strong { display:block; margin-bottom:4px; color:#076653 }
+img { display:block; max-width:100%; height:auto; margin:auto }
+figure a { display:block; background:white; padding:clamp(4px,1vw,12px); cursor:zoom-in }
+footer { padding:18px 0; border-top:1px solid #b4b7d1 }
+</style>
+</head>
+<body>
+<header id="top">
+  <nav aria-label="Комплект">
+    <a href="../guide.html">Инструкция</a>
+    <a href="../slides.html">Слайды</a>
+    <a href="../result/index.html">Итоговые артефакты</a>
+  </nav>
+  <h1>От исходной цитаты до двух схем</h1>
+  <p>Снимки сделаны в Chromium на учебных BRD. Анализ и предложения подготовлены с Gemini. Нажмите на снимок, чтобы открыть исходный PNG. В отдельных кадрах показана только нужная область интерфейса.</p>
+  <nav aria-label="Темы">
+    <a href="#requirements">Требования и источники</a>
+    <a href="#sketch">Эскиз бронирования</a>
+    <a href="#review">Замечание архитектора</a>
+    <a href="#revision">Вторая версия и повтор</a>
+    <a href="#archive">Архив и восстановление</a>
+  </nav>
+</header>
+<main>
+<section id="requirements">
+  <h2>Требования и источники</h2>
+  <figure id="shot-01-brief">
+    <figcaption><strong>Оригинал и короткая формулировка</strong>В R-01 сохранились два вызова по HTTPS через 443.</figcaption>
+    <a href="01-brief.png"><img src="01-brief.png" alt="Оригинал и короткая формулировка. Открыть снимок целиком"></a>
+  </figure>
+  <figure id="shot-protected-port">
+    <figcaption><strong>Подмена порта</strong>Замена 443 на 8443 в кратком тексте первой версии отклонена.</figcaption>
+    <a href="protected-port.png"><img src="protected-port.png" alt="Подмена порта. Открыть снимок целиком"></a>
+  </figure>
+  <figure id="shot-source-r01">
+    <figcaption><strong>R-01 во второй версии</strong>Gemini указала оба порта. Ссылки ведут к выбранному требованию. Неподтверждённая ссылка на решение скрыта.</figcaption>
+    <a href="source-r01.png"><img src="source-r01.png" alt="R-01 во второй версии. Открыть снимок целиком"></a>
+  </figure>
+  <figure id="shot-02-sources">
+    <figcaption><strong>Проверка R-99</strong>Приложение проверило источники обсуждения локально и предложило открыть свой реестр.</figcaption>
+    <a href="02-sources.png"><img src="02-sources.png" alt="Проверка R-99. Открыть снимок целиком"></a>
+  </figure>
+  <a href="#top">К списку тем ↑</a>
+</section>
+<section id="sketch">
+  <h2>Эскиз бронирования</h2>
+  <figure id="shot-03-sketch">
+    <figcaption><strong>Предварительные вызовы</strong>Пока механизм резервирования не определён, можно проверить путь запроса свободных мест.</figcaption>
+    <a href="03-sketch.png"><img src="03-sketch.png" alt="Предварительные вызовы. Открыть снимок целиком"></a>
+  </figure>
+  <figure id="shot-sketch-flows">
+    <figcaption><strong>Предварительные потоки</strong>Число свободных мест возвращается через сервис бронирования на экран.</figcaption>
+    <a href="sketch-flows.png"><img src="sketch-flows.png" alt="Предварительные потоки. Открыть снимок целиком"></a>
+  </figure>
+  <a href="#top">К списку тем ↑</a>
+</section>
+<section id="review">
+  <h2>Замечание архитектора</h2>
+  <figure id="shot-04-objection">
+    <figcaption><strong>Исправленный вариант</strong>Архитектор запросил проверку двух полей перед отправкой ответа на экран.</figcaption>
+    <a href="04-objection.png"><img src="04-objection.png" alt="Исправленный вариант. Открыть снимок целиком"></a>
+  </figure>
+  <figure id="shot-decisions">
+    <figcaption><strong>Изменение решения</strong>При отсутствии opensAt или closesAt сервис применяет правило ошибки R-03.</figcaption>
+    <a href="decisions.png"><img src="decisions.png" alt="Изменение решения. Открыть снимок целиком"></a>
+  </figure>
+  <figure id="shot-calls-v1">
+    <figcaption><strong>Первая версия, редакция №3</strong>У обоих вызовов порт 443. В строке каталога архитектор вручную указал TLS 1.3.</figcaption>
+    <a href="calls-v1.png"><img src="calls-v1.png" alt="Первая версия, редакция №3. Открыть снимок целиком"></a>
+  </figure>
+  <a href="#top">К списку тем ↑</a>
+</section>
+<section id="revision">
+  <h2>Вторая версия и повтор</h2>
+  <figure id="shot-document-diff">
+    <figcaption><strong>Сравнение документов</strong>Одна изменённая часть в тексте двух версий одного документа.</figcaption>
+    <a href="document-diff.png"><img src="document-diff.png" alt="Сравнение документов. Открыть снимок целиком"></a>
+  </figure>
+  <figure id="shot-05-requirements">
+    <figcaption><strong>Сравнение требований</strong>R-01 изменилось, R-02 и R-03 остались прежними.</figcaption>
+    <a href="05-requirements.png"><img src="05-requirements.png" alt="Сравнение требований. Открыть снимок целиком"></a>
+  </figure>
+  <figure id="shot-06-retry">
+    <figcaption><strong>Живая генерация завершилась ошибкой</strong>После тайм-аута ответы не прошли проверку вызова. Можно сверить основание и повторить запрос.</figcaption>
+    <a href="06-retry.png"><img src="06-retry.png" alt="Живая генерация завершилась ошибкой. Открыть снимок целиком"></a>
+  </figure>
+  <figure id="shot-ports-warning">
+    <figcaption><strong>Предупреждение до принятия</strong>В варианте меняется имя экрана. У каталога зачёркнута ручная настройка TLS.</figcaption>
+    <a href="ports-warning.png"><img src="ports-warning.png" alt="Предупреждение до принятия. Открыть снимок целиком"></a>
+  </figure>
+  <figure id="shot-before-acceptance">
+    <figcaption><strong>Предпросмотр</strong>Вторая схема пока остаётся предложением.</figcaption>
+    <a href="before-acceptance.png"><img src="before-acceptance.png" alt="Предпросмотр. Открыть снимок целиком"></a>
+  </figure>
+  <figure id="shot-08-diagrams">
+    <figcaption><strong>После принятия</strong>В редакции №5 экран обращается к сервису через 8443. У каталога по-прежнему порт 443.</figcaption>
+    <a href="08-diagrams.png"><img src="08-diagrams.png" alt="После принятия. Открыть снимок целиком"></a>
+  </figure>
+  <figure id="shot-07-tls">
+    <figcaption><strong>Сопоставление параметров</strong>Явное условие TLS 1.3 в редакции №5 отсутствует.</figcaption>
+    <a href="07-tls.png"><img src="07-tls.png" alt="Сопоставление параметров. Открыть снимок целиком"></a>
+  </figure>
+  <figure id="shot-09-calls">
+    <figcaption><strong>Итоговая матрица вызовов</strong>Архитектор вернул TLS 1.3 у каталога и принял правку в редакцию №6.</figcaption>
+    <a href="09-calls.png"><img src="09-calls.png" alt="Итоговая матрица вызовов. Открыть снимок целиком"></a>
+  </figure>
+  <figure id="shot-flows">
+    <figcaption><strong>Итоговая матрица потоков</strong>В ответ на два запроса расписание возвращается по тому же пути через сервис.</figcaption>
+    <a href="flows.png"><img src="flows.png" alt="Итоговая матрица потоков. Открыть снимок целиком"></a>
+  </figure>
+  <figure id="shot-10-export">
+    <figcaption><strong>Семь артефактов</strong>Для проверки выбран черновик №6. Его можно открыть без сети.</figcaption>
+    <a href="10-export.png"><img src="10-export.png" alt="Семь артефактов. Открыть снимок целиком"></a>
+  </figure>
+  <a href="#top">К списку тем ↑</a>
+</section>
+<section id="archive">
+  <h2>Архив и восстановление</h2>
+  <figure id="shot-archive">
+    <figcaption><strong>Версия v1 в архиве</strong>Архивная версия исключена из выбора для следующего анализа.</figcaption>
+    <a href="archive.png"><img src="archive.png" alt="Версия v1 в архиве. Открыть снимок целиком"></a>
+  </figure>
+  <figure id="shot-archive-card">
+    <figcaption><strong>Архивирование всей карточки</strong>В окне перечислены последствия действия и способ возврата к работе.</figcaption>
+    <a href="archive-card.png"><img src="archive-card.png" alt="Архивирование всей карточки. Открыть снимок целиком"></a>
+  </figure>
+  <figure id="shot-archived-source">
+    <figcaption><strong>Цитата по старой ссылке</strong>Во время архивирования доступен исходный текст v1 с портом 443.</figcaption>
+    <a href="archived-source.png"><img src="archived-source.png" alt="Цитата по старой ссылке. Открыть снимок целиком"></a>
+  </figure>
+  <figure id="shot-restore">
+    <figcaption><strong>Обе версии восстановлены</strong>Версии доступны, выбор для нового анализа остаётся за архитектором.</figcaption>
+    <a href="restore.png"><img src="restore.png" alt="Обе версии восстановлены. Открыть снимок целиком"></a>
+  </figure>
+  <a href="#top">К списку тем ↑</a>
+</section>
+</main>
+<footer><a href="../guide.html">Проверить самостоятельно</a><a href="../result/index.html">Открыть комплект редакции №6</a></footer>
+</body>
+</html>

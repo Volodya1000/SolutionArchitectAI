@@ -1,12 +1,11 @@
 import asyncio
-import os
 from asyncio.subprocess import PIPE, Process
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, suppress
 from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
-from solution_architect_ai.infrastructure.git.git_commands import GitCommands
+from solution_architect_ai.infrastructure.git.git_commands import GitCommands, git_environment
 
 
 async def settle[T](pending: asyncio.Task[T]) -> tuple[T, bool]:
@@ -47,32 +46,18 @@ async def release_transaction(process: Process) -> None:
 
 
 async def start_transaction(commands: GitCommands, repository_id: UUID) -> Process:
-    environment: dict[str, str] = {
-        key: value for key, value in os.environ.items() if not key.startswith("GIT_")
-    }
-    environment.update(
-        {
-            "GIT_CONFIG_NOSYSTEM": "1",
-            "GIT_CONFIG_GLOBAL": os.devnull,
-            "GIT_NO_REPLACE_OBJECTS": "1",
-            "GIT_TERMINAL_PROMPT": "0",
-        }
-    )
     pending: asyncio.Task[Process] = asyncio.create_task(
         asyncio.create_subprocess_exec(
-            commands.executable,
-            "-c",
-            "core.hooksPath=",
+            *commands.invocation(repository_id),
             "-c",
             "core.filesRefLockTimeout=100",
-            f"--git-dir={commands.repository_path(repository_id)}",
             "update-ref",
             "--no-deref",
             "--stdin",
             stdin=PIPE,
             stdout=PIPE,
             stderr=PIPE,
-            env=environment,
+            env=git_environment(),
         )
     )
     try:

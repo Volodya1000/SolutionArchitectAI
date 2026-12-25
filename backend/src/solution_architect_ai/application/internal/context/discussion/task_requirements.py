@@ -56,6 +56,15 @@ def verified(source: SourceRef, current: dict[UUID, DocumentVersionView]) -> boo
     )
 
 
+def _verified_candidate(
+    requirement: RequirementView, current: dict[UUID, DocumentVersionView]
+) -> bool:
+    if not requirement.sources or not all(verified(s, current) for s in requirement.sources):
+        return False
+    # A matching declaration alone cannot vouch for changed ports or conditions.
+    return requirement.original_text == "\n".join(source.quote for source in requirement.sources)
+
+
 def task_requirements(
     task_id: UUID,
     run_id: UUID,
@@ -73,7 +82,7 @@ def task_requirements(
     remaining: int = _MAX_CHARACTERS
     requirement: RequirementView
     for requirement in requirements:
-        if not requirement.sources or not all(verified(s, current) for s in requirement.sources):
+        if not _verified_candidate(requirement, current):
             continue
         label: str = f"r{len(context.items)}"
         item: Candidate = Candidate(

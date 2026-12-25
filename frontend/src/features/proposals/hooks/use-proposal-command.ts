@@ -40,16 +40,21 @@ function useProposalRefresh(taskId: string) {
   };
 }
 
-export function useFirstCommand(chatId: string, parentId?: string) {
+export function useFirstCommand(
+  chatId: string,
+  sourceId?: string,
+  created?: (receipt: ProposalReceipt) => void,
+) {
   const { taskId } = useTaskScope();
   const refresh = useProposalRefresh(taskId);
   const navigate = useTaskNavigate();
   return useCommandMutation({
-    key: proposalCommandKey(taskId, chatId, parentId) + ':initial',
+    key: proposalCommandKey(taskId, chatId, sourceId) + ':initial',
     schema: firstDesignSchema,
     execute: (command: StartFirstDesign) => startProposal(taskId, chatId, command),
     outcomeUnknown: commandOutcomeUnknown,
     onSuccess: async (receipt) => {
+      created?.(receipt);
       const opening = navigate('/proposals/' + receipt.proposal_id);
       await Promise.all([opening, refresh(receipt)]);
     },

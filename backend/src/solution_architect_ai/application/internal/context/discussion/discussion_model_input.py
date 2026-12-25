@@ -16,6 +16,9 @@ from solution_architect_ai.application.internal.models.discussion_input_models i
     DiscussionInputSubject,
 )
 from solution_architect_ai.application.internal.prompts.discussion_prompt import discussion_messages
+from solution_architect_ai.application.internal.validation.requirement_mentions import (
+    requirement_code,
+)
 from solution_architect_ai.application.models.inbound.clarification_models import (
     ClarificationQuestion,
     DecisionResult,
@@ -28,6 +31,7 @@ from solution_architect_ai.application.models.inbound.extraction_models import (
 from solution_architect_ai.application.models.outbound.discussion_context_models import (
     PreparedDiscussion,
 )
+from solution_architect_ai.domain.requirements import EvidenceStatus
 
 
 class DiscussionInputBuilder:
@@ -52,6 +56,7 @@ class DiscussionInputBuilder:
             for index, decision in enumerate(context.analysis.decisions if context.analysis else [])
         }
         self.references: dict[str, str] = {}
+        self.requirement_codes: dict[str, str] = {}
 
     def evidence(self, source: SourceRef) -> DiscussionInputEvidence:
         return DiscussionInputEvidence(
@@ -63,20 +68,26 @@ class DiscussionInputBuilder:
             reason=source.reason,
         )
 
+    def _register_source(self, source: SourceRef) -> None:
+        if source.version_id is None:
+            return
+        label: str = self.source_labels[(source.version_id, source.fragment_id)]
+        run: UUID | None = self.context.subject.analysis_id
+        suffix: str = f"&run={run}" if run else ""
+        self.references[label] = (
+            f"/documents?version={source.version_id}&fragment={source.fragment_id}{suffix}"
+        )
+        # A neighbouring row may declare a number absent from the focused
+        # analysis. A mention inside that row is not a declaration.
+        code: str | None = requirement_code(source.quote)
+        if code and source.status == EvidenceStatus.VERIFIED:
+            self.requirement_codes[label] = code
+
     def sources(self) -> list[DiscussionInputSource]:
         result: list[DiscussionInputSource] = []
         source: SourceRef
         for source in self.context.source_fragments:
-            label: str = self.source_labels[(source.version_id, source.fragment_id)]
-            if source.version_id is not None:
-                suffix: str = (
-                    f"&run={self.context.subject.analysis_id}"
-                    if self.context.subject.analysis_id
-                    else ""
-                )
-                self.references[label] = (
-                    f"/documents?version={source.version_id}&fragment={source.fragment_id}{suffix}"
-                )
+            self._register_source(source)
             result.append(
                 DiscussionInputSource(
                     **self.evidence(source).model_dump(),
@@ -89,6 +100,14 @@ class DiscussionInputBuilder:
 
     def requirement(self, requirement: RequirementView) -> DiscussionInputRequirement:
         label: str = self.requirement_labels[requirement.id]
+        code: str | None = requirement_code(requirement.original_text)
+        if (
+            code
+            and requirement.sources
+            and requirement.original_text == "\n".join(s.quote for s in requirement.sources)
+            and all(source.status == EvidenceStatus.VERIFIED for source in requirement.sources)
+        ):
+            self.requirement_codes[label] = code
         self.references[label] = (
             f"/requirements?run={self.context.subject.analysis_id}&requirement={requirement.id}"
         )
@@ -228,4 +247,8 @@ class DiscussionInputBuilder:
             omitted_fragment_count=self.context.context_manifest.omitted_fragment_count,
             omission_reason=self.context.context_manifest.omission_reason,
         )
-        return PreparedDiscussion(discussion_messages(payload), MappingProxyType(self.references))
+        return PreparedDiscussion(
+            discussion_messages(payload),
+            MappingProxyType(self.references),
+            requirement_codes=MappingProxyType(self.requirement_codes),
+        )

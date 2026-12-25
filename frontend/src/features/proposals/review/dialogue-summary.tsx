@@ -9,6 +9,7 @@ import { ReadableContent } from '../../../shared/ui/content/readable-content';
 import { proposalTitle } from './proposal-format';
 import { ProposalImpact } from './proposal-impact';
 import { reviewAuthor } from './proposal-authorship';
+import { ConnectionComparison } from './connection-comparison';
 
 export function DecisionSummary({
   proposal: p,
@@ -19,6 +20,7 @@ export function DecisionSummary({
 }) {
   return (
     <>
+      {p && <ConnectionComparison proposal={p} />}
       <section className="dialogue-summary" aria-label="Предмет и решение">
         {p && <DecisionSubject proposal={p} />}
         {children}
@@ -26,6 +28,10 @@ export function DecisionSummary({
       {p && <DecisionOutcome proposal={p} />}
     </>
   );
+}
+
+function hasActorName(name: string | null | undefined) {
+  return Boolean(name && name !== 'Локальный архитектор');
 }
 
 function DecisionSubject({ proposal: p }: { proposal: ProposalView }) {
@@ -40,13 +46,27 @@ function DecisionSubject({ proposal: p }: { proposal: ProposalView }) {
       <div>
         <h3>{subject}</h3>
         <p>
-          {author && <>{author} · </>}Запрос · {p.author_name} · Базовая редакция №{p.base_version}{' '}
-          · <time dateTime={p.created_at}>{new Date(p.created_at).toLocaleString('ru-RU')}</time>
+          {author && <>{typeof author === 'string' ? author : 'Ручное уточнение'} · </>}
+          {hasActorName(p.author_name) && <>Запрос · {p.author_name} · </>}На основе редакции №
+          {p.base_version} ·{' '}
+          <time dateTime={p.created_at}>{new Date(p.created_at).toLocaleString('ru-RU')}</time>
         </p>
+        {author && typeof author !== 'string' && (
+          <details>
+            <summary>Идентификатор автора правки</summary>
+            <span>Уточнил вручную · {author.manualAuthor}</span>
+          </details>
+        )}
       </div>
-      {p.decision_actor_name && <span>Решение · {p.decision_actor_name}</span>}
+      {hasActorName(p.decision_actor_name) && <span>Решение · {p.decision_actor_name}</span>}
     </>
   );
+}
+function designOutcome(p: ProposalView) {
+  if (!p.first_design || !('digest' in p.requirement)) return null;
+  if (p.requirement.previous?.replaces_draft)
+    return 'До принятия схемы и каталоги черновика останутся прежними. ';
+  return 'Это первая архитектура. Номер редакции учитывает и сохранение требований. Связи пока видны только в предложении. Чтобы добавить схемы и каталоги в итоговые артефакты, нажмите «Принять в черновик». ';
 }
 function DecisionOutcome({ proposal: p }: { proposal: ProposalView }) {
   const ready = p.status === 'ready';
@@ -58,13 +78,8 @@ function DecisionOutcome({ proposal: p }: { proposal: ProposalView }) {
       <ProposalImpact proposal={p} />
       {ready && p.actions.includes('accept') && (
         <p>
-          {p.first_design && (
-            <>
-              Связи пока видны только в предложении. Чтобы добавить схемы и каталоги в итоговые
-              артефакты, нажмите «Принять в черновик».{' '}
-            </>
-          )}
-          Принятие создаст черновик №{p.base_version + 1} без публикации.{' '}
+          {designOutcome(p)}
+          Принятие создаст редакцию №{p.base_version + 1} без публикации.{' '}
           {p.actions.includes('reject') && (
             <>Отказ сохранит причину и оставит №{p.base_version} без изменений.</>
           )}

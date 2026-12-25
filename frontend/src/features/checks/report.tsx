@@ -1,10 +1,11 @@
 import { TaskLink } from '../../shared/ui/navigation/task-link';
 import { Button } from '../../shared/ui/button';
-import { displayText } from '../../shared/ui/content/display-text';
+import { displayText, sameDisplayText } from '../../shared/ui/content/display-text';
 import { SourceGroupLabel } from '../../shared/ui/labels/source-group-label';
-import { labels } from '../../shared/api/queries/checks';
+import { flowLabel, resultLabel } from '../../shared/api/queries/checks';
 import type { Report } from '../../shared/api/resources/checks';
-import type { Model } from './check-form';
+import type { CheckActions, Model } from './check-form';
+import { TimeoutReport } from './timeout-report';
 
 function ModelLinks({ entry, model, current }: { entry: Report; model: Model; current: boolean }) {
   const { declaration, draft, operation_id: id } = entry.command;
@@ -30,7 +31,7 @@ function ModelLinks({ entry, model, current }: { entry: Report; model: Model; cu
       <TaskLink className="text-link" to={'/model?' + query.toString()}>
         Открыть поток · №{draft.version}
       </TaskLink>
-      {current && entry.outcome === 'violation' && (
+      {current && entry.outcome === 'violation' && declaration.kind === 'deadline' && (
         <Button asChild>
           <TaskLink to={'/model?' + fix.toString()}>Предложить исправление</TaskLink>
         </Button>
@@ -43,7 +44,8 @@ export function ReportCard({
   entry,
   model,
   current,
-}: {
+  ...actions
+}: CheckActions & {
   entry: Report;
   model: Model | null;
   current: boolean;
@@ -53,21 +55,21 @@ export function ReportCard({
   return (
     <article className="surface-card check-report" data-outcome={entry.outcome}>
       <div className="check-heading">
-        <h2>{entry.outcome ? labels[entry.outcome] : 'Подтверждено человеком · частично'}</h2>
+        <h2>{resultLabel(entry)}</h2>
         <strong>
           №{draft.version} · {current ? 'Актуально' : 'Устарело'}
         </strong>
       </div>
       {!current && (
-        <p>
-          Изменились редакция, зависимости или доступность источника. Сохранён исходный результат.
-        </p>
+        <p>Изменились редакция, документ, поток или условия вызова. Сохранён исходный результат.</p>
       )}
-      <h3>{entry.flow}</h3>
-      <Result entry={entry} />
+      <h3>{flowLabel(entry)}</h3>
+      <Result key={entry.command.operation_id} entry={entry} current={current} {...actions} />
       <div>
         <h3>Требование · ред. {rule.revision}</h3>
-        <p>{displayText(entry.requirement)}</p>
+        {!sameDisplayText(entry.requirement, pin.quote ?? '') && (
+          <p>{displayText(entry.requirement)}</p>
+        )}
       </div>
       <blockquote>{pin.quote}</blockquote>
       {pin.fragment_id && (
@@ -93,8 +95,15 @@ export function ReportCard({
   );
 }
 
-function Result({ entry }: { entry: Report }) {
+function Result({
+  entry,
+  current,
+  ...actions
+}: CheckActions & { entry: Report; current: boolean }) {
   const rule = entry.command.declaration;
+  if (rule.kind === 'timeout') {
+    return <TimeoutReport rule={rule} plan={entry.timeout_plan} current={current} {...actions} />;
+  }
   return (
     <>
       {' '}

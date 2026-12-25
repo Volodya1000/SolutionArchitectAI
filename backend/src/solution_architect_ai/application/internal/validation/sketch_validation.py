@@ -1,3 +1,4 @@
+import re
 from uuid import UUID
 
 from pydantic import ValidationError
@@ -5,6 +6,9 @@ from pydantic_core import ErrorDetails
 
 from solution_architect_ai.application.errors.sketch_errors import SketchGraphViolation
 from solution_architect_ai.application.internal.models.sketch_agent_models import SketchResponse
+from solution_architect_ai.application.internal.validation.requirement_mentions import (
+    unknown_requirement_codes,
+)
 from solution_architect_ai.application.internal.validation.sketch_catalog_roles import (
     validate_catalog_roles,
 )
@@ -23,7 +27,10 @@ from solution_architect_ai.application.models.inbound.sketch_graph_models import
     SketchNode,
     SketchSource,
 )
-from solution_architect_ai.application.models.outbound.sketch_models import SketchGenerationContext
+from solution_architect_ai.application.models.outbound.sketch_models import (
+    DocumentSketchSource,
+    SketchGenerationContext,
+)
 from solution_architect_ai.domain.architecture.common import SubjectKind, SubjectRef
 from solution_architect_ai.domain.architecture.model import ArchitectureObject
 
@@ -38,6 +45,7 @@ def validated_sketch(
     if response.kind != kind:
         raise EvidenceValidationFailure("kind", "different_requested_sketch_kind")
     graph: SketchGraph = canonicalize_transport(_validated_graph(response, sources))
+    _validate_prose(graph)
     _validate_transport_metadata(graph.edges)
     if kind == SketchKind.DATA_FLOW and any(
         edge.kind == SketchEdgeKind.CALL for edge in graph.edges
@@ -57,11 +65,48 @@ def validated_sketch(
         if previous_graph is not None:
             _validate_stable_node(node, previous_graph)
     validate_catalog_roles(graph, context.model)
-    items: tuple[SketchNode | SketchEdge, ...] = (*graph.nodes, *graph.edges)
-    used: set[str] = {citation.ref for item in items for citation in item.evidence}
     if previous_graph is not None:
         _validate_stable_edges(graph, previous_graph)
-    return _validated_graph(graph, tuple(source for source in sources if source.ref in used))
+    return _visible_graph(graph, preview=isinstance(context.source, DocumentSketchSource))
+
+
+def _visible_graph(graph: SketchGraph, *, preview: bool) -> SketchGraph:
+    # The temporary BRD sketch illustrates documented paths. Only editable chat
+    # sketches need to retain unconnected participants between iterations.
+    endpoints: set[str] = {key for edge in graph.edges for key in (edge.source, edge.target)}
+    nodes: tuple[SketchNode, ...] = tuple(
+        node for node in graph.nodes if not preview or node.id in endpoints
+    )
+    items: tuple[SketchNode | SketchEdge, ...] = (*nodes, *graph.edges)
+    used: set[str] = {citation.ref for item in items for citation in item.evidence}
+    return SketchGraph(
+        title=graph.title,
+        kind=graph.kind,
+        nodes=nodes,
+        edges=graph.edges,
+        notes=graph.notes,
+        sources=tuple(source for source in graph.sources if source.ref in used),
+    )
+
+
+def _validate_prose(graph: SketchGraph) -> None:
+    text: str = "\n".join(
+        (
+            graph.title,
+            *graph.notes,
+            *(node.label + "\n" + node.description for node in graph.nodes),
+            *(edge.label + "\n" + edge.purpose + "\n" + edge.condition for edge in graph.edges),
+        )
+    )
+    if re.search(r"(?:\[|\()\s*S[0-9]+\b", text, re.I) or unknown_requirement_codes(
+        text, (source.text for source in graph.sources)
+    ):
+        raise EvidenceValidationFailure(
+            "prose",
+            "unverified_sketch_prose",
+            rule="unknown_reference",
+            feedback="Do not put source aliases or undeclared requirement numbers in visible text. Keep references in evidence only.",
+        )
 
 
 def _validate_existing(
@@ -119,7 +164,11 @@ def _validated_graph(
         for detail in error.errors(include_input=False, include_url=False):
             cause: object = detail.get("ctx", {}).get("error")
             if isinstance(cause, SketchGraphViolation):
-                raise EvidenceValidationFailure(cause.field_path, cause.reason.value) from None
+                raise EvidenceValidationFailure(
+                    cause.field_path,
+                    cause.reason.value,
+                    rule=cause.reason.value,
+                ) from None
         raise EvidenceValidationFailure("$", "sketch_graph_schema_invalid") from None
 
 

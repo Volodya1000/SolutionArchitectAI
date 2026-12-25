@@ -369,11 +369,18 @@ it.each(['confirm', 'reject'] as const)(
 
 it('recovers an uncertain answer using the original payload after the draft is edited', async () => {
   const commands: unknown[] = [];
+  let release: () => void = () => {
+    throw new Error('Response gate has not been initialized');
+  };
+  const response = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   server.use(
     http.post(
       `/api/extractions/${fixtureId('run')}/questions/${fixtureId('q1')}/answers`,
       async ({ request }) => {
         commands.push(await request.json());
+        await response;
         return new HttpResponse(null, { status: 503 });
       },
     ),
@@ -383,6 +390,14 @@ it('recovers an uncertain answer using the original payload after the draft is e
   await userEvent.type(input, '90 дней');
   await userEvent.type(screen.getAllByLabelText('Основание ответа')[0]!, 'Политика');
   await userEvent.click(screen.getAllByRole('button', { name: 'Сохранить ответ' })[0]!);
+  try {
+    await waitFor(() => expect(commands).toHaveLength(1));
+    expect(screen.queryByRole('button', { name: 'Повторить сохранённый ответ' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Сохраняем ответ…' })).toBeDisabled();
+    expect(input).toBeDisabled();
+  } finally {
+    release();
+  }
   await screen.findByRole('alert');
   await userEvent.type(input, ' и архив');
   await userEvent.click(screen.getByRole('button', { name: 'Повторить сохранённый ответ' }));

@@ -20,9 +20,11 @@ from alembic import command as migration_command
 from alembic.config import Config
 from sqlalchemy import func, select, text
 from sqlalchemy.engine import Connection
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 
 from backend.test_helpers.acceptance_case import AcceptanceCase, acceptance_resources
+from backend.test_helpers.architecture_resources import PublicationResources
 from backend.test_helpers.proposals import proposal_stores, running_record
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.errors.clarification_errors import PermissionDenied
@@ -91,10 +93,15 @@ from solution_architect_ai.domain.architecture.common import EntityRevision
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,
 )
+from solution_architect_ai.infrastructure.workers.architecture_recovery_worker import (
+    ArchitectureRecoveryWorker,
+)
+from solution_architect_ai.infrastructure.workers.task_workers import TaskWorkerSupervisor
 from solution_architect_ai.persistence.architecture.models import ArchitectureRevisionRow
 from solution_architect_ai.persistence.models import TaskRow
 from solution_architect_ai.persistence.proposals.models import ProposalCommandRow
 from solution_architect_ai.persistence.proposals.store import SqlAlchemyProposalStore
+from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID
 from tools.design_evaluation.replay_reviews import PINS, RECORD
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
@@ -480,6 +487,7 @@ async def test_stale_replay_and_get_reverify_sources_added_after_the_original_pr
 
 def migrate_decision_metadata(connection: Connection, *, upgrade: bool) -> None:
     config: Config = Config(str(Path(__file__).parents[2] / "alembic.ini"))
+    config.set_main_option("path_separator", "os")
     config.attributes["connection"] = connection
     if upgrade:
         migration_command.upgrade(config, "head")
@@ -487,10 +495,57 @@ def migrate_decision_metadata(connection: Connection, *, upgrade: bool) -> None:
         migration_command.downgrade(config, "0016_architecture_proposals")
 
 
+async def stop_workers_for_offline_migration(resources: PublicationResources) -> None:
+    # The queue polls runs JOIN chats. Neither worker may read a partially
+    # downgraded schema or deadlock with the DDL locks on those tables.
+    supervisor: TaskWorkerSupervisor = await resources.app.state.dishka_container.get(
+        TaskWorkerSupervisor
+    )
+    recovery: ArchitectureRecoveryWorker = await resources.app.state.dishka_container.get(
+        ArchitectureRecoveryWorker
+    )
+    supervisor.stopping.set()
+    recovery.stopping.set()
+    workers: list[asyncio.Task[None]] = resources.app.state.worker_tasks
+    await asyncio.gather(*workers)
+
+
+@pytest.fixture(name="legacy_acceptance_case")
+async def legacy_acceptance_case_fixture(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> AsyncGenerator[AcceptanceCase]:
+    # Schema 0016 could only create a UUID branch. Reserve it before Git and
+    # the immutable operation journal are initialized so all three agree.
+    branch: str = f"refs/heads/task/{DEFAULT_TASK_ID}"
+    async with acceptance_resources(tmp_path, monkeypatch, reserved_branch=branch) as case:
+        assert case.resources.binding.branch_ref == branch
+        yield case
+
+
+async def test_downgrade_cannot_orphan_a_named_task_branch(acceptance_case: AcceptanceCase) -> None:
+    resources: PublicationResources = acceptance_case.resources
+    await stop_workers_for_offline_migration(resources)
+    session: AsyncSession
+    async with resources.sessions() as session:
+        connection: AsyncConnection = await session.connection()
+        with pytest.raises(IntegrityError, match="ck_tasks_branch"):
+            await connection.run_sync(migrate_decision_metadata, upgrade=False)
+        await session.rollback()
+    async with resources.sessions() as session:
+        task: TaskRow | None = await session.get(TaskRow, resources.binding.task_id)
+        assert task is not None
+        assert task.branch_ref == resources.binding.ready_git.branch_ref
+        assert (
+            await resources.repository.read_head(resources.scope, task.branch_ref) == task.head_sha
+        )
+
+
 async def test_upgrade_keeps_6a_review_and_accepts_it_with_decision_audit(
-    acceptance_case: AcceptanceCase,
+    legacy_acceptance_case: AcceptanceCase,
 ) -> None:
-    case: AcceptanceCase = acceptance_case
+    case: AcceptanceCase = legacy_acceptance_case
+    await stop_workers_for_offline_migration(case.resources)
     session: AsyncSession
     async with case.resources.sessions() as session, session.begin():
         await session.execute(

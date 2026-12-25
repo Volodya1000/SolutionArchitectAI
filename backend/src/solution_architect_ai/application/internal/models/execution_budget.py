@@ -24,6 +24,7 @@ class ExecutionBudget:
     corrections: int = 0
     on_usage: Callable[[BudgetUsage], Awaitable[None]] | None = None
     proposal_id: UUID | None = None
+    sketch_id: UUID | None = None
 
     def check(self) -> None:
         if self.cancellation is not None and self.cancellation.is_set():

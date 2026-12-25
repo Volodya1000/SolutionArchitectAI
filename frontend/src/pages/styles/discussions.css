@@ -52,9 +52,21 @@
 
 .chat-item-meta {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   margin: 0;
   padding: 0 16px 14px 44px;
+}
+
+.chat-question-preview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+  margin-top: 5px;
 }
 
 .discussion-filters {

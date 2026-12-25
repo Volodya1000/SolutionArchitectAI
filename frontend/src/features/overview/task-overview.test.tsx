@@ -143,9 +143,11 @@ it('shows the actual task, a concrete requirement, and four links to its saved d
     'href',
     `/model?run=${runId}`,
   );
-  expect(
-    metrics.getByRole('link', { name: /0\s*из 7\s*согласованных артефактов/ }),
-  ).toHaveAttribute('href', `/?run=${runId}#overview-artifacts`);
+  expect(metrics.getByRole('link', { name: /7\s*видов артефактов/ })).toHaveAttribute(
+    'href',
+    `/?run=${runId}#overview-artifacts`,
+  );
+  expect(metrics.queryByText(/согласован/)).not.toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Все вопросы (4)' })).toHaveAttribute(
     'href',
     `/questions?run=${runId}&questions=all`,
@@ -358,6 +360,12 @@ it.each([true, false])(
     show();
     const progress = within(await screen.findByRole('region', { name: 'Ход проектирования' }));
     expect(progress.getByText(matches ? '4 из 4' : '3 из 4')).toBeVisible();
+    if (matches) {
+      expect(progress.getByText(/Черновик со схемами готов к просмотру/)).toBeVisible();
+      expect(progress.getByText(/Согласование проходит вне приложения/)).toBeVisible();
+    } else {
+      expect(progress.queryByText(/Черновик со схемами готов/)).not.toBeInTheDocument();
+    }
     expect(progress.getByRole('link', { name: /Спроектировать архитектуру/ })).toHaveTextContent(
       matches ? 'Схемы готовы' : 'Другая версия',
     );
@@ -386,7 +394,7 @@ it('marks clarification complete only for a completed analysis without open ques
   show();
   const progress = await screen.findByRole('region', { name: 'Ход проектирования' });
   const clarification = within(progress).getByRole('link', { name: /Уточнить требования/ });
-  expect(within(clarification).getByText('Нет вопросов')).toBeVisible();
+  expect(within(clarification).getByText('Нет открытых вопросов')).toBeVisible();
   expect(within(progress).getByText('Анализ выполнен')).toBeVisible();
 });
 
@@ -443,7 +451,7 @@ it('separates saved intermediate projections from the seven unfinished final art
   const source = { kind: 'draft', version: 4, digest: 'd'.repeat(64) };
   server.use(
     http.get('/api/tasks/:id/diagram-sources', () =>
-      HttpResponse.json([{ source, label: 'Снимок 4' }]),
+      HttpResponse.json([{ source, created_at: null, label: 'Снимок 4' }]),
     ),
     http.post('/api/tasks/:id/draft-export/preview', () =>
       HttpResponse.json({
@@ -459,8 +467,10 @@ it('separates saved intermediate projections from the seven unfinished final art
     'href',
     `/tasks/${taskId}/model?draft=5&view=${fixtureId('overview-view')}`,
   );
-  expect(screen.getByText(/Модель основана на другом анализе или цикле/)).toBeVisible();
-  expect(screen.getByText('Черновик №5 · цикл анализа 3')).toBeVisible();
+  const summary = screen.getByRole('region', { name: 'Состояние архитектуры' });
+  expect(within(summary).getByText(/Модель использует другую версию требований/)).toBeVisible();
+  expect(within(summary).getByText('Черновик №5')).toBeVisible();
+  expect(summary).not.toHaveTextContent('цикл анализа');
   expect(screen.queryByRole('combobox', { name: 'Редакция комплекта' })).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole('link', { name: 'Посмотреть артефакты' }));
   await userEvent.selectOptions(
@@ -480,7 +490,11 @@ it('separates saved intermediate projections from the seven unfinished final art
   expect(
     within(screen.getByRole('list', { name: 'Состав итогового комплекта' })).getAllByRole('link'),
   ).toHaveLength(1);
-  expect(screen.getByText('0 из 7 согласовано')).toBeVisible();
+  expect(screen.getByText('Можно открыть 3 из 7 артефактов')).toBeVisible();
+  expect(screen.getByText(/каталоги могут быть пустыми/)).toBeVisible();
+  expect(screen.getByText('Согласование вне приложения')).toBeVisible();
+  expect(screen.getByText(/передайте ZIP на проверку/)).toBeVisible();
+  expect(screen.queryByText(/из 7 согласовано/)).not.toBeInTheDocument();
   server.use(
     http.post('/api/tasks/:id/draft-export/A-06.json', () => HttpResponse.json({ title: 'Музей' })),
   );
@@ -702,7 +716,11 @@ it('opens the matching first design before acceptance and offers a switch from a
     http.get('/api/tasks/:id/overview', () => HttpResponse.json(data)),
     http.get('/api/tasks/:id/diagram-sources', () =>
       HttpResponse.json(
-        [current, previous].map((source) => ({ source, label: 'Снимок ' + source.version })),
+        [current, previous].map((source) => ({
+          source,
+          created_at: null,
+          label: 'Снимок ' + source.version,
+        })),
       ),
     ),
     http.get('/api/tasks/:id/proposals', () =>

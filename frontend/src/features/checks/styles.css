@@ -42,7 +42,7 @@
 }
 .check-columns {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(350px, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(400px, 1fr);
   gap: 20px;
   align-items: start;
 }
@@ -82,6 +82,96 @@
 .check-form label {
   gap: 5px;
   font-weight: 600;
+}
+
+.check-form fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.check-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.check-form legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.check-form legend > span,
+.check-step {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-inline-end: 4px;
+  border-radius: 50%;
+  font-size: 14px;
+  color: var(--brand);
+  background: var(--wash);
+}
+.check-help,
+.check-page .check-blocker {
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--wash);
+  color: var(--ink);
+  font-size: 14px;
+}
+.check-form input[type='search'] {
+  width: 100%;
+}
+.check-choice,
+.check-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.check-choice .button {
+  justify-self: start;
+}
+.check-options {
+  margin-top: 8px;
+  max-height: min(36vh, 320px);
+  overflow-y: auto;
+  padding: 4px;
+}
+.check-choice,
+.check-option {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 15px;
+}
+.check-option {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  text-align: start;
+  color: var(--ink);
+  background: var(--panel);
+  white-space: normal;
+  cursor: pointer;
+}
+.check-choice,
+.check-option:hover {
+  border-color: var(--brand);
+}
+.check-source-meta {
+  font-size: 14px;
+  color: var(--muted);
+}
+.check-option strong,
+.check-source-meta strong {
+  color: var(--brand);
+}
+.check-form mark {
+  color: var(--amber);
+  background: var(--sand);
+  white-space: pre-wrap;
 }
 .check-page select,
 .check-page input,
@@ -134,4 +224,42 @@
   .check-page h1 {
     font-size: 24px;
   }
+}
+
+.check-upload,
+.check-observation {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+}
+
+.check-repeat > summary {
+  color: var(--brand);
+  font-weight: 600;
+}
+
+.check-repeat .check-upload {
+  margin-top: 12px;
+}
+
+.check-upload summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.check-upload code {
+  display: block;
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--wash);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.check-observation {
+  padding: 12px;
+  border-left: 3px solid var(--brand);
+  background: var(--wash);
 }

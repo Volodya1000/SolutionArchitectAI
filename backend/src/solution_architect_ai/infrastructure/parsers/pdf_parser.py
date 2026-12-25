@@ -21,6 +21,7 @@ from solution_architect_ai.infrastructure.parsers.document_fragments import (
     check_parse_size,
     fragment,
 )
+from solution_architect_ai.infrastructure.parsers.pdf_layout import page_text_v1
 
 
 def parse_pdf(file_id: UUID, version_id: UUID, content: bytes) -> ParsedDocument:
@@ -43,9 +44,7 @@ def extract_pdf(
     page_index: int
     page: PageObject
     for page_index, page in enumerate(reader.pages):
-        page_text: str = page.extract_text(
-            extraction_mode="layout", layout_mode_strip_rotated=False
-        )
+        page_text: str = page_text_v1(page)
         pages.append(page_text)
         size += len(page_text)
         check_parse_size(size, len(fragments))

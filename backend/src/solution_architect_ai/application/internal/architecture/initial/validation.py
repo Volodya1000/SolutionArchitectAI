@@ -7,6 +7,13 @@ from solution_architect_ai.application.errors.proposal_errors import (
     ProposalErrorCode,
     ProposalFailure,
 )
+from solution_architect_ai.application.internal.architecture.initial.connection_evidence import (
+    DirectedCall,
+    directed_bindings,
+    missing_binding_field,
+    paired_call_refs,
+    proven_connections,
+)
 from solution_architect_ai.application.internal.architecture.initial.context import (
     FirstDesignContext,
     active_requirements,
@@ -17,7 +24,12 @@ from solution_architect_ai.application.internal.models.design_routes import (
     RoutedResponse,
 )
 from solution_architect_ai.application.internal.models.first_design_models import (
+    FirstDesignQuestion,
     FirstDesignResponse,
+)
+from solution_architect_ai.application.internal.validation.requirement_mentions import (
+    MENTION,
+    unknown_requirement_codes,
 )
 from solution_architect_ai.application.internal.validation.validation_errors import (
     EvidenceValidationFailure,
@@ -260,11 +272,144 @@ def _validate_requested_data(design: FirstDesign) -> None:
             )
 
 
+def _explanations(result: FirstDesign | FirstDesignQuestion) -> str:
+    if isinstance(result, FirstDesignQuestion):
+        return "\n".join((result.question, result.gap, result.dependent_decision))
+    lines: list[str] = [
+        result.exclusions,
+        result.rationale,
+        result.alternative,
+        result.consequences,
+        *result.constraints,
+        *result.unknowns,
+    ]
+    for item in result.items():
+        lines.extend((item.name, item.purpose))
+    for assumption in result.assumptions:
+        lines.extend((assumption.text, assumption.risk, assumption.verify, assumption.mitigation))
+    return "\n".join(lines)
+
+
+def _validate_mentions(
+    result: FirstDesign | FirstDesignQuestion, context: FirstDesignContext
+) -> None:
+    # Manifest aliases and public document numbers have separate namespaces.
+    # A generated sentence is not evidence for another requirement.
+    text: str = _explanations(result)
+    missing_alias: bool = any(
+        not match["dash"] and match[0].upper() not in context.grounds
+        for match in MENTION.finditer(text)
+    )
+    quotes: tuple[str, ...] = tuple(
+        pin.quote or "" for item in active_requirements(context.model) for pin in ordered_pins(item)
+    )
+    require(
+        not missing_alias and not unknown_requirement_codes(text, quotes, compact=False),
+        "result",
+        "unknown_requirement_reference",
+        rule="unknown_reference",
+        feedback="Remove unsupported requirement numbers from prose. Use only supplied keys in refs.",
+    )
+
+
+def _mirrors_read(design: FirstDesign, pair: set[str], directed: set[str]) -> bool:
+    # A reply carries the original read's payload. An independent reverse API
+    # can be legitimate when the active evidence actually names that direction.
+    reversed_returns: set[tuple[str, str, frozenset[str]]] = {
+        (flow.target, flow.source, frozenset(flow.data))
+        for flow in design.flows
+        if flow.access == "read" and flow.call in pair
+    }
+    return any(
+        flow.access == "read"
+        and flow.call not in directed
+        and (flow.source, flow.target, frozenset(flow.data)) in reversed_returns
+        for flow in design.flows
+    )
+
+
+def _contract_calls(
+    design: FirstDesign, pairs: tuple[str, ...], bindings: dict[DirectedCall, tuple[str, ...]]
+) -> dict[str, set[str]]:
+    by_ref: dict[str, set[str]] = {}
+    index: int
+    contract: DirectedCall
+    for index, contract in enumerate(bindings):
+        if not bindings[contract]:
+            field: str = missing_binding_field(contract, design)
+            raise EvidenceValidationFailure(
+                f"directed_calls[{index}].{field}",
+                "missing_explicit_call",
+                rule="missing_explicit_call",
+                feedback=(
+                    f"{contract.ref}: copy call_bindings.participants keys AND names exactly. "
+                    f"Include hops[{index}].call_path in order and cite {contract.ref} in "
+                    "invocation.refs. Check all hops."
+                ),
+            )
+        by_ref.setdefault(contract.ref, set()).update(bindings[contract])
+    ref: str
+    for ref in pairs:
+        pair: set[str] = {call.key for call in design.calls if ref in call.refs}
+        require(
+            len(pair) == 2,
+            "calls",
+            "Для общего контракта необходимы два вызова.",
+            rule="paired_call_count",
+            feedback=(
+                f"{ref} requires exactly 2 call hops citing it in invocation.refs, got {len(pair)}. "
+                "A read X->B->Y already returns data Y->B->X. Remove reverse routes. "
+                "Keep independent calls separate."
+            ),
+        )
+        by_ref[ref] = pair
+    return by_ref
+
+
+def _validate_call_contracts(design: FirstDesign, context: FirstDesignContext) -> None:
+    bindings: dict[DirectedCall, tuple[str, ...]] = directed_bindings(context, design)
+    pairs: tuple[str, ...] = paired_call_refs(context)
+    by_ref: dict[str, set[str]] = _contract_calls(design, pairs, bindings)
+    if not by_ref:
+        return
+    directed: set[str] = {key for keys in bindings.values() for key in keys}
+    contracted: set[str] = {key for keys in by_ref.values() for key in keys}
+    known: set[str] = {row.call_key for row in proven_connections(context, design)}
+    ref: str
+    required: set[str]
+    for ref, required in by_ref.items():
+        # A pair may mirror itself. An independently named reverse API may coexist
+        # with that pair and must not reject its calls when checked from the other end.
+        require(
+            not _mirrors_read(design, required, directed if ref in pairs else contracted),
+            "calls",
+            "Для ответа на чтение не нужен встречный вызов.",
+            rule="mirrored_read",
+            feedback=(
+                f"{ref} has a reverse read of the same data. Keep requester-to-provider "
+                "call_path. The server builds each return. Name invocation for the request, route for the result."
+            ),
+        )
+        require(
+            required <= known,
+            "calls",
+            "Нельзя однозначно установить параметры вызовов.",
+            rule="ambiguous_call_contract",
+            feedback=(
+                f"{ref}: cite the exact contract on each invocation. Remove conflicting or "
+                "unrelated refs. If current sources conflict, ask for clarification via needs_input."
+            ),
+        )
+
+
 def validate_response(
     response: FirstDesignResponse | RoutedResponse, context: FirstDesignContext
 ) -> None:
-    if isinstance(design := response.unpack(), FirstDesign):
+    design: FirstDesign | FirstDesignQuestion = response.unpack()
+    _validate_mentions(design, context)
+    if isinstance(design, FirstDesign):
         validate_design(design, context, exact_quotes=True)
+        _validate_call_contracts(design, context)
         _validate_requested_data(design)
         if isinstance(response.result, RoutedPacket):
             _check_fields(response.result, context)

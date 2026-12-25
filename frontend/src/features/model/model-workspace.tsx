@@ -1,13 +1,23 @@
 import { useContext } from 'react';
 import { TaskTitle } from '../../shared/api/scope/task-context';
 import { Boxes, Check, Layers3, Network } from 'lucide-react';
-import { diagramError } from '../../shared/api/resources/diagrams';
+import { diagramError, latestDiagramSource } from '../../shared/api/resources/diagrams';
 import { SelectedModelView } from './selected-model-view';
 import { useModelWorkspace } from './model-state';
 import { TaskLink } from '../../shared/ui/navigation/task-link';
 import { Button } from '../../shared/ui/button';
 import { displayText } from '../../shared/ui/content/display-text';
-import { revisionLabel } from '../../shared/ui/labels/revision-label';
+import { diagramChoiceLabel } from '../../shared/ui/labels/revision-label';
+
+function canEditDraft({ source, sources }: ReturnType<typeof useModelWorkspace>) {
+  const latest = latestDiagramSource(sources.data);
+  return (
+    source?.kind === 'draft' &&
+    latest?.kind === 'draft' &&
+    source.digest === latest.digest &&
+    source.version === latest.version
+  );
+}
 
 export function ModelWorkspace() {
   const state = useModelWorkspace();
@@ -79,6 +89,7 @@ export function ModelWorkspace() {
           <SelectedModelView
             key={`${JSON.stringify(source)}:${viewId}`}
             view={view.data}
+            editable={canEditDraft(state)}
             tab={search.get('tab') ?? 'diagram'}
             select={select}
             changeView={changeView}
@@ -125,9 +136,7 @@ function SourcePicker({ state }: { state: ReturnType<typeof useModelWorkspace> }
             )}
             {choices.map((choice) => (
               <option key={JSON.stringify(choice.source)} value={JSON.stringify(choice.source)}>
-                {choice.source.kind === 'git'
-                  ? revisionLabel(choice.label, choice.source.sha)
-                  : choice.label}
+                {diagramChoiceLabel(choice)}
               </option>
             ))}
           </select>

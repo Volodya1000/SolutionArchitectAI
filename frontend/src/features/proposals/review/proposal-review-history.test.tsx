@@ -85,7 +85,7 @@ it('keeps the historical proposal diff separate from changes to the current base
   const comparison = await screen.findByRole('region', {
     name: 'Что изменилось с момента предложения',
   });
-  expect(within(comparison).getByText('Текущая база: черновик №9')).toBeVisible();
+  expect(within(comparison).getByText('Текущая редакция №9')).toBeVisible();
   await userEvent.click(within(comparison).getByText('Изменения базы (1)'));
   expect(within(comparison).getByText('Сервис запросов Независимый обработчик')).toBeVisible();
   expect(within(comparison).queryByText('Загрузчик отвечает за R-01.')).not.toBeInTheDocument();

@@ -116,6 +116,42 @@ async def start_analysis(
 
 
 @pytest.mark.parametrize("analysis_client", [True], indirect=True)
+async def test_archived_brd_keeps_analysis_and_replay_but_rejects_new_selection_and_foreign_restore(
+    analysis_client: httpx.AsyncClient,
+) -> None:
+    root: str
+    foreign: str
+    root, foreign = await create_two_tasks(analysis_client)
+    version: DocumentVersionView
+    _, version = await upload_version(analysis_client, root)
+    command: dict[str, object]
+    run: ExtractionView
+    command, run, _ = await start_analysis(analysis_client, root, version)
+    source: str = f"/document-versions/{version.version_id}"
+    before: httpx.Response = await analysis_client.get(f"{root}{source}/parsed")
+    assert before.status_code == 200
+    archive: str = f"/documents/{version.file_id}/archive"
+    assert (await analysis_client.put(root + archive, json={"archived": True})).status_code == 200
+    restore: httpx.Response = await analysis_client.put(foreign + archive, json={"archived": False})
+    assert restore.status_code == 404
+    assert (await analysis_client.get(f"{foreign}/documents?include_archived=true")).json() == []
+    assert (await analysis_client.get(f"{foreign}{source}/content")).status_code == 404
+    assert (await analysis_client.get(f"{root}{source}/content")).content == BRD.read_bytes()
+    assert (await analysis_client.get(f"{root}{source}/parsed")).json() == before.json()
+    replay: httpx.Response = await analysis_client.post(f"{root}/extractions", json=command)
+    assert ExtractionView.model_validate_json(replay.content).requirements == run.requirements
+    new: httpx.Response = await analysis_client.post(
+        f"{root}/extractions", json={**command, "operation_id": str(uuid4())}
+    )
+    assert new.status_code == 409
+    assert new.json()["code"] == "document_archived"
+    assert (await analysis_client.put(root + archive, json={"archived": False})).status_code == 200
+    assert (await analysis_client.get(f"{root}/documents")).json()[0]["file_id"] == str(
+        version.file_id
+    )
+
+
+@pytest.mark.parametrize("analysis_client", [True], indirect=True)
 async def test_task_analysis_answer_discussion_and_foreign_ids_are_isolated(
     analysis_client: httpx.AsyncClient,
 ) -> None:

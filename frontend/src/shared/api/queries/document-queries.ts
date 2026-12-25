@@ -1,13 +1,31 @@
-import { queryOptions } from '@tanstack/react-query';
+import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { documentsApi } from '../resources/documents';
-import type { TaskScope } from '../scope/task-context';
+import { useTaskScope, type TaskScope } from '../scope/task-context';
 import { taskKeys } from './query-keys';
 
 export const documentListOptions = (scope: TaskScope) =>
   queryOptions({
     queryKey: taskKeys(scope.key).documents(),
-    queryFn: () => documentsApi(scope).documentList(),
+    queryFn: () => documentsApi(scope).documentList(true),
   });
+
+export function useDocumentArchive() {
+  const scope = useTaskScope();
+  const client = useQueryClient();
+  const keys = taskKeys(scope.key);
+  return useMutation({
+    mutationFn: documentsApi(scope).setArchive,
+    retry: false,
+    // A lost response can follow a successful write. Re-read the same task
+    // without guessing whether selection or history has changed.
+    onSettled: () =>
+      Promise.all([
+        // Archive state belongs to the cards. Versions and their order stay immutable.
+        client.invalidateQueries({ queryKey: keys.documents(), exact: true }),
+        client.invalidateQueries({ queryKey: keys.overview() }),
+      ]),
+  });
+}
 
 export const documentVersionOptions = (scope: TaskScope, versionId: string) =>
   queryOptions({

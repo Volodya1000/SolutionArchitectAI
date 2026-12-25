@@ -11,6 +11,7 @@ import {
   sameDisplayText,
 } from '../../../shared/ui/content/display-text';
 import { OriginalText, ReadableContent } from '../../../shared/ui/content/readable-content';
+import { catalogContext } from './catalog-context';
 
 function distinctRequirementTitle(
   requirement: Extract<ProposalView['requirement'], { sources: unknown }>,
@@ -259,19 +260,6 @@ const catalogKindNames: Readonly<Record<string, string>> = {
   data: 'Данные',
   interface: 'Интерфейс',
 };
-
-function catalogContext(evidence: Evidence): { name: string; kind: string } | null {
-  if (!['object', 'component', 'asset'].includes(evidence.kind) || !evidence.context_text)
-    return null;
-  const lines = evidence.context_text.split('\n');
-  if (
-    !lines[0]?.startsWith('name: ') ||
-    !lines[1]?.startsWith('kind: ') ||
-    lines[2] !== `responsibility: ${evidence.quote}`
-  )
-    return null;
-  return { name: lines[0].slice(6), kind: lines[1].slice(6) };
-}
 
 function ClaimContext({ evidence }: { evidence: Evidence }) {
   const catalog = catalogContext(evidence);

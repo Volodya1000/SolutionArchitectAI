@@ -1,31 +1,43 @@
 import asyncio
 import json
 from hashlib import sha256
-from typing import Final
+from typing import Final, Never
 from uuid import UUID, uuid4
 
 import httpx
 import pytest
+from pydantic import BaseModel, TypeAdapter
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.test_helpers.architecture_analysis_http import complete_reporting_analysis
+from solution_architect_ai.application.errors.structured_errors import (
+    StructuredErrorCode,
+    StructuredGenerationFailure,
+)
 from solution_architect_ai.application.models.inbound.architecture_dto import DraftView
 from solution_architect_ai.application.models.inbound.clarification_models import ClarificationView
 from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
 from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView
+from solution_architect_ai.application.models.inbound.first_design import (
+    FirstDesignBasis,
+    StartFirstDesign,
+)
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAction,
     ProposalChoices,
     ProposalView,
 )
+from solution_architect_ai.application.models.outbound.structured_models import StructuredRequest
 from solution_architect_ai.domain.architecture.model import Decision
+from solution_architect_ai.infrastructure.llm.structured_model import LangChainStructuredModel
 from solution_architect_ai.persistence.architecture.models import CatalogImportRow
 from solution_architect_ai.persistence.proposals.models import ProposalCommandRow, ProposalRow
 from solution_architect_ai.persistence.proposals.store import SqlAlchemyProposalStore
 from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
+MESSAGE_IDS: Final[TypeAdapter[tuple[UUID, ...]]] = TypeAdapter(tuple[UUID, ...])
 TASK: Final[str] = f"/api/tasks/{DEFAULT_TASK_ID}"
 ROOT: Final[str] = f"/api/tasks/{DEFAULT_TASK_ID}/architecture-draft"
 
@@ -228,6 +240,42 @@ async def first_review(client: httpx.AsyncClient, basis: DraftView, task: str) -
     return child
 
 
+async def test_generated_alternative_preserves_parent_and_pins_current_review(
+    analysis_client: httpx.AsyncClient,
+) -> None:
+    client: httpx.AsyncClient = analysis_client
+    task: str = await new_task(client)
+    basis: DraftView = await imported_basis(client, task)
+    assert basis.model
+    assert basis.model.analysis
+    parent: ProposalView = await first_review(client, basis, task)
+    path: str = f"{task}/chats/{parent.chat_id}/proposals"
+    command: dict[str, object] = {
+        "operation_id": str(uuid4()),
+        "expected_version": parent.base_version,
+        "expected_digest": parent.base_digest,
+        "expected_base_head": parent.base_head,
+        "expected_observed_head": parent.observed_head,
+        "design_scope": "initial_architecture",
+        "analysis_digest": basis.model.analysis.digest,
+        "confirm_evidence": True,
+        "change": {
+            "parent_id": str(parent.proposal_id),
+            "review_digest": parent.review_digest,
+            "instruction": "Сравните предыдущий вариант и новый проект.",
+        },
+    }
+    alternative: ProposalView = await dialogue_card(client, path, task, command)
+    assert alternative.status == "ready", alternative.diagnostics
+    assert alternative.parent_proposal_id == parent.proposal_id
+    assert alternative.view_id != parent.view_id
+    assert alternative.base_digest == parent.base_digest
+    assert alternative.requirement.model_dump()["previous"]["source"] == "proposal"
+    original: ProposalView = await reviewed_card(client, f"{task}/proposals/{parent.proposal_id}")
+    assert original.status == "ready"
+    assert original.review_digest == parent.review_digest
+
+
 def accept_payload(proposal: ProposalView) -> dict[str, object]:
     return {
         "operation_id": str(uuid4()),
@@ -339,7 +387,9 @@ async def dialogue_card(
     return await reviewed_card(client, url)
 
 
-async def dialogue_request(client: httpx.AsyncClient, task: str) -> tuple[str, dict[str, object]]:
+async def accepted_first_design(
+    client: httpx.AsyncClient, task: str
+) -> tuple[ProposalView, ProposalChoices, DraftView]:
     first: ProposalView = await first_review(client, await imported_basis(client, task), task)
     accepted: httpx.Response = await client.post(
         f"{task}/proposals/{first.proposal_id}/accept", json=accept_payload(first)
@@ -352,6 +402,15 @@ async def dialogue_request(client: httpx.AsyncClient, task: str) -> tuple[str, d
     basis: DraftView = DraftView.model_validate_json(
         (await client.get(f"{task}/architecture-draft")).content
     )
+    return first, pins, basis
+
+
+async def dialogue_request(client: httpx.AsyncClient, task: str) -> tuple[str, dict[str, object]]:
+    first: ProposalView
+    pins: ProposalChoices
+    basis: DraftView
+    first, pins, basis = await accepted_first_design(client, task)
+    chat: str = f"{task}/chats/{first.chat_id}"
     assert basis.model
     flow: UUID = next(r.id for r in basis.model.relationships if r.semantics.interaction_id)
     return f"{chat}/proposals", {
@@ -369,6 +428,78 @@ async def dialogue_request(client: httpx.AsyncClient, task: str) -> tuple[str, d
         "intent": "explain",
         "request_text": "Почему нужен этот поток?",
     }
+
+
+async def failed_update(
+    client: httpx.AsyncClient,
+    path: str,
+    task: str,
+    body: dict[str, object],
+    monkeypatch: pytest.MonkeyPatch,
+) -> ProposalView:
+    calls: int = 0
+
+    async def unavailable(
+        _model: LangChainStructuredModel, _request: StructuredRequest, _schema: type[BaseModel]
+    ) -> Never:
+        nonlocal calls
+        calls += 1
+        raise StructuredGenerationFailure(StructuredErrorCode.UNAVAILABLE, retryable=True)
+
+    with monkeypatch.context() as adapter:
+        adapter.setattr(LangChainStructuredModel, "invoke", unavailable)
+        failed: ProposalView = await dialogue_card(client, path, task, body)
+        assert failed.status == "failed"
+        assert failed.diagnostics == ("unavailable",)
+        assert await dialogue_card(client, path, task, body) == failed
+        assert calls == 2
+    return failed
+
+
+async def test_failed_update_replays_then_retries_without_overwriting_the_accepted_design(
+    analysis_client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client: httpx.AsyncClient = analysis_client
+    task: str = await new_task(client)
+    first: ProposalView
+    pins: ProposalChoices
+    before: DraftView
+    first, pins, before = await accepted_first_design(client, task)
+    draft: str = f"{task}/architecture-draft"
+    path: str = f"{task}/chats/{first.chat_id}/proposals"
+    existing: tuple[UUID, ...] = MESSAGE_IDS.validate_json((await client.get(path)).content)
+    assert pins.analysis_digest
+    command: StartFirstDesign = StartFirstDesign(
+        design_scope="initial_architecture",
+        operation_id=uuid4(),
+        expected_version=pins.base_version,
+        expected_digest=pins.base_digest,
+        expected_base_head=pins.base_head,
+        expected_observed_head=pins.observed_head,
+        analysis_digest=pins.analysis_digest,
+        confirm_evidence=True,
+        replace_existing=True,
+    )
+    body: dict[str, object] = command.model_dump(mode="json")
+    failed: ProposalView = await failed_update(client, path, task, body, monkeypatch)
+    assert DraftView.model_validate_json((await client.get(draft)).content) == before
+
+    retried: ProposalView = await dialogue_card(
+        client, path, task, body | {"operation_id": str(uuid4())}
+    )
+    assert retried.status == "ready", retried.diagnostics
+    assert retried.proposal_id != failed.proposal_id
+    assert isinstance(retried.requirement, FirstDesignBasis)
+    assert isinstance(failed.requirement, FirstDesignBasis)
+    assert retried.requirement.namespace == retried.proposal_id
+    assert retried.requirement.digest == failed.requirement.digest == pins.analysis_digest
+    assert retried.requirement.previous == failed.requirement.previous
+    assert retried.requirement.previous
+    assert retried.requirement.previous.source == "draft"
+    assert "Хранилище оригиналов" in {item.name for item in retried.requirement.previous.objects}
+    after: tuple[UUID, ...] = MESSAGE_IDS.validate_json((await client.get(path)).content)
+    assert set(after) == {*existing, failed.proposal_id, retried.proposal_id}
+    assert DraftView.model_validate_json((await client.get(draft)).content) == before
 
 
 async def test_dialogue_review_and_atomic_race(analysis_client: httpx.AsyncClient) -> None:

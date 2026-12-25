@@ -150,9 +150,10 @@ function ProposalHeading({
   standalone: boolean;
   taskId: string;
 }) {
+  const Status = standalone ? 'h2' : 'p';
   return (
     <header className="proposal-heading">
-      {!proposal && <h3>Предложение изменения</h3>}
+      {!proposal && !standalone && <h3>Предложение изменения</h3>}
       <p>
         {standalone ? (
           <a href={`/tasks/${taskId}/chats/${progress.chat_id}#proposal-${progress.proposal_id}`}>
@@ -162,21 +163,16 @@ function ProposalHeading({
           <a href={`/tasks/${taskId}/proposals/${progress.proposal_id}`}>Открыть предложение</a>
         )}
       </p>
-      <p className="proposal-status">
+      <Status className="proposal-status">
         <span role="status">
           {progress.status === 'running' && (
             <span className="proposal-loading" aria-hidden="true" />
           )}
           {proposalStatus(proposal, progress)}
         </span>
-        {(!proposal || proposal.accepted_version) && (
-          <small>
-            {' '}
-            · {proposal?.accepted_version ? `черновик №${proposal.accepted_version} · ` : ''}
-            основание №{progress.base_version}
-          </small>
-        )}
-      </p>
+        {proposal?.accepted_version && <span> №{proposal.accepted_version}</span>}
+        {!proposal && <small> · На основе редакции №{progress.base_version}</small>}
+      </Status>
     </header>
   );
 }

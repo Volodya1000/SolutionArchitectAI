@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { expectModelActions } from './chat-helpers';
 import { checkDiagramHelpReturn } from './diagram-help-helpers';
 import {
   zTaskOverview,
@@ -288,9 +289,16 @@ test('P06 · от объяснения на схеме до ручной пра�
   await expect(page.getByText('Принято в черновик', { exact: true })).toBeVisible();
   const decision = page.getByRole('region', { name: 'Предмет и решение' });
   await expect(decision).toContainText('Содержит ручные уточнения');
-  await expect(decision).toContainText('Запрос · ' + child.author_name);
+  await expect(decision).toContainText('На основе редакции №' + state.version);
+  const requester = 'Запрос · ' + child.author_name;
+  if (child.author_name === 'Локальный архитектор')
+    await expect(decision).not.toContainText(requester);
+  else await expect(decision).toContainText(requester);
   await expect(decision).not.toContainText('Уточнил вручную · ' + child.author_name);
-  await expect(decision).toContainText('Решение · ' + accepted.receipt.decision_actor_name);
+  const reviewer = 'Решение · ' + accepted.receipt.decision_actor_name;
+  if (accepted.receipt.decision_actor_name === 'Локальный архитектор')
+    await expect(decision).not.toContainText(reviewer);
+  else await expect(decision).toContainText(reviewer);
   await expect(
     page.getByRole('link', { name: 'Открыть обе схемы · №' + after.version }),
   ).toBeVisible();
@@ -299,12 +307,7 @@ test('P06 · от объяснения на схеме до ручной пра�
   await page.getByRole('link', { name: 'Исходное обсуждение' }).click();
   const article = (id: string) => page.locator('#proposal-' + id);
   await expect(article(child.proposal_id)).toBeFocused();
-  const commands = page.getByRole('group', { name: 'Действия с моделью' }).getByRole('button');
-  await expect(commands).toHaveCount(4);
-  const tops = await commands.evaluateAll((buttons) =>
-    buttons.map((button) => button.getBoundingClientRect().top),
-  );
-  expect(new Set(tops).size).toBe(1);
+  await expectModelActions(page, 2);
   await expect(page.getByRole('textbox', { name: 'Сообщение', exact: true })).toBeInViewport({
     ratio: 1,
   });
@@ -367,9 +370,7 @@ async function checkOverview(
       'href',
       path + '/model?draft=' + version + '&run=' + snapshot.selected_analysis?.id,
     );
-    await expect(
-      metrics.getByRole('link', { name: '0 из 7 согласованных артефактов' }),
-    ).toBeVisible();
+    await expect(metrics.getByRole('link', { name: '7 видов артефактов' })).toBeVisible();
     if (proposal) {
       await overview.getByRole('link', { name: 'Сравнить изменения', exact: true }).click();
       await expect(overview).toHaveURL(new RegExp(path + '/proposals/' + proposal + '$'));

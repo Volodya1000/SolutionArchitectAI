@@ -7,6 +7,7 @@ import type {
 import { ModelFacts } from './model-facts';
 import { ArchitectureDialogue } from '../proposals';
 import { Button } from '../../shared/ui/button';
+import { DiagramDiagnostics } from '../../shared/ui/diagrams/diagram-diagnostics';
 import { DiagramViewer } from '../../shared/ui/diagrams/diagram-viewer';
 import { ObjectDetails } from './object-details';
 import { ModelCatalog, ModelRelations } from './model-tables';
@@ -26,6 +27,7 @@ import { InteractionViewActions, SelectedInteraction } from './interaction-actio
 type Selection = (values: Record<string, string | undefined>) => void;
 type ViewProps = {
   view: ModelView;
+  editable: boolean;
   tab: string;
   select: Selection;
   changeView: (id: string, object?: string) => void;
@@ -110,7 +112,8 @@ export function SelectedModelView(props: ViewProps) {
 
 function ViewTabs({ tab, select }: { tab: string; select: Selection }) {
   return (
-    <nav className="model-tabs" aria-label="Содержимое представления">
+    <nav className="model-tabs" aria-label="Как показать">
+      <span className="model-choice-label">Как показать</span>
       {[
         ['diagram', 'Диаграмма'],
         ['matrix', 'Матрица связей'],
@@ -181,7 +184,7 @@ function InteractionContent(props: ContentProps) {
     showInteraction: props.showInteraction,
   };
   return props.tab === 'matrix' ? (
-    <InteractionMatrix {...table} />
+    <InteractionMatrix {...table} editable={props.editable} />
   ) : (
     <InteractionCatalog {...table} />
   );
@@ -219,7 +222,8 @@ function ArtifactAccess(props: ViewProps) {
     });
   };
   return (
-    <div className="model-artifact-access" role="group" aria-label="Артефакты выбранной редакции">
+    <div className="model-artifact-access" role="group" aria-label="Что показать">
+      <span className="model-choice-label">Что показать</span>
       <Button variant="outline" aria-pressed={!selected} onClick={() => choose('data')}>
         Данные и потоки
       </Button>
@@ -264,6 +268,7 @@ function ViewDiagram(props: ContentProps) {
   return (
     <>
       <DiagramSelection {...props} highlighted={selected.highlighted} />
+      <DirectionLegend view={view} />
       <DiagramViewer
         title={view.projection.view_name}
         src={svgImage(selected.svg)}
@@ -310,6 +315,19 @@ function DiagramSelection(props: ContentProps & { highlighted: boolean }) {
   );
 }
 
+function DirectionLegend({ view }: { view: ModelView }) {
+  const kinds = new Set(view.projection.edges.map((edge) => edge.kind));
+  if (!kinds.has('interaction') && !kinds.has('data_flow')) return null;
+  return (
+    <div className="model-direction-legend" role="group" aria-label="Направление стрелок">
+      {kinds.has('data_flow') && (
+        <span className="model-flow-line">Данные идут от источника к получателю</span>
+      )}
+      {kinds.has('interaction') && <span>Вызов направлен от инициатора к получателю</span>}
+    </div>
+  );
+}
+
 function DiagramMeaning({ view }: { view: ModelView }) {
   const kinds = new Set(view.projection.edges.map((edge) => edge.kind));
   const calls = kinds.has('interaction');
@@ -344,8 +362,9 @@ function DiagramMeaning({ view }: { view: ModelView }) {
         жёлтым — участники. Пунктир показывает поток или доступ к данным, сплошная стрелка — вызов.
       </p>
       <p>
-        Ctrl/⌘ + колесо или +/− — масштаб; 0 — 100%; стрелки — прокрутка. «Вся схема» автоматически
-        подстраивается под окно.
+        Режим «Для чтения» сохраняет масштаб от 100%. «По ширине» помещает в окно все столбцы. «Вся
+        схема» показывает диаграмму целиком. Меняйте масштаб с помощью Ctrl/⌘ и колеса мыши или
+        клавиш +/−. Нажмите 0 для возврата к 100%.
       </p>
     </div>
   );
@@ -441,8 +460,7 @@ function ViewReferences({ view, changeView }: Pick<ViewProps, 'view' | 'changeVi
 
 function ViewProvenance({ view }: Pick<ViewProps, 'view'>) {
   return (
-    <details className="model-provenance">
-      <summary>Снимок и профиль проекции</summary>
+    <DiagramDiagnostics className="model-provenance">
       <p>{view.revision_label}</p>
       {view.source.kind === 'git' && <p>Git SHA: {view.source.sha}</p>}
       <p>SHA-256 модели: {view.model_digest}</p>
@@ -452,6 +470,6 @@ function ViewProvenance({ view }: Pick<ViewProps, 'view'>) {
         Профиль: {view.projection.profile}. Автоматическая компоновка; координаты модели не
         редактируются.
       </p>
-    </details>
+    </DiagramDiagnostics>
   );
 }

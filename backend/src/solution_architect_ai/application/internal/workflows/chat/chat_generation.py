@@ -20,6 +20,9 @@ from solution_architect_ai.application.internal.context.discussion.decision_memo
 from solution_architect_ai.application.internal.context.discussion.discussion_citations import (
     DiscussionCitationStream,
 )
+from solution_architect_ai.application.internal.context.discussion.requirement_lookup import (
+    lookup_notice,
+)
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
 from solution_architect_ai.application.internal.workflows.generation_runtime import (
     GenerationRuntime,
@@ -205,12 +208,18 @@ class ChatGenerationWorkflow:
                 prefix,
             )
         )
+        notice: str | None = lookup_notice(messages[-1].content, discussion)
+        if notice is not None:
+            await self.flush(run_id, notice, source_check=True)
+            await self.finish(run_id, RunStatus.COMPLETED)
+            return
         await self.retry_executor.run(
             partial(
                 self.consume,
                 run_id,
                 messages,
                 discussion.references if discussion is not None else None,
+                discussion.requirement_codes if discussion is not None else {},
             ),
             self.generation_policy.retry_settings(),
             partial(self.can_retry, run_id),
@@ -226,11 +235,17 @@ class ChatGenerationWorkflow:
         return not current.content
 
     async def consume(
-        self, run_id: UUID, messages: list[MessageView], references: Mapping[str, str] | None = None
+        self,
+        run_id: UUID,
+        messages: list[MessageView],
+        references: Mapping[str, str] | None = None,
+        requirement_codes: Mapping[str, str] | None = None,
     ) -> None:
         finish: str | None = None
         has_text: bool = False
-        citations: DiscussionCitationStream = DiscussionCitationStream(references)
+        citations: DiscussionCitationStream = DiscussionCitationStream(
+            references, requirement_codes=requirement_codes or {}
+        )
         chunks: AsyncIterator[Chunk]
         async with self.llm.stream(messages) as chunks:
             chunk: Chunk
@@ -248,11 +263,13 @@ class ChatGenerationWorkflow:
         if finish != "stop":
             raise GenerationFailure(RunErrorCode.INCOMPLETE_RESPONSE)
 
-    async def flush(self, run_id: UUID, text: str) -> None:
-        await self.transaction_runner.run(partial(self.append_transaction, run_id, text))
+    async def flush(self, run_id: UUID, text: str, *, source_check: bool = False) -> None:
+        await self.transaction_runner.run(
+            partial(self.append_transaction, run_id, text, source_check=source_check)
+        )
 
-    async def append_transaction(self, run_id: UUID, text: str) -> None:
+    async def append_transaction(self, run_id: UUID, text: str, *, source_check: bool) -> None:
         store: ChatStore
         async with self.chat_store_context.open() as store:
-            if not await store.append(run_id, text):
+            if not await store.append(run_id, text, source_check=source_check):
                 raise ExecutionCancelled

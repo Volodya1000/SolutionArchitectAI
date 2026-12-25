@@ -293,6 +293,66 @@
   font-size: 12px;
   margin-top: 8px;
 }
+
+.connection-editor {
+  width: min(560px, calc(100vw - 32px));
+  text-align: left;
+  white-space: normal;
+}
+
+.connection-heading,
+.connection-editor fieldset {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.connection-editor fieldset {
+  padding: 0;
+  margin: 16px 0;
+  min-width: 0;
+  border: 0;
+}
+
+.connection-editor label {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 160px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.connection-editor label:first-child,
+.connection-editor label:nth-last-child(-n + 2) {
+  flex-basis: 100%;
+}
+
+.connection-editor input {
+  min-width: 0;
+  width: 100%;
+  font-weight: 400;
+  color: var(--text);
+  background: var(--input);
+  border: 1px solid var(--border);
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.connection-editor [role='alert'],
+.connection-heading svg {
+  color: var(--red);
+}
+
+.connection-editor form > .button {
+  margin-top: 12px;
+}
+
+.interaction-table .interaction-summary {
+  grid-template-columns: minmax(min-content, 1fr) minmax(0, 1.5fr);
+  margin-bottom: 8px;
+}
 .interaction-table th:first-child {
   width: 29%;
 }

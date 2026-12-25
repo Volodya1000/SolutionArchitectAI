@@ -10,6 +10,8 @@ import { decisionDisplay } from './decision-display';
 import { memoryAddress } from './memory-address';
 import { useMemoryState } from './memory-state';
 import { DecisionMeta } from './status';
+import { DecisionSources } from './decision-sources';
+import { useDecisionBasis, type DecisionBasis } from './use-decision-basis';
 
 export function DecisionMemoryPage() {
   const state = useMemoryState();
@@ -45,22 +47,30 @@ export function DecisionMemoryPage() {
 }
 
 function MemoryContent({ state }: { state: ReturnType<typeof useMemoryState> }) {
-  if (state.invalidVersion || !state.snapshot) return null;
-  if (state.decisionId)
-    return state.detail.data ? (
-      <DecisionCard
-        entry={state.detail.data.entry}
-        version={state.detail.data.version}
-        chatId={state.chatId}
-      />
-    ) : null;
-  return state.index.data ? (
-    <DecisionRegister
-      entries={state.index.data.decisions}
-      version={state.index.data.version}
-      chatId={state.chatId}
-    />
-  ) : null;
+  const snapshot = state.snapshot;
+  const basis = useDecisionBasis(
+    snapshot?.version ?? 0,
+    snapshot ? ('entry' in snapshot ? [snapshot.entry] : snapshot.decisions) : [],
+  );
+  if (state.invalidVersion || !snapshot) return null;
+  const props = { basis, version: snapshot.version, chatId: state.chatId };
+  return (
+    <>
+      {basis.currentVersion && basis.currentVersion > snapshot.version && (
+        <p className="memory-history-notice">
+          Вы смотрите историю решений.{' '}
+          <TaskLink to={memoryAddress(undefined, undefined, state.chatId)}>
+            Открыть текущую редакцию №{basis.currentVersion}
+          </TaskLink>
+        </p>
+      )}
+      {'entry' in snapshot ? (
+        <DecisionCard entry={snapshot.entry} {...props} />
+      ) : (
+        <DecisionRegister entries={snapshot.decisions} {...props} />
+      )}
+    </>
+  );
 }
 
 function MemoryNotice({
@@ -162,10 +172,12 @@ function MemoryRevision({ state }: { state: ReturnType<typeof useMemoryState> })
 
 function DecisionRegister({
   entries,
+  basis,
   version,
   chatId,
 }: {
   entries: MemoryEntry[];
+  basis: DecisionBasis;
   version: number;
   chatId: string | undefined;
 }) {
@@ -224,7 +236,13 @@ function DecisionRegister({
               }
               showCode={false}
             />
-            <DecisionMeta entry={entry} />
+            <DecisionSources entry={entry} basis={basis} compact />
+            <div className="memory-row-footer">
+              <DecisionMeta entry={entry} />
+              <TaskLink to={memoryAddress(entry.decision.id, version, chatId)}>
+                Открыть обоснование
+              </TaskLink>
+            </div>
             {!entry.origin && (
               <span className="memory-history-note">Исходное сообщение не связано</span>
             )}

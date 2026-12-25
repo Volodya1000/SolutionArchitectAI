@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from collections import deque
 from time import monotonic
 from typing import ClassVar
@@ -35,6 +36,9 @@ from solution_architect_ai.application.models.outbound.structured_models import 
     StructuredMessage,
     StructuredRequest,
     StructuredResponse,
+)
+from solution_architect_ai.application.protocols.outbound.structured_protocols import (
+    StructuredModel,
 )
 from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
@@ -100,6 +104,17 @@ def structured_request() -> StructuredRequest:
 
 def policy() -> GenerationPolicy:
     return GenerationPolicy(1, 60, 6, 8, 0, 3500, backoff_max=0, jitter=0)
+
+
+def generation_for(model: StructuredModel) -> StructuredOutputGenerator:
+    return StructuredOutputGenerator(
+        model,
+        policy(),
+        ContentLengthCounter(),
+        TenacityRetryExecutor(),
+        AsyncioTechnicalExecution(),
+        PydanticResponseDecoder(),
+    )
 
 
 def budget(*, requests: int = 4, network: int = 1, corrections: int = 1) -> ExecutionBudget:
@@ -358,6 +373,28 @@ async def test_per_request_timeout_is_typed_and_closes_upstream() -> None:
     assert model.closed
 
 
+class LateResponseModel:
+    async def invoke[T: BaseModel](
+        self, _request: StructuredRequest, _schema: type[T]
+    ) -> StructuredResponse[T]:
+        try:
+            await asyncio.Event().wait()
+        except asyncio.CancelledError:
+            return StructuredResponse(text='{"count":2}', finish_reason="stop")
+        raise AssertionError("A cancelled request was expected")
+
+
+@pytest.mark.anyio
+async def test_request_timeout_rejects_a_late_response_even_if_the_adapter_returns_it() -> None:
+    execution: ExecutionBudget = budget(network=0)
+    execution.request_timeout = 0.01
+    generator: StructuredOutputGenerator = generation_for(LateResponseModel())
+    with pytest.raises(StructuredGenerationFailure) as failed:
+        await generator.generate(structured_request(), Answer, execution)
+    assert failed.value.reason == StructuredErrorCode.TIMEOUT
+    assert execution.requests == 1
+
+
 @pytest.mark.anyio
 async def test_budget_is_persisted_before_adapter_and_restorable_without_reset() -> None:
     observed: list[BudgetUsage] = []
@@ -418,23 +455,72 @@ def test_partial_empty_or_refused_responses_never_become_results(
 
 
 @pytest.mark.anyio
-async def test_direct_task_cancellation_propagates_and_closes_upstream() -> None:
+async def test_direct_task_cancellation_propagates_and_closes_upstream(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level(logging.INFO)
     model: ScriptedModel = ScriptedModel(['{"count":2}'], pause=5)
+    execution: ExecutionBudget = budget()
+    execution.proposal_id = uuid4()
     task: asyncio.Task[Answer] = asyncio.create_task(
-        StructuredOutputGenerator(
-            model,
-            policy(),
-            ContentLengthCounter(),
-            retry_executor=TenacityRetryExecutor(),
-            technical_execution=AsyncioTechnicalExecution(),
-            response_decoder=PydanticResponseDecoder(),
-        ).generate(structured_request(), Answer, budget())
+        generation_for(model).generate(structured_request(), Answer, execution)
     )
     await model.wait_for_start(task)
     task.cancel()
     with pytest.raises(asyncio.CancelledError):
         await task
     assert model.closed
+    attempts: list[str] = [line for line in caplog.messages if "proposal_attempt" in line]
+    assert len(attempts) == 1
+    assert "reason=cancelled" in attempts[0]
+    assert "stage=request" in attempts[0]
+    assert "attempt=1" in attempts[0]
+
+
+@pytest.mark.anyio
+async def test_deadline_during_request_is_not_reported_as_a_success_or_transport_timeout(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    caplog.set_level(logging.INFO)
+    execution: ExecutionBudget = budget()
+    execution.proposal_id = uuid4()
+    model: ScriptedModel = ScriptedModel(['{"count":2}'], pause=5)
+    generator: StructuredOutputGenerator = generation_for(model)
+    execution.deadline = monotonic() + 0.2
+    with pytest.raises(StructuredGenerationFailure) as failed:
+        await generator.generate(structured_request(), Answer, execution)
+    assert failed.value.reason == StructuredErrorCode.DEADLINE_EXCEEDED
+    assert model.closed
+    assert len(model.requests) == execution.requests == 1
+    attempts: list[str] = [line for line in caplog.messages if "proposal_attempt" in line]
+    assert len(attempts) == 1
+    assert "reason=deadline_exceeded" in attempts[0]
+    assert "stage=request" in attempts[0]
+
+
+@pytest.mark.anyio
+async def test_validation_cannot_release_a_response_past_the_deadline(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    execution: ExecutionBudget = budget()
+    execution.proposal_id = uuid4()
+    model: ScriptedModel = ScriptedModel(['{"count":2}'])
+    generator: StructuredOutputGenerator = generation_for(model)
+
+    def expire_during_validation(_value: Answer) -> None:
+        # Validation is synchronous and the event loop cannot fire its timer until it returns.
+        execution.deadline = monotonic()
+
+    with pytest.raises(StructuredGenerationFailure) as failed:
+        await generator.generate(
+            structured_request(), Answer, execution, validator=expire_during_validation
+        )
+    assert failed.value.reason == StructuredErrorCode.DEADLINE_EXCEEDED
+    assert len(model.requests) == execution.requests == 1
+    attempts: list[str] = [line for line in caplog.messages if "proposal_attempt" in line]
+    assert len(attempts) == 1
+    assert "reason=deadline_exceeded" in attempts[0]
+    assert "stage=validation" in attempts[0]
 
 
 @pytest.mark.anyio
@@ -554,6 +640,8 @@ async def test_proposal_records_safe_causes_even_when_the_request_cap_wins(
     assert "schema_invalid count: int_type" in attempts[0]
     assert "attempt=2" in attempts[1]
     assert "evidence_invalid dataset_fields" in attempts[1]
+    assert all("stage=validation" in line for line in attempts)
+    assert all("request_ms=" in line and "validation_ms=" in line for line in attempts)
     assert "private" not in caplog.text
 
 

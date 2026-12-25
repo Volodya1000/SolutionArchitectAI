@@ -1,0 +1,18 @@
+{
+  "schema_version": "request-timeout/1",
+  "task_id": "5dc4477a-f6c1-5a32-b1a5-f49820ec116f",
+  "requirement_id": "abecaa53-0978-5021-a361-d01c62bcd14d",
+  "source_id": "d45464f9-6f40-5140-a80f-77fefe4fb06b",
+  "version_id": "e0ab7374-3dbc-56b4-b578-abe5cbabce5a",
+  "flow_id": "1c1dce2d-e853-5490-b3b2-4fbd9e4a6e13",
+  "interaction_id": "ce3694a4-f68a-514c-85ef-24598886d0a2",
+  "caller_id": "0832cac0-4b1b-5215-8504-704a819ef32f",
+  "receiver_id": "fdd5392e-f59e-5160-991c-2ec320da1623",
+  "revision": 2,
+  "document_sha256": "0d642ad0a4f808aacd647a442585346229945a6dc8c917dc513f71b1a3053280",
+  "quote": "Сервис расписания → Каталог музея: тайм-аут запроса не более 3 секунд.",
+  "caller": "Сервис расписания",
+  "receiver": "Каталог музея",
+  "dependency_digest": "0b0bbd7626e03779e97be68c0eb8f54975d1e232d5216ec817c8639d8369aefc",
+  "limit_ms": 3000
+}

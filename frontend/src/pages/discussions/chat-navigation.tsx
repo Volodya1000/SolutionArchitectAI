@@ -138,7 +138,22 @@ function ChatItem({ chat, selected }: { chat: Chat; selected: boolean }) {
         </details>
       </div>
       <p className="chat-item-meta">
-        Создана {new Date(chat.created_at).toLocaleDateString('ru-RU')}
+        {chat.last_question ? (
+          <>
+            <time dateTime={chat.last_question.asked_at}>
+              Последний вопрос ·{' '}
+              {new Date(chat.last_question.asked_at).toLocaleString('ru-RU', {
+                dateStyle: 'short',
+                timeStyle: 'short',
+              })}
+            </time>
+            <span className="chat-question-preview">{chat.last_question.text}</span>
+          </>
+        ) : (
+          <time dateTime={chat.created_at}>
+            Создана {new Date(chat.created_at).toLocaleDateString('ru-RU')}
+          </time>
+        )}
       </p>
     </div>
   );

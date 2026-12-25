@@ -7,6 +7,7 @@ import { proposalChoices, proposalError } from '../../shared/api/resources/propo
 import { useTaskScope } from '../../shared/api/scope/task-context';
 import { Button } from '../../shared/ui/button';
 import { TaskLink } from '../../shared/ui/navigation/task-link';
+import { launchLabel } from './launch-label';
 import { useFirstCommand } from './hooks/use-proposal-command';
 
 function isCurrent(
@@ -49,6 +50,7 @@ export function FirstLaunch({
       expected_observed_head: pins.observed_head,
       analysis_digest: analysis.digest,
       confirm_evidence: true,
+      replace_existing: Boolean(draft.model?.objects.length),
       selection: null,
     });
   };
@@ -88,7 +90,7 @@ export function FirstLaunch({
       )}
       {current && !command.pending && (
         <Button disabled={busy} onClick={start}>
-          Предложить архитектуру
+          {launchLabel(draft)}
         </Button>
       )}
       <FirstOutcome command={command} />
@@ -141,9 +143,15 @@ export function FirstOutcome({ command }: { command: ReturnType<typeof useFirstC
       {mutation.isPending && <p role="status">Проверяем основу и состав…</p>}
       {mutation.isError && <p role="alert">{proposalError(mutation.error)}</p>}
       {pending && !mutation.isPending && (
-        <Button onClick={() => mutation.mutate(pending)}>
-          Проверить / повторить запрос проекта
-        </Button>
+        <div className="notice">
+          <p>
+            Сервер ещё не подтвердил запуск. Проверка использует прежний запрос и его номер, чтобы
+            избежать повторного создания предложения.
+          </p>
+          <Button onClick={() => mutation.mutate(pending)}>
+            Проверить / повторить запрос проекта
+          </Button>
+        </div>
       )}
       {mutation.isSuccess && (
         <TaskLink to={'/proposals/' + mutation.data.proposal_id}>Открыть проект</TaskLink>

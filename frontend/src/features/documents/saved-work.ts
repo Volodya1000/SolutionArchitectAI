@@ -55,6 +55,7 @@ export function sameUpload(left: UploadDescription, right: UploadDescription): b
 function createSavedWork(scopeKey: readonly unknown[]) {
   const prefix = `${scopeKey.join(':')}:documents`;
   const analysisDraft = {
+    snapshot: () => sessionStore.get(`${prefix}:draft`),
     read: () => readStoredCommand(`${prefix}:draft`, draftSchema) ?? { versionIds: [], scope: '' },
     save: (draft: z.infer<typeof draftSchema>) =>
       sessionStore.set(`${prefix}:draft`, JSON.stringify(draft)),

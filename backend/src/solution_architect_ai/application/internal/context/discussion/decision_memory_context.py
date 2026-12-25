@@ -8,10 +8,14 @@ from solution_architect_ai.application.internal.context.chat.chat_context_builde
     pending_question_index,
 )
 from solution_architect_ai.application.internal.context.discussion.task_requirements import (
+    Candidate,
     RequirementsContext,
     TaskRequirements,
 )
 from solution_architect_ai.application.internal.prompts.chat_prompts import MEMORY_INSTRUCTIONS
+from solution_architect_ai.application.internal.validation.requirement_mentions import (
+    requirement_code,
+)
 from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.application.models.inbound.chat_dto import MessageView
 from solution_architect_ai.application.models.inbound.decision_memory_models import (
@@ -130,6 +134,18 @@ def decision_context(
     return context
 
 
+def _included_codes(prepared: PreparedDiscussion | None, context: MemoryContext) -> dict[str, str]:
+    codes: dict[str, str] = dict(prepared.requirement_codes) if prepared else {}
+    if context.requirements is None:
+        return codes
+    candidate: Candidate
+    for candidate in context.requirements.items:
+        code: str | None = requirement_code(candidate.text)
+        if code:
+            codes[candidate.ref] = code
+    return codes
+
+
 def prepare_memory(
     snapshot: DecisionMemoryView | None,
     focus: UUID | None,
@@ -171,6 +187,7 @@ def prepare_memory(
         ],
         MappingProxyType(references),
         optional_memory=True,
+        requirement_codes=MappingProxyType(_included_codes(prepared, context)),
     )
 
 
@@ -217,4 +234,9 @@ def fit_memory(
     if tokens.count([*messages, question]) > budget:
         # Optional task memory must not prevent an otherwise valid conversation.
         messages = messages[1:-1]
-    return PreparedDiscussion(messages, MappingProxyType(references))
+    active: dict[str, str] = {
+        alias: code for alias, code in prepared.requirement_codes.items() if alias in references
+    }
+    return PreparedDiscussion(
+        messages, MappingProxyType(references), requirement_codes=MappingProxyType(active)
+    )

@@ -4,6 +4,7 @@ import type {
   SourceCorrection,
 } from '../../shared/api/resources/extraction-retry';
 import type { SourceRef } from '../../shared/api/resources/extractions';
+import { locatorText } from '../../shared/api/resources/documents';
 import { sourceLabel } from '../../shared/ui/content/display-text';
 import { TaskLink as Link } from '../../shared/ui/navigation/task-link';
 import { Button } from '../../shared/ui/button';
@@ -75,9 +76,12 @@ export function EvidenceRecovery({
                 required
               >
                 <option value="">Выберите фрагмент</option>
-                {failure.matching_sources.map((source) => (
+                {failure.matching_sources.map((source, index) => (
                   <option key={source.fragment_id} value={source.fragment_id}>
-                    {sourceLabel(source)}
+                    Фрагмент {index + 1}
+                    {source.locator &&
+                      source.locator.kind !== 'lines' &&
+                      ` · ${sourceLabel(source)}`}
                   </option>
                 ))}
               </select>
@@ -139,11 +143,17 @@ function RecoverySource({
 }) {
   if (!source.version_id || !source.locator) return <p>Исходный фрагмент недоступен.</p>;
   return (
-    <Link
-      className="text-link"
-      to={`/documents?version=${encodeURIComponent(source.version_id)}&fragment=${encodeURIComponent(source.fragment_id)}&run=${encodeURIComponent(runId)}`}
-    >
-      {label} · {sourceLabel(source)}
-    </Link>
+    <>
+      <Link
+        className="text-link"
+        to={`/documents?version=${encodeURIComponent(source.version_id)}&fragment=${encodeURIComponent(source.fragment_id)}&run=${encodeURIComponent(runId)}`}
+      >
+        {label}
+      </Link>
+      <details>
+        <summary>Место в документе</summary>
+        <p>{locatorText(source.locator)}</p>
+      </details>
+    </>
   );
 }

@@ -14,6 +14,7 @@ from solution_architect_ai.application.internal.architecture.sources.proposal_so
     source_view,
 )
 from solution_architect_ai.application.models.inbound.clarification_models import RiskView
+from solution_architect_ai.application.models.inbound.first_design import PriorDesign
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAnalysisRef,
     ProposalEvidence,
@@ -150,8 +151,21 @@ def ordered_pins(item: Requirement) -> tuple[SourcePin, ...]:
     return tuple(sorted(item.evidence, key=position))
 
 
+def _risk_manifest(
+    snapshot: AnalysisSnapshot, mitigations: tuple[RiskView, ...]
+) -> list[JsonValue]:
+    updates: dict[UUID, str] = {r.id: r.mitigation for r in mitigations}
+    return [
+        [r.status, r.consequences, updates.get(r.id, r.mitigation)]
+        for r in snapshot.risks
+        if r.status == "open"
+    ]
+
+
 def first_context(
-    model: ArchitectureModel, mitigations: tuple[RiskView, ...] = ()
+    model: ArchitectureModel,
+    mitigations: tuple[RiskView, ...] = (),
+    previous: PriorDesign | None = None,
 ) -> FirstDesignContext:
     snapshot: AnalysisSnapshot | None = model.analysis
     if snapshot is None:
@@ -192,7 +206,6 @@ def first_context(
     warnings: tuple[str, ...] = tuple(
         dict.fromkeys(w for r in selected for w in r.coverage.warnings)
     )
-    updates: dict[UUID, str] = {r.id: r.mitigation for r in mitigations}
     warnings += tuple(
         f"Меры уточнены после импорта (редакция №{r.revision}). {r.consequences} — {r.mitigation}"
         for r in mitigations
@@ -200,6 +213,7 @@ def first_context(
     manifest: str = canonical_json(
         {
             "contract": "initial-design/v1",
+            **({"previous_design": previous.model_dump(mode="json")} if previous else {}),
             "analysis": snapshot.digest,
             "versions": {
                 str(p.version_id): {
@@ -213,11 +227,7 @@ def first_context(
             "requirements": facts,
             "decisions": decisions,
             "warnings": list(warnings),
-            "risks": [
-                [r.status, r.consequences, updates.get(r.id, r.mitigation)]
-                for r in snapshot.risks
-                if r.status == "open"
-            ],
+            "risks": _risk_manifest(snapshot, mitigations),
             "open": [q.text for q in snapshot.questions if q.status == "open"],
             "rules": [
                 {"text": rule.text, "exceptions": [e.text for e in rule.exceptions]}

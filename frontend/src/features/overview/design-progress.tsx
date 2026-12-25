@@ -24,12 +24,17 @@ export function DesignProgress({
     <section className="overview-card" aria-labelledby="overview-progress-title">
       <div className="overview-card-heading">
         <h2 id="overview-progress-title">Ход проектирования</h2>
-        <span className="overview-count">
-          {done} из {stages.length}
+        <span className="overview-count" data-complete={done === stages.length}>
+          <span>
+            {done} из {stages.length}
+          </span>{' '}
+          этапов
         </span>
       </div>
       <p className="overview-description">
-        Этапы до первой схемы. Проверки и публикация выполняются отдельно.
+        {done === stages.length
+          ? 'Черновик со схемами готов к просмотру.'
+          : 'От загрузки документа до первой схемы в черновике.'}
       </p>
       <div className="overview-progress" aria-hidden="true">
         {stages.map((stage) => (
@@ -59,7 +64,9 @@ export function DesignProgress({
         <Link className="text-link" to="/artifacts">
           Открыть итоговые артефакты
         </Link>
-        <p>Комплект можно посмотреть до публикации. Просмотр не означает согласования.</p>
+        <p>
+          Проверки и публикация в Git выполняются отдельно. Согласование проходит вне приложения.
+        </p>
         <div>
           <Link className="text-link" to="/checks">
             Проверить решение
@@ -123,7 +130,7 @@ function clarificationStage(overview: TaskOverviewData): Stage {
         : 'После анализа проверьте вопросы и сохраните решения.',
     icon: MessageCircle,
     state: noQuestions ? 'done' : answering ? 'current' : 'pending',
-    label: noQuestions ? 'Нет вопросов' : 'Не завершено',
+    label: noQuestions ? 'Нет открытых вопросов' : 'Не завершено',
     href: answering ? overview.next_action.href : overview.links.questions,
   };
 }

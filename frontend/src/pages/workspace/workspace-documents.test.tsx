@@ -17,6 +17,8 @@ import { ThemeProvider } from '../../shared/ui/theme/theme-provider';
 import { WorkspaceRoutes } from './workspace-routes';
 
 const document = {
+  archived_at: null,
+  archived_version_ids: [],
   latest_version: null,
 
   file_id: fixtureId('file-1'),
@@ -344,6 +346,11 @@ it('shows version history, opens an immutable source and uploads an explicit rev
   await userEvent.click(screen.getByRole('link', { name: 'Все документы' }));
   await userEvent.click(await screen.findByRole('button', { name: 'История версий BRD.md' }));
   expect(await screen.findByText('100 Б')).toBeVisible();
+  const upload = screen.getByRole('region', { name: 'Загрузка документа' });
+  expect(screen.getByRole('combobox', { name: 'Куда загрузить файл' })).toHaveValue('');
+  expect(screen.queryByLabelText('Новая редакция BRD.md')).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Добавить версию BRD.md' }));
+  expect(upload).toContainElement(screen.getByLabelText('Новая редакция BRD.md'));
   await userEvent.upload(
     screen.getByLabelText('Новая редакция BRD.md'),
     new File(['Новые требования'], 'BRD-2.md', { type: 'text/markdown' }),

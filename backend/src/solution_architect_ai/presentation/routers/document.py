@@ -15,6 +15,7 @@ from solution_architect_ai.application.models.inbound.brd_addendum_models import
 )
 from solution_architect_ai.application.models.inbound.document_dto import (
     AttachDocument,
+    DocumentArchiveState,
     DocumentVersionView,
     DocumentView,
     UploadDocument,
@@ -49,8 +50,31 @@ _UPLOAD_BODY: Final[dict[str, object]] = {
 @routes.get("/documents")
 async def documents(
     service: Annotated[DocumentService, Depends(document_service)],
+    *,
+    include_archived: bool = False,
 ) -> list[DocumentView]:
-    return await service.list_documents()
+    return await service.list_documents(include_archived=include_archived)
+
+
+@routes.put("/documents/{file_id}/archive")
+async def document_archive(
+    file_id: UUID,
+    state: DocumentArchiveState,
+    service: Annotated[DocumentService, Depends(document_service)],
+) -> DocumentArchiveState:
+    await service.set_archive(file_id, None, archived=state.archived)
+    return state
+
+
+@routes.put("/documents/{file_id}/versions/{version_id}/archive")
+async def version_archive(
+    file_id: UUID,
+    version_id: UUID,
+    state: DocumentArchiveState,
+    service: Annotated[DocumentService, Depends(document_service)],
+) -> DocumentArchiveState:
+    await service.set_archive(file_id, version_id, archived=state.archived)
+    return state
 
 
 @routes.post("/documents", status_code=201, openapi_extra=_UPLOAD_BODY)

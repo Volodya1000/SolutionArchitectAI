@@ -1,0 +1,29 @@
+@startuml
+' task=3562bc03-d014-418d-8a7c-699fb1808927 view=63a26fe9-cc2b-5574-b2c0-ad7071ea52f2 model_digest=cbca52d691ab6748ba0763084a8ca9895abe996d93e83aac576aa57ea63e57f8
+' Черновик №6 · cbca52d691ab
+' saa-projector light-v1 / ArchiMate VIEW-01; automatic layout
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName SansSerif
+skinparam defaultFontColor #172033
+skinparam hyperlinkColor #172033
+skinparam hyperlinkUnderline false
+skinparam shadowing false
+skinparam nodesep 34
+skinparam ranksep 48
+skinparam ArrowColor #334155
+skinparam defaultTextAlignment center
+skinparam wrapWidth 180
+title Система отображения расписания музея
+rectangle "Система отображения расписания музея" as scope_6d0c131c07945eecb2c76bc2af4b8828 {
+archimate #C5F1FF "Экран" as n_0acb60cf93b55408a155de8d55757102 <<application-component>>
+' N1 instance=0acb60cf-93b5-5408-a155-de8d55757102 object=e0d7dcc2-1a4b-53c5-bcd8-020f6aa21918
+archimate #C5F1FF "Сервис расписания" as n_aa42dbb150c85133ab54bd9bcb6911c6 <<application-component>>
+' N2 instance=aa42dbb1-50c8-5133-ab54-bd9bcb6911c6 object=2732dd31-b763-5ea0-9d0d-ad47b4521013
+}
+archimate #C5F1FF "Каталог музея" as n_caf704174af0527e83b2d491bbc489c6 <<application-component>>
+' N3 instance=caf70417-4af0-527e-83b2-d491bbc489c6 object=25ab7aaf-afcc-58f8-b1de-84da0220bbce
+n_aa42dbb150c85133ab54bd9bcb6911c6 -[dashed]->> n_0acb60cf93b55408a155de8d55757102 : [[saa:edge:bb567ce52ac95dd4b3ce649d1c3c2e4e Запрос расписания экраном <U+00B7> Расписание зала]]
+' E1 instance=bb567ce5-2ac9-5dd4-b3ce-649d1c3c2e4e relationship=3a2a6adc-b7a8-57b2-b99b-bb399c6b614a source=2732dd31-b763-5ea0-9d0d-ad47b4521013 target=e0d7dcc2-1a4b-53c5-bcd8-020f6aa21918
+n_caf704174af0527e83b2d491bbc489c6 -[dashed]->> n_aa42dbb150c85133ab54bd9bcb6911c6 : [[saa:edge:f94a5fb8fae65e6e8f0503572598ae6c Запрос расписания сервисом <U+00B7> Расписание зала]]
+' E2 instance=f94a5fb8-fae6-5e6e-8f05-03572598ae6c relationship=b673a223-1a02-59b2-b652-444ac9e0b483 source=25ab7aaf-afcc-58f8-b1de-84da0220bbce target=2732dd31-b763-5ea0-9d0d-ad47b4521013
+@enduml

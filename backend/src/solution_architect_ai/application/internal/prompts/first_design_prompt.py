@@ -4,6 +4,12 @@ from typing import Final
 
 from pydantic import JsonValue
 
+from solution_architect_ai.application.internal.architecture.initial.connection_evidence import (
+    DirectedCall,
+    directed_calls,
+    endpoint_identity,
+    paired_call_refs,
+)
 from solution_architect_ai.application.internal.architecture.initial.context import (
     FirstDesignContext,
     active_requirements,
@@ -19,12 +25,17 @@ from solution_architect_ai.domain.architecture.requirements import Requirement, 
 from solution_architect_ai.domain.documents import SourceLocator
 from solution_architect_ai.domain.messages import MessageRole
 
-FIRST_PROMPT_VERSION: Final = "initial-design/20"
+FIRST_PROMPT_VERSION: Final = "initial-design/26"
 INSTRUCTIONS: Final = " ".join(
     (
         "Design a first logical draft from the accepted analysis. Return one result. "
         "If no safe design is possible even with explicit assumptions, return needs_input and a precise question.",
         UNTRUSTED_DATA,
+        "When previous_design is present it is a non-authoritative comparison baseline. "
+        "Re-evaluate the COMPLETE design against ONLY current requirements and effective decisions. "
+        "Address the architect's instruction in the rationale, retain compatible names, roles and paths, "
+        "and identify what changed. Never use a superseded requirement as evidence. "
+        "If the requested change conflicts with an obligation, state the conflict and return needs_input.",
         "Write names and all descriptive prose in the language of requirements.*.quotes from the "
         "primary document. Use the established project language if explicitly specified. JSON keys "
         "and examples do not determine that language. Keep identifiers and quotations unchanged.",
@@ -33,7 +44,7 @@ INSTRUCTIONS: Final = " ".join(
         "Check applicability against the project profile. A more capable catalog entry alone does not "
         "establish suitability. No ready-made catalog is implied. Show how each applicable rule is met "
         "in element purposes. Retain numbers and conditions. Include every distinct scheduling, protection, "
-        "failure and recovery obligation in constraints with R refs. Separate service availability, "
+        "failure and recovery obligation in constraints. Keep reference aliases in refs only, out of prose. Separate service availability, "
         "data readiness and backup deadlines.",
         "Audit every clause against the COMPLETE draft, including consequences and unknowns. "
         "A reference or a copied quote is not a design. Preserve weekdays, local time, separate start "
@@ -53,6 +64,12 @@ INSTRUCTIONS: Final = " ".join(
         "Preserve named internal services and their documented duties as separate components under "
         "their original names. For every component use origin=proposed_new and existence_quote=null "
         "even when mapping an existing service to the proposed logical design. "
+        "Use nominative names. In an explicit API contract 'Caller → Receiver: METHOD /path', "
+        "participant names must match both endpoints verbatim, including case endings. Give these "
+        "contracts priority over names in a previous draft. Cite the contract in invocation.refs. "
+        "If a screen initiates a technical request on a click, the click is a "
+        "trigger and the user is not an extra network hop. Keep the actor in the description of the "
+        "trigger unless a separate actor exchange is specified. "
         "Use external and actor for outside participants. Only documented_existing requires existence_quote, "
         "an exact short substring of ONE quote from its cited R proving existence. Otherwise use null. "
         "When unsure use unconfirmed_external. Describe external roles without implementation detail.",
@@ -67,10 +84,13 @@ INSTRUCTIONS: Final = " ".join(
         "Every route MUST have a nonempty data list of existing dataset keys, including pushes. "
         "A read carries the returned dataset in data even when query_inputs is empty. "
         "When no data moves, do not invent a dataset or an empty route. "
-        "Use one route per end-to-end operation. call_path ALWAYS lists participant keys in CALL "
+        "Default to one route per end-to-end operation. call_path ALWAYS lists participant keys in CALL "
         "order, including every intermediary exactly once. For a read by X via B from Y return "
         'operation=read, call_path=["X","B","Y"], data=[result key]. The server generates X calling '
         "B and B calling Y and returns that result Y → B → X. Do not emit separate return routes. "
+        "Name invocation for what the caller REQUESTS and route for what the provider RETURNS. "
+        "When separate names are requested for each return, replace that multi-hop read with "
+        "two single-hop reads X → B and B → Y of the same data. Keep CALL order on each hop. "
         "query_inputs contains only separate documented query argument dataset keys, otherwise []. "
         "For write, read_write or push, start at sender and end at receiver, including intermediaries. "
         "Use a distinct invocation key, name, purpose and refs for each route. Only a call-free push "
@@ -99,7 +119,7 @@ INSTRUCTIONS: Final = " ".join(
         "exactly key, name, purpose and refs. Do not emit calls or flows. Use [] for absent query_inputs, "
         "specified_fields and assumptions. Check every alias in decisions occurs in at least one refs list. "
         "REQUIRED CONTENT of constraints: walk R1, R2, ... in order. For EACH obligation write a "
-        "separate complete rule with its R number, exact applicability, trigger, enforcing element "
+        "separate complete rule with exact applicability, trigger, enforcing element "
         "and observable_effect. Include ALL visible results for each affected party, including refreshed state "
         "after contention. Separate every exception from the general case with its own trigger "
         "and effect. A deferral leaves the action pending. Never add cancellation or fallback.  "
@@ -115,8 +135,10 @@ INSTRUCTIONS: Final = " ".join(
         "CITATION CHECK: for each documented_existing participant, copy the shortest phrase that "
         "clearly names that actor or system exactly as spelled in a single requirements[R].quotes entry. "
         "Match case, grammar, punctuation and spacing. Cite that exact R in participant.refs. "
-        "Do not use a title-cased name, analysis paraphrase or an answer as a quote. Audit all "
-        "participants again when repairing. If existence is not documented, use unconfirmed_external "
+        "Do not recase or paraphrase a quote. This restriction applies to existence_quote ONLY; "
+        "participant.name must use a natural title in the nominative. Audit all "
+        "participants again when repairing. Keep an inflected quote in existence_quote separate "
+        "from the participant name in nominative case. If existence is not documented, use unconfirmed_external "
         "and null. Do not change the origin of a documented system just to bypass the check.",
         "CHECK CONNECTIVITY before returning the complete proposal: enumerate every participant key "
         "except actors. Each must literally occur in at least one routes[].call_path, datasets[].owner "
@@ -156,6 +178,11 @@ INSTRUCTIONS: Final = " ".join(
         "common basis. Keep authorization, directory lookups and end-user results separate. "
         "When copying an existence_quote, take only the participant's exact name as spelled in "
         "the cited text including inflection. Do not rewrite it. Keep all these checks on every repair.",
+        "For directed_calls, start with call_bindings.participants. Copy their key and name "
+        "literally, overriding previous_design names. Supply their remaining fields. Include each "
+        "hops[].call_path as an adjacent pair in route.call_path with its invocation.refs. "
+        "Combine successive hops of one read. Each paired_call_refs entry governs EXACTLY TWO "
+        "hops. Cite it in invocation.refs on both. A response never adds a reverse invocation.",
     )
 )
 
@@ -171,6 +198,25 @@ def document_position(item: Requirement) -> tuple[str, int, int]:
         location.start,
         int(suffix) if re.fullmatch(r"[0-9]{1,10}", suffix) else 0,
     )
+
+
+def _call_bindings(calls: tuple[DirectedCall, ...]) -> JsonValue:
+    # Local keys avoid making the model reconcile display names in a superseded
+    # design with current BRD literals. Keep distinct calls distinct even when
+    # the path, method and payload are the same. Never infer a reverse request.
+    endpoints: dict[str, str] = {}
+    participants: list[JsonValue] = []
+    hops: list[JsonValue] = []
+    for call in calls:
+        path: list[JsonValue] = []
+        for name in (call.caller, call.receiver):
+            identity: str = endpoint_identity(name)
+            if identity not in endpoints:
+                endpoints[identity] = f"api_{len(endpoints) + 1}"
+                participants.append({"key": endpoints[identity], "name": name})
+            path.append(endpoints[identity])
+        hops.append({"call_path": path, "invocation": {"refs": [call.ref]}})
+    return {"participants": participants, "hops": hops}
 
 
 def reading_order(context: FirstDesignContext) -> str:
@@ -199,6 +245,13 @@ def reading_order(context: FirstDesignContext) -> str:
         if linked:
             by_requirement[f"R{index}"] = linked
     payload["decisions_by_requirement"] = by_requirement
+    if calls := directed_calls(context):
+        payload["directed_calls"] = [
+            {"ref": call.ref, "caller": call.caller, "receiver": call.receiver} for call in calls
+        ]
+        payload["call_bindings"] = _call_bindings(calls)
+    if pairs := paired_call_refs(context):
+        payload["paired_call_refs"] = list(pairs)
     return json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
 
 

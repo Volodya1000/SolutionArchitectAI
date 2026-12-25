@@ -44,6 +44,10 @@ it('keeps exact file paths and before/after values in the full comparison', asyn
   await userEvent.click(screen.getAllByText('Технические поля объекта')[0]!);
   expect(screen.getByText(decision)).toBeVisible();
   const list = screen.getByRole('navigation', { name: 'Изменённые файлы' });
+  expect(within(list).queryByText(/\.json$/u)).not.toBeInTheDocument();
+  const search = screen.getByRole('searchbox', { name: /Найти изменение/ });
+  await userEvent.type(search, 'проверка');
+  expect(within(list).getAllByRole('button')).toHaveLength(1);
   await userEvent.click(within(list).getByRole('button', { name: /Проверка/ }));
   expect(
     within(screen.getByRole('article')).queryByText('Назначить отдельный загрузчик.'),
@@ -51,6 +55,7 @@ it('keeps exact file paths and before/after values in the full comparison', asyn
   await userEvent.click(screen.getByText('Файл целиком'));
   expect(screen.getByText('checks/' + check + '.json')).toBeVisible();
   expect(screen.getByText('{"status":"confirmed"}')).toBeVisible();
+  await userEvent.clear(search);
   await userEvent.click(within(list).getByRole('button', { name: /Решение/ }));
   expect(screen.queryByText('{"status":"confirmed"}')).not.toBeInTheDocument();
   await userEvent.click(screen.getByText('Файл целиком'));

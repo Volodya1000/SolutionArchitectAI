@@ -56,7 +56,7 @@ def _interface_row(
     )
 
 
-def _interaction_row(value: Relationship, model: ArchitectureModel) -> InteractionRow:
+def interaction_row(value: Relationship, model: ArchitectureModel) -> InteractionRow:
     objects: dict[UUID, ArchitectureObject] = {item.id: item for item in model.objects}
     interface: ArchitectureObject | None = (
         objects.get(value.semantics.interface_id) if value.semantics.interface_id else None
@@ -99,7 +99,7 @@ def model_interactions(
 ) -> ModelInteractions:
     objects: dict[UUID, ArchitectureObject] = {item.id: item for item in model.objects}
     interactions: tuple[InteractionRow, ...] = tuple(
-        _interaction_row(item, model)
+        interaction_row(item, model)
         for item in sorted(model.relationships, key=lambda item: str(item.id))
         if item.kind == RelationshipKind.INTERACTION
     )

@@ -33,6 +33,20 @@ const server = setupServer(
 );
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
+
+it('shows the latest question with its own time and no copied assistant text', async () => {
+  const question = {
+    text: 'Как проверяется доступность каталога?',
+    asked_at: '2026-12-24T12:36:00Z',
+  };
+  server.use(
+    http.get('/api/chats', () => HttpResponse.json([{ ...savedChat, last_question: question }])),
+  );
+  showWorkspace();
+  expect(await screen.findByText(question.text)).toBeVisible();
+  expect(screen.getByText(/Последний вопрос/)).toHaveAttribute('datetime', question.asked_at);
+  expect(screen.queryByText(/^Создана /)).not.toBeInTheDocument();
+});
 afterEach(() => {
   server.resetHandlers();
   localStorage.clear();

@@ -1,4 +1,5 @@
 import { sourceLocation } from '../../../shared/ui/labels/resource-labels';
+import { DesignComparison, RequestRevision } from './design-revision';
 import { DesignPreview } from './design-preview';
 import { useReviewDraft } from './use-review-draft';
 import { useState } from 'react';
@@ -6,6 +7,7 @@ import type { ProposalView, StartFirstDesign } from '../../../shared/api/resourc
 import { Button } from '../../../shared/ui/button';
 import { TaskLink } from '../../../shared/ui/navigation/task-link';
 import { ExtractionWarnings } from '../../../shared/ui/content/extraction-status-details';
+import { firstDesignCommand } from '../creation/first-design-command';
 import { FirstOutcome } from '../first-launch';
 import { useFirstCommand } from '../hooks/use-proposal-command';
 
@@ -265,14 +267,7 @@ export function FirstComposition({ proposal, review, editing, edit }: Props) {
     setMissing(problems);
     if (problems.length) return;
     command.mutation.mutate({
-      operation_id: crypto.randomUUID(),
-      design_scope: 'initial_architecture',
-      expected_version: proposal.base_version,
-      expected_digest: proposal.base_digest,
-      expected_base_head: proposal.base_head,
-      expected_observed_head: proposal.observed_head,
-      analysis_digest: proposal.requirement.digest,
-      confirm_evidence: true,
+      ...firstDesignCommand(proposal, proposal.requirement),
       selection: selected,
     });
   };
@@ -280,6 +275,12 @@ export function FirstComposition({ proposal, review, editing, edit }: Props) {
   return (
     <div className="first-review">
       <FirstHeader {...{ proposal, review, editing, edit }} />
+      {!editing && proposal.status === 'ready' && proposal.actions.includes('revise') && (
+        <>
+          <RequestRevision proposal={proposal} command={command} />
+          <FirstOutcome command={command} />
+        </>
+      )}
       <form
         ref={formRef}
         key={key}
@@ -339,8 +340,38 @@ export function FirstComposition({ proposal, review, editing, edit }: Props) {
           </ul>
         </div>
       )}
-      <FirstOutcome command={command} />
+      {editing && <FirstOutcome command={command} />}
     </div>
+  );
+}
+
+function comparison(proposal: ProposalView) {
+  const basis = proposal.requirement;
+  if (!('digest' in basis)) return null;
+  const previous = basis.replaced_draft ?? basis.previous;
+  if (!previous) return null;
+  return {
+    previous,
+    baseVersion: proposal.base_version,
+    acceptedVersion: proposal.accepted_version,
+  };
+}
+
+function ReviewPreview({ proposal, review }: Pick<Props, 'proposal' | 'review'>) {
+  const pair = comparison(proposal);
+  if (proposal.status !== 'ready' && !pair?.acceptedVersion) return null;
+  const { design } = review;
+  return (
+    <DesignPreview
+      comparison={pair}
+      system={design.system.name}
+      participants={design.participants}
+      flows={design.flows}
+      datasets={design.datasets}
+      connections={review.connections}
+      calls={design.calls}
+      name={rows(design).name}
+    />
   );
 }
 
@@ -350,20 +381,13 @@ function FirstHeader({ proposal, review, editing, edit }: Props) {
   return (
     <>
       <ExtractionWarnings warnings={proposal.coverage} />
+      <DesignComparison proposal={proposal} review={review} />
       <h4>Состав проекта</h4>
       <p>
         Участники и компоненты · {design.participants.length} · Данные · {design.datasets.length} ·
         Связи · {links}
       </p>
-      {!editing && proposal.status === 'ready' && (
-        <DesignPreview
-          system={design.system.name}
-          participants={design.participants}
-          flows={design.flows}
-          calls={design.calls}
-          name={rows(design).name}
-        />
-      )}
+      {!editing && <ReviewPreview proposal={proposal} review={review} />}
       {proposal.accepted_version && (
         <TaskLink
           to={

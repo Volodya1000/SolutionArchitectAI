@@ -21,6 +21,17 @@ class EvidenceValidationFailure(ValueError):
         self.rule: str | None = rule
         self.source: SourceRef | None = source
 
+    @property
+    def safe_rule(self) -> str | None:
+        # Other validators can put a model-generated key in field_path. Only
+        # publish a server-generated hop index and a finite set of field names.
+        if self.rule == "missing_explicit_call" and re.fullmatch(
+            r"directed_calls\[[0-9]{1,4}\]\.(?:caller|receiver|call_path|invocation\.refs)",
+            self.field_path,
+        ):
+            return f"{self.rule} {self.field_path}"
+        return self.rule
+
 
 class MissingDecisionReferences(EvidenceValidationFailure):
     def __init__(self, missing: set[str]) -> None:

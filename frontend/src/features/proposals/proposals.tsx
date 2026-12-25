@@ -36,31 +36,37 @@ export function Proposals() {
 function ProposalWorkspace({ index }: { index: ProposalIndexQuery }) {
   const [search] = useSearchParams();
   const [creating, setCreating] = useState(false);
-  const targeted = search.has('run') || search.has('chat');
+  const targeted = ['run', 'chat', 'rebuildChat'].some((parameter) => search.has(parameter));
   const empty = index.isSuccess && index.data.length === 0;
-  if (targeted || empty)
-    return (
-      <>
-        <ArchitectureEntry />
-        {!empty && <ProposalHistory index={index} />}
-      </>
-    );
+  const historyFirst = !targeted && !empty;
+  // Creating a discussion updates the URL. Keep the entry mounted so its
+  // pending one-shot architecture request survives that navigation.
   return (
     <>
-      <ProposalHistory index={index} />
-      <Button
-        variant="outline"
-        aria-expanded={creating}
-        aria-controls="proposal-creation"
-        onClick={() => setCreating(!creating)}
-      >
-        {creating ? 'Скрыть подготовку' : 'Подготовить новое предложение'}
-      </Button>
-      {creating && (
-        <div id="proposal-creation" role="region" aria-label="Подготовка предложения">
+      {historyFirst && (
+        <>
+          <ProposalHistory index={index} />
+          <Button
+            variant="outline"
+            aria-expanded={creating}
+            aria-controls="proposal-creation"
+            onClick={() => setCreating(!creating)}
+          >
+            {creating ? 'Скрыть подготовку' : 'Подготовить новое предложение'}
+          </Button>
+        </>
+      )}
+      {(!historyFirst || creating) && (
+        <div
+          id="proposal-creation"
+          className="proposal-preparation"
+          role="region"
+          aria-label="Подготовка предложения"
+        >
           <ArchitectureEntry />
         </div>
       )}
+      {targeted && !empty && <ProposalHistory index={index} />}
     </>
   );
 }

@@ -75,7 +75,11 @@ WITH scope AS (
 SELECT jsonb_build_object(
   'project', jsonb_build_object('id', s.project_id, 'title', s.project_title),
   'task', jsonb_build_object('id', s.id, 'title', s.title),
-  'documents_count', (SELECT count(*) FROM documents WHERE task_id = :task_id),
+  'documents_count', (SELECT count(*) FROM documents d
+    WHERE d.task_id = :task_id AND d.archived_at IS NULL AND EXISTS (
+      SELECT 1 FROM document_versions v
+      WHERE v.file_id = d.file_id AND v.task_id = d.task_id AND v.archived_at IS NULL
+    )),
   'analyses', coalesce((SELECT jsonb_agg(jsonb_build_object(
     'id', h.id, 'status', h.status, 'created_at', h.created_at,
     'cycle', h.cycle, 'model', h.model) ORDER BY h.created_at DESC, h.id DESC)

@@ -18,10 +18,7 @@ export function ArchitectureSummary({ overview }: { overview: TaskOverviewData }
       </div>
       {architecture ? (
         <>
-          <p className="overview-description">
-            Черновик №{architecture.draft_version}
-            {architecture.cycle !== null && ` · цикл анализа ${architecture.cycle + 1}`}
-          </p>
+          <p className="overview-description">Черновик №{architecture.draft_version}</p>
           {!architecture.valid && (
             <p className="overview-warning">
               Схемы недоступны. Структура рабочего черновика не прошла проверку.
@@ -29,8 +26,8 @@ export function ArchitectureSummary({ overview }: { overview: TaskOverviewData }
           )}
           {!architecture.selected_analysis_matches && (
             <p className="overview-warning">
-              Модель основана на другом анализе или цикле. Её схемы не подтверждают результат
-              выбранного анализа.
+              Модель использует другую версию требований. Сверьте изменения на странице
+              «Проектирование», прежде чем использовать схемы.
             </p>
           )}
           {!architecture.valid && architecture.last_valid_version !== null && (
@@ -81,12 +78,19 @@ export function ExpectedArtifacts({ overview }: { overview: TaskOverviewData }) 
     >
       <div className="overview-card-heading">
         <h2 id="overview-artifacts-title">Файлы комплекта</h2>
-        <span className="overview-count">
-          {architecture?.ready_artifacts_count ?? 0} из 7 согласовано
-        </span>
+        {architecture && <span className="overview-count">Черновик</span>}
       </div>
       {architecture && (
-        <DraftDownloads title={overview.task.title} version={architecture.draft_version} />
+        <>
+          <div className="artifact-approval">
+            <h3>Согласование вне приложения</h3>
+            <p>
+              Проверьте схемы и реестр решений. Когда обе схемы готовы, передайте ZIP на проверку и
+              зафиксируйте решение в своей системе. В архиве сохранится пометка «Черновик».
+            </p>
+          </div>
+          <DraftDownloads title={overview.task.title} version={architecture.draft_version} />
+        </>
       )}
       {architecture && drafts.size > 0 ? (
         <details className="export-analysis">

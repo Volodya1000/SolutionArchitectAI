@@ -24,14 +24,20 @@ from solution_architect_ai.application.models.inbound.discussion_basis import (
     DiscussionBasis,
     DiscussionSelection,
 )
-from solution_architect_ai.application.models.inbound.first_design import StartDialogue
+from solution_architect_ai.application.models.inbound.first_design import (
+    FirstDesignBasis,
+    StartDialogue,
+    StartFirstDesign,
+)
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAction,
     ProposalIndexItem,
     ProposalProgress,
     ProposalReceipt,
+    ProposalRequirement,
     ProposalStatus,
     ProposalView,
+    StartProposal,
 )
 from solution_architect_ai.application.models.outbound.proposal_models import (
     ProposalRecord,
@@ -53,6 +59,31 @@ from solution_architect_ai.persistence.proposals.mapping import (
 from solution_architect_ai.persistence.proposals.models import ProposalCommandRow, ProposalRow
 from solution_architect_ai.persistence.queries import Queries
 from solution_architect_ai.persistence.stored_data import read_stored_json
+
+
+def _same_review_base(parent: ProposalRecord, record: ProposalRecord) -> bool:
+    before: ProposalView = parent.view
+    after: ProposalView = record.view
+    command: StartProposal | StartFirstDesign | StartDialogue = record.command
+    if not isinstance(command, StartFirstDesign) or not command.change:
+        return before.requirement == after.requirement
+    # A generated alternative has its own object namespace and comparison data.
+    # Recheck all stable pins and the selected review under the parent row lock.
+    old: ProposalRequirement | FirstDesignBasis = before.requirement
+    new: ProposalRequirement | FirstDesignBasis = after.requirement
+    if not isinstance(old, FirstDesignBasis) or not isinstance(new, FirstDesignBasis):
+        return False
+    return (
+        before.status == ProposalStatus.READY
+        and before.proposal_id == command.change.parent_id
+        and before.review_digest == command.change.review_digest
+        and parent.pins_json == record.pins_json
+        and new.previous is not None
+        and new.previous.source == "proposal"
+        and new.previous.instruction == command.change.instruction
+        and (old.run_id, old.cycle, old.resume_version, old.digest)
+        == (new.run_id, new.cycle, new.resume_version, new.digest)
+    )
 
 
 def compatible(parent: ProposalRecord, record: ProposalRecord) -> bool:
@@ -78,7 +109,7 @@ def compatible(parent: ProposalRecord, record: ProposalRecord) -> bool:
             and parent.view.interaction_subject_id == record.view.interaction_subject_id
         )
     if parent.view.design_scope == "initial_architecture":
-        return parent.view.requirement == record.view.requirement
+        return _same_review_base(parent, record)
     return parent.scoped_command.requirement_id == record.scoped_command.requirement_id
 
 
@@ -268,6 +299,10 @@ class SqlAlchemyProposalStore:
         parent: ProposalRecord = await self.get(parent_id, lock=True)
         if not compatible(parent, record):
             raise Missing("parent_proposal")
+        # A failed AI alternative must not consume the last reviewable design.
+        # Acceptance still compares the exact draft version before any write.
+        if isinstance(record.command, StartFirstDesign) and record.command.change:
+            return
         # A follow-up can cite a rejected decision without replacing its audit.
         if parent.view.status == ProposalStatus.REJECTED and (
             record.view.design_scope == "architecture_dialogue"
@@ -285,10 +320,14 @@ class SqlAlchemyProposalStore:
         if record.view.design_scope in {"initial_architecture", "architecture_dialogue"}:
             action = "first_design"
             if (
-                record.view.design_scope == "initial_architecture"
-                and record.view.parent_proposal_id
+                isinstance(record.command, StartFirstDesign)
+                and record.command.selection is not None
             ) or (
-                isinstance(record.command, StartDialogue) and record.command.adjustment is not None
+                isinstance(record.command, StartDialogue)
+                and (
+                    record.command.adjustment is not None
+                    or record.command.connection_edit is not None
+                )
             ):
                 # Manual selection or adjustment and validated candidate commit in this transaction.
                 receipt = receipt.model_copy(update={"status": ProposalStatus.READY})

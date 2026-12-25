@@ -16,6 +16,9 @@ from solution_architect_ai.application.internal.architecture.initial.context imp
 from solution_architect_ai.application.internal.architecture.initial.mitigations import (
     current_mitigations,
 )
+from solution_architect_ai.application.internal.architecture.proposals.design_revision import (
+    require_design_target,
+)
 from solution_architect_ai.application.internal.architecture.proposals.discussion_review import (
     DiscussionReview,
 )
@@ -42,6 +45,7 @@ from solution_architect_ai.application.internal.context.architecture_task_contex
 from solution_architect_ai.application.models.inbound.analysis_models import ImportAnalysis
 from solution_architect_ai.application.models.inbound.clarification_models import RiskView
 from solution_architect_ai.application.models.inbound.first_design import (
+    FirstDesignBasis,
     StartDialogue,
     StartFirstDesign,
 )
@@ -252,15 +256,10 @@ class ProposalPreflight:
         command: StartFirstDesign | StartDialogue,
     ) -> tuple[RiskView, ...]:
         snapshot: AnalysisSnapshot | None = model.analysis
-        if (
-            snapshot is None
-            or snapshot.digest != command.analysis_digest
-            or (
-                isinstance(command, StartFirstDesign)
-                and any((model.objects, model.views, model.relationships, model.folders))
-            )
-        ):
+        if snapshot is None or snapshot.digest != command.analysis_digest:
             raise ProposalBaseChanged()
+        if isinstance(command, StartFirstDesign):
+            require_design_target(model, replace_existing=command.replace_existing)
         current: AnalysisSnapshotInput = await store.analysis_input(
             self._task.binding.task_id,
             model.workspace_id,
@@ -298,7 +297,14 @@ class ProposalPreflight:
     async def current_base(self, record: ProposalRecord) -> VerifiedProposalBase:
         if isinstance(record.command, StartFirstDesign):
             base: VerifiedProposalBase = await self.initial_base(record.command)
-            if first_context(base.model, base.mitigations).input_digest != record.view.input_digest:
+            if not isinstance(record.view.requirement, FirstDesignBasis):
+                raise ProposalBaseChanged()
+            if (
+                first_context(
+                    base.model, base.mitigations, record.view.requirement.previous
+                ).input_digest
+                != record.view.input_digest
+            ):
                 raise ProposalBaseChanged()
             return base
         if isinstance(record.command, StartDialogue):

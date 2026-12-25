@@ -335,7 +335,10 @@ it('refreshes an active extraction until its persisted result is complete', asyn
   let reads = 0;
   let details = 0;
   server.use(
-    ...mockExtractions([{ ...run, status: 'running', requirements: [] }]),
+    ...mockExtractions([
+      { ...run, status: 'running', requirements: [] },
+      { ...run, id: fixtureId('previous-run'), created_at: '2026-11-25T12:00:00Z' },
+    ]),
     http.get('/api/extractions/:id', () => {
       details++;
       return HttpResponse.json(run);
@@ -352,10 +355,12 @@ it('refreshes an active extraction until its persisted result is complete', asyn
   );
   show();
   expect(await screen.findByText('Выполняется извлечение…')).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Сравнить требования' })).toBeNull();
   expect(
     await screen.findByText('Извлечение завершено · сведения об анализе', {}, { timeout: 3000 }),
   ).toBeVisible();
   expect(await screen.findByText('Система сохраняет отчёты.')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Сравнить требования' })).toBeEnabled();
   expect(reads).toBeGreaterThanOrEqual(2);
   expect(details).toBe(1);
 });

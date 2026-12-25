@@ -83,9 +83,12 @@ def test_general_chat_prepares_task_evidence_as_untrusted_data_and_links_to_its_
     assert context.requirements.status == RunStatus.WAITING_INPUT
     assert "private-path" not in data.content
     assert prepared.references == {"r0": f"/requirements?run={run}&requirement={req.id}"}
+    assert prepared.requirement_codes == {"r0": "R-01"}
 
 
-@pytest.mark.parametrize("case", ["foreign", "obsolete", "changed", "unverified", "missing"])
+@pytest.mark.parametrize(
+    "case", ["foreign", "obsolete", "changed", "unverified", "missing", "forged_code", "same_code"]
+)
 def test_unsafe_evidence_is_not_attached_to_a_general_chat(case: str) -> None:
     task: UUID = uuid4()
     doc: DocumentVersionView = document(uuid4() if case == "foreign" else task)
@@ -98,6 +101,12 @@ def test_unsafe_evidence_is_not_attached_to_a_general_chat(case: str) -> None:
         req.sources[0].status = EvidenceStatus.UNVERIFIED
     if case == "missing":
         req.sources.clear()
+    if case == "forged_code":
+        req.original_text = "R-99. Unrelated text"
+        req.sources[0].quote = "R-12. Unrelated text, see also R-99."
+    if case == "same_code":
+        req.original_text = "R-01. HTTPS, port 443."
+        req.sources[0].quote = "R-01. HTTPS, port 8443."
     assert task_requirements(task, uuid4(), RunStatus.COMPLETED, [doc], [req]) is None
 
 
@@ -105,8 +114,8 @@ def test_removing_optional_candidates_also_removes_citation_targets() -> None:
     task: UUID = uuid4()
     doc: DocumentVersionView = document(task)
     entries: list[RequirementView] = [
-        requirement(doc, "First."),
-        requirement(doc, "More text. " * 600),
+        requirement(doc, "R-01. First. See R-77."),
+        requirement(doc, "R-77. " + "More text. " * 600),
     ]
     basis: TaskRequirements | None = task_requirements(
         task, uuid4(), RunStatus.COMPLETED, [doc], entries
@@ -119,10 +128,13 @@ def test_removing_optional_candidates_also_removes_citation_targets() -> None:
     tokens: LangChainTokenCounter = LangChainTokenCounter(2)
     fitted: PreparedDiscussion = fit_memory(prepared, [question], 1450, tokens)
     assert set(fitted.references) == {"r0"}
+    assert prepared.requirement_codes == {"r0": "R-01", "r1": "R-77"}
+    assert fitted.requirement_codes == {"r0": "R-01"}
     context: MemoryContext = MemoryContext.model_validate_json(fitted.messages[-1].content)
     assert context.requirements is not None
     assert context.requirements.omitted == 1
-    assert [item.text for item in context.requirements.items] == ["First."]
+    assert [item.text for item in context.requirements.items] == ["R-01. First. See R-77."]
     tight: PreparedDiscussion = fit_memory(prepared, [question], tokens.count([question]), tokens)
     assert not tight.messages
     assert not tight.references
+    assert not tight.requirement_codes

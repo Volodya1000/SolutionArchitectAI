@@ -7,6 +7,8 @@ import { ReadableContent } from '../../shared/ui/content/readable-content';
 import { requirementLabel } from '../../shared/ui/labels/resource-labels';
 import { categories, type Requirement } from '../../shared/api/resources/extractions';
 import { Evidence } from './evidence';
+import { BriefEditor } from './brief-editor';
+import { briefText, type RequirementBrief } from '../../shared/api/resources/requirement-briefs';
 import { DiscussButton } from '../clarifications';
 import { useLocation, useSearchParams } from 'react-router';
 import { useLayoutEffect, useMemo, useRef } from 'react';
@@ -22,6 +24,7 @@ import { resultLocation } from './result-location';
 
 export function RequirementTable({
   requirements,
+  briefs,
   query = '',
   runId,
   allRequirements = requirements,
@@ -29,6 +32,7 @@ export function RequirementTable({
   decisions = [],
 }: {
   requirements: Requirement[];
+  briefs?: ReadonlyMap<string, RequirementBrief> | undefined;
   query?: string;
   runId: string;
   allRequirements?: Requirement[];
@@ -103,18 +107,23 @@ export function RequirementTable({
               </td>
               <td>
                 <EffectiveRequirement runId={runId} requirementId={requirement.id} />
-                <RequirementContent requirement={requirement} query={query} />
-              </td>
-              <td>
-                <span className="register-status">
-                  {requirementState(requirement.id, requirement.category, questions, decisions)}
-                </span>
+                <RequirementContent
+                  requirement={requirement}
+                  query={query}
+                  runId={runId}
+                  brief={briefs?.get(requirement.id)}
+                />
                 <RequirementClarifications
                   runId={runId}
                   requirementId={requirement.id}
                   questions={questions}
                   decisions={decisions}
                 />
+              </td>
+              <td>
+                <span className="register-status">
+                  {requirementState(requirement.id, requirement.category, questions, decisions)}
+                </span>
               </td>
               <td>
                 <Evidence
@@ -164,8 +173,19 @@ function requirementState(
     : 'Кандидат из документа';
 }
 
-function RequirementContent({ requirement, query }: { requirement: Requirement; query: string }) {
-  const text = requirementDisplayText(requirement);
+function RequirementContent({
+  requirement,
+  query,
+  runId,
+  brief,
+}: {
+  requirement: Requirement;
+  query: string;
+  runId: string;
+  brief: RequirementBrief | undefined;
+}) {
+  const concise = briefText(brief);
+  const text = concise ?? requirementDisplayText(requirement);
   const matches = (value: string) =>
     query && value.toLocaleLowerCase('ru-RU').includes(query.toLocaleLowerCase('ru-RU'));
   const original =
@@ -174,11 +194,18 @@ function RequirementContent({ requirement, query }: { requirement: Requirement; 
     !matches(requirementLabel(requirement, 0));
   return (
     <HighlightQuery.Provider value={query}>
-      <ReadableContent
-        className="requirement-text readable-content"
-        text={text}
-        pdfRequirement={requirement.sources.some((s) => s.locator?.kind === 'page')}
-      />
+      {concise ? (
+        <p className="requirement-text">
+          <SearchHit text={text} />
+        </p>
+      ) : (
+        <ReadableContent
+          className="requirement-text readable-content"
+          text={text}
+          pdfRequirement={requirement.sources.some((s) => s.locator?.kind === 'page')}
+        />
+      )}
+      {brief && <BriefEditor requirement={requirement} runId={runId} brief={brief} />}
       {original && (
         <p className="notice">
           В оригинале · <SearchHit text={requirement.original_text} />

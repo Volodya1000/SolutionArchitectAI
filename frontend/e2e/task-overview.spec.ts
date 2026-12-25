@@ -100,6 +100,12 @@ async function captureOverviewLayouts(page: Page, testInfo: TestInfo): Promise<v
       await expect(page.getByRole('combobox', { name: 'Тема', exact: true })).toHaveValue(theme);
       if (viewport.width === 390) await checkMobileMenuKeyboard(page);
       await assertNoHorizontalOverflow(page);
+      const picker = page.getByRole('combobox', { name: 'Выбранный анализ', exact: true });
+      const dateSize = await picker.evaluate((field) => getComputedStyle(field).fontSize);
+      expect(Number.parseFloat(dateSize)).toBeGreaterThanOrEqual(14);
+      const metrics = page.getByRole('navigation', { name: 'Показатели задачи' });
+      const catalog = metrics.getByRole('link', { name: '7 видов артефактов' });
+      expect(await catalog.evaluate((link) => link.scrollWidth <= link.clientWidth)).toBe(true);
       await page.getByRole('heading', { level: 1 }).scrollIntoViewIfNeeded();
       await page.screenshot({
         path: testInfo.outputPath(`overview-${viewport.width}-${theme}.png`),

@@ -114,6 +114,16 @@ class AcceptanceCase:
             assert (await store.get(self.record.view.proposal_id)).view.status == status
 
 
+async def _create_review_chat(resources: PublicationResources) -> UUID:
+    chat_id: UUID = uuid4()
+    session: AsyncSession
+    async with resources.sessions.begin() as session:
+        session.add(
+            ChatRow(id=chat_id, task_id=resources.binding.task_id, title="Accept exact diff")
+        )
+    return chat_id
+
+
 @asynccontextmanager
 async def acceptance_resources(
     tmp_path: Path,
@@ -121,20 +131,17 @@ async def acceptance_resources(
     *,
     data_flows: bool = False,
     interactions: bool = False,
+    reserved_branch: str | None = None,
 ) -> AsyncGenerator[AcceptanceCase]:
-    async with publication_resources(tmp_path, monkeypatch) as resources:
-        chat_id: UUID = uuid4()
-        session: AsyncSession
-        async with resources.sessions() as session, session.begin():
-            session.add(
-                ChatRow(id=chat_id, task_id=resources.binding.task_id, title="Accept exact diff")
-            )
+    async with publication_resources(
+        tmp_path, monkeypatch, reserved_branch=reserved_branch
+    ) as resources:
         record: ProposalRecord
         base: VerifiedProposalBase
         record, base = acceptance_record(
             resources.scope.workspace_id,
             resources.binding.task_id,
-            chat_id,
+            await _create_review_chat(resources),
             resources.binding.head_sha or "",
         )
         if data_flows:

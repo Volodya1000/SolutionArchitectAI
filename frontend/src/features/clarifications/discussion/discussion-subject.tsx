@@ -1,6 +1,7 @@
 import { useReturnPoint } from '../../../shared/ui/navigation/use-return-point';
 import { parsedDocumentOptions } from '../../../shared/api/queries/document-queries';
-import { sameDisplayText, sourceLabel } from '../../../shared/ui/content/display-text';
+import { locatorText } from '../../../shared/api/resources/documents';
+import { sameDisplayText } from '../../../shared/ui/content/display-text';
 import { OriginalText, ReadableContent } from '../../../shared/ui/content/readable-content';
 import { useQuery } from '@tanstack/react-query';
 import { TaskLink as Link } from '../../../shared/ui/navigation/task-link';
@@ -37,6 +38,8 @@ export function RequirementSubject({
           source={source}
           runId={runId}
           displayedText={requirement.normalized_text}
+          index={index}
+          count={requirement.sources.length}
         />
       ))}
     </section>
@@ -99,45 +102,26 @@ export function SourceSubject({
   );
 }
 
-export function PinnedSource({
-  source,
-  runId,
-  displayedText,
-  returnId,
-  linkLabel,
-}: {
+type PinnedSourceProps = {
   source: SourceRef;
   runId: string | null;
   displayedText?: string;
   returnId?: string;
-  linkLabel?: string;
-}) {
-  const query = new URLSearchParams({
-    version: source.version_id ?? '',
-    fragment: source.fragment_id,
-  });
-  if (runId) query.set('run', runId);
-  const { ref, remember } = useReturnPoint<HTMLAnchorElement>(returnId + query.toString());
+  index?: number;
+  count?: number;
+};
+
+export function PinnedSource({ source, displayedText, ...link }: PinnedSourceProps) {
   return (
     <article className="discussion-source">
       {(!displayedText || !sameDisplayText(source.quote, displayedText)) && (
         <ReadableContent text={source.quote} />
       )}
       <OriginalText text={source.quote} label="Оригинал цитаты" />
-      {source.version_id && source.locator ? (
-        <Link
-          className="text-link"
-          ref={ref}
-          onClick={returnId ? remember : undefined}
-          to={`/documents?${query.toString()}`}
-        >
-          {linkLabel ?? `Источник · ${sourceLabel(source)}`}
-        </Link>
-      ) : (
-        <p className="notice">Адресуемый источник недоступен.</p>
-      )}
+      <PinnedSourceLink source={source} {...link} />
       <details>
         <summary>Технические сведения источника</summary>
+        {source.locator && <p>{locatorText(source.locator)}</p>}
         <p className="version-meta">
           Версия {source.version_id} · Фрагмент {source.fragment_id}
           <br />
@@ -148,5 +132,32 @@ export function PinnedSource({
         <p className="notice evidence-warning">Цитата не подтверждена исходным текстом.</p>
       )}
     </article>
+  );
+}
+
+function PinnedSourceLink({
+  source,
+  runId,
+  returnId,
+  index = 0,
+  count = 1,
+}: Omit<PinnedSourceProps, 'displayedText'>) {
+  const query = new URLSearchParams({
+    version: source.version_id ?? '',
+    fragment: source.fragment_id,
+  });
+  if (runId) query.set('run', runId);
+  const { ref, remember } = useReturnPoint<HTMLAnchorElement>(returnId + query.toString());
+  if (!source.version_id || !source.locator)
+    return <p className="notice">Адресуемый источник недоступен.</p>;
+  return (
+    <Link
+      className="text-link"
+      ref={ref}
+      onClick={returnId ? remember : undefined}
+      to={`/documents?${query.toString()}`}
+    >
+      Открыть источник{count > 1 && ` ${index + 1}`}
+    </Link>
   );
 }

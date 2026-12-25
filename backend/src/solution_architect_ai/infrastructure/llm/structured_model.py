@@ -45,14 +45,14 @@ def structured_failure(error: APIError | ValueError) -> StructuredGenerationFail
 
 
 def status_failure(error: APIStatusError) -> StructuredGenerationFailure:
-    if error.status_code == 429:
+    if error.status_code == 429 or error.status_code >= 500:
         return StructuredGenerationFailure(
-            StructuredErrorCode.RATE_LIMITED,
+            StructuredErrorCode.RATE_LIMITED
+            if error.status_code == 429
+            else StructuredErrorCode.UNAVAILABLE,
             retryable=True,
             retry_after=retry_after_seconds(error.response.headers.get("retry-after", "0")),
         )
-    if error.status_code >= 500:
-        return StructuredGenerationFailure(StructuredErrorCode.UNAVAILABLE, retryable=True)
     if error.status_code in {400, 404, 422}:
         return StructuredGenerationFailure(StructuredErrorCode.UNSUPPORTED)
     return StructuredGenerationFailure(StructuredErrorCode.REJECTED)

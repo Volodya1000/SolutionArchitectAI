@@ -13,6 +13,7 @@ class DocumentRow(Base):
     task_id: Mapped[UUID] = mapped_column(ForeignKey("tasks.id"), index=True)
     name: Mapped[str] = mapped_column(String(255))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class DocumentVersionRow(Base):
@@ -26,6 +27,7 @@ class DocumentVersionRow(Base):
     original_name: Mapped[str] = mapped_column(String(255))
     uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     storage_key: Mapped[str] = mapped_column(unique=True)
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class DocumentUploadRow(Base):

@@ -17,6 +17,9 @@ from solution_architect_ai.application.internal.architecture.initial.context imp
     FirstDesignContext,
     first_context,
 )
+from solution_architect_ai.application.internal.architecture.proposals.design_revision import (
+    replaced_draft,
+)
 from solution_architect_ai.application.internal.architecture.proposals.proposal_generation_snapshot import (
     generation_snapshot,
 )
@@ -45,6 +48,7 @@ from solution_architect_ai.application.internal.models.proposal_state import Pro
 from solution_architect_ai.application.models.inbound.first_design import (
     FirstDesignBasis,
     FirstReview,
+    PriorDesign,
     StartDialogue,
     StartFirstDesign,
 )
@@ -67,6 +71,7 @@ class DesignDiscussion:
     actor: ActorContext
     chat_id: UUID
     feedback: str | None = None
+    previous: PriorDesign | None = None
 
 
 def first_record(
@@ -80,7 +85,7 @@ def first_record(
     context: FirstDesignContext = (
         dialogue_context(base.model, command, discussion.feedback)
         if isinstance(command, StartDialogue)
-        else first_context(base.model, base.mitigations)
+        else first_context(base.model, base.mitigations, discussion.previous)
     )
     snapshot: AnalysisSnapshot | None = base.model.analysis
     if not snapshot:
@@ -100,6 +105,8 @@ def first_record(
         digest=snapshot.digest,
         namespace=proposal_id,
         title=title,
+        replaced_draft=replaced_draft(base.model, discussion.previous),
+        previous=discussion.previous,
     )
     identity: ProposalIdentity = ProposalIdentity(
         design_scope=command.design_scope,
@@ -195,7 +202,12 @@ def first_view(
         "evidence": tuple(g.evidence for g in context.grounds.values()),
     }
     if isinstance(result, DialogueResponse):
-        fields["diff"] = reviewed_deltas(context.model, preview)
+        fields["diff"] = reviewed_deltas(
+            context.model,
+            preview,
+            transport=isinstance(record.command, StartDialogue)
+            and record.command.connection_edit is not None,
+        )
         reply: Change | Explanation | FirstDesignQuestion = result.result
         if isinstance(reply, FirstDesignQuestion):
             fields.update(

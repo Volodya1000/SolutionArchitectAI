@@ -8,11 +8,12 @@ from pydantic import StringConstraints
 
 from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.application.models.inbound.chat_dto import Text
+from solution_architect_ai.domain.task_branches import TASK_BRANCH_PATTERN, task_branch_owner
 
 type GitSha = Annotated[str, StringConstraints(pattern="^[0-9a-f]{40}$")]
 
 
-type TaskBranchRef = Annotated[str, StringConstraints(pattern="^refs/heads/task/[0-9a-f-]{36}$")]
+type TaskBranchRef = Annotated[str, StringConstraints(pattern=TASK_BRANCH_PATTERN)]
 
 
 class TaskGitState(StrEnum):
@@ -35,7 +36,7 @@ class TaskBinding:
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "git_state", TaskGitState(self.git_state))
-        if self.branch_ref is not None and self.branch_ref != f"refs/heads/task/{self.task_id}":
+        if self.branch_ref is not None and task_branch_owner(self.branch_ref) != self.task_id:
             raise ValueError("Git branch must belong to the task")
         for sha in (self.base_main_sha, self.head_sha):
             if sha is not None and fullmatch(r"[0-9a-f]{40}", sha) is None:
@@ -62,7 +63,7 @@ class ReadyGitBinding:
     head_sha: str
 
     def __post_init__(self) -> None:
-        if fullmatch(r"refs/heads/task/[0-9a-f-]{36}", self.branch_ref) is None or any(
+        if task_branch_owner(self.branch_ref) is None or any(
             fullmatch(r"[0-9a-f]{40}", sha) is None for sha in (self.base_main_sha, self.head_sha)
         ):
             raise ValueError("Invalid ready Git binding")
@@ -82,6 +83,7 @@ class TaskArchitectureStatus:
     draft_version: int | None
     draft_base: str | None
     pending_operations: tuple[UUID, ...]
+    planned_branch_ref: TaskBranchRef | None = None
 
 
 @dataclass(frozen=True)

@@ -1,5 +1,4 @@
-import { SourceGroupLabel } from '../../shared/ui/labels/source-group-label';
-import { groupSources } from '../../shared/ui/labels/group-sources';
+import { useDocumentVersionLabel } from '../../shared/ui/labels/use-document-version-label';
 import { requirementLabel } from '../../shared/ui/labels/resource-labels';
 import { useEffect, useRef } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
@@ -10,27 +9,48 @@ import {
   type Requirement,
 } from '../../shared/api/resources/extractions';
 import { RequirementTable } from './requirement-table';
+import {
+  briefText,
+  useBriefs,
+  type RequirementBrief,
+} from '../../shared/api/resources/requirement-briefs';
 import type { Decision, Question } from '../../shared/api/resources/clarifications';
 import { resultLocation } from './result-location';
 
 export function ExtractionResult({
   candidates,
   runId,
+  createdAt,
   questions = [],
   decisions = [],
 }: {
   candidates: Requirement[];
   runId: string;
   questions?: Question[];
+  createdAt?: string;
   decisions?: Decision[];
 }) {
-  const { category, query, input, requirements, selected, requested, update } =
-    useRegisterFilter(candidates);
+  const available = candidates.some(
+    (item) =>
+      item.original_text === item.normalized_text &&
+      item.sources.length > 0 &&
+      item.sources.every(
+        (source) => source.status === 'verified' && source.sha256 && source.version_id,
+      ),
+  );
+  const { data: briefs, isError, refetch } = useBriefs(runId, available);
+  const source = useRegisterSource(candidates);
+  const { category, query, input, requirements, selected, requested, update } = useRegisterFilter(
+    candidates,
+    source.eligible,
+    briefs,
+  );
   const count = (kind: string) =>
-    candidates.filter((item) => kind === 'all' || item.category === kind).length;
+    [...source.eligible].filter((item) => kind === 'all' || item.category === kind).length;
   return (
     <section className="surface-card requirement-register" aria-label="Реестр требований">
-      <p className="notice">Формулировки модели требуют проверки по исходным цитатам.</p>
+      <RegisterSources source={source} createdAt={createdAt} />
+      <RegisterNotice failed={isError} retry={() => void refetch()} />
       <div className="register-toolbar">
         <div className="register-kinds" aria-label="Вид требований">
           {(['all', 'functional', 'non_functional'] as const).map((kind) => (
@@ -69,7 +89,6 @@ export function ExtractionResult({
             ))}
           </select>
         </label>
-        <RegisterSources candidates={candidates} />
         <span className="notice" role="status">
           Кандидатов: {requirements.length}
         </span>
@@ -97,6 +116,7 @@ export function ExtractionResult({
       ) : (
         <RequirementTable
           query={query.trim()}
+          briefs={briefs}
           requirements={requirements}
           allRequirements={candidates}
           runId={runId}
@@ -108,7 +128,23 @@ export function ExtractionResult({
   );
 }
 
-function useRegisterFilter(candidates: Requirement[]) {
+function RegisterNotice({ failed, retry }: { failed: boolean; retry: () => void }) {
+  if (!failed) return <p className="notice">Сверьте формулировки с исходными цитатами.</p>;
+  return (
+    <p className="notice" role="status">
+      Не удалось обновить краткие формулировки.{' '}
+      <button type="button" className="text-link" onClick={retry}>
+        Повторить
+      </button>
+    </p>
+  );
+}
+
+function useRegisterFilter(
+  candidates: Requirement[],
+  eligible: ReadonlySet<Requirement>,
+  briefs?: ReadonlyMap<string, RequirementBrief>,
+) {
   const [search, setSearch] = useSearchParams();
   const location = useLocation();
   const { targetId } = resultLocation(search, location.hash);
@@ -125,10 +161,16 @@ function useRegisterFilter(candidates: Requirement[]) {
   const input = useRef<HTMLInputElement>(null);
   const requirements = candidates.filter(
     (item, index) =>
+      eligible.has(item) &&
       (category === 'all' || item.category === category) &&
-      [requirementLabel(item, index), item.normalized_text, item.original_text, item.id].some(
-        (value) =>
-          value.toLocaleLowerCase('ru-RU').includes(query.trim().toLocaleLowerCase('ru-RU')),
+      [
+        requirementLabel(item, index),
+        briefText(briefs?.get(item.id)) ?? '',
+        item.normalized_text,
+        item.original_text,
+        item.id,
+      ].some((value) =>
+        value.toLocaleLowerCase('ru-RU').includes(query.trim().toLocaleLowerCase('ru-RU')),
       ),
   );
   function update(name: string, value: string) {
@@ -158,24 +200,67 @@ function useRegisterFilter(candidates: Requirement[]) {
   return { category, query, input, requirements, selected, requested, update };
 }
 
-function RegisterSources({ candidates }: { candidates: Requirement[] }) {
-  const sourceGroups = groupSources(candidates.flatMap((item) => item.sources));
+function useRegisterSource(candidates: Requirement[]) {
+  const [search, setSearch] = useSearchParams();
+  const versions = [
+    ...new Set(
+      candidates.flatMap((row) =>
+        row.sources.flatMap((source) => (source.version_id ? [source.version_id] : [])),
+      ),
+    ),
+  ];
+  const requested = search.get('fromVersion') ?? '';
+  const version = versions.length > 1 && versions.includes(requested) ? requested : '';
+  const eligible = new Set(
+    version
+      ? candidates.filter((row) => row.sources.some((source) => source.version_id === version))
+      : candidates,
+  );
+  function selectVersion(id: string) {
+    const next = new URLSearchParams(search);
+    next.delete('requirement');
+    if (id) next.set('fromVersion', id);
+    else next.delete('fromVersion');
+    void setSearch(next);
+  }
+  return { versions, version, eligible, selectVersion };
+}
+
+function VersionTitle({ id, index }: { id: string; index?: number }) {
+  const { label } = useDocumentVersionLabel(id);
+  return index === undefined ? (
+    <strong>{label}</strong>
+  ) : (
+    <option value={id}>
+      {index + 1} · {label}
+    </option>
+  );
+}
+
+function RegisterSources({
+  source: { versions, version, selectVersion },
+  createdAt,
+}: {
+  source: ReturnType<typeof useRegisterSource>;
+  createdAt: string | undefined;
+}) {
   return (
-    <>
-      {sourceGroups.length === 1 ? (
-        <span className="register-sources">
-          Источники · <SourceGroupLabel source={sourceGroups[0]![1][0]!.source} />
-        </span>
-      ) : (
-        <details className="register-sources">
-          <summary>Источники ({sourceGroups.length})</summary>
-          {sourceGroups.map(([key, entries], groupIndex) => (
-            <p key={key}>
-              {groupIndex + 1} · <SourceGroupLabel source={entries[0]!.source} />
-            </p>
-          ))}
-        </details>
+    <div className="register-sources">
+      {versions.length === 1 && <VersionTitle id={versions[0]!} />}
+      {versions.length > 1 && (
+        <label>
+          Источник требований
+          <select value={version} onChange={(event) => selectVersion(event.target.value)}>
+            <option value="">Все источники ({versions.length})</option>
+            {versions.map((id, index) => (
+              <VersionTitle key={id} id={id} index={index} />
+            ))}
+          </select>
+        </label>
       )}
-    </>
+      {createdAt && (
+        <time dateTime={createdAt}>Анализ от {new Date(createdAt).toLocaleString('ru-RU')}</time>
+      )}
+    </div>
   );
 }

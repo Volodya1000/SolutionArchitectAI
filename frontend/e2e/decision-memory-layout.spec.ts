@@ -1,5 +1,15 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { emptyOverview } from '../src/shared/api/resources/test-network-fixtures';
+import {
+  analyzed,
+  changedFile,
+  firstText,
+  overview,
+  savedChoice,
+  secondText,
+  storedFile,
+} from '../src/features/decision-memory/basis-test-fixtures';
 import {
   zProjectSummary,
   zTaskSummary,
@@ -60,11 +70,13 @@ const history = zRepositoryHistory.parse({
   publications: [],
 });
 
-async function prepare(page: Page) {
+async function prepare(page: Page, museum = false) {
+  const activeProject = museum ? { ...project, title: 'Музей' } : project;
+  const activeTask = museum ? { ...task, title: 'Карточка зала' } : task;
   const responses: Readonly<Record<string, unknown>> = {
-    '/api/projects': [project],
-    [`/api/projects/${taskId}/tasks`]: [task],
-    [`/api/tasks/${taskId}`]: task,
+    '/api/projects': [activeProject],
+    [`/api/projects/${taskId}/tasks`]: [activeTask],
+    [`/api/tasks/${taskId}`]: activeTask,
     '/api/model/connection': {
       model: 'layout-readonly',
       endpoint: 'http://fake-llm:8000/v1',
@@ -74,6 +86,9 @@ async function prepare(page: Page) {
     },
     '/api/preferences': { theme: 'light' },
     [`/api/tasks/${taskId}/architecture/history`]: history,
+    [`/api/tasks/${taskId}/overview`]: emptyOverview(taskId, 'Задача'),
+    [`/api/documents/${memoryEntry().sources[0]!.document_id}/versions`]: [],
+    [`/api/documents/${historicalDecisionFixture.entry.sources[0]!.document_id}/versions`]: [],
   };
   await page.route(
     (url) => url.pathname.startsWith('/api/'),
@@ -197,4 +212,50 @@ test('the reviewed persisted card has one requirement and one code in the visibl
   await expect(card.getByText(/^Component \[/u)).toBeHidden();
   await card.getByText('Исходная запись и история').click();
   await expect(card.getByText(/^Component \[/u)).toBeVisible();
+});
+
+test('an updated source, full title and port comparison remain readable at narrow widths', async ({
+  page,
+}) => {
+  await prepare(page, true);
+  const previous = analyzed(storedFile, firstText);
+  const latest = analyzed(changedFile, secondText);
+  const detail = savedChoice();
+  const title =
+    'Получать карточку зала через сервис, который передаёт запрос в каталог музея и возвращает ответ на экран по HTTPS через порт 443';
+  detail.entry.display_title = title;
+  const responses = {
+    ['/api/tasks/' + taskId + '/decision-memory/' + decisionId]: detail,
+    ['/api/documents/' + storedFile.file_id + '/versions']: [changedFile, storedFile],
+    ['/api/tasks/' + taskId + '/overview']: overview(previous.id, latest.id),
+    ['/api/extractions/' + previous.id]: previous,
+    ['/api/extractions/' + latest.id]: latest,
+  };
+  for (const [path, json] of Object.entries(responses))
+    await page.route(
+      (url) => url.pathname === path,
+      async (route) => route.fulfill({ json }),
+    );
+  await page.goto('/decisions/' + decisionId + '?version=2');
+  const article = page.getByRole('article', { name: title });
+  await expect(article.getByText('Нужна проверка')).toBeVisible();
+  await article.getByText('Сравнить требования · 1').click();
+  const pair = article.getByRole('region', { name: 'Сравнение R-02' });
+  await expect(pair.locator('p')).toHaveText([firstText, secondText]);
+  await expect(pair.locator('mark')).toHaveText(['443', '8443']);
+  for (const width of [1440, 360]) {
+    await page.setViewportSize({ width, height: 960 });
+    const titleBox = article.getByRole('heading', { name: title });
+    expect(await titleBox.evaluate((item) => item.scrollHeight <= item.clientHeight)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+    await page.screenshot({
+      path: test.info().outputPath('decision-source-' + width + '.png'),
+      animations: 'disabled',
+    });
+  }
+  expect((await new AxeBuilder({ page }).include('.decision-basis').analyze()).violations).toEqual(
+    [],
+  );
 });

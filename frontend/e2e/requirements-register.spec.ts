@@ -1,5 +1,25 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { readClarifications, uploadTextAndAnalyze } from './clarification-helpers';
+
+async function expectReadableLabels(page: Page) {
+  for (const selector of ['.requirement-id', '.category-label']) {
+    const labels = page.locator('.requirements-table ' + selector);
+    await expect(labels).toHaveCount(2);
+    for (const label of await labels.all()) {
+      await expect(label).toBeVisible();
+      const layout = await label.evaluate((element) => {
+        const text = document.createRange();
+        text.selectNodeContents(element);
+        const cell = element.closest('td');
+        return {
+          lines: new Set([...text.getClientRects()].map((rect) => Math.round(rect.top))).size,
+          fits: cell !== null && cell.scrollWidth <= cell.clientWidth + 1,
+        };
+      });
+      expect(layout).toEqual({ lines: 1, fits: true });
+    }
+  }
+}
 
 test('the real register exposes search and scoped actions on the first desktop and mobile screen', async ({
   page,
@@ -22,6 +42,7 @@ test('the real register exposes search and scoped actions on the first desktop a
         name: /^Поиск требований в активной категории:/,
       });
       await expect(search).toBeVisible();
+      await expectReadableLabels(page);
       const box = await search.boundingBox();
       expect(box).not.toBeNull();
       expect(box?.y).toBeLessThan(600);
@@ -90,10 +111,27 @@ test('the real register exposes search and scoped actions on the first desktop a
   const discussion = page.waitForRequest(
     (request) => request.method() === 'POST' && request.url().endsWith('/discussions'),
   );
-  await page.getByRole('button', { name: 'Обсудить', exact: true }).click();
+  const content = page.locator('.workspace-content');
+  const discuss = page.getByRole('button', { name: 'Обсудить', exact: true });
+  await discuss.scrollIntoViewIfNeeded();
+  const scroll = await content.evaluate((node) => node.scrollTop);
+  await discuss.click();
   const command: unknown = (await discussion).postDataJSON();
   expect(command).toMatchObject({
     subject: { kind: 'requirement', run_id: run, requirement_id: requirement.id },
   });
   await expect(page).toHaveURL(/\/chats\//);
+  const chat = page.url();
+  await page.getByRole('button', { name: 'Назад по истории' }).press('Enter');
+  await expect(page.getByRole('searchbox', { name: /^Поиск требований/ })).toHaveValue(
+    '20 пользователей',
+  );
+  await expect(page.getByRole('button', { name: 'Нефункциональные 1' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.getByRole('row', { selected: true })).toBeFocused();
+  await expect.poll(() => content.evaluate((node) => node.scrollTop)).toBe(scroll);
+  await page.getByRole('button', { name: 'Вперёд по истории' }).press('Enter');
+  await expect(page).toHaveURL(chat);
 });

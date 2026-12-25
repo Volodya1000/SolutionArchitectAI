@@ -24,6 +24,7 @@ from solution_architect_ai.application.models.outbound.publication_models import
     CommandKind,
     PublicationIntent,
 )
+from solution_architect_ai.domain.task_branches import task_branch_ref
 from solution_architect_ai.persistence.architecture.models import (
     AnalysisImportRow,
     ArchitectureDraftRow,
@@ -206,6 +207,9 @@ class SqlAlchemyPublicationStore:
             draft.version if draft else None,
             revision.base_head if revision else None,
             pending,
+            planned_branch_ref=(
+                task_branch_ref(binding.task_id, task.title) if binding.branch_ref is None else None
+            ),
         )
 
     async def revision_accessible(self, binding: TaskBinding, sha: str) -> bool:

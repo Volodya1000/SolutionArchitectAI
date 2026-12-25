@@ -56,6 +56,34 @@ it('shows the exact reviewed historical requirement once, with one code and no t
   expect(entry).toEqual(before);
 });
 
+it('shows a long title to its end and records identical wording only once in history', async () => {
+  const entry = memoryEntry();
+  entry.display_title =
+    'Вызов из публичного интерфейса к каталогу проходит через сервис получения карточки, ' +
+    'который обращается к внешнему каталогу через порт 8443.';
+  entry.decision.proposal = entry.rationale;
+  const requirement = entry.requirements[0]!;
+  requirement.normalized_text = requirement.original_text;
+  show(entry);
+  expect(screen.getByRole('heading', { name: entry.display_title })).toBeVisible();
+  await userEvent.click(screen.getByText('Исходная запись и история'));
+  const original = within(screen.getByRole('group', { name: 'Исходная запись' }));
+  expect(original.getByText(entry.rationale, { selector: 'pre' })).toBeVisible();
+  expect(original.getByText('Решение и обоснование совпадают')).toBeVisible();
+  expect(original.getByText('Принятая и исходная формулировки совпадают')).toBeVisible();
+});
+
+it('keeps both verbatim records when even one port differs', async () => {
+  const entry = memoryEntry();
+  entry.decision.proposal = 'Сервис обращается к каталогу через порт 443.';
+  entry.rationale = 'Сервис обращается к каталогу через порт 8443.';
+  show(entry);
+  await userEvent.click(screen.getByText('Исходная запись и история'));
+  const original = within(screen.getByRole('group', { name: 'Исходная запись' }));
+  expect(original.getByText(entry.decision.proposal)).toBeVisible();
+  expect(original.getByText(entry.rationale)).toBeVisible();
+});
+
 it('preserves different reasons, source facts, numeric values and alternative roles', () => {
   const entry = memoryEntry();
   entry.requirements[0]!.normalized_text = 'Значение 13.5. Не требуется отключать очередь.';
@@ -173,12 +201,16 @@ it('distinguishes two versions of the same source and location under their ownin
   );
   show(entry);
   const ground = screen.getByRole('region', { name: 'R-02' });
-  const older = await within(ground).findByRole('link', { name: 'BRD.md · v1 · Строка 3' });
-  const newer = await within(ground).findByRole('link', { name: 'BRD.md · v2 · Строка 3' });
+  const older = await within(ground).findByRole('link', { name: 'BRD.md · v1 · Цитата 1' });
+  const newer = await within(ground).findByRole('link', { name: 'BRD.md · v2 · Цитата 2' });
   expect(new URL(older.getAttribute('href')!, 'http://localhost').searchParams.get('version')).toBe(
     first.version_id,
   );
   expect(new URL(newer.getAttribute('href')!, 'http://localhost').searchParams.get('version')).toBe(
     second.version_id,
   );
+  expect(within(ground).queryByText(/Строка 3/)).toBeNull();
+  await userEvent.click(screen.getByText('Исходная запись и история'));
+  await userEvent.click(screen.getByText('Идентификаторы, версии и исходные фрагменты'));
+  expect(screen.getAllByText('Строка 3')).toHaveLength(2);
 });

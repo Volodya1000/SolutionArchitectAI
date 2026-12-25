@@ -54,8 +54,12 @@ function incomingDraft(
     kind: incoming.assumption && !requiresFactualResolution(question) ? 'assumption' : 'answer',
   };
 }
-function submitLabel(pending: boolean, assumption: boolean, warned: boolean) {
-  if (pending) return 'Повторить сохранённый ответ';
+type AnswerState = ReturnType<typeof usePersistedCommand<AnswerCommand, Decision>>;
+
+function submitLabel(state: AnswerState, assumption: boolean, warned: boolean) {
+  if (state.mutation.isPending) return 'Сохраняем ответ…';
+  if (state.recovery.isFetching) return 'Проверяем сохранение…';
+  if (state.pending) return 'Повторить сохранённый ответ';
   if (assumption) return 'Принять допущение';
   return warned ? 'Всё равно сохранить ответ' : 'Сохранить ответ';
 }
@@ -187,7 +191,7 @@ export function AnswerForm({
         factualResolution={factualResolution}
         draft={draft}
         update={update}
-        disabled={!current}
+        disabled={!current || state.mutation.isPending}
       />
       <DraftNotice
         incoming={incoming}
@@ -198,7 +202,7 @@ export function AnswerForm({
       <Button
         disabled={disabled || !submissionAllowed(current, draft.text, Boolean(state.pending))}
       >
-        {submitLabel(Boolean(state.pending), assumption, warned)}
+        {submitLabel(state, assumption, warned)}
       </Button>
       <AnswerStatus state={state} recoveredEarlierRevision={recoveredEarlierRevision} />
     </form>
@@ -213,14 +217,15 @@ function AnswerStatus({
   state,
   recoveredEarlierRevision,
 }: {
-  state: ReturnType<typeof usePersistedCommand<AnswerCommand, Decision>>;
+  state: AnswerState;
   recoveredEarlierRevision: boolean;
 }) {
   return (
     <>
-      {state.pending && (
+      {state.pending && !state.mutation.isPending && !state.recovery.isFetching && (
         <p className="notice">
-          Сохраняется исходная команда и её ревизия. Текущий ввод не меняет повтор.
+          Результат сохранения пока неизвестен. При повторе отправим исходный ответ для той же
+          редакции вопроса. Изменения в поле ответа в повтор не войдут.
         </p>
       )}
       {recoveredEarlierRevision && (

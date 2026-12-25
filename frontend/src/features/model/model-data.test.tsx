@@ -46,7 +46,7 @@ const server = setupServer(
     () => new HttpResponse(null, { status: 404 }),
   ),
   http.get('/api/tasks/:task/diagram-sources', () =>
-    HttpResponse.json([{ source: modelSource, label: 'Черновик №2' }]),
+    HttpResponse.json([{ source: modelSource, created_at: null, label: 'Черновик №2' }]),
   ),
   http.post('/api/tasks/:task/diagram-views', () =>
     HttpResponse.json({ views: [{ id: dataViewId, name: 'Потоки данных' }] }),
@@ -277,8 +277,12 @@ it('starts a persisted discussion with the exact historical dataset source inste
   server.use(
     http.get('/api/tasks/:task/diagram-sources', () =>
       HttpResponse.json([
-        { source: { kind: 'draft', version: 3, digest: 'd'.repeat(64) }, label: 'Черновик №3' },
-        { source: modelSource, label: 'Черновик №2' },
+        {
+          source: { kind: 'draft', version: 3, digest: 'd'.repeat(64) },
+          created_at: null,
+          label: 'Черновик №3',
+        },
+        { source: modelSource, created_at: null, label: 'Черновик №2' },
       ]),
     ),
     http.post('/api/tasks/:task/discussions', async ({ request }) => {

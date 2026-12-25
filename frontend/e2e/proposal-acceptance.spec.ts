@@ -21,6 +21,7 @@ import {
 } from '../src/shared/api/generated/zod.gen';
 
 type Proposal = z.infer<typeof zProposalView>;
+const reportingSource = 'Синтетическая отчётность: design-reporting-demo-v1';
 type Diagram = z.infer<typeof zDiagramView>;
 type ProposalCommand = z.infer<typeof zProposalCommand>;
 type ArchitectureModel = z.infer<typeof zArchitectureModel>;
@@ -99,7 +100,8 @@ async function generateProposal(page: Page, root: string, chatId: string) {
       ? `${root.replace(/^\/api/, '')}${source.view_url}`
       : (source.view_url ??
         `${root}/architecture-draft/revisions/${choices.base_version}/sources/${source.id}/parsed`);
-    await expect(basis.getByRole('link', { name: source.locator, exact: true })).toHaveAttribute(
+    expect(source.locator).toContain(reportingSource);
+    await expect(basis.getByRole('link', { name: reportingSource, exact: true })).toHaveAttribute(
       'href',
       href,
     );
@@ -261,7 +263,7 @@ async function addPinnedDiagram(page: Page, ready: Proposal, label: string) {
       response.url().endsWith(`/chats/${ready.chat_id}/diagrams`) &&
       response.request().method() === 'POST',
   );
-  await activate(page, publication.getByRole('button', { name: 'Добавить схему в чат' }));
+  await activate(page, publication.getByRole('button', { name: 'Добавить в историю чата' }));
   const response = await responsePromise;
   expect(response.status()).toBe(201);
   const diagram = zDiagramView.parse(await response.json());
@@ -291,18 +293,20 @@ async function showManifest(page: Page, diagram: Diagram) {
   await card
     .getByRole('searchbox', { name: 'Найти объект или отношение' })
     .fill('Загрузчик продаж');
-  await activate(page, card.getByText('Технические сведения', { exact: true }));
+  await activate(page, card.getByText('Диагностика для разработчика', { exact: true }));
   await expect(
     card.getByText(`SHA-256 модели: ${diagram.model_digest}`, { exact: true }),
   ).toBeVisible();
   const loader = diagram.projection.nodes.find((node) => node.name === 'Загрузчик продаж');
   if (loader) {
-    await expect(card.getByText(`${loader.marker}: ${loader.name}`, { exact: true })).toBeVisible();
+    await expect(
+      card.getByText(`${loader.marker} · ${loader.name}`, { exact: true }),
+    ).toBeVisible();
     await expect(card.getByText(loader.entity_id, { exact: true })).toBeVisible();
     await expect(card.getByText(loader.instance_id, { exact: true })).toBeVisible();
     expect(loader.instance_id).not.toBe(loader.entity_id);
   } else {
-    await expect(card.getByText(/N\d+: Загрузчик продаж/)).toHaveCount(0);
+    await expect(card.getByText(/N\d+ · Загрузчик продаж/)).toHaveCount(0);
   }
 }
 

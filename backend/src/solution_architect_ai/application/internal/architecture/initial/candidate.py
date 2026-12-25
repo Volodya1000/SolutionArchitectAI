@@ -10,6 +10,9 @@ from solution_architect_ai.application.internal.architecture.initial.context imp
 from solution_architect_ai.application.internal.architecture.initial.validation import (
     validate_design,
 )
+from solution_architect_ai.application.internal.architecture.interactions.connection_settings import (
+    configure_call,
+)
 from solution_architect_ai.application.internal.architecture.review.candidate_diff import (
     describe_candidate,
 )
@@ -253,13 +256,22 @@ def initial_preview(
         name=design.system.name,
         objects=objects,
         relationships=links,
-        decisions=(*context.model.decisions, *assembly.decisions()),
+        decisions=assembly.decisions()
+        if context.model.objects
+        else (*context.model.decisions, *assembly.decisions()),
         selected_object_ids=selected,
-        scope=TaskArchitectureScope(view.task_id, design.system.name, selected_object_ids=selected),
+        scope=TaskArchitectureScope(
+            view.task_id,
+            design.system.name,
+            context=context.model.scope.context if context.model.scope else (),
+            selected_object_ids=selected,
+        ),
         views=(projection,),
         folders=(folder,),
         tree_order=(folder.id, projection.id),
     )
+    for settings in review.connections:
+        candidate, _ = configure_call(candidate, ids[settings.call_key], settings)
     return describe_candidate(
         context,
         invalidate_changes(context.model, candidate),

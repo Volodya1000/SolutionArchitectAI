@@ -106,7 +106,11 @@ class ProposalQueries:
             record.view, self.preflight, self.task, self.codec
         )
         view = await self._readiness(record, view)
-        if isinstance(record.command, StartDialogue) and view.status == ProposalStatus.READY:
+        if (
+            isinstance(record.command, StartDialogue)
+            and record.command.connection_edit is None
+            and view.status == ProposalStatus.READY
+        ):
             reply: DialogueReview = DialogueReview.model_validate_json(record.response_json or "")
             if isinstance(reply.result, Change):
                 view = view.model_copy(

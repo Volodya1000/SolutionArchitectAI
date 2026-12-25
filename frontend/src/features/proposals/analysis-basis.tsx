@@ -237,7 +237,7 @@ function PrepareDraft({
       {allowed && (
         <p>
           {draft
-            ? 'Сохраним выбранные требования в новой редакции черновика. Прежняя редакция останется в истории.'
+            ? 'Сохраним требования в новой редакции. Схемы останутся прежними, пока вы не запросите обновление архитектуры и не примете изменения.'
             : 'Сохраним требования задачи и подготовим локальную ветку Git для истории архитектуры. Публикации не будет.'}
         </p>
       )}
@@ -276,6 +276,21 @@ function ImportedSummary({
       {run.version_ids.map((id) => (
         <DocumentVersionLabel versionId={id} key={id} />
       ))}
+      {draft.model &&
+        draft.model.objects.length > 0 &&
+        draft.model.objects.some((o) =>
+          o.provenance.requirement_refs.some(
+            (ref) =>
+              !analysis?.requirement_refs.some(
+                (active) => active.id === ref.id && active.revision === ref.revision,
+              ),
+          ),
+        ) && (
+          <p className="notice" role="status">
+            <strong>Схемы относятся к предыдущим требованиям.</strong> Сравните версии и нажмите
+            «Обновить архитектуру по требованиям». Пересмотрите решения перед публикацией.
+          </p>
+        )}
       <ExtractionWarnings warnings={run.coverage.warnings} />
       {!draft.base_head && deferred && (
         <p role="alert">
@@ -288,13 +303,13 @@ function ImportedSummary({
   );
 }
 function BranchDetails() {
-  const { taskId } = useTaskScope();
   return (
     <details>
       <summary>Где хранятся версии</summary>
       <p>
-        В репозитории архитектуры ветка задачи называется <code>task/{taskId}</code>. Посмотреть её
-        можно в разделе «Публикация и репозиторий». Черновик хранится отдельно до публикации.
+        Каждая задача получает свою локальную ветку Git. Её имя и историю можно посмотреть в разделе{' '}
+        <TaskLink to="/repository">Публикация и репозиторий</TaskLink>. До публикации черновик
+        хранится отдельно.
       </p>
     </details>
   );

@@ -16,7 +16,6 @@ from solution_architect_ai.application.internal.context.discussion.discussion_co
 from solution_architect_ai.application.internal.context.discussion.task_requirements import (
     TaskRequirementsReader,
 )
-from solution_architect_ai.application.internal.workflows.review_generation import ReviewGeneration
 from solution_architect_ai.application.protocols.outbound.answer_review_protocols import (
     AnswerReviewStore,
 )
@@ -113,7 +112,6 @@ class DiscussionProvider(Provider):
     ) -> StoreContext[AnswerReviewStore]:
         return SqlAlchemyStoreContext(database_sessions, partial(SqlAnswerReviewStore, actor=actor))
 
-    review_generation: CompositeDependencySource = provide(ReviewGeneration, scope=Scope.APP)
     assumption_agent: CompositeDependencySource = provide(AssumptionAgent, scope=Scope.APP)
     answer_agent: CompositeDependencySource = provide(AnswerAgent, scope=Scope.APP)
     answer_review_service: CompositeDependencySource = provide(AnswerReviewService, scope=Scope.APP)

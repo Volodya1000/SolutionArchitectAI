@@ -13,15 +13,21 @@ export function CreateTaskForm({
   projectId,
   select,
   back,
+  initialTitle = '',
 }: {
   projectId: string;
   select: (id: string) => void;
-  back: () => void;
+  back?: () => void;
+  initialTitle?: string;
 }) {
   const client = useQueryClient();
   const key = `create-task:${projectId}`;
   const [command, setCommand] = useState(
-    () => readStoredCommand(key, zCreateTask) ?? { operation_id: crypto.randomUUID(), title: '' },
+    () =>
+      readStoredCommand(key, zCreateTask) ?? {
+        operation_id: crypto.randomUUID(),
+        title: initialTitle,
+      },
   );
   const [locked, setLocked] = useState(() => readStoredCommand(key, zCreateTask) !== null);
   const input = useRef<HTMLInputElement>(null);
@@ -29,6 +35,7 @@ export function CreateTaskForm({
   useLayoutEffect(() => {
     active.current = true;
     input.current?.focus();
+    input.current?.select();
     return () => {
       active.current = false;
     };
@@ -55,13 +62,22 @@ export function CreateTaskForm({
       className="create-task-form"
       onSubmit={(event) => {
         event.preventDefault();
+        if (!command.title.trim() || mutation.isPending) return;
         setLocked(true);
         mutation.mutate(command);
       }}
     >
-      <Button type="button" variant="ghost" onClick={back}>
-        <ArrowLeft size={15} />К выбору задачи
-      </Button>
+      {back && (
+        <Button type="button" variant="ghost" onClick={back}>
+          <ArrowLeft size={15} />К выбору задачи
+        </Button>
+      )}
+      {locked && !mutation.isPending && (
+        <p className="notice" role="status">
+          Результат предыдущего запроса неизвестен. Повторите его, чтобы открыть ту же задачу без
+          дубликата.
+        </p>
+      )}
       <label>
         Название задачи
         <input
@@ -77,7 +93,7 @@ export function CreateTaskForm({
       <Button disabled={!command.title.trim() || mutation.isPending}>
         {mutation.isPending
           ? 'Создаём задачу…'
-          : mutation.isError
+          : mutation.isError || locked
             ? 'Повторить создание'
             : 'Создать задачу'}
       </Button>

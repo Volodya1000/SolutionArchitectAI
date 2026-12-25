@@ -28,6 +28,9 @@ import { Composer } from './composer';
 import { DiscussionLifecycle } from './discussion-lifecycle';
 import { AssistantMessage, UserMessage } from './messages';
 import { useChat } from './use-chat';
+import { ChatActionContext } from '../../shared/ui/navigation/chat-action';
+import { useChatLayout } from './use-chat-layout';
+import { ArrowLeft, PanelRightClose, PanelRightOpen } from 'lucide-react';
 
 type ChatState = ReturnType<typeof useChat>;
 
@@ -81,6 +84,7 @@ export function Chat({ chatId }: { chatId: string }) {
           readOnly: state.query.data?.chat.state === 'closed',
           taskId,
           messageId: message.id,
+          position: message.position,
         },
       },
     }),
@@ -163,17 +167,37 @@ function Conversation({
   const anchored = hash.startsWith('#proposal-');
   const proposalId = findProposal(data, proposalIndex.data, hash);
   const closed = data?.chat.state === 'closed';
+  const layout = useChatLayout();
   return (
     <div className="conversation-layout">
       <div className="conversation-toolbar">
+        <ChatPanelToggle layout={layout} />
         {data && <DiscussionLifecycle chat={data.chat} running={Boolean(state.run)} />}
         {hasModel && <TaskMemoryLink chatId={chatId} compact />}
       </div>
-      <div className="discussion-workspace" data-empty={data?.messages.length === 0}>
-        <ChatContext chatId={chatId} proposalId={proposalId}>
-          <ChatTools data={data} chatId={chatId} withViews={withViews} />
-        </ChatContext>
-        <div className="chat-column">
+      <div
+        className="discussion-workspace"
+        data-empty={data?.messages.length === 0}
+        data-panel-only={layout.panelOnly}
+        data-editing={!layout.composing}
+      >
+        <div
+          className="chat-panel"
+          id="chat-panel"
+          hidden={!layout.visible}
+          onFocusCapture={layout.focusContext}
+        >
+          <ChatActionContext.Provider value={layout.controller}>
+            <ChatContext chatId={chatId} proposalId={proposalId}>
+              <ChatTools data={data} chatId={chatId} withViews={withViews} />
+            </ChatContext>
+          </ChatActionContext.Provider>
+        </div>
+        <div
+          className="chat-column"
+          hidden={layout.panelOnly}
+          onFocusCapture={layout.focusMessages}
+        >
           <QueryStatus
             query={diagramIndex}
             failure="Не удалось открыть сохранённые схемы."
@@ -229,11 +253,36 @@ function Conversation({
                 running={Boolean(state.run)}
               />
             </ThreadPrimitive.Viewport>
-            {!closed && <Composer state={state} chatId={chatId} />}
+            <div hidden={!layout.composing}>
+              {!closed && <Composer state={state} chatId={chatId} />}
+            </div>
           </ThreadPrimitive.Root>
         </div>
       </div>
     </div>
+  );
+}
+
+function ChatPanelToggle({ layout }: { layout: ReturnType<typeof useChatLayout> }) {
+  if (!layout.composing) {
+    return (
+      <Button variant="outline" onClick={layout.backToMessage}>
+        <ArrowLeft size={16} aria-hidden="true" />
+        Вернуться к сообщению
+      </Button>
+    );
+  }
+  const Icon = layout.visible ? PanelRightClose : PanelRightOpen;
+  return (
+    <Button
+      variant="outline"
+      aria-expanded={layout.visible}
+      aria-controls="chat-panel"
+      onClick={layout.toggle}
+    >
+      <Icon size={16} aria-hidden="true" />
+      {layout.visible ? 'Скрыть контекст' : 'Контекст и действия'}
+    </Button>
   );
 }
 
@@ -297,7 +346,6 @@ function ChatTools({
         discussion={discussion.data}
         disabled={!discussion.isSuccess}
       />
-      <span className="chat-sketch-note">Эскиз с ИИ по вашему описанию</span>
       <SketchPicker key={`sketch:${chatId}`} taskId={data.chat.task_id} chatId={chatId} />
     </div>
   );

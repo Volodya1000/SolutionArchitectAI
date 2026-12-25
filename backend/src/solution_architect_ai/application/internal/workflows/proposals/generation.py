@@ -1,5 +1,7 @@
 import asyncio
 import logging
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from functools import partial
@@ -29,9 +31,15 @@ from solution_architect_ai.application.internal.architecture.dialogue.amend impo
 from solution_architect_ai.application.internal.architecture.dialogue.candidate import (
     dialogue_preview,
 )
+from solution_architect_ai.application.internal.architecture.dialogue.connection_edit import (
+    manual_connection_review,
+)
 from solution_architect_ai.application.internal.architecture.dialogue.context import DialogueContext
 from solution_architect_ai.application.internal.architecture.initial.candidate import (
     initial_preview,
+)
+from solution_architect_ai.application.internal.architecture.initial.connection_evidence import (
+    proven_connections,
 )
 from solution_architect_ai.application.internal.architecture.initial.context import (
     FirstDesignContext,
@@ -39,6 +47,9 @@ from solution_architect_ai.application.internal.architecture.initial.context imp
 )
 from solution_architect_ai.application.internal.architecture.initial.validation import (
     selected_design,
+)
+from solution_architect_ai.application.internal.architecture.proposals.design_revision import (
+    previous_design,
 )
 from solution_architect_ai.application.internal.architecture.proposals.discussion_review import (
     compare_discussion,
@@ -105,11 +116,17 @@ from solution_architect_ai.application.internal.models.first_design_models impor
     FirstDesignQuestion,
 )
 from solution_architect_ai.application.internal.models.proposal_state import ProposalState
+from solution_architect_ai.application.internal.workflows.design_diagnostics import (
+    ProposalStage,
+    ProposalTiming,
+)
 from solution_architect_ai.application.models.inbound.discussion_basis import DiscussionBasis
 from solution_architect_ai.application.models.inbound.first_design import (
     FirstDesign,
+    FirstDesignBasis,
     FirstReview,
     FirstSelection,
+    PriorDesign,
     StartDialogue,
     StartFirstDesign,
 )
@@ -269,35 +286,95 @@ class ProposalGenerationWorkflow:
         selected: ProposalRecord | None = None
         record: ProposalRecord
         store: ProposalStore
-        if isinstance(command, StartDialogue) and command.adjustment:
+        if isinstance(command, StartDialogue):
+            return await self._prepare_dialogue(chat_id, command, base)
+        if command.selection is None:
             record, context = first_record(
-                DesignDiscussion(self.actor, chat_id, "Состав и обоснование уточнил автор запроса"),
+                DesignDiscussion(
+                    self.actor,
+                    chat_id,
+                    previous=await self._previous_design(command, chat_id, base),
+                ),
                 command,
                 base,
                 self.runtime,
                 codec=self.codec,
-            )
-            selected = await self._amend(command, record, context, base)
-        elif isinstance(command, StartDialogue):
-            feedback: str | None = await self._feedback(command, chat_id, base)
-            record, context = first_record(
-                DesignDiscussion(self.actor, chat_id, feedback),
-                command,
-                base,
-                self.runtime,
-                codec=self.codec,
-            )
-        elif command.selection is None:
-            record, context = first_record(
-                DesignDiscussion(self.actor, chat_id), command, base, self.runtime, codec=self.codec
             )
         else:
             async with self.context.open() as store:
                 parent: ProposalRecord = await store.get(command.selection.parent_id)
-            context = first_context(base.model, base.mitigations)
+            if (
+                not isinstance(parent.view.requirement, FirstDesignBasis)
+                or not isinstance(parent.command, StartFirstDesign)
+                or parent.command.replace_existing != command.replace_existing
+            ):
+                raise ProposalBaseChanged()
+            context = first_context(base.model, base.mitigations, parent.view.requirement.previous)
             record = child_record(parent, self.actor, command, self.runtime.deadline_seconds)
             selected = await self._select(parent, record, chat_id, base, context, command.selection)
         return record, context, selected
+
+    async def _prepare_dialogue(
+        self, chat_id: UUID, command: StartDialogue, base: VerifiedProposalBase
+    ) -> tuple[ProposalRecord, FirstDesignContext, ProposalRecord | None]:
+        feedback: str | None = (
+            "Состав и обоснование уточнил автор запроса"
+            if command.adjustment
+            else await self._feedback(command, chat_id, base)
+        )
+        record: ProposalRecord
+        context: FirstDesignContext
+        record, context = first_record(
+            DesignDiscussion(self.actor, chat_id, feedback),
+            command,
+            base,
+            self.runtime,
+            codec=self.codec,
+        )
+        selected: ProposalRecord | None = None
+        if command.adjustment:
+            selected = await self._amend(command, record, context, base)
+        elif command.connection_edit is not None:
+            selected = await self._connection_edit(record, context)
+        return record, context, selected
+
+    async def _previous_design(
+        self, command: StartFirstDesign, chat_id: UUID, base: VerifiedProposalBase
+    ) -> PriorDesign | None:
+        if not command.change:
+            if command.replace_existing:
+                return previous_design(base.model, command.request_text, "draft")
+            return None
+        store: ProposalStore
+        async with self.context.open() as store:
+            parent: ProposalRecord = await store.get(command.change.parent_id)
+        if (
+            not isinstance(parent.command, StartFirstDesign)
+            or parent.command.replace_existing != command.replace_existing
+            or parent.view.chat_id != chat_id
+            or parent.view.status != ProposalStatus.READY
+            or parent.view.review_digest != command.change.review_digest
+        ):
+            raise ProposalBaseChanged()
+        return previous_design(
+            validated_candidate(parent, base, self.codec),
+            command.change.instruction,
+            "proposal",
+            replaces_draft=command.replace_existing,
+        )
+
+    async def _connection_edit(
+        self, record: ProposalRecord, context: FirstDesignContext
+    ) -> ProposalRecord:
+        if not isinstance(context, DialogueContext):
+            raise ProposalBaseChanged()
+        review: DialogueReview = manual_connection_review(context, self.actor.id)
+        selected: ProposalRecord = await self._first_result(record, context, review)
+        if selected.view.status != ProposalStatus.READY:
+            raise invalid(
+                "Параметры не прошли проверку модели. " + " ".join(selected.view.diagnostics)
+            )
+        return selected
 
     async def _amend(
         self,
@@ -371,6 +448,7 @@ class ProposalGenerationWorkflow:
             selection=selection,
             author_id=self.actor.id,
             edited=tuple(sorted(edited.intersection(selection.keep))),
+            connections=tuple(c for c in previous.connections if c.call_key in selection.keep),
         )
         result: ProposalRecord = await self._first_result(record, context, review)
         if result.view.status != ProposalStatus.READY:
@@ -453,12 +531,14 @@ class ProposalGenerationWorkflow:
             self.runtime.correction_retries,
             proposal_id=record.view.proposal_id,
         )
+        timing: ProposalTiming = ProposalTiming(budget, self.runtime.deadline_seconds)
         status: ProposalStatus = ProposalStatus.FAILED
         diagnostic: str
         try:
-            await self.runtime.execution.run(
-                partial(self._run_generation, record, context, budget), deadline=budget.deadline
+            saved: ProposalStatus | None = await self.runtime.execution.run(
+                partial(self._run_generation, record, context, timing), deadline=budget.deadline
             )
+            timing.finish(saved)
             return
         except StructuredGenerationFailure as error:
             diagnostic = error.safe_reason
@@ -471,6 +551,7 @@ class ProposalGenerationWorkflow:
         except Exception as error:  # noqa: BLE001 - terminalize unexpected background errors.
             log_proposal_failure(logger, error, record.view.proposal_id)
             diagnostic = "proposal_execution_failed"
+        timing.finish(reason=diagnostic)
         await self.runtime.execution.run(
             partial(
                 self.runtime.executor.retry_persistence,
@@ -479,23 +560,30 @@ class ProposalGenerationWorkflow:
             timeout=5,
         )
 
+    @asynccontextmanager
+    async def _generation_slot(self, timing: ProposalTiming) -> AsyncGenerator[None]:
+        async with self.runtime.capacity.hold():
+            timing.budget.check()
+            timing.advance(ProposalStage.GENERATOR)
+            yield
+        timing.advance(ProposalStage.PREVIEW)
+
     async def _run_generation(
         self,
         record: ProposalRecord,
         context: DesignContext | FirstDesignContext,
-        budget: ExecutionBudget,
-    ) -> None:
+        timing: ProposalTiming,
+    ) -> ProposalStatus | None:
+        budget: ExecutionBudget = timing.budget
         result: ProposalRecord
         if isinstance(context, DialogueContext):
-            async with self.runtime.capacity.hold():
-                budget.check()
+            async with self._generation_slot(timing):
                 reply: DialogueResponse = await self.runtime.agent.dialogue(
                     context, self.runtime.profile, budget
                 )
             result = await self._first_result(record, context, reply)
         elif isinstance(context, FirstDesignContext):
-            async with self.runtime.capacity.hold():
-                budget.check()
+            async with self._generation_slot(timing):
                 response: RoutedResponse = await self.runtime.agent.first_design(
                     context, self.runtime.profile, budget
                 )
@@ -503,12 +591,23 @@ class ProposalGenerationWorkflow:
             result = await self._first_result(
                 record,
                 context,
-                FirstReview(design=parsed, selection=None, edited=(), author_id=self.actor.id)
+                FirstReview(
+                    design=parsed,
+                    selection=None,
+                    edited=(),
+                    author_id=self.actor.id,
+                    connections=proven_connections(context, parsed),
+                )
                 if isinstance(parsed, FirstDesign)
                 else parsed,
             )
         else:
-            result = await self._generate_result(record, context, budget)
+            async with self._generation_slot(timing):
+                design: DesignResponse = await self.runtime.agent.design(
+                    context, self.runtime.profile, budget
+                )
+            result = await self._generate_result(record, context, design)
+        timing.advance(ProposalStage.VALIDATION)
         try:
             await self.runtime.executor.retry_persistence(
                 partial(self.preflight.current_base, record)
@@ -521,12 +620,16 @@ class ProposalGenerationWorkflow:
                     )
                 )
         budget.check()
-        await self.runtime.executor.retry_persistence(partial(self._persist_result, result))
+        timing.advance(ProposalStage.PERSISTENCE)
+        written: bool = await self.runtime.executor.retry_persistence(
+            partial(self._persist_result, result)
+        )
+        return result.view.status if written else None
 
-    async def _persist_result(self, result: ProposalRecord) -> None:
+    async def _persist_result(self, result: ProposalRecord) -> bool:
         store: ProposalStore
         async with self.context.open() as store:
-            await store.finish(result)
+            return await store.finish(result)
 
     async def _persist_failure(
         self, proposal_id: UUID, status: ProposalStatus, diagnostic: str
@@ -560,9 +663,8 @@ class ProposalGenerationWorkflow:
         )
 
     async def _generate_result(
-        self, record: ProposalRecord, context: DesignContext, budget: ExecutionBudget
+        self, record: ProposalRecord, context: DesignContext, response: DesignResponse
     ) -> ProposalRecord:
-        response: DesignResponse = await self._generate_with_capacity(context, budget)
         candidate: DesignPreview = preview(
             context,
             response,
@@ -583,13 +685,6 @@ class ProposalGenerationWorkflow:
             else None,
             response_json=response.model_dump_json(),
         )
-
-    async def _generate_with_capacity(
-        self, context: DesignContext, budget: ExecutionBudget
-    ) -> DesignResponse:
-        async with self.runtime.capacity.hold():
-            budget.check()
-            return await self.runtime.agent.design(context, self.runtime.profile, budget)
 
     async def _validate_preview(self, candidate: DesignPreview) -> DesignPreview:
         if candidate.candidate is None:
@@ -615,6 +710,7 @@ class ProposalGenerationWorkflow:
 def validate_parent(parent: ProposalRecord, command: StartDialogue, chat_id: UUID) -> None:
     if (
         not isinstance(parent.command, StartDialogue)
+        or (command.adjustment is not None and parent.command.connection_edit is not None)
         or parent.view.chat_id != chat_id
         or parent.view.base_digest != command.expected_digest
     ):

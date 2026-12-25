@@ -145,3 +145,21 @@ def test_two_fragments_of_one_document_retain_distinct_links_without_repeating_f
     assert "Решение · be5fafd7" not in register
     assert "Решение №1" in register
     assert "Открытые риски" not in register
+
+
+def test_each_offline_decision_leads_back_to_risks_only_when_the_journal_has_them() -> None:
+    snapshot: ExportSnapshot = analysis_only()
+    decisions: tuple[Decision, ...] = tuple(
+        Decision(UUID(int=n), "Проверить справочник", "Отказ", Provenance("proposal", "Автор"))
+        for n in (7, 8)
+    )
+    saved: ExportSnapshot = replace(snapshot, model=replace(snapshot.model, decisions=decisions))
+    jump: str = 'href="#risks">Открытые риски ↑</a>'
+    assert jump not in report_page(saved).decode()
+    journal: CheckJournal = saved.journal.model_copy(update={"risks": ("N-01 · Проверить срок",)})
+    report: str = report_page(replace(saved, journal=journal)).decode()
+    for decision in decisions:
+        article: str = report.split(f'<article id="{decision.id}">', 1)[1].split("</article>", 1)[0]
+        assert jump in article
+    assert report.count('id="risks"') == 1
+    assert "N-01 · Проверить срок" in report

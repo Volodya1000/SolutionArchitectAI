@@ -95,11 +95,24 @@ export function QuestionsPanel({ view }: { view: ClarificationView }) {
           </Link>
         </p>
       )}
+      {!risks && <EmptyQuestionHint view={view} />}
       <AddendumLinks view={view} />
     </section>
   );
 }
 
+function EmptyQuestionHint({ view }: { view: ClarificationView }) {
+  if (view.questions.length || !view.initialized || view.resume_pending) return null;
+  return (
+    <p className="notice">
+      ИИ не запросил уточнений по выбранным документам. Проверьте полноту требований и условия
+      ошибок.{' '}
+      <Link className="text-link" to={'/requirements?run=' + view.run_id}>
+        Проверить требования
+      </Link>
+    </p>
+  );
+}
 function selectedQuestion(search: URLSearchParams, hash: string) {
   return search.get('question') ?? (hash.startsWith('#question-') ? hash.slice(10) : null);
 }

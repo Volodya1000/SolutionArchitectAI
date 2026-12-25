@@ -6,6 +6,7 @@ import { MarkdownTextPrimitive } from '@assistant-ui/react-markdown';
 import { Bot, Check, Copy, UserRound } from 'lucide-react';
 import { Children, isValidElement, type ComponentProps } from 'react';
 import remarkGfm from 'remark-gfm';
+import { Link } from 'react-router';
 import { runSchema, terminal } from '../../shared/api/contracts/chat-contracts';
 import { useTaskScope } from '../../shared/api/scope/task-context';
 import { DiagramCard } from '../diagrams';
@@ -93,14 +94,11 @@ function MessageCopy() {
 function AssistantAuthor() {
   const metadata = useAuiState((s) => s.message.metadata.custom);
   const run = runSchema.safeParse(metadata['run']);
-  const label =
-    run.success && run.data.model.trim()
-      ? run.data.model
-      : typeof metadata['sketchId'] === 'string'
-        ? 'Эскиз для обсуждения'
-        : metadata['diagram'] === true
-          ? 'Без вызова модели'
-          : 'Модель не записана';
+  let label = 'Модель не записана';
+  if (run.success && run.data.source_check) label = 'Без вызова модели';
+  else if (run.success && run.data.model.trim()) label = run.data.model;
+  else if (typeof metadata['sketchId'] === 'string') label = 'Эскиз для обсуждения';
+  else if (metadata['diagram'] === true) label = 'Без вызова модели';
   return (
     <div className="message-author">
       SolutionArchitectAI · <span>{label}</span>
@@ -110,11 +108,13 @@ function AssistantAuthor() {
 
 function AssistantContent() {
   const metadata = useAuiState((s) => s.message.metadata.custom);
+  const position = typeof metadata['position'] === 'number' ? metadata['position'] : undefined;
   if (typeof metadata['sketchId'] === 'string' && typeof metadata['taskId'] === 'string')
     return (
       <SketchCard
         taskId={metadata['taskId']}
         sketchId={metadata['sketchId']}
+        position={position}
         readOnly={metadata['readOnly'] === true}
       />
     );
@@ -131,7 +131,13 @@ function AssistantContent() {
         <MessageStatus />
       </>
     );
-  return <DiagramCard taskId={metadata['taskId']} messageId={metadata['messageId']} />;
+  return (
+    <DiagramCard
+      taskId={metadata['taskId']}
+      messageId={metadata['messageId']}
+      position={position}
+    />
+  );
 }
 
 function MessageStatus() {
@@ -203,6 +209,13 @@ function MarkdownImage({ src, alt }: ComponentProps<'img'>) {
 
 function MarkdownLink({ href, children, ...props }: ComponentProps<'a'>) {
   const scope = useTaskScope();
+  if (href && /^\/requirements(?:\?|$)/u.test(href)) {
+    return (
+      <Link {...props} to={scope.href(href)} className="chat-requirement-link">
+        {children}
+      </Link>
+    );
+  }
   return (
     <a {...props} href={href ? scope.href(href) : href}>
       {children}

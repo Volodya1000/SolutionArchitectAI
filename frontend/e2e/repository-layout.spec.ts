@@ -28,7 +28,7 @@ const task = zTaskSummary.parse({
     project_id: project.project_id,
     workspace_id: project.workspace_id,
     repository_id: fixtureId('repository-layout'),
-    branch_ref: `refs/heads/task/${defaultTaskId}`,
+    branch_ref: `refs/heads/task/publikatsiya-arkhitektury-otchyotnosti-${defaultTaskId}`,
     base_main_sha: head,
     head_sha: head,
     git_state: 'ready',
@@ -56,10 +56,11 @@ const history = zRepositoryHistory.parse({
   publications: [],
 });
 
-async function prepare(page: Page): Promise<void> {
+async function prepare(page: Page, path = '/repository'): Promise<void> {
   const responses: Readonly<Record<string, unknown>> = {
     '/api/projects': [project],
     [`/api/projects/${project.project_id}/tasks`]: [task],
+    [`/api/tasks/${defaultTaskId}`]: task.binding,
     '/api/model/connection': {
       model: 'layout-readonly',
       endpoint: 'http://fake-llm:8000/v1',
@@ -119,6 +120,16 @@ async function prepare(page: Page): Promise<void> {
                   change: 'changed',
                   fields: ['name'],
                 },
+                ...(version === 2
+                  ? ['sources', 'requirements', 'decisions', 'checks', 'views'].map(
+                      (collection) => ({
+                        collection,
+                        id: fixtureId(collection),
+                        change: 'added',
+                        fields: [],
+                      }),
+                    )
+                  : []),
               ],
               files: [
                 {
@@ -134,13 +145,36 @@ async function prepare(page: Page): Promise<void> {
         return;
       }
       const payload = responses[new URL(request.url()).pathname];
-      expect(payload).toBeDefined();
+      expect(payload, url.pathname).toBeDefined();
       await route.fulfill({ json: payload });
     },
   );
-  await page.goto('/repository');
+  await page.goto(path);
   await expect(page.getByRole('heading', { name: 'Редакции задачи', exact: true })).toBeVisible();
 }
+
+test('mobile publication shows the action and the totals before expanding a large review', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await prepare(page, `/tasks/${defaultTaskId}/repository#publication`);
+  const region = page.getByRole('region', { name: 'Публикация рабочей редакции' });
+  await expect(region).toBeFocused();
+  const totals = region.getByText('По категориям · Добавлено 5 · Изменено 1', { exact: true });
+  await expect(totals).toBeVisible();
+  const publish = region.getByRole('button', { name: 'Опубликовать редакцию' });
+  await expect(publish).toBeInViewport({ ratio: 1 });
+  await expect(publish).toBeDisabled();
+  await totals.focus();
+  await page.keyboard.press('Enter');
+  const categories = region.getByRole('list', { name: 'Изменения по категориям' });
+  await expect(categories.getByRole('listitem')).toHaveCount(6);
+  await expect(categories.getByText('Представления')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(categories).toBeHidden();
+  await expect(publish).toBeInViewport({ ratio: 1 });
+  await expect(publish).toBeDisabled();
+});
 
 test('publication and immutable files stay readable with keyboard on desktop and narrow mobile in both themes', async ({
   page,
@@ -162,7 +196,7 @@ test('publication and immutable files stay readable with keyboard on desktop and
       await changes.focus();
       await page.keyboard.press('Enter');
       const diff = page.getByRole('region', {
-        name: 'Изменения черновика №1 относительно HEAD',
+        name: 'Изменения черновика №1 относительно рабочей ветки',
         exact: true,
       });
       const fileChanges = diff.getByRole('article');

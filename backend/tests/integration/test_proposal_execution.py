@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from collections.abc import AsyncGenerator, Awaitable, Callable
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
@@ -35,6 +36,7 @@ from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAction,
     ProposalCommand,
     ProposalReceipt,
+    ProposalStatus,
     StartProposal,
 )
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
@@ -45,12 +47,17 @@ from solution_architect_ai.application.protocols.outbound.execution_protocols im
     CancellationSignal,
     TechnicalExecution,
 )
+from solution_architect_ai.application.protocols.outbound.proposal_protocols import ProposalExecutor
 from solution_architect_ai.application.services.proposal_service import ProposalService
 from solution_architect_ai.domain.architecture.common import EntityRevision
 from solution_architect_ai.domain.architecture.model import ArchitectureModel, View, ViewFolder
 from solution_architect_ai.domain.architecture.requirements import Requirement
 from solution_architect_ai.domain.requirements import RequirementCategory
 from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
+from solution_architect_ai.infrastructure.concurrency.generation_capacity import GenerationCapacity
+from solution_architect_ai.infrastructure.concurrency.proposal_executor import (
+    AsyncioProposalExecutor,
+)
 from solution_architect_ai.persistence.models import ChatRow
 from solution_architect_ai.persistence.proposals.store import SqlAlchemyProposalStore
 
@@ -64,6 +71,8 @@ class ExecutionCase:
     chat_id: UUID
     command: StartProposal
     execution: TechnicalExecution
+    capacity: GenerationCapacity
+    executor: AsyncioProposalExecutor
     model_calls: int = 0
     revalidate: Callable[[], Awaitable[None]] | None = None
 
@@ -72,6 +81,10 @@ class ExecutionCase:
 
     async def saved(self, proposal_id: UUID) -> ProposalRecord:
         async with asyncio.timeout(3):
+            # Another transaction may make a terminal row visible before this worker exits.
+            worker: asyncio.Task[None] | None = self.executor.tasks.get(proposal_id)
+            if worker is not None:
+                await asyncio.shield(worker)
             while True:
                 store: SqlAlchemyProposalStore
                 async with proposal_stores(self.sessions).open() as store:
@@ -83,13 +96,22 @@ class ExecutionCase:
 
 @pytest.fixture(name="execution_case")
 async def execution_case_fixture(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest
 ) -> AsyncGenerator[ExecutionCase]:
+    deadline: object = getattr(request, "param", None)
+    if isinstance(deadline, float):
+        monkeypatch.setenv("SAA_LLM__CONCURRENCY", "1")
+        monkeypatch.setenv("SAA_LLM__RETRY__DEADLINE_SECONDS", str(deadline))
+        monkeypatch.setenv("SAA_LLM__RETRY__REQUEST_TIMEOUT_SECONDS", str(deadline))
     resources: PublicationResources
     async with publication_resources(tmp_path, monkeypatch) as resources:
         factory: TaskProposalFactory = await resources.app.state.dishka_container.get(
             TaskProposalFactory
         )
+        executor: ProposalExecutor = await resources.app.state.dishka_container.get(
+            ProposalExecutor
+        )
+        assert isinstance(executor, AsyncioProposalExecutor)
         chat_id: UUID = uuid4()
         session: AsyncSession
         async with resources.sessions() as session, session.begin():
@@ -113,6 +135,8 @@ async def execution_case_fixture(
                 confirm_evidence=True,
             ),
             await resources.app.state.dishka_container.get(TechnicalExecution),
+            await resources.app.state.dishka_container.get(GenerationCapacity),
+            executor,
         )
 
         async def load(_preflight: ProposalPreflight, *_args: object) -> VerifiedProposalBase:
@@ -124,8 +148,9 @@ async def execution_case_fixture(
             _agent: ArchitectureDesignAgent,
             _context: DesignContext,
             _profile: ModelProfile,
-            _budget: ExecutionBudget,
+            budget: ExecutionBudget,
         ) -> DesignResponse:
+            await budget.reserve()
             case.model_calls += 1
             return DesignResponse(
                 result=DesignNeedsInput(
@@ -179,6 +204,41 @@ async def saved_base(resources: PublicationResources) -> VerifiedProposalBase:
     )
 
 
+def generation_summary(caplog: pytest.LogCaptureFixture, proposal_id: UUID) -> str:
+    summaries: list[str] = [
+        line
+        for line in caplog.messages
+        if "proposal_generation " in line and str(proposal_id) in line
+    ]
+    assert len(summaries) == 1
+    return summaries[0]
+
+
+@pytest.mark.parametrize("execution_case", [0.5], indirect=True)
+async def test_queue_deadline_prevents_model_use_and_replay_cannot_duplicate_the_attempt(
+    execution_case: ExecutionCase, caplog: pytest.LogCaptureFixture
+) -> None:
+    async with execution_case.capacity.hold():
+        receipt: ProposalReceipt = await execution_case.start()
+        saved: ProposalRecord = await execution_case.saved(receipt.proposal_id)
+
+    assert saved.view.status == ProposalStatus.FAILED
+    assert saved.view.diagnostics == ("deadline_exceeded",)
+    assert saved.response_json is None
+    assert saved.candidate_json is None
+    assert execution_case.model_calls == 0
+    replay: ProposalReceipt = await execution_case.start()
+    assert replay.proposal_id == receipt.proposal_id
+    assert replay.status == ProposalStatus.FAILED
+    assert await execution_case.service.messages(execution_case.chat_id) == (receipt.proposal_id,)
+    summary: str = generation_summary(caplog, receipt.proposal_id)
+    assert "stage=queue" in summary
+    assert "reason=deadline_exceeded" in summary
+    assert "attempt=0" in summary
+    assert "queue_ms=" in summary
+    assert "request_timeout_ms=500" in summary
+
+
 @pytest.mark.parametrize("stage", ["generator", "preview", "validation", "persistence"])
 async def test_unexpected_stage_failure_is_durable_and_sanitized(
     execution_case: ExecutionCase,
@@ -213,12 +273,21 @@ async def test_unexpected_stage_failure_is_durable_and_sanitized(
     assert "RuntimeError" in caplog.text
     assert "unexpected_failure" in caplog.text
     assert "Sensitive provider response and SQL parameters" not in caplog.text
+    summary: str = generation_summary(caplog, view.proposal_id)
+    assert f"stage={stage}" in summary
+    assert "reason=proposal_execution_failed" in summary
+    assert "elapsed_ms=" in summary
+    assert "Reconcile sales" not in caplog.text
 
 
 @pytest.mark.parametrize("sqlstate", ["40001", "57P01"])
 async def test_transient_postgres_write_reuses_the_obtained_model_result(
-    execution_case: ExecutionCase, monkeypatch: pytest.MonkeyPatch, sqlstate: str
+    execution_case: ExecutionCase,
+    monkeypatch: pytest.MonkeyPatch,
+    sqlstate: str,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
+    caplog.set_level(logging.INFO)
     finish: Callable[[SqlAlchemyProposalStore, ProposalRecord], Awaitable[bool]] = (
         SqlAlchemyProposalStore.finish
     )
@@ -247,6 +316,43 @@ async def test_transient_postgres_write_reuses_the_obtained_model_result(
     assert saved.view.question == "Who owns reconciliation?"
     assert saved.response_json is not None
     assert execution_case.model_calls == 1
+    summary: str = generation_summary(caplog, view.proposal_id)
+    assert "stage=persistence" in summary
+    assert "attempt=1" in summary
+    assert "result=needs_input" in summary
+    assert "persistence_ms=" in summary
+    assert "generator_ms=" in summary
+    assert "Who owns reconciliation?" not in caplog.text
+
+
+async def test_result_losing_to_a_competing_expiry_is_not_reported_as_saved(
+    execution_case: ExecutionCase,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    finish: Callable[[SqlAlchemyProposalStore, ProposalRecord], Awaitable[bool]] = (
+        SqlAlchemyProposalStore.finish
+    )
+
+    async def lose_race(store: SqlAlchemyProposalStore, result: ProposalRecord) -> bool:
+        competing: SqlAlchemyProposalStore
+        async with proposal_stores(execution_case.sessions).open() as competing:
+            await competing.fail(
+                result.view.proposal_id, ProposalStatus.FAILED, "deadline_exceeded"
+            )
+        return await finish(store, result)
+
+    monkeypatch.setattr(SqlAlchemyProposalStore, "finish", lose_race)
+    view: ProposalReceipt = await execution_case.start()
+    saved: ProposalRecord = await execution_case.saved(view.proposal_id)
+    assert saved.view.status == ProposalStatus.FAILED
+    assert saved.view.diagnostics == ("deadline_exceeded",)
+    assert saved.response_json is None
+    assert execution_case.model_calls == 1
+    summary: str = generation_summary(caplog, view.proposal_id)
+    assert "stage=persistence" in summary
+    assert "reason=not_running_or_expired" in summary
+    assert "result=needs_input" not in summary
 
 
 @dataclass

@@ -1,0 +1,1781 @@
+{
+  "analysis": {
+    "answers": [],
+    "completed_at": "2026-12-25T21:41:36.346023Z",
+    "cycle": 0,
+    "digest": "be14ad039ce2db1d7ce934244ee69fbe1883c10b25a6793e325482b1ea34f611",
+    "history_id": "3562bc03-d014-418d-8a7c-699fb1808927",
+    "question_history": [],
+    "questions": [],
+    "requirement_refs": [
+      {
+        "id": "10db51ec-c2b6-4ec6-870d-b6be39f1649c",
+        "revision": 1
+      },
+      {
+        "id": "9ba7b3ed-e9d7-4951-a30d-a05dbd2ea14f",
+        "revision": 1
+      },
+      {
+        "id": "e2111a3d-e6ea-48c1-b4af-61f87ea1e1ce",
+        "revision": 1
+      }
+    ],
+    "resume_version": 0,
+    "risks": [],
+    "run_id": "abc5049a-b23e-4fa3-a621-f8f69f1026ef",
+    "source_check_ids": [
+      "262c35e6-724e-5dee-87a0-41bb6b6b70f4",
+      "6beb9478-1ec0-5431-8eac-c926cc0312ac",
+      "7256b54b-04f4-5788-85ff-3a884ae9890b"
+    ],
+    "sources": [
+      {
+        "alias": null,
+        "document_id": "b431db38-843e-477b-ac52-bda642e461a8",
+        "evidence_reason": null,
+        "evidence_status": "verified",
+        "external_document_id": null,
+        "external_version_id": null,
+        "fragment_id": "51fee9e8-15e6-50c0-a469-c4e152fb5455",
+        "id": "281a3375-1733-56d1-a845-a81464be8fc5",
+        "locator": {
+          "end": 7,
+          "kind": "lines",
+          "path": "",
+          "section": "Экран музея — часы работы зала",
+          "start": 7
+        },
+        "media_type": "text/markdown",
+        "original_name": "BRD-05-v2.md",
+        "parse_digest": "f8cad0b2a523535b88cae65571f743003c939cc5ad46d23b2de91773a4d178c2",
+        "parser_version": "documents-v1",
+        "path": "BRD-05-v2.md",
+        "quote": "R-03. Если, скажем так, хотя бы один из двух вызовов завершился ошибкой или каталог вернул пустой ответ, то в этом случае экран показывает «Расписание недоступно». Повторять запрос автоматически нельзя, то есть автоматических повторов быть не должно. Новое нажатие запускает весь процесс заново. Данные не сохраняются.",
+        "section": "Экран музея — часы работы зала",
+        "sha256": "e7b1fcee910a902e3ff0b0bbfc17203cdc8b23f8e4811b616e67e78adc8aadce",
+        "size_bytes": 1755,
+        "version_id": "fb182d1a-523d-407d-8354-94bd4b98d621"
+      },
+      {
+        "alias": null,
+        "document_id": "b431db38-843e-477b-ac52-bda642e461a8",
+        "evidence_reason": null,
+        "evidence_status": "verified",
+        "external_document_id": null,
+        "external_version_id": null,
+        "fragment_id": "0330ce93-5aa9-504c-93c1-cb55aeefebc3",
+        "id": "8fdf3d0e-d630-5c11-a605-a3670d5a6a1f",
+        "locator": {
+          "end": 5,
+          "kind": "lines",
+          "path": "",
+          "section": "Экран музея — часы работы зала",
+          "start": 5
+        },
+        "media_type": "text/markdown",
+        "original_name": "BRD-05-v2.md",
+        "parse_digest": "f8cad0b2a523535b88cae65571f743003c939cc5ad46d23b2de91773a4d178c2",
+        "parser_version": "documents-v1",
+        "path": "BRD-05-v2.md",
+        "quote": "R-02. Что касается собственно самого расписания, то каталог возвращает расписание в виде JSON с двумя полями, а именно opensAt и closesAt. Сервис передаёт этот JSON экрану без изменений. На экране посетитель видит время открытия и время закрытия по Москве, то есть оба времени указаны по московскому времени.",
+        "section": "Экран музея — часы работы зала",
+        "sha256": "e7b1fcee910a902e3ff0b0bbfc17203cdc8b23f8e4811b616e67e78adc8aadce",
+        "size_bytes": 1755,
+        "version_id": "fb182d1a-523d-407d-8354-94bd4b98d621"
+      },
+      {
+        "alias": null,
+        "document_id": "b431db38-843e-477b-ac52-bda642e461a8",
+        "evidence_reason": null,
+        "evidence_status": "verified",
+        "external_document_id": null,
+        "external_version_id": null,
+        "fragment_id": "8d9d88e5-860c-5002-8e79-8a35138978fe",
+        "id": "c7dfe780-3873-542e-893b-60a65198bb04",
+        "locator": {
+          "end": 3,
+          "kind": "lines",
+          "path": "",
+          "section": "Экран музея — часы работы зала",
+          "start": 3
+        },
+        "media_type": "text/markdown",
+        "original_name": "BRD-05-v2.md",
+        "parse_digest": "f8cad0b2a523535b88cae65571f743003c939cc5ad46d23b2de91773a4d178c2",
+        "parser_version": "documents-v1",
+        "path": "BRD-05-v2.md",
+        "quote": "R-01. При нажатии кнопки «Часы работы» экран один раз вызывает сервис расписания. Сервис расписания ровно один раз запрашивает у каталога музея расписание зала 17. Оба вызова синхронные, без авторизации. Экран → Сервис расписания: GET /halls/17/hours по HTTPS, порт 8443. Сервис расписания → Каталог музея: GET /halls/17/hours по HTTPS, порт 443.",
+        "section": "Экран музея — часы работы зала",
+        "sha256": "e7b1fcee910a902e3ff0b0bbfc17203cdc8b23f8e4811b616e67e78adc8aadce",
+        "size_bytes": 1755,
+        "version_id": "fb182d1a-523d-407d-8354-94bd4b98d621"
+      }
+    ]
+  },
+  "check_report": {
+    "approval": {
+      "input_digest": null,
+      "note": "Human approval has not been requested",
+      "status": "not_requested"
+    },
+    "check_ids": [
+      "262c35e6-724e-5dee-87a0-41bb6b6b70f4",
+      "60b5c389-c8bf-5ef3-97c7-b096da555b33",
+      "6beb9478-1ec0-5431-8eac-c926cc0312ac",
+      "7256b54b-04f4-5788-85ff-3a884ae9890b",
+      "88fd1e15-227d-58d1-b30d-c6f95d181b6f",
+      "baa9238b-2748-56b7-9e47-2748f7962c64",
+      "e6485907-5234-5387-9dd3-54700bebc093",
+      "f84c9b5d-28d8-5d89-a69e-f621ea19c31c"
+    ],
+    "method": "not_run"
+  },
+  "checks": [
+    {
+      "basis": "Server-owned immutable document metadata, original bytes and saved parse",
+      "details": "Original bytes, immutable metadata, saved parse and fragment evidence match",
+      "evaluated_scope": [
+        "281a3375-1733-56d1-a845-a81464be8fc5"
+      ],
+      "freshness": "current",
+      "id": "262c35e6-724e-5dee-87a0-41bb6b6b70f4",
+      "input_digest": "acbe7bf6b1b873dc814198d72122101ecc96df15507dda51c4240e6e18783d1a",
+      "layout_dependent": false,
+      "method": "original_bytes_and_saved_parse",
+      "origin": "analysis",
+      "quality": {
+        "basis": "This check verifies source evidence only",
+        "check_ids": [],
+        "input_digest": null,
+        "status": "confirmed"
+      },
+      "result": "passed",
+      "rule_refs": [],
+      "source_ids": [
+        "281a3375-1733-56d1-a845-a81464be8fc5"
+      ],
+      "subject": "Source fragment evidence",
+      "subject_refs": [
+        {
+          "id": "281a3375-1733-56d1-a845-a81464be8fc5",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "validator_id": "immutable_source_pin",
+      "validator_version": "2"
+    },
+    {
+      "basis": "Server-owned immutable document metadata, original bytes and saved parse",
+      "details": "Original bytes, immutable metadata, saved parse and fragment evidence match",
+      "evaluated_scope": [
+        "c52bcab1-2046-5848-9e72-af66f804a00b"
+      ],
+      "freshness": "current",
+      "id": "60b5c389-c8bf-5ef3-97c7-b096da555b33",
+      "input_digest": "a5bc5edcf2bf4bee73361234716450959ec1f16e851fdad9475c4369b7000cdb",
+      "layout_dependent": false,
+      "method": "original_bytes_and_saved_parse",
+      "origin": "analysis",
+      "quality": {
+        "basis": "This check verifies source evidence only",
+        "check_ids": [],
+        "input_digest": null,
+        "status": "confirmed"
+      },
+      "result": "passed",
+      "rule_refs": [],
+      "source_ids": [
+        "c52bcab1-2046-5848-9e72-af66f804a00b"
+      ],
+      "subject": "Source fragment evidence",
+      "subject_refs": [
+        {
+          "id": "c52bcab1-2046-5848-9e72-af66f804a00b",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "validator_id": "immutable_source_pin",
+      "validator_version": "2"
+    },
+    {
+      "basis": "Server-owned immutable document metadata, original bytes and saved parse",
+      "details": "Original bytes, immutable metadata, saved parse and fragment evidence match",
+      "evaluated_scope": [
+        "c7dfe780-3873-542e-893b-60a65198bb04"
+      ],
+      "freshness": "current",
+      "id": "6beb9478-1ec0-5431-8eac-c926cc0312ac",
+      "input_digest": "fc7b8db4053f048b74fab0d97dbeba4e178c704d0c2be862ed38477f43b140ec",
+      "layout_dependent": false,
+      "method": "original_bytes_and_saved_parse",
+      "origin": "analysis",
+      "quality": {
+        "basis": "This check verifies source evidence only",
+        "check_ids": [],
+        "input_digest": null,
+        "status": "confirmed"
+      },
+      "result": "passed",
+      "rule_refs": [],
+      "source_ids": [
+        "c7dfe780-3873-542e-893b-60a65198bb04"
+      ],
+      "subject": "Source fragment evidence",
+      "subject_refs": [
+        {
+          "id": "c7dfe780-3873-542e-893b-60a65198bb04",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "validator_id": "immutable_source_pin",
+      "validator_version": "2"
+    },
+    {
+      "basis": "Server-owned immutable document metadata, original bytes and saved parse",
+      "details": "Original bytes, immutable metadata, saved parse and fragment evidence match",
+      "evaluated_scope": [
+        "8fdf3d0e-d630-5c11-a605-a3670d5a6a1f"
+      ],
+      "freshness": "current",
+      "id": "7256b54b-04f4-5788-85ff-3a884ae9890b",
+      "input_digest": "2d310eb58e4f1abb59387b582f4580309981a73b08b46c97544e7e951c5b9ce9",
+      "layout_dependent": false,
+      "method": "original_bytes_and_saved_parse",
+      "origin": "analysis",
+      "quality": {
+        "basis": "This check verifies source evidence only",
+        "check_ids": [],
+        "input_digest": null,
+        "status": "confirmed"
+      },
+      "result": "passed",
+      "rule_refs": [],
+      "source_ids": [
+        "8fdf3d0e-d630-5c11-a605-a3670d5a6a1f"
+      ],
+      "subject": "Source fragment evidence",
+      "subject_refs": [
+        {
+          "id": "8fdf3d0e-d630-5c11-a605-a3670d5a6a1f",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "validator_id": "immutable_source_pin",
+      "validator_version": "2"
+    },
+    {
+      "basis": "No architecture validator has run",
+      "details": "",
+      "evaluated_scope": [],
+      "freshness": "stale",
+      "id": "88fd1e15-227d-58d1-b30d-c6f95d181b6f",
+      "input_digest": null,
+      "layout_dependent": false,
+      "method": "not_run",
+      "origin": "runtime",
+      "quality": {
+        "basis": "Architecture checks have not run",
+        "check_ids": [],
+        "input_digest": null,
+        "status": "needs_review"
+      },
+      "result": "not_run",
+      "rule_refs": [],
+      "source_ids": [],
+      "subject": "Architecture rules",
+      "subject_refs": [],
+      "validator_id": null,
+      "validator_version": null
+    },
+    {
+      "basis": "No architecture validator has run",
+      "details": "",
+      "evaluated_scope": [],
+      "freshness": "stale",
+      "id": "baa9238b-2748-56b7-9e47-2748f7962c64",
+      "input_digest": null,
+      "layout_dependent": false,
+      "method": "not_run",
+      "origin": "runtime",
+      "quality": {
+        "basis": "Architecture checks have not run",
+        "check_ids": [],
+        "input_digest": null,
+        "status": "needs_review"
+      },
+      "result": "not_run",
+      "rule_refs": [],
+      "source_ids": [],
+      "subject": "Architecture rules",
+      "subject_refs": [],
+      "validator_id": null,
+      "validator_version": null
+    },
+    {
+      "basis": "Server-owned immutable document metadata, original bytes and saved parse",
+      "details": "Original bytes, immutable metadata, saved parse and fragment evidence match",
+      "evaluated_scope": [
+        "1c016e86-684f-5ef1-a161-cc155139da6c"
+      ],
+      "freshness": "current",
+      "id": "e6485907-5234-5387-9dd3-54700bebc093",
+      "input_digest": "07a5533bf47b1a7be8ea86a3e0ca82b74f3902adbcc8471b1dadc3d8f25c3dc8",
+      "layout_dependent": false,
+      "method": "original_bytes_and_saved_parse",
+      "origin": "analysis",
+      "quality": {
+        "basis": "This check verifies source evidence only",
+        "check_ids": [],
+        "input_digest": null,
+        "status": "confirmed"
+      },
+      "result": "passed",
+      "rule_refs": [],
+      "source_ids": [
+        "1c016e86-684f-5ef1-a161-cc155139da6c"
+      ],
+      "subject": "Source fragment evidence",
+      "subject_refs": [
+        {
+          "id": "1c016e86-684f-5ef1-a161-cc155139da6c",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "validator_id": "immutable_source_pin",
+      "validator_version": "2"
+    },
+    {
+      "basis": "Server-owned immutable document metadata, original bytes and saved parse",
+      "details": "Original bytes, immutable metadata, saved parse and fragment evidence match",
+      "evaluated_scope": [
+        "b0b8424f-264f-5ad3-a42d-02f31307b00a"
+      ],
+      "freshness": "current",
+      "id": "f84c9b5d-28d8-5d89-a69e-f621ea19c31c",
+      "input_digest": "365894e24d242c359abddf3150af5b9e31046ffc1accc1144467aea20dead5ef",
+      "layout_dependent": false,
+      "method": "original_bytes_and_saved_parse",
+      "origin": "analysis",
+      "quality": {
+        "basis": "This check verifies source evidence only",
+        "check_ids": [],
+        "input_digest": null,
+        "status": "confirmed"
+      },
+      "result": "passed",
+      "rule_refs": [],
+      "source_ids": [
+        "b0b8424f-264f-5ad3-a42d-02f31307b00a"
+      ],
+      "subject": "Source fragment evidence",
+      "subject_refs": [
+        {
+          "id": "b0b8424f-264f-5ad3-a42d-02f31307b00a",
+          "kind": "source",
+          "revision": 1
+        }
+      ],
+      "validator_id": "immutable_source_pin",
+      "validator_version": "2"
+    }
+  ],
+  "decisions": [
+    {
+      "alternative": "Можно оставить текущие параметры. После принятия изменятся только параметры выбранного вызова.",
+      "approval": {
+        "input_digest": null,
+        "note": "Human approval has not been requested",
+        "status": "not_requested"
+      },
+      "freshness": "stale",
+      "id": "2d9c1e4b-0536-5081-a518-675c20fc2a00",
+      "migration_note": null,
+      "proposal": "Изменить параметры вызова Сервис расписания → Каталог музея",
+      "provenance": {
+        "author": "10000000-0000-4000-8000-000000000003",
+        "basis": [
+          "Изменить параметры вызова Сервис расписания → Каталог музея"
+        ],
+        "decision_refs": [],
+        "fragment": null,
+        "kind": "manual",
+        "requirement_refs": [
+          {
+            "id": "e2111a3d-e6ea-48c1-b4af-61f87ea1e1ce",
+            "revision": 1
+          }
+        ],
+        "rule_refs": [],
+        "source_ids": [
+          "c7dfe780-3873-542e-893b-60a65198bb04"
+        ],
+        "subject_refs": []
+      },
+      "requirement_refs": [
+        {
+          "id": "e2111a3d-e6ea-48c1-b4af-61f87ea1e1ce",
+          "revision": 1
+        }
+      ],
+      "revision": 1,
+      "rule_refs": [],
+      "status": "accepted",
+      "subject_refs": [
+        {
+          "id": "3ab9694e-7a31-5e74-bbbc-81bffc6a9771",
+          "kind": "object",
+          "revision": 2
+        },
+        {
+          "id": "cef0047e-379d-5b5f-afa8-399e7aac9db5",
+          "kind": "relationship",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "alternative": "Валидация на стороне сервиса расписания перед передачей данных экрану. — Текущий выбор обеспечивает централизацию логики проверки. Переключение на валидацию на стороне экрана возможно при необходимости снижения нагрузки на сервис. Посетитель получает актуальное время работы или сообщение об ошибке. Данные не сохраняются в системе.",
+      "approval": {
+        "input_digest": null,
+        "note": "Human approval has not been requested",
+        "status": "not_requested"
+      },
+      "freshness": "stale",
+      "id": "71ca147e-64fc-5cb9-9336-e2cee35926de",
+      "migration_note": null,
+      "proposal": "Архитектура реализует синхронный поток данных: Экран → Сервис расписания → Каталог музея. Сервис расписания выполняет валидацию JSON на наличие полей opensAt и closesAt согласно R-02. При ошибке любого вызова или отсутствии полей экран отображает «Расписание недоступно» согласно R-03. Разделение на два вызова обеспечивает корректную обработку промежуточного звена.",
+      "provenance": {
+        "author": "ArchitectureDesignAgent",
+        "basis": [
+          "Обеспечение отображения времени работы зала 17 по запросу посетителя с проверкой полноты данных."
+        ],
+        "decision_refs": [],
+        "fragment": null,
+        "kind": "ai",
+        "requirement_refs": [
+          {
+            "id": "10db51ec-c2b6-4ec6-870d-b6be39f1649c",
+            "revision": 1
+          },
+          {
+            "id": "9ba7b3ed-e9d7-4951-a30d-a05dbd2ea14f",
+            "revision": 1
+          },
+          {
+            "id": "e2111a3d-e6ea-48c1-b4af-61f87ea1e1ce",
+            "revision": 1
+          }
+        ],
+        "rule_refs": [],
+        "source_ids": [
+          "281a3375-1733-56d1-a845-a81464be8fc5",
+          "8fdf3d0e-d630-5c11-a605-a3670d5a6a1f",
+          "c7dfe780-3873-542e-893b-60a65198bb04"
+        ],
+        "subject_refs": []
+      },
+      "requirement_refs": [
+        {
+          "id": "10db51ec-c2b6-4ec6-870d-b6be39f1649c",
+          "revision": 1
+        },
+        {
+          "id": "9ba7b3ed-e9d7-4951-a30d-a05dbd2ea14f",
+          "revision": 1
+        },
+        {
+          "id": "e2111a3d-e6ea-48c1-b4af-61f87ea1e1ce",
+          "revision": 1
+        }
+      ],
+      "revision": 1,
+      "rule_refs": [],
+      "status": "accepted",
+      "subject_refs": [
+        {
+          "id": "02ac5ba6-7b59-59a8-9020-1834942dfa27",
+          "kind": "relationship",
+          "revision": 1
+        },
+        {
+          "id": "25ab7aaf-afcc-58f8-b1de-84da0220bbce",
+          "kind": "object",
+          "revision": 1
+        },
+        {
+          "id": "2732dd31-b763-5ea0-9d0d-ad47b4521013",
+          "kind": "object",
+          "revision": 1
+        },
+        {
+          "id": "3a2a6adc-b7a8-57b2-b99b-bb399c6b614a",
+          "kind": "relationship",
+          "revision": 1
+        },
+        {
+          "id": "6d0c131c-0794-5eec-b2c7-6bc2af4b8828",
+          "kind": "object",
+          "revision": 1
+        },
+        {
+          "id": "91635f61-865a-5d10-a659-6a9bbd6316f9",
+          "kind": "object",
+          "revision": 1
+        },
+        {
+          "id": "b673a223-1a02-59b2-b652-444ac9e0b483",
+          "kind": "relationship",
+          "revision": 1
+        },
+        {
+          "id": "cef0047e-379d-5b5f-afa8-399e7aac9db5",
+          "kind": "relationship",
+          "revision": 1
+        },
+        {
+          "id": "e0d7dcc2-1a4b-53c5-bcd8-020f6aa21918",
+          "kind": "object",
+          "revision": 1
+        }
+      ]
+    }
+  ],
+  "folders": [
+    {
+      "id": "e10e81e6-02e6-5ec5-8e2d-3e4c3d2d7080",
+      "name": "Логические виды",
+      "parent_id": null
+    }
+  ],
+  "format_id": "saa-runtime",
+  "name": "Система отображения расписания музея",
+  "objects": [
+    {
+      "alias": null,
+      "approval": {
+        "input_digest": null,
+        "note": "Human approval has not been requested",
+        "status": "not_requested"
+      },
+      "attributes": [
+        {
+          "name": "design_origin",
+          "value": "documented_existing"
+        },
+        {
+          "name": "responsibility",
+          "value": "Источник данных о расписании работы залов."
+        }
+      ],
+      "id": "25ab7aaf-afcc-58f8-b1de-84da0220bbce",
+      "kind": "system",
+      "name": "Каталог музея",
+      "owner_id": null,
+      "platform_id": null,
+      "provenance": {
+        "author": "ArchitectureDesignAgent",
+        "basis": [
+          "Источник данных о расписании работы залов."
+        ],
+        "decision_refs": [],
+        "fragment": null,
+        "kind": "ai",
+        "requirement_refs": [
+          {
+            "id": "e2111a3d-e6ea-48c1-b4af-61f87ea1e1ce",
+            "revision": 1
+          }
+        ],
+        "rule_refs": [],
+        "source_ids": [
+          "c7dfe780-3873-542e-893b-60a65198bb04"
+        ],
+        "subject_refs": []
+      },
+      "quality": {
+        "basis": "Architecture checks have not run",
+        "check_ids": [],
+        "input_digest": null,
+        "status": "needs_review"
+      },
+      "revision": 1,
+      "storage_id": null
+    },
+    {
+      "alias": null,
+      "approval": {
+        "input_digest": null,
+        "note": "Human approval has not been requested",
+        "status": "not_requested"
+      },
+      "attributes": [
+        {
+          "name": "design_origin",
+          "value": "proposed_new"
+        },
+        {
+          "name": "responsibility",
+          "value": "Промежуточный сервис для получения и валидации данных из каталога."
+        }
+      ],
+      "id": "2732dd31-b763-5ea0-9d0d-ad47b4521013",
+      "kind": "component",
+      "name": "Сервис расписания",
+      "owner_id": "6d0c131c-0794-5eec-b2c7-6bc2af4b8828",
+      "platform_id": null,
+      "provenance": {
+        "author": "ArchitectureDesignAgent",
+        "basis": [
+          "Промежуточный сервис для получения и валидации данных из каталога."
+        ],
+        "decision_refs": [],
+        "fragment": null,
+        "kind": "ai",
+        "requirement_refs": [
+          {
+            "id": "e2111a3d-e6ea-48c1-b4af-61f87ea1e1ce",
+            "revision": 1
+          }
+        ],
+        "rule_refs": [],
+        "source_ids": [
+          "c7dfe780-3873-542e-893b-60a65198bb04"
+        ],
+        "subject_refs": []
+      },
+      "quality": {
+        "basis": "Architecture checks have not run",
+        "check_ids": [],
+        "input_digest": null,
+        "status": "needs_review"
+      },
+      "revision": 1,
+      "storage_id": null
+    },
+    {
+      "alias": null,
+      "approval": {
+        "input_digest": null,
+        "note": "Human approval has not been requested",
+        "status": "not_requested"
+      },
+      "attributes": [
+        {
+          "name": "design_origin",
+          "value": "proposed_new"
+        },
+        {
+          "name": "port",
+          "value": "443"
+        },
+        {
+          "name": "protocol",
+          "value": "HTTPS"
+        },
+        {
+          "name": "security",
+          "value": "TLS 1.3, без авторизации"
+        }
+      ],
+      "id": "3ab9694e-7a31-5e74-bbbc-81bffc6a9771",
+      "kind": "interface",
+      "name": "GET /halls/17/hours",
+      "owner_id": "25ab7aaf-afcc-58f8-b1de-84da0220bbce",
+      "platform_id": null,
+      "provenance": {
+        "author": "10000000-0000-4000-8000-000000000003",
+        "basis": [
+          "Запрос данных из каталога для валидации.",
+          "Изменить параметры вызова Сервис расписания → Каталог музея"
+        ],
+        "decision_refs": [],
+        "fragment": null,
+        "kind": "manual",
+        "requirement_refs": [
+          {
+            "id": "e2111a3d-e6ea-48c1-b4af-61f87ea1e1ce",
+            "revision": 1
+          }
+        ],
+        "rule_refs": [],
+        "source_ids": [
+          "c7dfe780-3873-542e-893b-60a65198bb04"
+        ],
+        "subject_refs": []
+      },
+      "quality": {
+        "basis": "Architecture checks have not run",
+        "check_ids": [],
+        "input_digest": null,
+        "status": "needs_review"
+      },
+      "revision": 2,
+      "storage_id": null
+    },
+    {
+      "alias": null,
+      "approval": {
+        "input_digest": null,
+        "note": "Human approval has not been requested",
+        "status": "not_requested"
+      },
+      "attributes": [
+        {
+          "name": "constraints",
+          "value": [
+            "Экран один раз вызывает сервис расписания, сервис расписания один раз запрашивает каталог. — Ровно один сетевой запрос на каждом этапе; повторные попытки требуют нового нажатия кнопки.",
+            "Оба вызова синхронные, без авторизации. — Отсутствие токенов авторизации в заголовках; ожидание ответа на каждом этапе.",
+            "При ошибке или пустом ответе экран показывает «Расписание недоступно». — Пользователь видит сообщение об ошибке вместо расписания."
+          ]
+        },
+        {
+          "name": "design_origin",
+          "value": "proposed_new"
+        },
+        {
+          "name": "exclusions",
+          "value": "Автоматические повторы запросов, сохранение данных в системе, авторизация."
+        },
+        {
+          "name": "responsibility",
+          "value": "Обеспечение отображения времени работы зала 17 по запросу посетителя с проверкой полноты данных."
+        },
+        {
+          "name": "unknowns",
+          "value": [
+            "Механизм обработки ошибок при сетевых сбоях на уровне протокола HTTPS.",
+            "Формат сообщения об ошибке, возвращаемого сервисом расписания."
+          ]
+        }
+      ],
+      "id": "6d0c131c-0794-5eec-b2c7-6bc2af4b8828",
+      "kind": "system",
+      "name": "Система отображения расписания музея",
+      "owner_id": null,
+      "platform_id": null,
+      "provenance": {
+        "author": "ArchitectureDesignAgent",
+        "basis": [
+          "Обеспечение отображения времени работы зала 17 по запросу посетителя с проверкой полноты данных."
+        ],
+        "decision_refs": [],
+        "fragment": null,
+        "kind": "ai",
+        "requirement_refs": [
+          {
+            "id": "10db51ec-c2b6-4ec6-870d-b6be39f1649c",
+            "revision": 1
+          },
+          {
+            "id": "9ba7b3ed-e9d7-4951-a30d-a05dbd2ea14f",
+            "revision": 1
+          },
+          {
+            "id": "e2111a3d-e6ea-48c1-b4af-61f87ea1e1ce",
+            "revision": 1
+          }
+        ],
+        "rule_refs": [],
+        "source_ids": [
+          "281a3375-1733-56d1-a845-a81464be8fc5",
+          "8fdf3d0e-d630-5c11-a605-a3670d5a6a1f",
+          "c7dfe780-3873-542e-893b-60a65198bb04"
+        ],
+        "subject_refs": []
+      },
+      "quality": {
+        "basis": "Architecture checks have not run",
+        "check_ids": [],
+        "input_digest": null,
+        "status": "needs_review"
+      },
+      "revision": 1,
+      "storage_id": null
+    },
+    {
+      "alias": null,
+      "approval": {
+        "input_digest": null,
+        "note": "Human approval has not been requested",
+        "status": "not_requested"
+      },
+      "attributes": [
+        {
+          "name": "description",
+          "value": "Данные о времени открытия и закрытия зала. (opensAt, closesAt)"
+        },
+        {
+          "name": "design_origin",
+          "value": "proposed_new"
+        }
+      ],
+      "id": "91635f61-865a-5d10-a659-6a9bbd6316f9",
+      "kind": "data",
+      "name": "Расписание зала",
+      "owner_id": "25ab7aaf-afcc-58f8-b1de-84da0220bbce",
+      "platform_id": null,
+      "provenance": {
+        "author": "ArchitectureDesignAgent",
+        "basis": [
+          "Данные о времени открытия и закрытия зала. (opensAt, closesAt)"
+        ],
+        "decision_refs": [],
+        "fragment": null,
+        "kind": "ai",
+        "requirement_refs": [
+          {
+            "id": "9ba7b3ed-e9d7-4951-a30d-a05dbd2ea14f",
+            "revision": 1
+          },
+          {
+            "id": "e2111a3d-e6ea-48c1-b4af-61f87ea1e1ce",
+            "revision": 1
+          }
+        ],
+        "rule_refs": [],
+        "source_ids": [
+          "8fdf3d0e-d630-5c11-a605-a3670d5a6a1f",
+          "c7dfe780-3873-542e-893b-60a65198bb04"
+        ],
+        "subject_refs": []
+      },
+      "quality": {
+        "basis": "Architecture checks have not run",
+        "check_ids": [],
+        "input_digest": null,
+        "status": "needs_review"
+      },
+      "revision": 1,
+      "storage_id": null
+    },
+    {
+      "alias": null,
+      "approval": {
+        "input_digest": null,
+        "note": "Human approval has not been requested",
+        "status": "not_requested"
+      },
+      "attributes": [
+        {
+          "name": "design_origin",
+          "value": "proposed_new"
+        },
+        {
+          "name": "port",
+          "value": "8443"
+        },
+        {
+          "name": "protocol",
+          "value": "HTTPS"
+        },
+        {
+          "name": "security",
+          "value": "Без авторизации"
+        }
+      ],
+      "id": "bbfc2037-fce1-5034-a04e-b1c279adf2c6",
+      "kind": "interface",
+      "name": "GET /halls/17/hours",
+      "owner_id": "2732dd31-b763-5ea0-9d0d-ad47b4521013",
+      "platform_id": null,
+      "provenance": {
+        "author": "ArchitectureDesignAgent",
+        "basis": [
+          "Инициация запроса расписания при нажатии кнопки."
+        ],
+        "decision_refs": [],
+        "fragment": null,
+        "kind": "ai",
+        "requirement_refs": [
+          {
+            "id": "e2111a3d-e6ea-48c1-b4af-61f87ea1e1ce",
+            "revision": 1
+          }
+        ],
+        "rule_refs": [],
+        "source_ids": [
+          "c7dfe780-3873-542e-893b-60a65198bb04"
+        ],
+        "subject_refs": []
+      },
+      "quality": {
+        "basis": "Architecture checks have not run",
+        "check_ids": [],
+        "input_digest": null,
+        "status": "needs_review"
+      },
+      "revision": 1,
+      "storage_id": null
+    },
+    {
+      "alias": null,
+      "approval": {
+        "input_digest": null,
+        "note": "Human approval has not been requested",
+        "status": "not_requested"
+      },
+      "attributes": [
+        {
+          "name": "design_origin",
+          "value": "proposed_new"
+        },
+        {
+          "name": "responsibility",
+          "value": "Интерфейс для взаимодействия с посетителем и отображения расписания."
+        }
+      ],
+      "id": "e0d7dcc2-1a4b-53c5-bcd8-020f6aa21918",
+      "kind": "component",
+      "name": "Экран",
+      "owner_id": "6d0c131c-0794-5eec-b2c7-6bc2af4b8828",
+      "platform_id": null,
+      "provenance": {
+        "author": "ArchitectureDesignAgent",
+        "basis": [
+          "Интерфейс для взаимодействия с посетителем и отображения расписания."
+        ],
+        "decision_refs": [],
+        "fragment": null,
+        "kind": "ai",
+        "requirement_refs": [
+          {
+            "id": "e2111a3d-e6ea-48c1-b4af-61f87ea1e1ce",
+            "revision": 1
+          }
+        ],
+        "rule_refs": [],
+        "source_ids": [
+          "c7dfe780-3873-542e-893b-60a65198bb04"
+        ],
+        "subject_refs": []
+      },
+      "quality": {
+        "basis": "Architecture checks have not run",
+        "check_ids": [],
+        "input_digest": null,
+        "status": "needs_review"
+      },
+      "revision": 1,
+      "storage_id": null
+    }
+  ],
+  "relationships": [
+    {
+      "alias": null,
+      "approval": {
+        "input_digest": null,
+        "note": "Human approval has not been requested",
+        "status": "not_requested"
+      },
+      "attributes": [
+        {
+          "name": "mode",
+          "value": "Синхронный"
+        },
+        {
+          "name": "purpose",
+          "value": "Инициация запроса расписания при нажатии кнопки."
+        }
+      ],
+      "id": "02ac5ba6-7b59-59a8-9020-1834942dfa27",
+      "kind": "interaction",
+      "name": "Вызов расписания экраном",
+      "provenance": {
+        "author": "ArchitectureDesignAgent",
+        "basis": [
+          "Инициация запроса расписания при нажатии кнопки."
+        ],
+        "decision_refs": [],
+        "fragment": null,
+        "kind": "ai",
+        "requirement_refs": [
+          {
+            "id": "e2111a3d-e6ea-48c1-b4af-61f87ea1e1ce",
+            "revision": 1
+          }
+        ],
+        "rule_refs": [],
+        "source_ids": [
+          "c7dfe780-3873-542e-893b-60a65198bb04"
+        ],
+        "subject_refs": []
+      },
+      "quality": {
+        "basis": "Architecture checks have not run",
+        "check_ids": [],
+        "input_digest": null,
+        "status": "needs_review"
+      },
+      "revision": 1,
+      "semantics": {
+        "access_mode": "not_applicable",
+        "data_ids": [],
+        "interaction_id": null,
+        "interface_id": "bbfc2037-fce1-5034-a04e-b1c279adf2c6"
+      },
+      "source_id": "e0d7dcc2-1a4b-53c5-bcd8-020f6aa21918",
+      "target_id": "2732dd31-b763-5ea0-9d0d-ad47b4521013"
+    },
+    {
+      "alias": null,
+      "approval": {
+        "input_digest": null,
+        "note": "Human approval has not been requested",
+        "status": "not_requested"
+      },
+      "attributes": [
+        {
+          "name": "purpose",
+          "value": "Синхронный запрос расписания от экрана к сервису."
+        }
+      ],
+      "id": "3a2a6adc-b7a8-57b2-b99b-bb399c6b614a",
+      "kind": "data_flow",
+      "name": "Запрос расписания экраном",
+      "provenance": {
+        "author": "ArchitectureDesignAgent",
+        "basis": [
+          "Синхронный запрос расписания от экрана к сервису."
+        ],
+        "decision_refs": [],
+        "fragment": null,
+        "kind": "ai",
+        "requirement_refs": [
+          {
+            "id": "e2111a3d-e6ea-48c1-b4af-61f87ea1e1ce",
+            "revision": 1
+          }
+        ],
+        "rule_refs": [],
+        "source_ids": [
+          "c7dfe780-3873-542e-893b-60a65198bb04"
+        ],
+        "subject_refs": []
+      },
+      "quality": {
+        "basis": "Architecture checks have not run",
+        "check_ids": [],
+        "input_digest": null,
+        "status": "needs_review"
+      },
+      "revision": 1,
+      "semantics": {
+        "access_mode": "read",
+        "data_ids": [
+          "91635f61-865a-5d10-a659-6a9bbd6316f9"
+        ],
+        "interaction_id": "02ac5ba6-7b59-59a8-9020-1834942dfa27",
+        "interface_id": null
+      },
+      "source_id": "2732dd31-b763-5ea0-9d0d-ad47b4521013",
+      "target_id": "e0d7dcc2-1a4b-53c5-bcd8-020f6aa21918"
+    },
+    {
+      "alias": null,
+      "approval": {
+        "input_digest": null,
+        "note": "Human approval has not been requested",
+        "status": "not_requested"
+      },
+      "attributes": [
+        {
+          "name": "purpose",
+          "value": "Синхронный запрос расписания от сервиса к каталогу."
+        }
+      ],
+      "id": "b673a223-1a02-59b2-b652-444ac9e0b483",
+      "kind": "data_flow",
+      "name": "Запрос расписания сервисом",
+      "provenance": {
+        "author": "ArchitectureDesignAgent",
+        "basis": [
+          "Синхронный запрос расписания от сервиса к каталогу."
+        ],
+        "decision_refs": [],
+        "fragment": null,
+        "kind": "ai",
+        "requirement_refs": [
+          {
+            "id": "e2111a3d-e6ea-48c1-b4af-61f87ea1e1ce",
+            "revision": 1
+          }
+        ],
+        "rule_refs": [],
+        "source_ids": [
+          "c7dfe780-3873-542e-893b-60a65198bb04"
+        ],
+        "subject_refs": []
+      },
+      "quality": {
+        "basis": "Architecture checks have not run",
+        "check_ids": [],
+        "input_digest": null,
+        "status": "needs_review"
+      },
+      "revision": 1,
+      "semantics": {
+        "access_mode": "read",
+        "data_ids": [
+          "91635f61-865a-5d10-a659-6a9bbd6316f9"
+        ],
+        "interaction_id": "cef0047e-379d-5b5f-afa8-399e7aac9db5",
+        "interface_id": null
+      },
+      "source_id": "25ab7aaf-afcc-58f8-b1de-84da0220bbce",
+      "target_id": "2732dd31-b763-5ea0-9d0d-ad47b4521013"
+    },
+    {
+      "alias": null,
+      "approval": {
+        "input_digest": null,
+        "note": "Human approval has not been requested",
+        "status": "not_requested"
+      },
+      "attributes": [
+        {
+          "name": "mode",
+          "value": "Синхронный"
+        },
+        {
+          "name": "purpose",
+          "value": "Запрос данных из каталога для валидации."
+        }
+      ],
+      "id": "cef0047e-379d-5b5f-afa8-399e7aac9db5",
+      "kind": "interaction",
+      "name": "Вызов расписания сервисом",
+      "provenance": {
+        "author": "10000000-0000-4000-8000-000000000003",
+        "basis": [
+          "Запрос данных из каталога для валидации.",
+          "Изменить параметры вызова Сервис расписания → Каталог музея"
+        ],
+        "decision_refs": [],
+        "fragment": null,
+        "kind": "manual",
+        "requirement_refs": [
+          {
+            "id": "e2111a3d-e6ea-48c1-b4af-61f87ea1e1ce",
+            "revision": 1
+          }
+        ],
+        "rule_refs": [],
+        "source_ids": [
+          "c7dfe780-3873-542e-893b-60a65198bb04"
+        ],
+        "subject_refs": []
+      },
+      "quality": {
+        "basis": "Architecture checks have not run",
+        "check_ids": [],
+        "input_digest": null,
+        "status": "needs_review"
+      },
+      "revision": 2,
+      "semantics": {
+        "access_mode": "not_applicable",
+        "data_ids": [],
+        "interaction_id": null,
+        "interface_id": "3ab9694e-7a31-5e74-bbbc-81bffc6a9771"
+      },
+      "source_id": "2732dd31-b763-5ea0-9d0d-ad47b4521013",
+      "target_id": "25ab7aaf-afcc-58f8-b1de-84da0220bbce"
+    }
+  ],
+  "requirements": [
+    {
+      "category": "functional",
+      "code": null,
+      "coverage": {
+        "complete": true,
+        "processed_fragments": 4,
+        "subject_ids": [],
+        "total_fragments": 4,
+        "warnings": []
+      },
+      "evidence": [
+        {
+          "alias": null,
+          "document_id": "b431db38-843e-477b-ac52-bda642e461a8",
+          "evidence_reason": null,
+          "evidence_status": "verified",
+          "external_document_id": null,
+          "external_version_id": null,
+          "fragment_id": "51fee9e8-15e6-50c0-a469-c4e152fb5455",
+          "id": "281a3375-1733-56d1-a845-a81464be8fc5",
+          "locator": {
+            "end": 7,
+            "kind": "lines",
+            "path": "",
+            "section": "Экран музея — часы работы зала",
+            "start": 7
+          },
+          "media_type": "text/markdown",
+          "original_name": "BRD-05-v2.md",
+          "parse_digest": "f8cad0b2a523535b88cae65571f743003c939cc5ad46d23b2de91773a4d178c2",
+          "parser_version": "documents-v1",
+          "path": "BRD-05-v2.md",
+          "quote": "R-03. Если, скажем так, хотя бы один из двух вызовов завершился ошибкой или каталог вернул пустой ответ, то в этом случае экран показывает «Расписание недоступно». Повторять запрос автоматически нельзя, то есть автоматических повторов быть не должно. Новое нажатие запускает весь процесс заново. Данные не сохраняются.",
+          "section": "Экран музея — часы работы зала",
+          "sha256": "e7b1fcee910a902e3ff0b0bbfc17203cdc8b23f8e4811b616e67e78adc8aadce",
+          "size_bytes": 1755,
+          "version_id": "fb182d1a-523d-407d-8354-94bd4b98d621"
+        }
+      ],
+      "id": "10db51ec-c2b6-4ec6-870d-b6be39f1649c",
+      "normalized_text": "R-03. Если, скажем так, хотя бы один из двух вызовов завершился ошибкой или каталог вернул пустой ответ, то в этом случае экран показывает «Расписание недоступно». Повторять запрос автоматически нельзя, то есть автоматических повторов быть не должно. Новое нажатие запускает весь процесс заново. Данные не сохраняются.",
+      "original_text": "R-03. Если, скажем так, хотя бы один из двух вызовов завершился ошибкой или каталог вернул пустой ответ, то в этом случае экран показывает «Расписание недоступно». Повторять запрос автоматически нельзя, то есть автоматических повторов быть не должно. Новое нажатие запускает весь процесс заново. Данные не сохраняются.",
+      "revision": 1,
+      "status": "needs_review"
+    },
+    {
+      "category": "functional",
+      "code": null,
+      "coverage": {
+        "complete": true,
+        "processed_fragments": 4,
+        "subject_ids": [],
+        "total_fragments": 4,
+        "warnings": []
+      },
+      "evidence": [
+        {
+          "alias": null,
+          "document_id": "b431db38-843e-477b-ac52-bda642e461a8",
+          "evidence_reason": null,
+          "evidence_status": "verified",
+          "external_document_id": null,
+          "external_version_id": null,
+          "fragment_id": "22a5f423-b865-5853-8fa6-29b9dd943f7f",
+          "id": "b0b8424f-264f-5ad3-a42d-02f31307b00a",
+          "locator": {
+            "end": 3,
+            "kind": "lines",
+            "path": "",
+            "section": "Экран музея — часы работы зала",
+            "start": 3
+          },
+          "media_type": "text/markdown",
+          "original_name": "BRD-05.md",
+          "parse_digest": "4f7402e74eb8c3e43c1ef1543c19c28b67324a720760a9217f144d26c6810fd0",
+          "parser_version": "documents-v1",
+          "path": "BRD-05.md",
+          "quote": "R-01. Ну, в общем, когда посетитель нажимает кнопку «Часы работы», то в этот момент, то есть именно по нажатию этой кнопки, экран один раз вызывает сервис расписания. Сервис, в свою очередь, ровно один раз запрашивает у каталога музея расписание зала 17. Оба вызова синхронные, GET /halls/17/hours по HTTPS, порт 443, без авторизации.",
+          "section": "Экран музея — часы работы зала",
+          "sha256": "363fc58a9dd090a45fbaa88e56bb12c889144234b2e6372ab86d556a8756f5bd",
+          "size_bytes": 1751,
+          "version_id": "c28b6d73-e95e-4c05-9898-881d2cf0eeec"
+        }
+      ],
+      "id": "73075d3e-f3cb-4e0a-a710-b7cadaaddd75",
+      "normalized_text": "R-01. Ну, в общем, когда посетитель нажимает кнопку «Часы работы», то в этот момент, то есть именно по нажатию этой кнопки, экран один раз вызывает сервис расписания. Сервис, в свою очередь, ровно один раз запрашивает у каталога музея расписание зала 17. Оба вызова синхронные, GET /halls/17/hours по HTTPS, порт 443, без авторизации.",
+      "original_text": "R-01. Ну, в общем, когда посетитель нажимает кнопку «Часы работы», то в этот момент, то есть именно по нажатию этой кнопки, экран один раз вызывает сервис расписания. Сервис, в свою очередь, ровно один раз запрашивает у каталога музея расписание зала 17. Оба вызова синхронные, GET /halls/17/hours по HTTPS, порт 443, без авторизации.",
+      "revision": 1,
+      "status": "needs_review"
+    },
+    {
+      "category": "functional",
+      "code": null,
+      "coverage": {
+        "complete": true,
+        "processed_fragments": 4,
+        "subject_ids": [],
+        "total_fragments": 4,
+        "warnings": []
+      },
+      "evidence": [
+        {
+          "alias": null,
+          "document_id": "b431db38-843e-477b-ac52-bda642e461a8",
+          "evidence_reason": null,
+          "evidence_status": "verified",
+          "external_document_id": null,
+          "external_version_id": null,
+          "fragment_id": "72f5f8f3-2706-5390-91fe-314ff0f8cad5",
+          "id": "c52bcab1-2046-5848-9e72-af66f804a00b",
+          "locator": {
+            "end": 7,
+            "kind": "lines",
+            "path": "",
+            "section": "Экран музея — часы работы зала",
+            "start": 7
+          },
+          "media_type": "text/markdown",
+          "original_name": "BRD-05.md",
+          "parse_digest": "4f7402e74eb8c3e43c1ef1543c19c28b67324a720760a9217f144d26c6810fd0",
+          "parser_version": "documents-v1",
+          "path": "BRD-05.md",
+          "quote": "R-03. Если, скажем так, хотя бы один из двух вызовов завершился ошибкой или каталог вернул пустой ответ, то в этом случае экран показывает «Расписание недоступно». Повторять запрос автоматически нельзя, то есть автоматических повторов быть не должно. Новое нажатие запускает весь процесс заново. Данные не сохраняются.",
+          "section": "Экран музея — часы работы зала",
+          "sha256": "363fc58a9dd090a45fbaa88e56bb12c889144234b2e6372ab86d556a8756f5bd",
+          "size_bytes": 1751,
+          "version_id": "c28b6d73-e95e-4c05-9898-881d2cf0eeec"
+        }
+      ],
+      "id": "7d7bb82a-e836-470a-9612-ca8a32bafc80",
+      "normalized_text": "R-03. Если, скажем так, хотя бы один из двух вызовов завершился ошибкой или каталог вернул пустой ответ, то в этом случае экран показывает «Расписание недоступно». Повторять запрос автоматически нельзя, то есть автоматических повторов быть не должно. Новое нажатие запускает весь процесс заново. Данные не сохраняются.",
+      "original_text": "R-03. Если, скажем так, хотя бы один из двух вызовов завершился ошибкой или каталог вернул пустой ответ, то в этом случае экран показывает «Расписание недоступно». Повторять запрос автоматически нельзя, то есть автоматических повторов быть не должно. Новое нажатие запускает весь процесс заново. Данные не сохраняются.",
+      "revision": 1,
+      "status": "needs_review"
+    },
+    {
+      "category": "data",
+      "code": null,
+      "coverage": {
+        "complete": true,
+        "processed_fragments": 4,
+        "subject_ids": [],
+        "total_fragments": 4,
+        "warnings": []
+      },
+      "evidence": [
+        {
+          "alias": null,
+          "document_id": "b431db38-843e-477b-ac52-bda642e461a8",
+          "evidence_reason": null,
+          "evidence_status": "verified",
+          "external_document_id": null,
+          "external_version_id": null,
+          "fragment_id": "eb996218-43cc-53d4-9245-d874a31ed2e1",
+          "id": "1c016e86-684f-5ef1-a161-cc155139da6c",
+          "locator": {
+            "end": 5,
+            "kind": "lines",
+            "path": "",
+            "section": "Экран музея — часы работы зала",
+            "start": 5
+          },
+          "media_type": "text/markdown",
+          "original_name": "BRD-05.md",
+          "parse_digest": "4f7402e74eb8c3e43c1ef1543c19c28b67324a720760a9217f144d26c6810fd0",
+          "parser_version": "documents-v1",
+          "path": "BRD-05.md",
+          "quote": "R-02. Что касается собственно самого расписания, то каталог возвращает расписание в виде JSON с двумя полями, а именно opensAt и closesAt. Сервис передаёт этот JSON экрану без изменений. На экране посетитель видит время открытия и время закрытия по Москве, то есть оба времени указаны по московскому времени.",
+          "section": "Экран музея — часы работы зала",
+          "sha256": "363fc58a9dd090a45fbaa88e56bb12c889144234b2e6372ab86d556a8756f5bd",
+          "size_bytes": 1751,
+          "version_id": "c28b6d73-e95e-4c05-9898-881d2cf0eeec"
+        }
+      ],
+      "id": "85f32d56-4468-4a6f-8be2-667a3e2bfc4a",
+      "normalized_text": "R-02. Что касается собственно самого расписания, то каталог возвращает расписание в виде JSON с двумя полями, а именно opensAt и closesAt. Сервис передаёт этот JSON экрану без изменений. На экране посетитель видит время открытия и время закрытия по Москве, то есть оба времени указаны по московскому времени.",
+      "original_text": "R-02. Что касается собственно самого расписания, то каталог возвращает расписание в виде JSON с двумя полями, а именно opensAt и closesAt. Сервис передаёт этот JSON экрану без изменений. На экране посетитель видит время открытия и время закрытия по Москве, то есть оба времени указаны по московскому времени.",
+      "revision": 1,
+      "status": "needs_review"
+    },
+    {
+      "category": "data",
+      "code": null,
+      "coverage": {
+        "complete": true,
+        "processed_fragments": 4,
+        "subject_ids": [],
+        "total_fragments": 4,
+        "warnings": []
+      },
+      "evidence": [
+        {
+          "alias": null,
+          "document_id": "b431db38-843e-477b-ac52-bda642e461a8",
+          "evidence_reason": null,
+          "evidence_status": "verified",
+          "external_document_id": null,
+          "external_version_id": null,
+          "fragment_id": "0330ce93-5aa9-504c-93c1-cb55aeefebc3",
+          "id": "8fdf3d0e-d630-5c11-a605-a3670d5a6a1f",
+          "locator": {
+            "end": 5,
+            "kind": "lines",
+            "path": "",
+            "section": "Экран музея — часы работы зала",
+            "start": 5
+          },
+          "media_type": "text/markdown",
+          "original_name": "BRD-05-v2.md",
+          "parse_digest": "f8cad0b2a523535b88cae65571f743003c939cc5ad46d23b2de91773a4d178c2",
+          "parser_version": "documents-v1",
+          "path": "BRD-05-v2.md",
+          "quote": "R-02. Что касается собственно самого расписания, то каталог возвращает расписание в виде JSON с двумя полями, а именно opensAt и closesAt. Сервис передаёт этот JSON экрану без изменений. На экране посетитель видит время открытия и время закрытия по Москве, то есть оба времени указаны по московскому времени.",
+          "section": "Экран музея — часы работы зала",
+          "sha256": "e7b1fcee910a902e3ff0b0bbfc17203cdc8b23f8e4811b616e67e78adc8aadce",
+          "size_bytes": 1755,
+          "version_id": "fb182d1a-523d-407d-8354-94bd4b98d621"
+        }
+      ],
+      "id": "9ba7b3ed-e9d7-4951-a30d-a05dbd2ea14f",
+      "normalized_text": "R-02. Что касается собственно самого расписания, то каталог возвращает расписание в виде JSON с двумя полями, а именно opensAt и closesAt. Сервис передаёт этот JSON экрану без изменений. На экране посетитель видит время открытия и время закрытия по Москве, то есть оба времени указаны по московскому времени.",
+      "original_text": "R-02. Что касается собственно самого расписания, то каталог возвращает расписание в виде JSON с двумя полями, а именно opensAt и closesAt. Сервис передаёт этот JSON экрану без изменений. На экране посетитель видит время открытия и время закрытия по Москве, то есть оба времени указаны по московскому времени.",
+      "revision": 1,
+      "status": "needs_review"
+    },
+    {
+      "category": "functional",
+      "code": null,
+      "coverage": {
+        "complete": true,
+        "processed_fragments": 4,
+        "subject_ids": [],
+        "total_fragments": 4,
+        "warnings": []
+      },
+      "evidence": [
+        {
+          "alias": null,
+          "document_id": "b431db38-843e-477b-ac52-bda642e461a8",
+          "evidence_reason": null,
+          "evidence_status": "verified",
+          "external_document_id": null,
+          "external_version_id": null,
+          "fragment_id": "8d9d88e5-860c-5002-8e79-8a35138978fe",
+          "id": "c7dfe780-3873-542e-893b-60a65198bb04",
+          "locator": {
+            "end": 3,
+            "kind": "lines",
+            "path": "",
+            "section": "Экран музея — часы работы зала",
+            "start": 3
+          },
+          "media_type": "text/markdown",
+          "original_name": "BRD-05-v2.md",
+          "parse_digest": "f8cad0b2a523535b88cae65571f743003c939cc5ad46d23b2de91773a4d178c2",
+          "parser_version": "documents-v1",
+          "path": "BRD-05-v2.md",
+          "quote": "R-01. При нажатии кнопки «Часы работы» экран один раз вызывает сервис расписания. Сервис расписания ровно один раз запрашивает у каталога музея расписание зала 17. Оба вызова синхронные, без авторизации. Экран → Сервис расписания: GET /halls/17/hours по HTTPS, порт 8443. Сервис расписания → Каталог музея: GET /halls/17/hours по HTTPS, порт 443.",
+          "section": "Экран музея — часы работы зала",
+          "sha256": "e7b1fcee910a902e3ff0b0bbfc17203cdc8b23f8e4811b616e67e78adc8aadce",
+          "size_bytes": 1755,
+          "version_id": "fb182d1a-523d-407d-8354-94bd4b98d621"
+        }
+      ],
+      "id": "e2111a3d-e6ea-48c1-b4af-61f87ea1e1ce",
+      "normalized_text": "R-01. При нажатии кнопки «Часы работы» экран один раз вызывает сервис расписания. Сервис расписания ровно один раз запрашивает у каталога музея расписание зала 17. Оба вызова синхронные, без авторизации. Экран → Сервис расписания: GET /halls/17/hours по HTTPS, порт 8443. Сервис расписания → Каталог музея: GET /halls/17/hours по HTTPS, порт 443.",
+      "original_text": "R-01. При нажатии кнопки «Часы работы» экран один раз вызывает сервис расписания. Сервис расписания ровно один раз запрашивает у каталога музея расписание зала 17. Оба вызова синхронные, без авторизации. Экран → Сервис расписания: GET /halls/17/hours по HTTPS, порт 8443. Сервис расписания → Каталог музея: GET /halls/17/hours по HTTPS, порт 443.",
+      "revision": 1,
+      "status": "needs_review"
+    }
+  ],
+  "rules": [],
+  "schema_version": "1.1",
+  "scope": {
+    "context": [],
+    "name": "Система отображения расписания музея",
+    "selected_object_ids": [
+      "25ab7aaf-afcc-58f8-b1de-84da0220bbce",
+      "2732dd31-b763-5ea0-9d0d-ad47b4521013",
+      "6d0c131c-0794-5eec-b2c7-6bc2af4b8828",
+      "91635f61-865a-5d10-a659-6a9bbd6316f9",
+      "e0d7dcc2-1a4b-53c5-bcd8-020f6aa21918"
+    ],
+    "task_id": "3562bc03-d014-418d-8a7c-699fb1808927"
+  },
+  "selected_object_ids": [
+    "25ab7aaf-afcc-58f8-b1de-84da0220bbce",
+    "2732dd31-b763-5ea0-9d0d-ad47b4521013",
+    "6d0c131c-0794-5eec-b2c7-6bc2af4b8828",
+    "91635f61-865a-5d10-a659-6a9bbd6316f9",
+    "e0d7dcc2-1a4b-53c5-bcd8-020f6aa21918"
+  ],
+  "sources": [
+    {
+      "alias": null,
+      "document_id": "b431db38-843e-477b-ac52-bda642e461a8",
+      "evidence_reason": null,
+      "evidence_status": "verified",
+      "external_document_id": null,
+      "external_version_id": null,
+      "fragment_id": "eb996218-43cc-53d4-9245-d874a31ed2e1",
+      "id": "1c016e86-684f-5ef1-a161-cc155139da6c",
+      "locator": {
+        "end": 5,
+        "kind": "lines",
+        "path": "",
+        "section": "Экран музея — часы работы зала",
+        "start": 5
+      },
+      "media_type": "text/markdown",
+      "original_name": "BRD-05.md",
+      "parse_digest": "4f7402e74eb8c3e43c1ef1543c19c28b67324a720760a9217f144d26c6810fd0",
+      "parser_version": "documents-v1",
+      "path": "BRD-05.md",
+      "quote": "R-02. Что касается собственно самого расписания, то каталог возвращает расписание в виде JSON с двумя полями, а именно opensAt и closesAt. Сервис передаёт этот JSON экрану без изменений. На экране посетитель видит время открытия и время закрытия по Москве, то есть оба времени указаны по московскому времени.",
+      "section": "Экран музея — часы работы зала",
+      "sha256": "363fc58a9dd090a45fbaa88e56bb12c889144234b2e6372ab86d556a8756f5bd",
+      "size_bytes": 1751,
+      "version_id": "c28b6d73-e95e-4c05-9898-881d2cf0eeec"
+    },
+    {
+      "alias": null,
+      "document_id": "b431db38-843e-477b-ac52-bda642e461a8",
+      "evidence_reason": null,
+      "evidence_status": "verified",
+      "external_document_id": null,
+      "external_version_id": null,
+      "fragment_id": "51fee9e8-15e6-50c0-a469-c4e152fb5455",
+      "id": "281a3375-1733-56d1-a845-a81464be8fc5",
+      "locator": {
+        "end": 7,
+        "kind": "lines",
+        "path": "",
+        "section": "Экран музея — часы работы зала",
+        "start": 7
+      },
+      "media_type": "text/markdown",
+      "original_name": "BRD-05-v2.md",
+      "parse_digest": "f8cad0b2a523535b88cae65571f743003c939cc5ad46d23b2de91773a4d178c2",
+      "parser_version": "documents-v1",
+      "path": "BRD-05-v2.md",
+      "quote": "R-03. Если, скажем так, хотя бы один из двух вызовов завершился ошибкой или каталог вернул пустой ответ, то в этом случае экран показывает «Расписание недоступно». Повторять запрос автоматически нельзя, то есть автоматических повторов быть не должно. Новое нажатие запускает весь процесс заново. Данные не сохраняются.",
+      "section": "Экран музея — часы работы зала",
+      "sha256": "e7b1fcee910a902e3ff0b0bbfc17203cdc8b23f8e4811b616e67e78adc8aadce",
+      "size_bytes": 1755,
+      "version_id": "fb182d1a-523d-407d-8354-94bd4b98d621"
+    },
+    {
+      "alias": null,
+      "document_id": "b431db38-843e-477b-ac52-bda642e461a8",
+      "evidence_reason": null,
+      "evidence_status": "verified",
+      "external_document_id": null,
+      "external_version_id": null,
+      "fragment_id": "0330ce93-5aa9-504c-93c1-cb55aeefebc3",
+      "id": "8fdf3d0e-d630-5c11-a605-a3670d5a6a1f",
+      "locator": {
+        "end": 5,
+        "kind": "lines",
+        "path": "",
+        "section": "Экран музея — часы работы зала",
+        "start": 5
+      },
+      "media_type": "text/markdown",
+      "original_name": "BRD-05-v2.md",
+      "parse_digest": "f8cad0b2a523535b88cae65571f743003c939cc5ad46d23b2de91773a4d178c2",
+      "parser_version": "documents-v1",
+      "path": "BRD-05-v2.md",
+      "quote": "R-02. Что касается собственно самого расписания, то каталог возвращает расписание в виде JSON с двумя полями, а именно opensAt и closesAt. Сервис передаёт этот JSON экрану без изменений. На экране посетитель видит время открытия и время закрытия по Москве, то есть оба времени указаны по московскому времени.",
+      "section": "Экран музея — часы работы зала",
+      "sha256": "e7b1fcee910a902e3ff0b0bbfc17203cdc8b23f8e4811b616e67e78adc8aadce",
+      "size_bytes": 1755,
+      "version_id": "fb182d1a-523d-407d-8354-94bd4b98d621"
+    },
+    {
+      "alias": null,
+      "document_id": "b431db38-843e-477b-ac52-bda642e461a8",
+      "evidence_reason": null,
+      "evidence_status": "verified",
+      "external_document_id": null,
+      "external_version_id": null,
+      "fragment_id": "22a5f423-b865-5853-8fa6-29b9dd943f7f",
+      "id": "b0b8424f-264f-5ad3-a42d-02f31307b00a",
+      "locator": {
+        "end": 3,
+        "kind": "lines",
+        "path": "",
+        "section": "Экран музея — часы работы зала",
+        "start": 3
+      },
+      "media_type": "text/markdown",
+      "original_name": "BRD-05.md",
+      "parse_digest": "4f7402e74eb8c3e43c1ef1543c19c28b67324a720760a9217f144d26c6810fd0",
+      "parser_version": "documents-v1",
+      "path": "BRD-05.md",
+      "quote": "R-01. Ну, в общем, когда посетитель нажимает кнопку «Часы работы», то в этот момент, то есть именно по нажатию этой кнопки, экран один раз вызывает сервис расписания. Сервис, в свою очередь, ровно один раз запрашивает у каталога музея расписание зала 17. Оба вызова синхронные, GET /halls/17/hours по HTTPS, порт 443, без авторизации.",
+      "section": "Экран музея — часы работы зала",
+      "sha256": "363fc58a9dd090a45fbaa88e56bb12c889144234b2e6372ab86d556a8756f5bd",
+      "size_bytes": 1751,
+      "version_id": "c28b6d73-e95e-4c05-9898-881d2cf0eeec"
+    },
+    {
+      "alias": null,
+      "document_id": "b431db38-843e-477b-ac52-bda642e461a8",
+      "evidence_reason": null,
+      "evidence_status": "verified",
+      "external_document_id": null,
+      "external_version_id": null,
+      "fragment_id": "72f5f8f3-2706-5390-91fe-314ff0f8cad5",
+      "id": "c52bcab1-2046-5848-9e72-af66f804a00b",
+      "locator": {
+        "end": 7,
+        "kind": "lines",
+        "path": "",
+        "section": "Экран музея — часы работы зала",
+        "start": 7
+      },
+      "media_type": "text/markdown",
+      "original_name": "BRD-05.md",
+      "parse_digest": "4f7402e74eb8c3e43c1ef1543c19c28b67324a720760a9217f144d26c6810fd0",
+      "parser_version": "documents-v1",
+      "path": "BRD-05.md",
+      "quote": "R-03. Если, скажем так, хотя бы один из двух вызовов завершился ошибкой или каталог вернул пустой ответ, то в этом случае экран показывает «Расписание недоступно». Повторять запрос автоматически нельзя, то есть автоматических повторов быть не должно. Новое нажатие запускает весь процесс заново. Данные не сохраняются.",
+      "section": "Экран музея — часы работы зала",
+      "sha256": "363fc58a9dd090a45fbaa88e56bb12c889144234b2e6372ab86d556a8756f5bd",
+      "size_bytes": 1751,
+      "version_id": "c28b6d73-e95e-4c05-9898-881d2cf0eeec"
+    },
+    {
+      "alias": null,
+      "document_id": "b431db38-843e-477b-ac52-bda642e461a8",
+      "evidence_reason": null,
+      "evidence_status": "verified",
+      "external_document_id": null,
+      "external_version_id": null,
+      "fragment_id": "8d9d88e5-860c-5002-8e79-8a35138978fe",
+      "id": "c7dfe780-3873-542e-893b-60a65198bb04",
+      "locator": {
+        "end": 3,
+        "kind": "lines",
+        "path": "",
+        "section": "Экран музея — часы работы зала",
+        "start": 3
+      },
+      "media_type": "text/markdown",
+      "original_name": "BRD-05-v2.md",
+      "parse_digest": "f8cad0b2a523535b88cae65571f743003c939cc5ad46d23b2de91773a4d178c2",
+      "parser_version": "documents-v1",
+      "path": "BRD-05-v2.md",
+      "quote": "R-01. При нажатии кнопки «Часы работы» экран один раз вызывает сервис расписания. Сервис расписания ровно один раз запрашивает у каталога музея расписание зала 17. Оба вызова синхронные, без авторизации. Экран → Сервис расписания: GET /halls/17/hours по HTTPS, порт 8443. Сервис расписания → Каталог музея: GET /halls/17/hours по HTTPS, порт 443.",
+      "section": "Экран музея — часы работы зала",
+      "sha256": "e7b1fcee910a902e3ff0b0bbfc17203cdc8b23f8e4811b616e67e78adc8aadce",
+      "size_bytes": 1755,
+      "version_id": "fb182d1a-523d-407d-8354-94bd4b98d621"
+    }
+  ],
+  "tree_order": [
+    "e10e81e6-02e6-5ec5-8e2d-3e4c3d2d7080",
+    "63a26fe9-cc2b-5574-b2c0-ad7071ea52f2"
+  ],
+  "views": [
+    {
+      "edges": [
+        {
+          "access_mode": "not_applicable",
+          "id": "076ec6ec-d3e0-54c1-aa5b-69adfe22b33e",
+          "label_override": null,
+          "notation_type": null,
+          "points": [],
+          "relationship_id": "cef0047e-379d-5b5f-afa8-399e7aac9db5",
+          "source_node_id": "aa42dbb1-50c8-5133-ab54-bd9bcb6911c6",
+          "style": [],
+          "target_node_id": "caf70417-4af0-527e-83b2-d491bbc489c6"
+        },
+        {
+          "access_mode": "not_applicable",
+          "id": "a42df323-d1ae-5fba-851a-429077c79b92",
+          "label_override": null,
+          "notation_type": null,
+          "points": [],
+          "relationship_id": "02ac5ba6-7b59-59a8-9020-1834942dfa27",
+          "source_node_id": "0acb60cf-93b5-5408-a155-de8d55757102",
+          "style": [],
+          "target_node_id": "aa42dbb1-50c8-5133-ab54-bd9bcb6911c6"
+        },
+        {
+          "access_mode": "read",
+          "id": "bb567ce5-2ac9-5dd4-b3ce-649d1c3c2e4e",
+          "label_override": null,
+          "notation_type": null,
+          "points": [],
+          "relationship_id": "3a2a6adc-b7a8-57b2-b99b-bb399c6b614a",
+          "source_node_id": "aa42dbb1-50c8-5133-ab54-bd9bcb6911c6",
+          "style": [],
+          "target_node_id": "0acb60cf-93b5-5408-a155-de8d55757102"
+        },
+        {
+          "access_mode": "read",
+          "id": "f94a5fb8-fae6-5e6e-8f05-03572598ae6c",
+          "label_override": null,
+          "notation_type": null,
+          "points": [],
+          "relationship_id": "b673a223-1a02-59b2-b652-444ac9e0b483",
+          "source_node_id": "caf70417-4af0-527e-83b2-d491bbc489c6",
+          "style": [],
+          "target_node_id": "aa42dbb1-50c8-5133-ab54-bd9bcb6911c6"
+        }
+      ],
+      "folder_id": "e10e81e6-02e6-5ec5-8e2d-3e4c3d2d7080",
+      "groups": [],
+      "id": "63a26fe9-cc2b-5574-b2c0-ad7071ea52f2",
+      "name": "Система отображения расписания музея",
+      "nodes": [
+        {
+          "id": "0acb60cf-93b5-5408-a155-de8d55757102",
+          "label_override": null,
+          "label_template": null,
+          "notation_type": null,
+          "object_id": "e0d7dcc2-1a4b-53c5-bcd8-020f6aa21918",
+          "renderer_alias": null,
+          "style": [],
+          "wrap_label": true,
+          "x": 320.0,
+          "y": 0.0
+        },
+        {
+          "id": "206f0b08-64ea-5408-8d33-9238b981c981",
+          "label_override": null,
+          "label_template": null,
+          "notation_type": null,
+          "object_id": "91635f61-865a-5d10-a659-6a9bbd6316f9",
+          "renderer_alias": null,
+          "style": [],
+          "wrap_label": true,
+          "x": 320.0,
+          "y": 180.0
+        },
+        {
+          "id": "2c3ede82-456a-5dde-b9c4-28b9f6c78bf4",
+          "label_override": null,
+          "label_template": null,
+          "notation_type": null,
+          "object_id": "6d0c131c-0794-5eec-b2c7-6bc2af4b8828",
+          "renderer_alias": null,
+          "style": [],
+          "wrap_label": true,
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "id": "aa42dbb1-50c8-5133-ab54-bd9bcb6911c6",
+          "label_override": null,
+          "label_template": null,
+          "notation_type": null,
+          "object_id": "2732dd31-b763-5ea0-9d0d-ad47b4521013",
+          "renderer_alias": null,
+          "style": [],
+          "wrap_label": true,
+          "x": 640.0,
+          "y": 0.0
+        },
+        {
+          "id": "caf70417-4af0-527e-83b2-d491bbc489c6",
+          "label_override": null,
+          "label_template": null,
+          "notation_type": null,
+          "object_id": "25ab7aaf-afcc-58f8-b1de-84da0220bbce",
+          "renderer_alias": null,
+          "style": [],
+          "wrap_label": true,
+          "x": 0.0,
+          "y": 180.0
+        }
+      ],
+      "references": [],
+      "renderer": {
+        "canvas": null,
+        "direction": null,
+        "engine": null,
+        "image": null,
+        "layout": null,
+        "scale": 1.0,
+        "source": null
+      },
+      "scale": 1.0,
+      "viewpoint": "logical"
+    }
+  ],
+  "workspace_id": "10000000-0000-4000-8000-000000000004"
+}

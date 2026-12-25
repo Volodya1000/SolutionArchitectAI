@@ -172,7 +172,11 @@ it('accepts only the reviewed proposal and requires a separate reasoned command 
     'Нет замера времени ответа',
   );
   await userEvent.click(await screen.findByRole('button', { name: 'Принять в черновик' }));
-  expect(await screen.findByText('черновик №8 · основание №7', { exact: false })).toBeVisible();
+  expect(await screen.findByText('Принято в черновик')).toBeVisible();
+  expect(screen.getByText('№8')).toBeVisible();
+  expect(screen.getByRole('region', { name: 'Предмет и решение' })).toHaveTextContent(
+    'На основе редакции №7',
+  );
   expect(publications).toHaveLength(0);
   expect(decisions).toEqual([
     expect.objectContaining({
@@ -379,7 +383,7 @@ it('opens the accepted diagram with the saved version, digest and view instead o
   show();
   await userEvent.click(screen.getByRole('button', { name: 'Показать принятую схему' }));
   await screen.findByRole('option', { name: 'Компоненты отчётности' });
-  await userEvent.click(screen.getByRole('button', { name: 'Добавить схему в чат' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Добавить в историю чата' }));
   await screen.findByText('Схема сохранена в истории чата.');
   expect(sources).toEqual([{ kind: 'draft', version: 8, digest: accepted.accepted_digest }]);
   expect(diagrams).toEqual([

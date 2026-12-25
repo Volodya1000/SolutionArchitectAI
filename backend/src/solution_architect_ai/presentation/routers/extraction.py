@@ -17,8 +17,18 @@ from solution_architect_ai.application.models.inbound.extraction_retry_models im
     ExtractionRetryAvailability,
     ExtractionRetryReceipt,
 )
+from solution_architect_ai.application.models.inbound.requirement_briefs import (
+    BriefBasis,
+    BriefMismatch,
+    ChooseBrief,
+    ProposedBrief,
+    RequirementBrief,
+)
 from solution_architect_ai.application.services.extraction_retry_service import (
     ExtractionRetryService,
+)
+from solution_architect_ai.application.services.requirement_brief_service import (
+    RequirementBriefService,
 )
 from solution_architect_ai.application.services.requirements_extraction_service import (
     RequirementsExtractionService,
@@ -26,10 +36,38 @@ from solution_architect_ai.application.services.requirements_extraction_service 
 from solution_architect_ai.presentation.dependencies.conversations import (
     extraction_retry_service,
     extraction_service,
+    requirement_briefs,
     task_scope,
 )
 
 routes: APIRouter = APIRouter(route_class=DishkaRoute)
+
+
+@routes.get("/extractions/{run_id}/briefs")
+async def brief_list(
+    run_id: UUID, service: Annotated[RequirementBriefService, Depends(requirement_briefs)]
+) -> list[RequirementBrief]:
+    return await service.list_briefs(run_id)
+
+
+@routes.put("/extractions/{run_id}/briefs/{item_id}")
+async def choose_brief(
+    run_id: UUID,
+    item_id: UUID,
+    body: ChooseBrief,
+    service: Annotated[RequirementBriefService, Depends(requirement_briefs)],
+) -> RequirementBrief | BriefMismatch:
+    return await service.choose(run_id, item_id, body)
+
+
+@routes.post("/extractions/{run_id}/briefs/{item_id}/suggest")
+async def suggest_brief(
+    run_id: UUID,
+    item_id: UUID,
+    body: BriefBasis,
+    service: Annotated[RequirementBriefService, Depends(requirement_briefs)],
+) -> ProposedBrief | BriefMismatch:
+    return await service.suggest(run_id, item_id, body)
 
 
 @routes.get("/extractions/{run_id}/retry")

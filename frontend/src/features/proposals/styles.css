@@ -1,8 +1,22 @@
-.proposals-page {
+.proposals-page,
+.proposal-preparation {
   display: grid;
   gap: 20px;
-  max-width: 1180px;
+  width: 100%;
+  max-width: 1440px;
+  grid-template-columns: minmax(0, 1fr);
   margin-inline: auto;
+}
+.proposal-preparation > details > summary {
+  cursor: pointer;
+  padding: 12px 16px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.proposal-preparation > details[open] > summary {
+  margin-bottom: 12px;
 }
 .proposals-heading {
   display: flex;

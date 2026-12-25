@@ -1,4 +1,6 @@
 import { DiscussionReview } from '../discussion/discussion-review';
+import { PreviousProposalLink } from './previous-proposal-link';
+import { RetryFirstDesign } from './design-recovery';
 import { ProposalDiagnostic } from './proposal-diagnostic';
 import { CheckSummary } from '../../../shared/ui/labels/check-summary';
 import { type ProposalView } from '../../../shared/api/resources/proposals';
@@ -17,6 +19,7 @@ import { DialogueFollowup } from '../architecture-dialogue';
 import { ProposalDiff, ProposalStaleComparison } from './proposal-diff';
 import { rationaleText } from './proposal-format';
 import { ProposalPublication } from './proposal-publication';
+
 export function ProposalReview({
   proposal,
   taskId,
@@ -65,6 +68,7 @@ export function ProposalReview({
           </ul>
         </section>
       )}
+      <RetryFirstDesign proposal={proposal} />
       <ProposalDecisionAudit proposal={proposal} />
       <ProposalTechnical proposal={proposal} />
       <ProposalPublication proposal={proposal} taskId={taskId} />
@@ -215,14 +219,7 @@ function ReviewHistory({ proposal, taskId }: { proposal: ProposalView; taskId: s
         <summary>Запрос архитектора</summary>
         <ReadableContent className="proposal-text" text={proposal.request_text} />
       </details>
-      {proposal.parent_proposal_id && (
-        <p>
-          Исправляет{' '}
-          <a href={`/tasks/${taskId}/proposals/${proposal.parent_proposal_id}`}>
-            предыдущее предложение
-          </a>
-        </p>
-      )}
+      <PreviousProposal proposal={proposal} />
       {proposal.feedback && proposal.design_scope !== 'architecture_dialogue' && (
         <>
           <h4>Что исправить</h4>
@@ -240,4 +237,13 @@ function ReviewHistory({ proposal, taskId }: { proposal: ProposalView; taskId: s
       )}
     </>
   );
+}
+
+function PreviousProposal({ proposal }: { proposal: ProposalView }) {
+  const parent = proposal.parent_proposal_id;
+  if (!parent) return null;
+  // The comparison already links to this proposal alongside the changes.
+  if (proposal.first_design && 'previous' in proposal.requirement && proposal.requirement.previous)
+    return null;
+  return <PreviousProposalLink source={proposal.proposal_id} parent={parent} />;
 }

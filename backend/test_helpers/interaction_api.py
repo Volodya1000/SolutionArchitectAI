@@ -55,17 +55,19 @@ from solution_architect_ai.infrastructure.llm.structured_model import LangChainS
 from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID
 
 
-async def interaction_source_chunks() -> AsyncGenerator[bytes]:
-    yield b"Load daily."
+async def interaction_source_chunks(quote: str) -> AsyncGenerator[bytes]:
+    yield quote.encode()
 
 
-async def interaction_source(resources: PublicationResources) -> SourcePin:
+async def interaction_source(
+    resources: PublicationResources, quote: str = "Load daily."
+) -> SourcePin:
     documents: DocumentService = await resources.app.state.dishka_container.get(DocumentService)
     version: DocumentVersionView = await documents.upload(
         UploadDocument(
             operation_id=uuid4(), filename="interaction-source.txt", mime_type="text/plain"
         ),
-        interaction_source_chunks(),
+        interaction_source_chunks(quote),
     )
     parsed: ParsedDocument = await documents.get_parsed_document(version.version_id)
     return SourcePin(
@@ -75,14 +77,14 @@ async def interaction_source(resources: PublicationResources) -> SourcePin:
             version.sha256,
             parsed.fragments[0].fragment_id,
             parsed.fragments[0].locator,
-            "Load daily.",
+            quote,
         ),
         version.file_id,
         version.version_id,
         version.sha256,
         fragment_id=parsed.fragments[0].fragment_id,
         locator=parsed.fragments[0].locator,
-        quote="Load daily.",
+        quote=quote,
         parser_version=parsed.parser_version,
         parse_digest=parse_digest(parsed),
         evidence_status=EvidenceStatus.VERIFIED,
@@ -220,9 +222,9 @@ def interaction_seed() -> tuple[ArchitectureModel, StartProposal, DesignResponse
 
 
 async def imported_interaction_analysis(
-    resources: PublicationResources, client: httpx.AsyncClient
+    resources: PublicationResources, client: httpx.AsyncClient, *, quote: str = "Load daily."
 ) -> DraftView:
-    pin: SourcePin = await interaction_source(resources)
+    pin: SourcePin = await interaction_source(resources, quote)
     started: httpx.Response = await client.post(
         "/api/extractions",
         json={

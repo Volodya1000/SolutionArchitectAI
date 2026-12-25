@@ -10,6 +10,9 @@ from solution_architect_ai.application.internal.architecture.data.data_attribute
 from solution_architect_ai.application.internal.architecture.data.data_design import (
     put_flow_in_views,
 )
+from solution_architect_ai.application.internal.architecture.dialogue.connection_edit import (
+    apply_connection_edit,
+)
 from solution_architect_ai.application.internal.architecture.dialogue.context import DialogueContext
 from solution_architect_ai.application.internal.architecture.initial.context import (
     FirstDesignContext,
@@ -339,6 +342,10 @@ def candidate(
     provenance: Provenance = ops.provenance(
         change.references(), change.rationale, review.decision_author
     )
+    if context.command.connection_edit is not None:
+        model, contract = apply_connection_edit(context, model, review, provenance)
+        if contract:
+            subjects.append(SubjectRef(SubjectKind.OBJECT, contract.id, contract.revision))
     return insert_decision(
         model,
         Decision(

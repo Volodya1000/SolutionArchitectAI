@@ -28,6 +28,8 @@ export function ConflictDiagnostics({
               key={`${source.fragment_id}:${index}`}
               source={source}
               runId={view.run_id}
+              index={index}
+              count={assessment.sources.length}
             />
           ))}
         </section>

@@ -15,6 +15,7 @@ const initial = {
   incomplete: true,
   error_code: null,
   model: 'fake-chat',
+  source_check: false,
 } as const;
 
 describe('run snapshots', () => {

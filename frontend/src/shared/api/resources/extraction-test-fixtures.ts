@@ -9,6 +9,8 @@ export function mockExtractions(
 ) {
   const runs = values.map((value) => extractionSchema.parse(value));
   return [
+    http.get('/api/extractions/:id/briefs', () => HttpResponse.json([])),
+    http.get('/api/extractions/:id/requirement-refinements', () => HttpResponse.json([])),
     http.get('/api/extractions/:id/retry', () =>
       HttpResponse.json({
         eligible: false,

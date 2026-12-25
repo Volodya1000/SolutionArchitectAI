@@ -8,6 +8,7 @@ import { Button } from '../../shared/ui/button';
 import { TaskLink } from '../../shared/ui/navigation/task-link';
 import { PublicationHistory } from './history';
 import { RepositoryPublication } from './publication';
+import { DraftMetadata } from './publication-overview';
 import { RepositorySnapshot, type SnapshotSelection } from './snapshot';
 
 export function Repository() {
@@ -43,13 +44,13 @@ export function Repository() {
       </header>
       {history.isPending && (
         <p role="status" className="repository-panel">
-          Загружаем редакции и проверяем HEAD веток…
+          Загружаем редакции и проверяем состояние веток…
         </p>
       )}
       {history.isError && (
         <div role="alert" className="repository-panel repository-warning">
           Не удалось прочитать репозиторий. Проверьте подключение и обновите состояние. Публикация
-          недоступна до проверки HEAD.
+          недоступна до проверки рабочей ветки.
         </div>
       )}
       {history.data && (
@@ -82,9 +83,14 @@ export function Repository() {
                         Черновик №{draft.version}
                       </Button>
                       <span>
-                        {draft.version === history.data.status.draft_version ? 'Текущий' : ''}
+                        {draft.version === history.data.status.draft_version
+                          ? 'Текущий'
+                          : 'Предыдущий'}
+                        {draft.version === history.data.status.published_draft_version &&
+                          ' · опубликован'}
                         {!draft.valid && ' · требует исправления'}
                       </span>
+                      <DraftMetadata history={history.data} draft={draft} />
                     </div>
                   </li>
                 ))}
@@ -187,11 +193,10 @@ function RepositoryDivergence({
       <strong>Требуется сверка Git и журнала</strong>
       <p>
         {diverged
-          ? 'Наблюдаемый HEAD рабочей ветки отличается от сохранённого в базе данных.'
+          ? 'Последний коммит рабочей ветки отличается от сохранённого в базе данных.'
           : 'Журнал операции требует сверки состояния Git.'}{' '}
-        Новая публикация заблокирована. Откройте исход операции ниже, сопоставьте ожидаемый и
-        фактический SHA с журналом. Восстановите разрешённую базу с администратором репозитория и
-        обновите состояние; не подменяйте снимок внешним SHA.
+        Новая публикация заблокирована. Откройте сведения об операции ниже и сопоставьте коммиты с
+        журналом. Восстановите разрешённую базу с администратором репозитория и обновите состояние.
       </p>
     </div>
   );

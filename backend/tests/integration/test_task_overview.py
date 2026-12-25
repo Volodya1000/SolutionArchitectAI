@@ -64,6 +64,31 @@ async def test_empty_overview_uses_saved_titles_and_hides_foreign_scope(
     assert (await analysis_client.get(f"/api/tasks/{uuid4()}/overview")).status_code == 404
 
 
+@pytest.mark.parametrize("target", ["document", "version"])
+async def test_overview_needs_an_available_version_to_offer_analysis(
+    analysis_client: httpx.AsyncClient, target: str
+) -> None:
+    uploaded: httpx.Response = await analysis_client.post(
+        "/api/documents",
+        params={"operation_id": str(uuid4()), "filename": "brief.md"},
+        content=b"# Hall\nShow opening hours.",
+        headers={"content-type": "text/markdown"},
+    )
+    assert uploaded.status_code == 201
+    version: DocumentVersionView = DocumentVersionView.model_validate_json(uploaded.content)
+    root: str = f"/api/documents/{version.file_id}"
+    if target == "version":
+        root += f"/versions/{version.version_id}"
+    assert (await analysis_client.put(f"{root}/archive", json={"archived": True})).is_success
+    hidden: TaskOverview = await read_overview(analysis_client)
+    assert hidden.documents_count == 0
+    assert hidden.next_action.kind == OverviewActionKind.UPLOAD_DOCUMENTS
+    assert (await analysis_client.put(f"{root}/archive", json={"archived": False})).is_success
+    restored: TaskOverview = await read_overview(analysis_client)
+    assert restored.documents_count == 1
+    assert restored.next_action.kind == OverviewActionKind.START_ANALYSIS
+
+
 async def test_overview_selects_old_runs_and_blocker_outside_two_question_preview(
     analysis_client: httpx.AsyncClient,
     analysis_sessions: async_sessionmaker[AsyncSession],

@@ -2,6 +2,9 @@ import { TaskTitle } from '../../shared/api/scope/task-context';
 import { Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { Activity, useState } from 'react';
 import { ModelSettings } from './model-connection';
+import { FreshTask } from '../tasks/fresh-task';
+import { HistoryButtons } from './history-buttons';
+import type { HistoryAvailability } from './workspace-history';
 import { Outlet } from 'react-router';
 import { WorkspaceHeading } from './workspace-heading';
 import type { WorkspaceChatContext } from './workspace-types';
@@ -9,7 +12,13 @@ import { useWorkspaceData } from './workspace-data';
 import { MobileNavigation, WorkspaceNavigation } from './workspace-navigation';
 import { useMobileNavigation } from './workspace-navigation-state';
 import { ModelIndicator, ProjectHeading, ThemeSelect, WorkspaceGate } from './workspace-shell';
-export function Workspace({ settings, canReturn }: { settings: boolean; canReturn: boolean }) {
+export interface WorkspaceProps {
+  settings: boolean;
+  canReturn: boolean;
+  history: HistoryAvailability;
+}
+
+export function Workspace({ settings, canReturn, history }: WorkspaceProps) {
   const {
     scope,
     section: current,
@@ -54,9 +63,11 @@ export function Workspace({ settings, canReturn }: { settings: boolean; canRetur
             menuOpen={menuOpen}
             toggle={() => (mobile ? setMenuOpen(true) : setCollapsed(!collapsed))}
           />
+          <HistoryButtons {...history} />
           <ProjectHeading mobile={mobile} selection={selection} projectName={projectName}>
             <WorkspaceHeading section={section} title={selected?.title} />
           </ProjectHeading>
+          <FreshTask selection={selection} enabled={!settings} />
           <div className="topbar-actions">
             <ModelIndicator active={settings} />
             <ThemeSelect />
