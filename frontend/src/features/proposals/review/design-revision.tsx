@@ -3,6 +3,7 @@ import { MessageSquareDiff } from 'lucide-react';
 import type { ProposalView } from '../../../shared/api/resources/proposals';
 import { TaskLink } from '../../../shared/ui/navigation/task-link';
 import { Button } from '../../../shared/ui/button';
+import { firstDesignCommand } from '../creation/first-design-command';
 import type { useFirstCommand } from '../hooks/use-proposal-command';
 import { compareDecisions, compareDesign } from './semantic-comparison';
 import { Words } from '../../../shared/ui/content/word-diff';
@@ -24,17 +25,8 @@ export function RequestRevision({
   const submit = () => {
     if (!note.trim()) return;
     command.mutation.mutate({
-      operation_id: crypto.randomUUID(),
-      design_scope: 'initial_architecture',
-      expected_version: proposal.base_version,
-      expected_digest: proposal.base_digest,
-      expected_base_head: proposal.base_head,
-      expected_observed_head: proposal.observed_head,
-      analysis_digest: basis.digest,
-      confirm_evidence: true,
-      selection: null,
+      ...firstDesignCommand(proposal, basis),
       change: { parent_id: proposal.proposal_id, review_digest: digest, instruction: note.trim() },
-      replace_existing: basis.previous?.replaces_draft ?? false,
     });
   };
   return (

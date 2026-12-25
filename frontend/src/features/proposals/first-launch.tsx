@@ -143,9 +143,15 @@ export function FirstOutcome({ command }: { command: ReturnType<typeof useFirstC
       {mutation.isPending && <p role="status">Проверяем основу и состав…</p>}
       {mutation.isError && <p role="alert">{proposalError(mutation.error)}</p>}
       {pending && !mutation.isPending && (
-        <Button onClick={() => mutation.mutate(pending)}>
-          Проверить / повторить запрос проекта
-        </Button>
+        <div className="notice">
+          <p>
+            Сервер ещё не подтвердил запуск. Проверка использует прежний запрос и его номер, чтобы
+            избежать повторного создания предложения.
+          </p>
+          <Button onClick={() => mutation.mutate(pending)}>
+            Проверить / повторить запрос проекта
+          </Button>
+        </div>
       )}
       {mutation.isSuccess && (
         <TaskLink to={'/proposals/' + mutation.data.proposal_id}>Открыть проект</TaskLink>

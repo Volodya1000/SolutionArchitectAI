@@ -7,6 +7,7 @@ import type { ProposalView, StartFirstDesign } from '../../../shared/api/resourc
 import { Button } from '../../../shared/ui/button';
 import { TaskLink } from '../../../shared/ui/navigation/task-link';
 import { ExtractionWarnings } from '../../../shared/ui/content/extraction-status-details';
+import { firstDesignCommand } from '../creation/first-design-command';
 import { FirstOutcome } from '../first-launch';
 import { useFirstCommand } from '../hooks/use-proposal-command';
 
@@ -266,16 +267,8 @@ export function FirstComposition({ proposal, review, editing, edit }: Props) {
     setMissing(problems);
     if (problems.length) return;
     command.mutation.mutate({
-      operation_id: crypto.randomUUID(),
-      design_scope: 'initial_architecture',
-      expected_version: proposal.base_version,
-      expected_digest: proposal.base_digest,
-      expected_base_head: proposal.base_head,
-      expected_observed_head: proposal.observed_head,
-      analysis_digest: proposal.requirement.digest,
-      confirm_evidence: true,
+      ...firstDesignCommand(proposal, proposal.requirement),
       selection: selected,
-      replace_existing: proposal.requirement.previous?.replaces_draft ?? false,
     });
   };
   const blocked = command.mutation.isPending || !!command.pending;
