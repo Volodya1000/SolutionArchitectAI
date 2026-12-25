@@ -65,6 +65,16 @@ class PublicationResources:
         )
 
 
+async def _reserve_branch(sessions: async_sessionmaker[AsyncSession], branch: str) -> None:
+    """Model the branch reserved by a historical task before the first Git journal entry."""
+    session: AsyncSession
+    async with sessions.begin() as session:
+        task: TaskRow | None = await session.get(TaskRow, DEFAULT_TASK_ID)
+        assert task is not None
+        assert task.branch_ref is None
+        task.branch_ref = branch
+
+
 @asynccontextmanager
 async def publication_resources(
     tmp_path: Path,
@@ -98,20 +108,11 @@ async def publication_resources(
             async_sessionmaker[AsyncSession]
         )
         if reserved_branch is not None:
-            session: AsyncSession
-            async with sessions.begin() as session:
-                task: TaskRow | None = await session.get(TaskRow, DEFAULT_TASK_ID)
-                assert task is not None
-                assert task.branch_ref is None
-                task.branch_ref = reserved_branch
+            await _reserve_branch(sessions, reserved_branch)
         binding: TaskBinding = await service.initialize(uuid4())
         gate.enabled = True
         repository: LocalArchitectureRepository = await app.state.dishka_container.get(
             LocalArchitectureRepository
-        )
-        actor: ActorContext = await app.state.dishka_container.get(ActorContext)
-        workspace: WorkspacePublicationService = await app.state.dishka_container.get(
-            WorkspacePublicationService
         )
         yield PublicationResources(
             app,
@@ -122,8 +123,8 @@ async def publication_resources(
             repository,
             await factory.for_task(DEFAULT_TASK_ID),
             sessions,
-            actor,
-            workspace,
+            await app.state.dishka_container.get(ActorContext),
+            await app.state.dishka_container.get(WorkspacePublicationService),
         )
 
 
