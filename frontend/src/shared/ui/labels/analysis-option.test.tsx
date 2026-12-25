@@ -13,7 +13,7 @@ const version: DocumentVersion = {
   task_id: fixtureId('task'),
   version_id: fixtureId('historical-version'),
   original_name: 'BRD.md',
-  uploaded_at: '2026-11-27T12:00:00Z',
+  uploaded_at: new Date('2026-11-27T12:00:00').toISOString(),
   mime_type: 'text/markdown',
   size: 42,
   sha256: fixtureHash('source'),
@@ -21,7 +21,7 @@ const version: DocumentVersion = {
 };
 const run: ExtractionSummary = {
   id: fixtureId('historical-run'),
-  created_at: '2026-11-28T15:00:00Z',
+  created_at: new Date('2026-11-28T15:00:00').toISOString(),
   version_ids: [version.version_id],
   model: 'test-model',
   analysis_scope: 'Загрузка справочника',
