@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { openAnalysisDetails } from './clarification-helpers';
+import { cleanTask } from './design-helpers';
 
 test('immutable BRD versions produce a persisted A-01 registry with exact source navigation', async ({
   page,
@@ -148,7 +149,9 @@ test('archiving a version and its BRD keeps the history accessible on a narrow s
   const title = page.getByRole('heading', { name, exact: true });
   const bytes = Buffer.from('# Источник\nСистема должна сохранять отчёты.');
   await page.setViewportSize({ width: 360, height: 780 });
-  await page.goto('/documents');
+  const task = await cleanTask(page);
+  const address = '/tasks/' + task.task_id + '/documents';
+  await page.goto(address);
   await page.getByLabel('Новый документ', { exact: true }).setInputFiles({
     name,
     mimeType: 'text/markdown',
@@ -174,6 +177,7 @@ test('archiving a version and its BRD keeps the history accessible on a narrow s
   const v1 = versions.getByRole('link', { name: name + ' · v1' });
   const source = await v1.getAttribute('href');
   if (!source) throw new Error('Missing version link');
+  expect(new URL(source, page.url()).pathname).toBe(address);
   const archiveV1 = button('Архивировать ' + name + ' · v1');
   await archiveV1.click();
   await expect(dialog).toContainText(name + ' · v1');
@@ -210,6 +214,7 @@ test('archiving a version and its BRD keeps the history accessible on a narrow s
     .getByRole('link', { name: 'Скачать оригинал' })
     .getAttribute('href');
   if (!download) throw new Error('Missing download link');
+  expect(download).toContain('/api/tasks/' + task.task_id + '/document-versions/');
   expect(await (await page.request.get(download)).body()).toEqual(bytes);
   await page.getByRole('link', { name: 'Все документы' }).click();
   await archive.click();
