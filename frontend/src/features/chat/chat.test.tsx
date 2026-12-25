@@ -52,6 +52,7 @@ function acceptQuestion() {
     incomplete: false,
     error_code: null,
     model: 'fake-chat',
+    source_check: false,
   };
   snapshot = {
     ...empty,
@@ -237,6 +238,15 @@ it('shows a returned sketch while an earlier empty history request is still pend
   } finally {
     releaseInitial();
   }
+});
+
+it('labels a saved source check independently of the configured model', async () => {
+  const run = acceptQuestion();
+  snapshot = { ...snapshot, runs: [{ ...run, source_check: true }] };
+  show();
+  const answer = await screen.findByRole('article', { name: 'Ответ ассистента' });
+  expect(within(answer).getByText('Без вызова модели')).toBeVisible();
+  expect(within(answer).queryByText(run.model)).not.toBeInTheDocument();
 });
 
 it('keeps historical model labels per answer and marks an unrecorded model honestly', async () => {
@@ -703,6 +713,7 @@ it('keeps cancellation attached to its answer after a later completed run', asyn
       incomplete: true,
       error_code: null,
       model: 'fake-chat',
+      source_check: false,
     },
     {
       config_digest: 'test-config',
@@ -717,6 +728,7 @@ it('keeps cancellation attached to its answer after a later completed run', asyn
       incomplete: false,
       error_code: null,
       model: 'fake-chat',
+      source_check: false,
     },
   ];
   snapshot = {

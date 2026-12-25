@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, UniqueConstraint
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, UniqueConstraint, false
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from solution_architect_ai.domain.discussions import DiscussionState
@@ -109,6 +109,7 @@ class RunRow(Base):
     incomplete: Mapped[bool] = mapped_column(default=True)
     error_code: Mapped[str | None]
     model: Mapped[str]
+    source_check: Mapped[bool] = mapped_column(default=False, server_default=false())
     config_digest: Mapped[str]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 

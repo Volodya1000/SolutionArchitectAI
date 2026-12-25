@@ -94,14 +94,11 @@ function MessageCopy() {
 function AssistantAuthor() {
   const metadata = useAuiState((s) => s.message.metadata.custom);
   const run = runSchema.safeParse(metadata['run']);
-  const label =
-    run.success && run.data.model.trim()
-      ? run.data.model
-      : typeof metadata['sketchId'] === 'string'
-        ? 'Эскиз для обсуждения'
-        : metadata['diagram'] === true
-          ? 'Без вызова модели'
-          : 'Модель не записана';
+  let label = 'Модель не записана';
+  if (run.success && run.data.source_check) label = 'Без вызова модели';
+  else if (run.success && run.data.model.trim()) label = run.data.model;
+  else if (typeof metadata['sketchId'] === 'string') label = 'Эскиз для обсуждения';
+  else if (metadata['diagram'] === true) label = 'Без вызова модели';
   return (
     <div className="message-author">
       SolutionArchitectAI · <span>{label}</span>

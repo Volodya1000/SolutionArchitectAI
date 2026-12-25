@@ -2405,6 +2405,7 @@ export const zRunView = z.object({
   incomplete: z.boolean(),
   model: z.string(),
   sequence: z.int(),
+  source_check: z.boolean().default(false),
   status: zRunStatus,
 });
 

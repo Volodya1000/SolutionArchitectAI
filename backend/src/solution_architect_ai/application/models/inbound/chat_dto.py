@@ -103,6 +103,7 @@ class RunView(DTO):
 
     error_code: RunErrorCode | str | None
     model: str
+    source_check: bool = False
     config_digest: str
     created_at: datetime
 

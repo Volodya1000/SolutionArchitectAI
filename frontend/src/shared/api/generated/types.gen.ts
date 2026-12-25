@@ -7931,6 +7931,10 @@ export type RunView = {
    * Sequence
    */
   sequence: number;
+  /**
+   * Source Check
+   */
+  source_check: boolean;
   status: RunStatus;
 };
 

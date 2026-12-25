@@ -14129,6 +14129,11 @@
             "title": "Sequence",
             "type": "integer"
           },
+          "source_check": {
+            "default": false,
+            "title": "Source Check",
+            "type": "boolean"
+          },
           "status": {
             "$ref": "#/components/schemas/RunStatus"
           }
@@ -14143,6 +14148,7 @@
           "incomplete",
           "error_code",
           "model",
+          "source_check",
           "config_digest",
           "created_at"
         ],

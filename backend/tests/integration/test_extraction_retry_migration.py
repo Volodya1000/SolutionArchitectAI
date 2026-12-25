@@ -31,7 +31,7 @@ async def test_retry_journal_migration_downgrades_and_returns_to_actual_head(
         )
         assert (
             connection.scalar(text("SELECT version_num FROM alembic_version"))
-            == "0034_requirement_briefs"
+            == "0035_chat_source_checks"
         )
         assert (
             connection.scalar(text("SELECT to_regclass('extraction_retry_operations')"))

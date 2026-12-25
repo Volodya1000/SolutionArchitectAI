@@ -187,12 +187,13 @@ class SqlAlchemyStore:
             raise Missing("message")
         return message
 
-    async def append(self, run_id: UUID, text: str) -> bool:
+    async def append(self, run_id: UUID, text: str, *, source_check: bool = False) -> bool:
 
         answer_id: UUID | None = await self.session.scalar(
             sql_text("""
                 WITH claimed AS (
-                    UPDATE runs SET sequence = runs.sequence + 1
+                    UPDATE runs SET sequence = runs.sequence + 1,
+                                    source_check = runs.source_check OR :source_check
                     FROM chats
                     WHERE runs.id = :run_id AND runs.status = :running
                       AND chats.id = runs.chat_id AND chats.task_id = :task_id
@@ -207,6 +208,7 @@ class SqlAlchemyStore:
                 "running": RunStatus.RUNNING.value,
                 "task_id": self.queries.task_id,
                 "delta": text,
+                "source_check": source_check,
             },
         )
         if answer_id is not None:

@@ -119,6 +119,7 @@ def run_view(row: RunRow, message: MessageRow) -> RunView:
             "incomplete": row.incomplete,
             "error_code": row.error_code,
             "model": row.model,
+            "source_check": row.source_check,
             "config_digest": row.config_digest,
             "created_at": row.created_at,
         },

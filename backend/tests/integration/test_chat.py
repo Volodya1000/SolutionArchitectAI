@@ -83,6 +83,7 @@ async def test_two_chats_persist_independent_history_and_replay_start(
     result: RunView = await wait_terminal(client, run_id)
     assert result.status == RunStatus.COMPLETED
     assert result.incomplete is False
+    assert result.source_check is False
     assert result.content
     assert len(result.config_digest) == 64
     first_history: ChatSnapshot = await chat_history(client, first)
@@ -111,9 +112,12 @@ async def test_unknown_lookup_persists_a_scoped_source_check_instead_of_a_model_
     assert "не подтвержд" in result.content
     assert "](/requirements)" in result.content
     assert "requirement=" not in result.content
+    assert result.source_check is True
     history: ChatSnapshot = await chat_history(client, chat)
     assert len(history.messages) == 2
     assert history.messages[-1].content == result.content
+    assert history.runs[-1].source_check is True
+    assert history.runs[-1].model == result.model
 
 
 async def create_source_discussion(
