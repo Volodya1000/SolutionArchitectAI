@@ -11,6 +11,10 @@ from solution_architect_ai.application.models.inbound.check_models import (
     TimeoutRule,
 )
 from solution_architect_ai.application.models.inbound.immutable_dto import ImmutableDTO
+from solution_architect_ai.application.models.inbound.timeout_measurement import (
+    MAX_PLAN_NAME_LENGTH,
+    MAX_PLAN_QUOTE_LENGTH,
+)
 from solution_architect_ai.domain.architecture.model import (
     AccessMode,
     ArchitectureModel,
@@ -43,6 +47,28 @@ class CheckInputs(ImmutableDTO):
         return f"{self.flow.name} · {names[self.flow.source_id]} → {names[self.flow.target_id]}"
 
 
+def _single_binding(model: ArchitectureModel, call: Relationship, pin: SourcePin) -> bool:
+    names: dict[UUID, str] = {
+        obj.id: " ".join(obj.name.casefold().split()) for obj in model.objects
+    }
+    route: tuple[str, str] = names[call.source_id], names[call.target_id]
+    matching: set[UUID] = set()
+    pinned: set[UUID] = set()
+    for candidate in model.relationships:
+        if candidate.kind != RelationshipKind.INTERACTION:
+            continue
+        if pin.id in candidate.provenance.source_ids:
+            pinned.add(candidate.id)
+        if (names[candidate.source_id], names[candidate.target_id]) == route:
+            matching.add(candidate.id)
+    if len(matching) > 1 and matching & pinned != {call.id}:
+        raise ArchitectureFailure(
+            "check_timeout_ambiguous",
+            "Между участниками несколько вызовов. Выберите цитату для одного из них.",
+        )
+    return pinned == {call.id}
+
+
 def bound_timeout(
     model: ArchitectureModel, flow: Relationship, call: Relationship | None, pin: SourcePin
 ) -> int:
@@ -55,17 +81,19 @@ def bound_timeout(
         raise ArchitectureFailure(
             "check_call_missing", "Для этого потока нужен вызов между теми же участниками."
         )
-    calls: set[UUID] = {
-        item.id
-        for item in model.relationships
-        if item.kind == RelationshipKind.INTERACTION and pin.id in item.provenance.source_ids
-    }
     names: dict[UUID, str] = {obj.id: obj.name for obj in model.objects}
+    if (
+        len(pin.quote or "") > MAX_PLAN_QUOTE_LENGTH
+        or max(len(names[call.source_id]), len(names[call.target_id])) > MAX_PLAN_NAME_LENGTH
+    ):
+        raise ArchitectureFailure(
+            "check_timeout_too_long", "Слишком длинная цитата или имя участника вызова."
+        )
     limit: int | None = request_limit_ms(
         pin.quote or "",
         names[call.source_id],
         names[call.target_id],
-        single_binding=calls == {call.id},
+        single_binding=_single_binding(model, call, pin),
     )
     if limit is None:
         raise ArchitectureFailure(

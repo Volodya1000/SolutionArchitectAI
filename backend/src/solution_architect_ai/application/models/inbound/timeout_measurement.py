@@ -1,13 +1,16 @@
 """Wire contract for a measured request. It cannot contain a URL or a verdict."""
 
 from datetime import datetime
-from typing import Annotated, Literal, Self
+from typing import Annotated, Final, Literal, Self
 from uuid import UUID
 
 from pydantic import AwareDatetime, Field, StrictInt, field_validator, model_validator
 
 from solution_architect_ai.application.models.inbound.immutable_dto import ImmutableDTO
 from solution_architect_ai.domain.architecture.request_timeout import MAX_TIMEOUT_MS
+
+MAX_PLAN_NAME_LENGTH: Final[int] = 512
+MAX_PLAN_QUOTE_LENGTH: Final[int] = 4096
 
 type Milliseconds = Annotated[StrictInt, Field(gt=0, le=MAX_TIMEOUT_MS)]
 type Digest = Annotated[str, Field(pattern="^[0-9a-f]{64}$")]
@@ -21,13 +24,13 @@ class TimeoutPlan(ImmutableDTO):
     source_id: UUID
     version_id: UUID
     document_sha256: Digest
-    quote: Annotated[str, Field(min_length=1, max_length=4096)]
+    quote: Annotated[str, Field(min_length=1, max_length=MAX_PLAN_QUOTE_LENGTH)]
     flow_id: UUID
     interaction_id: UUID
     caller_id: UUID
     receiver_id: UUID
-    caller: Annotated[str, Field(min_length=1, max_length=512)]
-    receiver: Annotated[str, Field(min_length=1, max_length=512)]
+    caller: Annotated[str, Field(min_length=1, max_length=MAX_PLAN_NAME_LENGTH)]
+    receiver: Annotated[str, Field(min_length=1, max_length=MAX_PLAN_NAME_LENGTH)]
     dependency_digest: Digest
     limit_ms: Milliseconds
 

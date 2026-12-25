@@ -380,3 +380,46 @@ def test_existing_clock_records_keep_their_serialized_fields_and_digest() -> Non
     assert "timeout_ms" not in inputs.model_dump()
     assert CheckRecord.model_validate_json(entry.model_dump_json()) == entry
     assert current_inputs(model, DRAFT, entry) == inputs
+
+
+def test_a_shared_route_requires_an_unambiguous_binding_to_the_specific_call() -> None:
+    model: ArchitectureModel = catalogue()
+    original: CheckRecord = measured(model, measurement(run(model, command(model))))
+    other: Relationship = replace(
+        model.relationships[1],
+        id=uuid4(),
+        name="Второй вызов",
+        attributes=(Attribute("port", 8443),),
+    )
+    ambiguous: ArchitectureModel = replace(model, relationships=(*model.relationships, other))
+    assert current_inputs(ambiguous, DRAFT, original) is None
+    with pytest.raises(ArchitectureFailure, match="цитат"):
+        run(ambiguous, command(ambiguous))
+    unpinned: Relationship = replace(other, provenance=Provenance("manual", "Architect"))
+    resolved: ArchitectureModel = replace(model, relationships=(*model.relationships, unpinned))
+    assert current_inputs(resolved, DRAFT, original)
+    wrong: ArchitectureModel = replace(
+        model,
+        relationships=(
+            model.relationships[0],
+            replace(model.relationships[1], provenance=unpinned.provenance),
+            other,
+        ),
+    )
+    with pytest.raises(ArchitectureFailure, match="цитат"):
+        run(wrong, command(wrong))
+
+
+@pytest.mark.parametrize(
+    ("name", "quote"),
+    [
+        ("A" * 513, "Таймаут запроса к каталогу — 3 секунды."),
+        ("Сервис", QUOTE + " " * 4096),
+    ],
+)
+def test_an_oversize_source_cannot_leak_a_validation_error(name: str, quote: str) -> None:
+    model: ArchitectureModel = catalogue(quote)
+    caller: ArchitectureObject = replace(model.objects[0], name=name)
+    changed: ArchitectureModel = replace(model, objects=(caller, model.objects[1]))
+    with pytest.raises(ArchitectureFailure, match="цитат"):
+        run(changed, command(changed))
