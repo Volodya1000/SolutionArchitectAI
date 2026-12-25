@@ -1,16 +1,18 @@
 import { z } from 'zod';
 import type { ProposalView } from '../../../shared/api/resources/proposals';
+import { assignmentSummary } from './assignment-summary';
 
 const entity = z
   .object({ name: z.string().min(1), kind: z.string().optional() })
   .or(z.object({ proposal: z.string().min(1) }));
 
-function nameOf(value: string | null) {
+function nameOf(value: string | null, row: ProposalView['diff'][number], proposal: ProposalView) {
   if (!value) return null;
   try {
     const parsed: unknown = JSON.parse(value);
     const data = entity.safeParse(parsed).data;
-    return data && ('name' in data ? data.name : data.proposal);
+    if (!data || 'name' in data) return data?.name;
+    return assignmentSummary(proposal, row, parsed) ?? data.proposal;
   } catch {
     return null;
   }
@@ -20,7 +22,8 @@ function changesIn(proposal: ProposalView, collection: string) {
   return proposal.diff
     .filter((row) => row.path.startsWith(collection + '/'))
     .map((row) => {
-      const name = nameOf(row.after) ?? nameOf(row.before) ?? row.path;
+      const name =
+        nameOf(row.after, row, proposal) ?? nameOf(row.before, row, proposal) ?? row.path;
       const action = row.after === null ? 'удалить' : row.before === null ? 'добавить' : 'изменить';
       return action + ' ' + name;
     });

@@ -1,6 +1,6 @@
 import { type ProposalChoices, type ProposalView } from '../../../shared/api/resources/proposals';
 import { sessionStore } from '../../../shared/storage/session-storage';
-import { displayText, displayTitle } from '../../../shared/ui/content/display-text';
+import { displayTitle } from '../../../shared/ui/content/display-text';
 import { ProposalEvidence } from '../evidence/proposal-evidence';
 import { proposalEvidenceKey, type DraftFields } from './proposal-draft';
 export function ProposalSketchChoice({
@@ -120,8 +120,8 @@ export function ProposalChoiceFields({
 
 function optionName(item: ProposalChoices['requirements'][number], index: number) {
   const code = item.code || 'Требование №' + (index + 1);
-  const summary = displayText(item.title || item.text, { omitCode: true });
-  return code + ' · ' + displayTitle(summary, 'Без названия', 70);
+  const title = displayTitle(item.title || item.text, 'Без названия', 70);
+  return title === code || title.startsWith(code + ' · ') ? title : code + ' · ' + title;
 }
 
 function ProposalSelection({

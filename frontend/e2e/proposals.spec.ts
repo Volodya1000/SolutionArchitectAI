@@ -17,6 +17,7 @@ import {
 } from '../src/shared/api/generated/zod.gen';
 
 type Proposal = z.infer<typeof zProposalView>;
+const reportingSource = 'Синтетическая отчётность: design-reporting-demo-v1';
 const request = 'Кому поручить дневную загрузку продаж? Обоснуй выбор и покажи альтернативу.';
 const feedback = 'Явно сравни отдельный новый обработчик и стоимость его сопровождения.';
 const reason = 'Нужно дополнительно оценить эксплуатационную стоимость отдельного обработчика.';
@@ -78,6 +79,7 @@ async function submitProposal(
     .getByRole('option', { name: /^R-01 ·/ })
     .textContent();
   if (!requirementLabel) throw new Error('Prepared accepted analysis does not expose R-01');
+  expect(requirementLabel).toMatch(/^R-01 · В рабочем окне/u);
   await requirements.selectOption({ label: requirementLabel });
   await form
     .getByRole('combobox', { name: 'Логический вид' })
@@ -105,7 +107,8 @@ async function submitProposal(
       ? `${root.replace(/^\/api/, '')}${source.view_url}`
       : (source.view_url ??
         `${root}/architecture-draft/revisions/${choices.base_version}/sources/${source.id}/parsed`);
-    await expect(basis.getByRole('link', { name: source.locator, exact: true })).toHaveAttribute(
+    expect(source.locator).toContain(reportingSource);
+    await expect(basis.getByRole('link', { name: reportingSource, exact: true })).toHaveAttribute(
       'href',
       href,
     );
@@ -191,6 +194,9 @@ async function checkEvidence(page: Page, proposal: Proposal, baseline: Architect
     ]),
   );
   const card = proposalCard(page, proposal);
+  const impact = card.getByRole('region', { name: 'Последствия изменения' });
+  await expect(impact).toContainText('исполнителя для R-01 (редакция №1) — «Загрузчик продаж»');
+  await expect(impact).not.toContainText('is responsible for requirement');
   await expect(card.getByRole('heading', { name: 'Обоснование', exact: true })).toBeVisible();
   await keyboardActivate(page, card.getByText('Аргументы и альтернатива'));
   await expectRationale(card, proposal);
@@ -230,7 +236,9 @@ async function checkHistoricalSource(
   const href = source.view_url?.startsWith('/documents')
     ? `/tasks/${proposal.task_id}${source.view_url}`
     : (source.view_url ?? pinnedSource);
-  const link = card.getByRole('link', { name: source.locator }).first();
+  const link = card
+    .getByRole('link', { name: reportingSource })
+    .and(card.getByTitle(source.quote, { exact: true }));
   await expect(link).toHaveAttribute('href', href);
   const openedSource = page.waitForEvent('popup');
   await keyboardActivate(page, link);
@@ -341,10 +349,9 @@ test('real chat proposals retain rejection and independent revisions across relo
   const childCard = proposalCard(page, child);
   await expectStatus(childCard, 'Готово к рассмотрению');
   await expect(childCard.getByText(feedback, { exact: true })).toBeVisible();
-  await expect(childCard.getByRole('link', { name: 'предыдущее предложение' })).toHaveAttribute(
-    'href',
-    `/tasks/${parent.task_id}/proposals/${parent.proposal_id}`,
-  );
+  await expect(
+    childCard.getByRole('link', { name: 'Открыть предыдущий вариант', exact: true }),
+  ).toHaveAttribute('href', `/tasks/${parent.task_id}/proposals/${parent.proposal_id}`);
   await checkEvidence(page, child, baseline);
   await attachEvidence(page, child, 'proposal-revised', info);
   expect(await architectureState(page, root)).toEqual(baseline);

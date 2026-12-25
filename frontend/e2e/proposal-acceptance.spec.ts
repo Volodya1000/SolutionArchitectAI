@@ -21,6 +21,7 @@ import {
 } from '../src/shared/api/generated/zod.gen';
 
 type Proposal = z.infer<typeof zProposalView>;
+const reportingSource = 'Синтетическая отчётность: design-reporting-demo-v1';
 type Diagram = z.infer<typeof zDiagramView>;
 type ProposalCommand = z.infer<typeof zProposalCommand>;
 type ArchitectureModel = z.infer<typeof zArchitectureModel>;
@@ -99,7 +100,8 @@ async function generateProposal(page: Page, root: string, chatId: string) {
       ? `${root.replace(/^\/api/, '')}${source.view_url}`
       : (source.view_url ??
         `${root}/architecture-draft/revisions/${choices.base_version}/sources/${source.id}/parsed`);
-    await expect(basis.getByRole('link', { name: source.locator, exact: true })).toHaveAttribute(
+    expect(source.locator).toContain(reportingSource);
+    await expect(basis.getByRole('link', { name: reportingSource, exact: true })).toHaveAttribute(
       'href',
       href,
     );
