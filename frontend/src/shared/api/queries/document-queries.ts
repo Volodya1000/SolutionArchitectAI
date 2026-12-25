@@ -20,7 +20,8 @@ export function useDocumentArchive() {
     // without guessing whether selection or history has changed.
     onSettled: () =>
       Promise.all([
-        client.invalidateQueries({ queryKey: keys.documents() }),
+        // Archive state belongs to the cards. Versions and their order stay immutable.
+        client.invalidateQueries({ queryKey: keys.documents(), exact: true }),
         client.invalidateQueries({ queryKey: keys.overview() }),
       ]),
   });

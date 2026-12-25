@@ -154,6 +154,8 @@ it('confirms only the addressed version and preserves source links, pending comm
   expect(screen.getByLabelText('Анализировать BRD-2.md · v2')).toBeEnabled();
   expect(screen.getByLabelText('Анализировать BRD-2.md · v2')).not.toBeChecked();
   expect(extractionCommand.read()).toEqual(command);
+  // Neither operation changed the immutable full history or its numbering.
+  expect(histories).toEqual([v1.file_id]);
 });
 
 it('prunes stale archived choices before matching, keeping diff available without selecting an archived version', async () => {
