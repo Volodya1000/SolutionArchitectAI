@@ -10,6 +10,7 @@ from solution_architect_ai.application.errors.proposal_errors import (
 from solution_architect_ai.application.internal.architecture.initial.connection_evidence import (
     DirectedCall,
     directed_bindings,
+    missing_binding_field,
     paired_call_refs,
     proven_connections,
 )
@@ -327,23 +328,27 @@ def _mirrors_read(design: FirstDesign, pair: set[str], directed: set[str]) -> bo
     )
 
 
-def _validate_call_contracts(design: FirstDesign, context: FirstDesignContext) -> None:
-    bindings: dict[DirectedCall, tuple[str, ...]] = directed_bindings(context, design)
-    require(
-        all(bindings.values()),
-        "calls",
-        "missing_explicit_call",
-        rule="missing_explicit_call",
-        feedback=(
-            "Use EXACT directed_calls caller/receiver as participant names even if previous names differ. "
-            "Put their keys in call_path in that order and include ref in invocation.refs."
-        ),
-    )
-    pairs: tuple[str, ...] = paired_call_refs(context)
-    if not pairs:
-        return
-    directed: set[str] = {key for keys in bindings.values() for key in keys}
-    known: set[str] = {row.call_key for row in proven_connections(context, design)}
+def _contract_calls(
+    design: FirstDesign, pairs: tuple[str, ...], bindings: dict[DirectedCall, tuple[str, ...]]
+) -> dict[str, set[str]]:
+    by_ref: dict[str, set[str]] = {}
+    index: int
+    contract: DirectedCall
+    for index, contract in enumerate(bindings):
+        if not bindings[contract]:
+            field: str = missing_binding_field(contract, design)
+            raise EvidenceValidationFailure(
+                f"directed_calls[{index}].{field}",
+                "missing_explicit_call",
+                rule="missing_explicit_call",
+                feedback=(
+                    f"{contract.ref}: use current caller/receiver names, not prior names. "
+                    "Put their keys consecutively in call_path and cite this ref in invocation.refs. "
+                    "Check all hops."
+                ),
+            )
+        by_ref.setdefault(contract.ref, set()).update(bindings[contract])
+    ref: str
     for ref in pairs:
         pair: set[str] = {call.key for call in design.calls if ref in call.refs}
         require(
@@ -357,8 +362,26 @@ def _validate_call_contracts(design: FirstDesign, context: FirstDesignContext) -
                 "Keep independent calls separate."
             ),
         )
+        by_ref[ref] = pair
+    return by_ref
+
+
+def _validate_call_contracts(design: FirstDesign, context: FirstDesignContext) -> None:
+    bindings: dict[DirectedCall, tuple[str, ...]] = directed_bindings(context, design)
+    pairs: tuple[str, ...] = paired_call_refs(context)
+    by_ref: dict[str, set[str]] = _contract_calls(design, pairs, bindings)
+    if not by_ref:
+        return
+    directed: set[str] = {key for keys in bindings.values() for key in keys}
+    contracted: set[str] = {key for keys in by_ref.values() for key in keys}
+    known: set[str] = {row.call_key for row in proven_connections(context, design)}
+    ref: str
+    required: set[str]
+    for ref, required in by_ref.items():
+        # A pair may mirror itself. An independently named reverse API may coexist
+        # with that pair and must not reject its calls when checked from the other end.
         require(
-            not _mirrors_read(design, pair, directed),
+            not _mirrors_read(design, required, directed if ref in pairs else contracted),
             "calls",
             "Для ответа на чтение не нужен встречный вызов.",
             rule="mirrored_read",
@@ -368,9 +391,9 @@ def _validate_call_contracts(design: FirstDesign, context: FirstDesignContext) -
             ),
         )
         require(
-            pair <= known,
+            required <= known,
             "calls",
-            "Нельзя однозначно установить параметры обоих вызовов.",
+            "Нельзя однозначно установить параметры вызовов.",
             rule="ambiguous_call_contract",
             feedback=(
                 f"{ref}: cite the exact contract on each invocation. Remove conflicting or "

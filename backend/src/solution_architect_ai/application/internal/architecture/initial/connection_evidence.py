@@ -52,9 +52,32 @@ _UNCERTAIN: Final[re.Pattern[str]] = re.compile(
     r"or|except|not|for example|forbidden|prohibited)\b",
     re.I,
 )
+_DIRECTED: Final[re.Pattern[str]] = re.compile(
+    r"(?:[-+*•]\s+)?(?P<caller>[^→:!?\n]{1,95}?)\s*(?:→|->|⇒)\s*"
+    r"(?P<receiver>[^→:!?\n]{1,95}?)\s*:\s*(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+\S+.*",
+    re.I,
+)
+
+
+def _endpoint(value: str) -> str:
+    name: str = value.strip()
+    # A closing quote can belong to the name itself, e.g. Сервис «Часы».
+    if len(name) > 2 and (name[0], name[-1]) in {("«", "»"), ("“", "”"), ('"', '"'), ("'", "'")}:
+        return name[1:-1].strip()
+    return name
+
+
+def _identity(name: str) -> str:
+    # Same equivalence as participant uniqueness. Do not infer abbreviations or old names.
+    return " ".join(name.casefold().split())
 
 
 def _directed(quote: str, source: str, target: str) -> bool:
+    contract: re.Match[str] | None = _DIRECTED.fullmatch(quote)
+    if contract:
+        return _identity(_endpoint(contract["caller"])) == _identity(source) and _identity(
+            _endpoint(contract["receiver"])
+        ) == _identity(target)
     left: str = re.escape(source)
     right: str = re.escape(target)
     return bool(
@@ -90,7 +113,7 @@ def _applies(quote: str, call: DesignCall, design: FirstDesign, ref: str) -> boo
 
 def _security(value: str) -> str:
     if value.casefold().startswith("без "):
-        return "Без " + value.split()[-1].casefold()
+        return "Без " + value.rsplit(maxsplit=1)[-1].casefold()
     return value
 
 
@@ -167,13 +190,6 @@ class DirectedCall(NamedTuple):
     receiver: str
 
 
-_DIRECTED: Final[re.Pattern[str]] = re.compile(
-    r"(?P<caller>[^→:!?\n]{1,95}?)\s*(?:→|->|⇒)\s*(?P<receiver>[^→:!?\n]{1,95}?)\s*:\s*"
-    r"(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+\S+.*",
-    re.I,
-)
-
-
 def _explicit_routes(ref: str, text: str) -> Iterator[DirectedCall]:
     # Only a standalone directed API contract is binding. A mention of a port in
     # a narrative, alternative, negative example or unrelated URL is not a call.
@@ -182,9 +198,7 @@ def _explicit_routes(ref: str, text: str) -> Iterator[DirectedCall]:
             continue
         contract: re.Match[str] | None = _DIRECTED.fullmatch(candidate)
         if contract and len(re.findall(r"→|->|⇒", candidate)) == 1:
-            yield DirectedCall(
-                ref, contract["caller"].strip(" «»“”\"'"), contract["receiver"].strip(" «»“”\"'")
-            )
+            yield DirectedCall(ref, _endpoint(contract["caller"]), _endpoint(contract["receiver"]))
 
 
 def directed_calls(context: FirstDesignContext) -> tuple[DirectedCall, ...]:
@@ -202,17 +216,30 @@ def directed_bindings(
     context: FirstDesignContext, design: FirstDesign
 ) -> dict[DirectedCall, tuple[str, ...]]:
     """Match the same aliases and ordered endpoints supplied as structured evidence."""
-    names: dict[str, str] = {p.key: p.name.casefold() for p in design.participants}
+    names: dict[str, str] = {p.key: _identity(p.name) for p in design.participants}
     return {
         route: tuple(
             call.key
             for call in design.calls
             if route.ref in call.refs
-            and names[call.caller] == route.caller.casefold()
-            and names[call.target] == route.receiver.casefold()
+            and names[call.caller] == _identity(route.caller)
+            and names[call.target] == _identity(route.receiver)
         )
         for route in directed_calls(context)
     }
+
+
+def missing_binding_field(route: DirectedCall, design: FirstDesign) -> str:
+    keys: dict[str, str] = {_identity(p.name): p.key for p in design.participants}
+    caller: str | None = keys.get(_identity(route.caller))
+    receiver: str | None = keys.get(_identity(route.receiver))
+    if caller is None:
+        return "caller"
+    if receiver is None:
+        return "receiver"
+    if any(call.caller == caller and call.target == receiver for call in design.calls):
+        return "invocation.refs"
+    return "call_path"
 
 
 def _from_pin(

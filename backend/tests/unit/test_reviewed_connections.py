@@ -48,6 +48,9 @@ from solution_architect_ai.application.internal.prompts.first_design_prompt impo
 from solution_architect_ai.application.internal.validation.structured_response_validator import (
     validate_value,
 )
+from solution_architect_ai.application.internal.validation.validation_errors import (
+    EvidenceValidationFailure,
+)
 from solution_architect_ai.application.models.inbound.first_design import (
     DesignItem,
     FirstDesign,
@@ -379,6 +382,87 @@ def test_two_individually_named_hops_preserve_both_call_and_return_directions() 
     ]
 
 
+@pytest.mark.parametrize(
+    ("contract", "service"),
+    [
+        (DIRECTED.replace("Сервис ", "Сервис\u00a0"), "Сервис расписания"),
+        (DIRECTED, "Сервис  расписания"),
+        (DIRECTED.replace("Сервис расписания", "Сервис «Часы»"), "Сервис «Часы»"),
+        (
+            DIRECTED.replace(". Экран", ".\n- Экран").replace(". Сервис", ".\n- Сервис"),
+            "Сервис расписания",
+        ),
+    ],
+)
+def test_directed_endpoints_retain_ports_and_source_despite_layout(
+    contract: str, service: str
+) -> None:
+    context: FirstDesignContext = call_context(contract)
+    packet: RoutedPacket = project(request(("operator", "intake", "archive"), "read"))
+    packet = packet.model_copy(
+        update={
+            "participants": tuple(
+                p.model_copy(update={"name": service}) if p.key == "intake" else p
+                for p in packet.participants
+            )
+        }
+    )
+    validate_response(RoutedResponse(result=packet), context)
+    assert [
+        (c.call_key, c.ref, c.endpoint, c.port, c.quote)
+        for c in proven_connections(context, packet.design())
+    ] == [
+        ("ask_read", "R2", "GET /halls/17/hours", 8443, contract),
+        ("ask_read_2", "R2", "GET /halls/17/hours", 443, contract),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("second_hop", "field"),
+    [
+        (request(("intake", "archive"), "read", ref="R1"), "invocation.refs"),
+        (request(("archive", "intake"), "read"), "call_path"),
+        (request(("operator", "archive"), "read"), "call_path"),
+    ],
+)
+def test_correction_locates_the_missing_second_hop_or_its_evidence(
+    second_hop: Route, field: str
+) -> None:
+    context: FirstDesignContext = call_context(DIRECTED)
+    packet: RoutedPacket = project(request(("operator", "intake"), "display"), second_hop)
+    with pytest.raises(EvidenceValidationFailure) as failed:
+        validate_response(RoutedResponse(result=packet), context)
+    assert failed.value.rule == "missing_explicit_call"
+    assert failed.value.field_path == f"directed_calls[1].{field}"
+    assert "R2" in failed.value.feedback
+    assert failed.value.feedback.isascii()
+
+
+def test_a_similar_old_participant_name_must_be_corrected_against_the_current_contract() -> None:
+    context: FirstDesignContext = call_context(DIRECTED)
+    route: RoutedPacket = project(request(("operator", "intake", "archive"), "outbound"))
+    prior: str = "Каталог музейных экспонатов"
+    old: RoutedPacket = route.model_copy(
+        update={
+            "participants": tuple(
+                p.model_copy(update={"name": prior}) if p.key == "archive" else p
+                for p in route.participants
+            )
+        }
+    )
+    previous: PriorDesign = previous_design(
+        candidate(call_context(SHARED).model, old), "Обновить по BRD v2", "draft"
+    )
+    active: FirstDesignContext = first_context(context.model, previous=previous)
+    with pytest.raises(EvidenceValidationFailure) as failed:
+        validate_response(RoutedResponse(result=old), active)
+    assert failed.value.rule == "missing_explicit_call"
+    assert failed.value.field_path == "directed_calls[1].receiver"
+    assert "R2" in failed.value.feedback
+    assert prior not in failed.value.feedback
+    assert failed.value.feedback.isascii()
+
+
 def test_independently_documented_reverse_api_is_not_a_reply() -> None:
     context: FirstDesignContext = call_context(
         SHARED, payload="R-02. Каталог музея → Сервис расписания: GET /check по HTTPS, порт 9443."
@@ -393,6 +477,24 @@ def test_independently_documented_reverse_api_is_not_a_reply() -> None:
         ("ask_outbound_2", 443),
         ("ask_other", 9443),
     ]
+
+
+@pytest.mark.parametrize(
+    ("extra", "reason"),
+    [
+        (request(("archive", "intake"), "back", ref="R1"), "mirrored_read"),
+        (request(("operator", "intake"), "repeat"), "ambiguous_call_contract"),
+    ],
+)
+def test_individual_api_contracts_also_reject_reverse_reads_and_ambiguous_ports(
+    extra: Route, reason: str
+) -> None:
+    contract: str = DIRECTED.replace("ОБА вызова синхронные, без авторизации. ", "")
+    context: FirstDesignContext = call_context(contract)
+    packet: RoutedPacket = project(request(("operator", "intake", "archive"), "read"), extra)
+    with pytest.raises(EvidenceValidationFailure) as failed:
+        validate_response(RoutedResponse(result=packet), context)
+    assert failed.value.rule == reason
 
 
 def test_protocol_alone_does_not_fill_other_fields_on_either_call() -> None:
