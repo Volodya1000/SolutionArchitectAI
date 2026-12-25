@@ -82,6 +82,11 @@ class DiscussionInputBuilder:
                 self.references[label] = (
                     f"/documents?version={source.version_id}&fragment={source.fragment_id}{suffix}"
                 )
+                # A neighbouring row may declare a number absent from the
+                # focused analysis. A mention inside that row is not a declaration.
+                code: str | None = requirement_code(source.quote)
+                if code and source.status == EvidenceStatus.VERIFIED:
+                    self.requirement_codes[label] = code
             result.append(
                 DiscussionInputSource(
                     **self.evidence(source).model_dump(),

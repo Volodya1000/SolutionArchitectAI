@@ -37,7 +37,9 @@ class RequirementCitations:
             alias: url for alias, url in references.items() if _ALIAS.fullmatch(alias)
         }
         self.codes: dict[str, str] = {
-            alias: code for alias, code in codes.items() if alias in self.targets
+            alias: code
+            for alias, code in codes.items()
+            if alias in self.targets or references.get(alias, "").startswith("/documents?version=")
         }
         self.alias_by_url: dict[str, str] = {url: alias for alias, url in self.targets.items()}
         self.known: set[str] = set(self.codes.values())
