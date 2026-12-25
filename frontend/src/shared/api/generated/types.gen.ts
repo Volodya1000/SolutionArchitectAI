@@ -1556,7 +1556,10 @@ export type CheckCommandInput = {
       } & DeadlineRuleInput)
     | ({
         kind: 'reading';
-      } & ReadConfirmation);
+      } & ReadConfirmation)
+    | ({
+        kind: 'timeout';
+      } & TimeoutRuleInput);
   draft: DraftDiagramSourceInput;
   /**
    * Operation Id
@@ -1581,7 +1584,10 @@ export type CheckCommandOutput = {
       } & DeadlineRuleOutput)
     | ({
         kind: 'reading';
-      } & ReadConfirmation);
+      } & ReadConfirmation)
+    | ({
+        kind: 'timeout';
+      } & TimeoutRuleOutput);
   draft: DraftDiagramSourceOutput;
   /**
    * Operation Id
@@ -1684,6 +1690,7 @@ export type CheckRecord = {
    */
   requirement: string;
   source: SourcePin;
+  timeout_plan?: TimeoutPlan | null;
   /**
    * Validator
    */
@@ -4104,6 +4111,16 @@ export type ExtractionView = {
 };
 
 /**
+ * FailedRequest
+ */
+export type FailedRequest = {
+  /**
+   * Kind
+   */
+  kind: 'timeout' | 'network_error';
+};
+
+/**
  * FileDiff
  */
 export type FileDiff = {
@@ -4316,6 +4333,20 @@ export type HealthStatus = {
    * Status
    */
   status: 'alive' | 'ready';
+};
+
+/**
+ * HttpObservation
+ */
+export type HttpObservation = {
+  /**
+   * Kind
+   */
+  kind: 'response';
+  /**
+   * Status Code
+   */
+  status_code: number;
 };
 
 /**
@@ -4628,6 +4659,8 @@ export type MessageView = {
   position: number;
   role: MessageRole;
 };
+
+export type Milliseconds = number;
 
 /**
  * MitigationBasis
@@ -7396,6 +7429,98 @@ export type RepositoryHistory = {
 };
 
 /**
+ * RequestMeasurement
+ */
+export type RequestMeasurementInput = {
+  /**
+   * Clock
+   */
+  clock: 'monotonic';
+  /**
+   * Elapsed Us
+   */
+  elapsed_us: number;
+  /**
+   * Environment
+   */
+  environment: 'loopback' | 'integration' | 'production';
+  /**
+   * Measured At
+   */
+  measured_at: string;
+  /**
+   * Method
+   */
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' | 'HEAD' | 'OPTIONS';
+  plan: TimeoutPlan;
+  /**
+   * Result
+   */
+  result:
+    | ({
+        kind: 'response';
+      } & HttpObservation)
+    | ({
+        kind: 'network_error' | 'timeout';
+      } & FailedRequest);
+  /**
+   * Run Id
+   */
+  run_id: string;
+  /**
+   * Simulated Delay Ms
+   */
+  simulated_delay_ms?: number | null;
+  timeout_ms: Milliseconds;
+};
+
+/**
+ * RequestMeasurement
+ */
+export type RequestMeasurementOutput = {
+  /**
+   * Clock
+   */
+  clock: 'monotonic';
+  /**
+   * Elapsed Us
+   */
+  elapsed_us: number;
+  /**
+   * Environment
+   */
+  environment: 'loopback' | 'integration' | 'production';
+  /**
+   * Measured At
+   */
+  measured_at: string;
+  /**
+   * Method
+   */
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' | 'HEAD' | 'OPTIONS';
+  plan: TimeoutPlan;
+  /**
+   * Result
+   */
+  result:
+    | ({
+        kind: 'response';
+      } & HttpObservation)
+    | ({
+        kind: 'network_error' | 'timeout';
+      } & FailedRequest);
+  /**
+   * Run Id
+   */
+  run_id: string;
+  /**
+   * Simulated Delay Ms
+   */
+  simulated_delay_ms: number | null;
+  timeout_ms: Milliseconds;
+};
+
+/**
  * Requirement
  */
 export type Requirement = {
@@ -8996,6 +9121,121 @@ export type TaskSummary = {
 export type Text = string;
 
 export type Theme = 'light' | 'dark' | 'system';
+
+/**
+ * TimeoutPlan
+ */
+export type TimeoutPlan = {
+  /**
+   * Caller
+   */
+  caller: string;
+  /**
+   * Caller Id
+   */
+  caller_id: string;
+  dependency_digest: Digest;
+  document_sha256: Digest;
+  /**
+   * Flow Id
+   */
+  flow_id: string;
+  /**
+   * Interaction Id
+   */
+  interaction_id: string;
+  limit_ms: Milliseconds;
+  /**
+   * Quote
+   */
+  quote: string;
+  /**
+   * Receiver
+   */
+  receiver: string;
+  /**
+   * Receiver Id
+   */
+  receiver_id: string;
+  /**
+   * Requirement Id
+   */
+  requirement_id: string;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Schema Version
+   */
+  schema_version: 'request-timeout/1';
+  /**
+   * Source Id
+   */
+  source_id: string;
+  /**
+   * Task Id
+   */
+  task_id: string;
+  /**
+   * Version Id
+   */
+  version_id: string;
+};
+
+/**
+ * TimeoutRule
+ */
+export type TimeoutRuleInput = {
+  /**
+   * Flow Id
+   */
+  flow_id: string;
+  /**
+   * Kind
+   */
+  kind: 'timeout';
+  measurement?: RequestMeasurementInput | null;
+  /**
+   * Requirement Id
+   */
+  requirement_id: string;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Source Id
+   */
+  source_id: string;
+};
+
+/**
+ * TimeoutRule
+ */
+export type TimeoutRuleOutput = {
+  /**
+   * Flow Id
+   */
+  flow_id: string;
+  /**
+   * Kind
+   */
+  kind: 'timeout';
+  measurement: RequestMeasurementOutput | null;
+  /**
+   * Requirement Id
+   */
+  requirement_id: string;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Source Id
+   */
+  source_id: string;
+};
 
 /**
  * UploadOperationView

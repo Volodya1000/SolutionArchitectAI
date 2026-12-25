@@ -2895,7 +2895,8 @@
             "discriminator": {
               "mapping": {
                 "deadline": "#/components/schemas/DeadlineRule-Input",
-                "reading": "#/components/schemas/ReadConfirmation"
+                "reading": "#/components/schemas/ReadConfirmation",
+                "timeout": "#/components/schemas/TimeoutRule-Input"
               },
               "propertyName": "kind"
             },
@@ -2905,6 +2906,9 @@
               },
               {
                 "$ref": "#/components/schemas/ReadConfirmation"
+              },
+              {
+                "$ref": "#/components/schemas/TimeoutRule-Input"
               }
             ],
             "title": "Declaration"
@@ -2934,7 +2938,8 @@
             "discriminator": {
               "mapping": {
                 "deadline": "#/components/schemas/DeadlineRule-Output",
-                "reading": "#/components/schemas/ReadConfirmation"
+                "reading": "#/components/schemas/ReadConfirmation",
+                "timeout": "#/components/schemas/TimeoutRule-Output"
               },
               "propertyName": "kind"
             },
@@ -2944,6 +2949,9 @@
               },
               {
                 "$ref": "#/components/schemas/ReadConfirmation"
+              },
+              {
+                "$ref": "#/components/schemas/TimeoutRule-Output"
               }
             ],
             "title": "Declaration"
@@ -3112,6 +3120,16 @@
           },
           "source": {
             "$ref": "#/components/schemas/SourcePin"
+          },
+          "timeout_plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimeoutPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "validator": {
             "title": "Validator",
@@ -7614,6 +7632,19 @@
         "title": "ExtractionView",
         "type": "object"
       },
+      "FailedRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": ["timeout", "network_error"],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": ["kind"],
+        "title": "FailedRequest",
+        "type": "object"
+      },
       "FileDiff": {
         "additionalProperties": false,
         "properties": {
@@ -8007,6 +8038,25 @@
         },
         "required": ["status"],
         "title": "HealthStatus",
+        "type": "object"
+      },
+      "HttpObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "response",
+            "title": "Kind",
+            "type": "string"
+          },
+          "status_code": {
+            "maximum": 599.0,
+            "minimum": 100.0,
+            "title": "Status Code",
+            "type": "integer"
+          }
+        },
+        "required": ["kind", "status_code"],
+        "title": "HttpObservation",
         "type": "object"
       },
       "ImportAnalysis": {
@@ -8540,6 +8590,11 @@
         "required": ["id", "role", "content", "position", "incomplete"],
         "title": "MessageView",
         "type": "object"
+      },
+      "Milliseconds": {
+        "exclusiveMinimum": 0.0,
+        "maximum": 86400000.0,
+        "type": "integer"
       },
       "MitigationBasis": {
         "additionalProperties": false,
@@ -13335,6 +13390,181 @@
         "title": "RepositoryHistory",
         "type": "object"
       },
+      "RequestMeasurement-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "clock": {
+            "const": "monotonic",
+            "title": "Clock",
+            "type": "string"
+          },
+          "elapsed_us": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 172800000000.0,
+            "title": "Elapsed Us",
+            "type": "integer"
+          },
+          "environment": {
+            "enum": ["loopback", "integration", "production"],
+            "title": "Environment",
+            "type": "string"
+          },
+          "measured_at": {
+            "format": "date-time",
+            "title": "Measured At",
+            "type": "string"
+          },
+          "method": {
+            "enum": ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"],
+            "title": "Method",
+            "type": "string"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/TimeoutPlan"
+          },
+          "result": {
+            "discriminator": {
+              "mapping": {
+                "network_error": "#/components/schemas/FailedRequest",
+                "response": "#/components/schemas/HttpObservation",
+                "timeout": "#/components/schemas/FailedRequest"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HttpObservation"
+              },
+              {
+                "$ref": "#/components/schemas/FailedRequest"
+              }
+            ],
+            "title": "Result"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "simulated_delay_ms": {
+            "anyOf": [
+              {
+                "maximum": 86400000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Simulated Delay Ms"
+          },
+          "timeout_ms": {
+            "$ref": "#/components/schemas/Milliseconds"
+          }
+        },
+        "required": [
+          "plan",
+          "run_id",
+          "measured_at",
+          "clock",
+          "environment",
+          "method",
+          "timeout_ms",
+          "elapsed_us",
+          "result"
+        ],
+        "title": "RequestMeasurement",
+        "type": "object"
+      },
+      "RequestMeasurement-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "clock": {
+            "const": "monotonic",
+            "title": "Clock",
+            "type": "string"
+          },
+          "elapsed_us": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 172800000000.0,
+            "title": "Elapsed Us",
+            "type": "integer"
+          },
+          "environment": {
+            "enum": ["loopback", "integration", "production"],
+            "title": "Environment",
+            "type": "string"
+          },
+          "measured_at": {
+            "format": "date-time",
+            "title": "Measured At",
+            "type": "string"
+          },
+          "method": {
+            "enum": ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"],
+            "title": "Method",
+            "type": "string"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/TimeoutPlan"
+          },
+          "result": {
+            "discriminator": {
+              "mapping": {
+                "network_error": "#/components/schemas/FailedRequest",
+                "response": "#/components/schemas/HttpObservation",
+                "timeout": "#/components/schemas/FailedRequest"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/HttpObservation"
+              },
+              {
+                "$ref": "#/components/schemas/FailedRequest"
+              }
+            ],
+            "title": "Result"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "simulated_delay_ms": {
+            "anyOf": [
+              {
+                "maximum": 86400000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Simulated Delay Ms"
+          },
+          "timeout_ms": {
+            "$ref": "#/components/schemas/Milliseconds"
+          }
+        },
+        "required": [
+          "plan",
+          "run_id",
+          "measured_at",
+          "clock",
+          "environment",
+          "method",
+          "timeout_ms",
+          "simulated_delay_ms",
+          "elapsed_us",
+          "result"
+        ],
+        "title": "RequestMeasurement",
+        "type": "object"
+      },
       "Requirement": {
         "additionalProperties": false,
         "properties": {
@@ -16134,6 +16364,192 @@
       "Theme": {
         "enum": ["light", "dark", "system"],
         "type": "string"
+      },
+      "TimeoutPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "caller": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Caller",
+            "type": "string"
+          },
+          "caller_id": {
+            "format": "uuid",
+            "title": "Caller Id",
+            "type": "string"
+          },
+          "dependency_digest": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "document_sha256": {
+            "$ref": "#/components/schemas/Digest"
+          },
+          "flow_id": {
+            "format": "uuid",
+            "title": "Flow Id",
+            "type": "string"
+          },
+          "interaction_id": {
+            "format": "uuid",
+            "title": "Interaction Id",
+            "type": "string"
+          },
+          "limit_ms": {
+            "$ref": "#/components/schemas/Milliseconds"
+          },
+          "quote": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          },
+          "receiver": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Receiver",
+            "type": "string"
+          },
+          "receiver_id": {
+            "format": "uuid",
+            "title": "Receiver Id",
+            "type": "string"
+          },
+          "requirement_id": {
+            "format": "uuid",
+            "title": "Requirement Id",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "schema_version": {
+            "const": "request-timeout/1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "source_id": {
+            "format": "uuid",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "task_id": {
+            "format": "uuid",
+            "title": "Task Id",
+            "type": "string"
+          },
+          "version_id": {
+            "format": "uuid",
+            "title": "Version Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema_version",
+          "task_id",
+          "requirement_id",
+          "revision",
+          "source_id",
+          "version_id",
+          "document_sha256",
+          "quote",
+          "flow_id",
+          "interaction_id",
+          "caller_id",
+          "receiver_id",
+          "caller",
+          "receiver",
+          "dependency_digest",
+          "limit_ms"
+        ],
+        "title": "TimeoutPlan",
+        "type": "object"
+      },
+      "TimeoutRule-Input": {
+        "additionalProperties": false,
+        "properties": {
+          "flow_id": {
+            "format": "uuid",
+            "title": "Flow Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "timeout",
+            "title": "Kind",
+            "type": "string"
+          },
+          "measurement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RequestMeasurement-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "requirement_id": {
+            "format": "uuid",
+            "title": "Requirement Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "source_id": {
+            "format": "uuid",
+            "title": "Source Id",
+            "type": "string"
+          }
+        },
+        "required": ["requirement_id", "revision", "source_id", "flow_id", "kind"],
+        "title": "TimeoutRule",
+        "type": "object"
+      },
+      "TimeoutRule-Output": {
+        "additionalProperties": false,
+        "properties": {
+          "flow_id": {
+            "format": "uuid",
+            "title": "Flow Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "timeout",
+            "title": "Kind",
+            "type": "string"
+          },
+          "measurement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RequestMeasurement-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "requirement_id": {
+            "format": "uuid",
+            "title": "Requirement Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "source_id": {
+            "format": "uuid",
+            "title": "Source Id",
+            "type": "string"
+          }
+        },
+        "required": ["requirement_id", "revision", "source_id", "flow_id", "kind", "measurement"],
+        "title": "TimeoutRule",
+        "type": "object"
       },
       "UploadOperationView": {
         "additionalProperties": false,

@@ -808,6 +808,13 @@ export const zExtractionStart = z.object({
 });
 
 /**
+ * FailedRequest
+ */
+export const zFailedRequest = z.object({
+  kind: z.enum(['timeout', 'network_error']),
+});
+
+/**
  * FileDiff
  */
 export const zFileDiff = z.object({
@@ -896,6 +903,14 @@ export const zGitRevisionEnvelope = z.object({
  */
 export const zHealthStatus = z.object({
   status: z.enum(['alive', 'ready']),
+});
+
+/**
+ * HttpObservation
+ */
+export const zHttpObservation = z.object({
+  kind: z.literal('response'),
+  status_code: z.int().gte(100).lte(599),
 });
 
 /**
@@ -1007,6 +1022,8 @@ export const zMessageView = z.object({
   position: z.int(),
   role: zMessageRole,
 });
+
+export const zMilliseconds = z.int().gt(0).lte(86400000);
 
 /**
  * ModelCheckResult
@@ -1966,26 +1983,6 @@ export const zReadConfirmation = z.object({
 });
 
 /**
- * CheckCommand
- */
-export const zCheckCommandInput = z.object({
-  declaration: z.discriminatedUnion('kind', [zDeadlineRuleInput, zReadConfirmation]),
-  draft: zDraftDiagramSourceInput,
-  operation_id: z.uuid(),
-  task_id: z.uuid(),
-});
-
-/**
- * CheckCommand
- */
-export const zCheckCommandOutput = z.object({
-  declaration: z.discriminatedUnion('kind', [zDeadlineRuleOutput, zReadConfirmation]),
-  draft: zDraftDiagramSourceOutput,
-  operation_id: z.uuid(),
-  task_id: z.uuid(),
-});
-
-/**
  * RecoveryStatus
  */
 export const zRecoveryStatus = z.enum(['ready', 'retryable', 'reconciliation_required']);
@@ -2716,25 +2713,6 @@ export const zArchitectureRule = z.object({
   revision: z.int(),
   summary: z.string(),
   text: z.string(),
-});
-
-/**
- * CheckRecord
- */
-export const zCheckRecord = z.object({
-  access: zAccessMode,
-  actor_id: z.uuid(),
-  actual: z.string().nullable(),
-  author: z.string(),
-  command: zCheckCommandOutput,
-  created_at: z.iso.datetime({ offset: true }),
-  dependency_digest: z.string(),
-  flow: z.string(),
-  outcome: zCheckOutcome.nullable(),
-  requirement: z.string(),
-  source: zSourcePin,
-  validator: z.string(),
-  verified: z.boolean(),
 });
 
 /**
@@ -4180,6 +4158,140 @@ export const zPreferencesInput = z.object({
  */
 export const zPreferencesOutput = z.object({
   theme: zTheme.default('system'),
+});
+
+/**
+ * TimeoutPlan
+ */
+export const zTimeoutPlan = z.object({
+  caller: z.string().min(1).max(512),
+  caller_id: z.uuid(),
+  dependency_digest: zDigest,
+  document_sha256: zDigest,
+  flow_id: z.uuid(),
+  interaction_id: z.uuid(),
+  limit_ms: zMilliseconds,
+  quote: z.string().min(1).max(4096),
+  receiver: z.string().min(1).max(512),
+  receiver_id: z.uuid(),
+  requirement_id: z.uuid(),
+  revision: z.int().gte(1),
+  schema_version: z.literal('request-timeout/1'),
+  source_id: z.uuid(),
+  task_id: z.uuid(),
+  version_id: z.uuid(),
+});
+
+/**
+ * RequestMeasurement
+ */
+export const zRequestMeasurementInput = z.object({
+  clock: z.literal('monotonic'),
+  elapsed_us: z.int().gt(0).lte(172800000000),
+  environment: z.enum(['loopback', 'integration', 'production']),
+  measured_at: z.iso.datetime({ offset: true }),
+  method: z.enum(['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'HEAD', 'OPTIONS']),
+  plan: zTimeoutPlan,
+  result: z.discriminatedUnion('kind', [
+    zHttpObservation,
+    zFailedRequest.extend({ kind: z.literal('network_error') }),
+    zFailedRequest.extend({ kind: z.literal('timeout') }),
+  ]),
+  run_id: z.uuid(),
+  simulated_delay_ms: z.int().gte(0).lte(86400000).nullish(),
+  timeout_ms: zMilliseconds,
+});
+
+/**
+ * RequestMeasurement
+ */
+export const zRequestMeasurementOutput = z.object({
+  clock: z.literal('monotonic'),
+  elapsed_us: z.int().gt(0).lte(172800000000),
+  environment: z.enum(['loopback', 'integration', 'production']),
+  measured_at: z.iso.datetime({ offset: true }),
+  method: z.enum(['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'HEAD', 'OPTIONS']),
+  plan: zTimeoutPlan,
+  result: z.discriminatedUnion('kind', [
+    zHttpObservation,
+    zFailedRequest.extend({ kind: z.literal('network_error') }),
+    zFailedRequest.extend({ kind: z.literal('timeout') }),
+  ]),
+  run_id: z.uuid(),
+  simulated_delay_ms: z.int().gte(0).lte(86400000).nullable(),
+  timeout_ms: zMilliseconds,
+});
+
+/**
+ * TimeoutRule
+ */
+export const zTimeoutRuleInput = z.object({
+  flow_id: z.uuid(),
+  kind: z.literal('timeout'),
+  measurement: zRequestMeasurementInput.nullish(),
+  requirement_id: z.uuid(),
+  revision: z.int(),
+  source_id: z.uuid(),
+});
+
+/**
+ * CheckCommand
+ */
+export const zCheckCommandInput = z.object({
+  declaration: z.discriminatedUnion('kind', [
+    zDeadlineRuleInput,
+    zReadConfirmation,
+    zTimeoutRuleInput,
+  ]),
+  draft: zDraftDiagramSourceInput,
+  operation_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * TimeoutRule
+ */
+export const zTimeoutRuleOutput = z.object({
+  flow_id: z.uuid(),
+  kind: z.literal('timeout'),
+  measurement: zRequestMeasurementOutput.nullable(),
+  requirement_id: z.uuid(),
+  revision: z.int(),
+  source_id: z.uuid(),
+});
+
+/**
+ * CheckCommand
+ */
+export const zCheckCommandOutput = z.object({
+  declaration: z.discriminatedUnion('kind', [
+    zDeadlineRuleOutput,
+    zReadConfirmation,
+    zTimeoutRuleOutput,
+  ]),
+  draft: zDraftDiagramSourceOutput,
+  operation_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * CheckRecord
+ */
+export const zCheckRecord = z.object({
+  access: zAccessMode,
+  actor_id: z.uuid(),
+  actual: z.string().nullable(),
+  author: z.string(),
+  command: zCheckCommandOutput,
+  created_at: z.iso.datetime({ offset: true }),
+  dependency_digest: z.string(),
+  flow: z.string(),
+  outcome: zCheckOutcome.nullable(),
+  requirement: z.string(),
+  source: zSourcePin,
+  timeout_plan: zTimeoutPlan.nullish(),
+  validator: z.string(),
+  verified: z.boolean(),
 });
 
 /**
