@@ -83,11 +83,12 @@ async function switchSketches(page: Page) {
   await expect(input).toHaveValue('Что обновилось в справочнике?');
 }
 
-for (const [width, columns] of [
-  [1440, 2],
-  [1024, 4],
-  [390, 2],
-  [360, 1],
+for (const [width, height, columns] of [
+  [1440, 900, 2],
+  [1024, 576, 4],
+  [720, 450, 4],
+  [390, 844, 2],
+  [360, 844, 1],
 ] as const) {
   test(`conversation actions and Markdown tables fit at ${width}px`, async ({ page }, testInfo) => {
     let empty = true;
@@ -172,7 +173,6 @@ for (const [width, columns] of [
         await route.fulfill({ json: response });
       },
     );
-    const height = width === 1024 ? 576 : width < 500 ? 844 : 900;
     await page.setViewportSize({ width, height });
 
     await page.goto(`/chats/${chatId}`);
@@ -203,11 +203,12 @@ for (const [width, columns] of [
     await expect(heading).toBeVisible();
     if (width < 500) expect((await heading.boundingBox())!.height).toBeLessThanOrEqual(40);
     const history = page.getByRole('region', { name: 'История сообщений', exact: true });
+    await expect(history.getByRole('table')).toHaveCount(6);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
     await expect
       .poll(() => history.evaluate((element) => element.clientHeight))
       .toBeGreaterThanOrEqual(200);
     expect((await history.boundingBox())!.y).toBeLessThan(width < 500 ? 280 : 230);
-    await expect(history.getByRole('table')).toHaveCount(6);
     await expect(
       history.getByRole('cell', { name: 'Получать справочник', exact: true }),
     ).toHaveCount(2);
@@ -258,5 +259,12 @@ for (const [width, columns] of [
     await expect(page.getByRole('textbox', { name: 'Сообщение' })).toBeInViewport();
     await page.screenshot({ path: testInfo.outputPath(`conversation-${width}.png`) });
     await switchSketches(page);
+    const input = page.getByRole('textbox', { name: 'Сообщение', exact: true });
+    await input.fill('Проверить ограничения.\n'.repeat(10));
+    await expect(page.getByRole('button', { name: 'Отправить сообщение' })).toBeInViewport({
+      ratio: 1,
+    });
+    await expect(history).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
   });
 }

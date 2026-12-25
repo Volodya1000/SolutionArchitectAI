@@ -68,7 +68,9 @@ export function watchPosition(saved: PagePosition | undefined, save: (page: Page
     const content = event.target.closest<HTMLElement>('#conversation .workspace-content');
     if (!content) return;
     if (event.type !== 'scroll') {
-      item = event.target.closest('[id^="requirement-"], [id^="question-"]')?.id;
+      item = event.target.closest(
+        '[id^="requirement-"], [id^="question-"], [data-history-focus][id]',
+      )?.id;
     }
     const register = content.querySelector<HTMLElement>('[data-source-register]');
     save({ content: offset(content), register: register ? offset(register) : undefined, item });

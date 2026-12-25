@@ -37,6 +37,8 @@
 }
 
 .thread-viewport {
+  /* Keep the absolute live regions inside the scrollable message history. */
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow: auto;
@@ -639,6 +641,38 @@
 }
 .conversation-toolbar .discussion-lifecycle > div {
   margin-right: auto;
+}
+
+@media (max-height: 560px) {
+  .conversation-toolbar .discussion-lifecycle {
+    flex-basis: auto;
+  }
+
+  .thread-viewport {
+    padding-block: 8px;
+  }
+
+  .composer-area {
+    padding-block: 4px;
+  }
+
+  .composer-note {
+    margin: 4px 0;
+  }
+
+  .composer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 8px;
+    padding: 6px 10px;
+  }
+
+  .composer-input {
+    min-height: 34px;
+    max-height: 20dvh;
+    padding-block: 5px;
+  }
 }
 
 @media (max-width: 1100px) {

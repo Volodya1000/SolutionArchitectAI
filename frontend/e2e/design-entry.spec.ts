@@ -459,6 +459,13 @@ async function previousDesignAndBack(page: Page, parent: Proposal, child: Propos
   await expect(page).toHaveURL(new RegExp('/proposals/' + child.proposal_id + '$'));
   await expect(previous).toBeFocused();
   await expect.poll(async () => Math.abs((await top()) - position)).toBeLessThan(2);
+  await page.getByRole('button', { name: 'Вперёд по истории' }).press('Enter');
+  await expect(page).toHaveURL(new RegExp('/proposals/' + parent.proposal_id + '$'));
+  await expect(page.getByRole('region', { name: 'Архив поручений' })).toBeVisible();
+  await page.getByRole('button', { name: 'Назад по истории' }).press('Enter');
+  await expect(page).toHaveURL(new RegExp('/proposals/' + child.proposal_id + '$'));
+  await expect(previous).toBeFocused();
+  await expect.poll(async () => Math.abs((await top()) - position)).toBeLessThan(2);
 }
 
 async function openAcceptedDiagrams(
