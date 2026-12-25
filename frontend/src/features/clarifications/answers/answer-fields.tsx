@@ -1,10 +1,10 @@
 import type { AnswerDraft } from './answer-draft';
-const assumptionLabels = {
-  responsible: 'Ответственный',
-  verification_condition: 'Условие проверки',
-  consequences: 'Последствия',
-  mitigation: 'Способ снижения риска',
-} as const;
+const assumptionLabels = [
+  ['responsible', 'Ответственный'],
+  ['verification_condition', 'Условие проверки'],
+  ['consequences', 'Последствия'],
+  ['mitigation', 'Способ снижения риска'],
+] as const;
 export function CurrentAnswerFields({
   factualResolution,
   draft,
@@ -90,12 +90,12 @@ function AnswerFields({
         </label>
       )}
       {draft.kind === 'assumption' &&
-        Object.entries(assumptionLabels).map(([field, label]) => (
+        assumptionLabels.map(([field, label]) => (
           <label className="field-label" key={field}>
             {label}
             <textarea
               required
-              value={draft[field as keyof typeof assumptionLabels]}
+              value={draft[field]}
               onChange={(event) => update({ ...draft, [field]: event.target.value })}
             />
           </label>

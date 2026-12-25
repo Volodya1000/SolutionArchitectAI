@@ -150,7 +150,8 @@ async function checkViewport(page: Page, width: number) {
     width,
   );
   const visibleText = await page.locator('.model-workspace').evaluate((element) => {
-    const clone = element.cloneNode(true) as HTMLElement;
+    const clone = element.cloneNode(true);
+    if (!(clone instanceof HTMLElement)) throw new Error('Expected an HTML model workspace');
     clone.querySelectorAll('details:not([open])').forEach((details) => details.remove());
     return clone.textContent;
   });

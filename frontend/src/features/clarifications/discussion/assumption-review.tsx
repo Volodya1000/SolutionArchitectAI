@@ -1,6 +1,10 @@
 import { Fragment, useState } from 'react';
 import { z } from 'zod';
-import type { ReviewCommand, ReviewEvent } from '../../../shared/api/resources/answer-review';
+import {
+  assumptionFields,
+  type ReviewCommand,
+  type ReviewEvent,
+} from '../../../shared/api/resources/answer-review';
 import { useTaskScope } from '../../../shared/api/scope/task-context';
 import { Button } from '../../../shared/ui/button';
 import { savedValue } from '../commands/saved-command';
@@ -71,10 +75,10 @@ export function AssumptionDetails({ proposal }: { proposal: Proposal }) {
         <dd>{content.basis}</dd>
         <dt>Область применимости</dt>
         <dd>{content.scope}</dd>
-        {Object.entries(content.assumption).map(([key, value]) => (
+        {assumptionFields.map((key) => (
           <Fragment key={key}>
-            <dt>{fields[key as keyof typeof content.assumption]}</dt>
-            <dd>{value}</dd>
+            <dt>{fields[key]}</dt>
+            <dd>{content.assumption[key]}</dd>
           </Fragment>
         ))}
         <dt>Что останется открытым</dt>

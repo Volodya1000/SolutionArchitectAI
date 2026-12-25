@@ -209,7 +209,8 @@ async function verifyLayout(page: Page, width: number) {
   expect(dimensions.width).toBeLessThanOrEqual(width);
   expect(dimensions.height).toBeLessThanOrEqual(dimensions.viewport);
   const visible = await page.locator('.model-workspace').evaluate((element) => {
-    const clone = element.cloneNode(true) as HTMLElement;
+    const clone = element.cloneNode(true);
+    if (!(clone instanceof HTMLElement)) throw new Error('Expected an HTML model workspace');
     clone.querySelectorAll('details:not([open])').forEach((entry) => entry.remove());
     return clone.textContent;
   });

@@ -11,6 +11,7 @@ import { setupServer } from 'msw/node';
 import { Link, MemoryRouter, Route, Routes } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { sessionStore } from '../../shared/storage/session-storage';
+import { zExtractionStart } from '../../shared/api/generated/zod.gen';
 import { Documents } from './documents';
 
 const version = {
@@ -269,7 +270,7 @@ it('recovers the exact extraction operation after reopening even when history ha
   let operation = '';
   server.use(
     http.post('/api/extractions', async ({ request }) => {
-      const body = (await request.json()) as { operation_id: string };
+      const body = zExtractionStart.parse(await request.json());
       operation = body.operation_id;
       starts++;
       return HttpResponse.error();

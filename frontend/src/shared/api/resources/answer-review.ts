@@ -1,11 +1,13 @@
 import type { z } from 'zod';
 import {
   zAnswerEvent,
+  zAssumptionDetails,
   zAnswerReview,
   zReviewActionApiChatsChatIdAnswerReviewPostBody,
 } from '../generated/zod.gen';
 import { useTaskApiFactory, type TaskScope } from '../scope/task-context';
 
+export const assumptionFields = zAssumptionDetails.keyof().options;
 export const reviewCommand = zReviewActionApiChatsChatIdAnswerReviewPostBody;
 export type ReviewCommand = z.infer<typeof reviewCommand>;
 export type ReviewEvent = z.infer<typeof zAnswerEvent>;

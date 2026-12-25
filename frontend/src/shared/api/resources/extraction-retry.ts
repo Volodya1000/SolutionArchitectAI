@@ -38,11 +38,15 @@ function createApi(scope: TaskScope) {
 
 export const useExtractionRetryApi = () => useTaskApiFactory(createApi);
 
+export function extractionRetryReason(code: string | null) {
+  return zExtractionRetryReason.safeParse(code).data;
+}
+
 export function retryDefinitelyRejected(error: unknown): boolean {
   if (!(error instanceof ApiError)) return false;
   if (error.status === 400) return error.code === 'unsupported';
   if (error.status !== 409) return false;
   if (error.code === 'expected_requests_changed') return true;
-  const reason = zExtractionRetryReason.safeParse(error.code);
-  return reason.success && reason.data !== 'permission_denied';
+  const reason = extractionRetryReason(error.code);
+  return reason !== undefined && reason !== 'permission_denied';
 }

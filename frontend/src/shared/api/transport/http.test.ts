@@ -1,4 +1,4 @@
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, assert, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { request } from './client';
 import { resourceRequest } from './resource-client';
@@ -78,9 +78,9 @@ it('keeps network failures distinct from cancellation', async () => {
 it('retains a JSON decoding error as the cause of an unreadable successful response', async () => {
   const response = new Response('{');
   const error: unknown = await readResponse(response, z.string()).catch((cause: unknown) => cause);
-  expect(error).toBeInstanceOf(Error);
-  expect((error as Error).message).toBe('Приложению не удалось прочитать ответ сервера.');
-  expect((error as Error).cause).toBeInstanceOf(SyntaxError);
+  assert.instanceOf(error, Error);
+  expect(error.message).toBe('Приложению не удалось прочитать ответ сервера.');
+  expect(error.cause).toBeInstanceOf(SyntaxError);
 });
 
 it('shows safe context budget values and preserves the typed review failure', async () => {

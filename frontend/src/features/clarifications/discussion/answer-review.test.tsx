@@ -6,10 +6,11 @@ import { setupServer } from 'msw/node';
 import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { fixtureId } from '../../../shared/api/resources/test-network-fixtures';
-import type {
-  Review,
-  ReviewCommand,
-  ReviewEvent,
+import {
+  reviewCommand,
+  type Review,
+  type ReviewCommand,
+  type ReviewEvent,
 } from '../../../shared/api/resources/answer-review';
 import type { DiscussionBinding } from '../../../shared/api/resources/discussions';
 import { sessionStore } from '../../../shared/storage/session-storage';
@@ -63,7 +64,10 @@ const server = setupServer(
   ),
   http.get('/api/chats/:chat/answer-review', () => HttpResponse.json(review)),
   http.post(endpoint, async ({ request }) => {
-    commands.push((await request.json()) as ReviewCommand);
+    const body: unknown = await request.json();
+    const command = reviewCommand.parse(body);
+    expect(command).toEqual(body);
+    commands.push(command);
     return HttpResponse.json({ detail: 'answer_review_changed' }, { status });
   }),
 );

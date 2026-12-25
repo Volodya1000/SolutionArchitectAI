@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { zModelSelection } from '../../shared/api/generated/zod.gen';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -41,7 +42,7 @@ const server = setupServer(
   ),
   http.post('/api/tasks/:task/diagram-views', () => HttpResponse.json({ views: modelViews })),
   http.post('/api/tasks/:task/model-view', async ({ request }) => {
-    const body = (await request.json()) as { source: unknown; view_id: string };
+    const body = zModelSelection.parse(await request.json());
     observedSources.push(body.source);
     return HttpResponse.json(
       body.view_id === interactionViewId ? interactionModelView : dataModelView,
