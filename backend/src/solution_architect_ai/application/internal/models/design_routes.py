@@ -104,14 +104,15 @@ class LogicalData(DesignData):
     specified_fields: Annotated[tuple[Name, ...], Field(max_length=60)]
 
     def dataset(self) -> DesignData:
-        fields: str = ", ".join(self.specified_fields)
+        fields: str = f"({', '.join(self.specified_fields)})"
+        append_fields: bool = bool(self.specified_fields) and fields not in self.purpose
         return DesignData(
             key=self.key,
             name=self.name,
             refs=self.refs,
             owner=self.owner,
             storage=self.storage,
-            purpose=f"{self.purpose} ({fields})" if fields else self.purpose,
+            purpose=f"{self.purpose} {fields}" if append_fields else self.purpose,
         )
 
 
