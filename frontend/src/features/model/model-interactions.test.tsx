@@ -424,6 +424,32 @@ it('keeps the first-interaction command available before calls or interface rows
   expect(screen.getByRole('button', { name: 'Предложить изменение взаимодействий' })).toBeEnabled();
 });
 
+it('keeps the content and display choices independent on a shared view', async () => {
+  server.use(
+    http.post('/api/tasks/:task/model-data', () =>
+      HttpResponse.json({
+        ...linkedModelData,
+        diagram: { ...linkedModelData.diagram, views: modelInteractions.diagram.views },
+      }),
+    ),
+  );
+  mount('matrix', { section: 'interactions' });
+  const content = within(await screen.findByRole('group', { name: 'Что показать' }));
+  const display = within(screen.getByRole('navigation', { name: 'Как показать' }));
+  expect(content.getByRole('button', { name: 'Системы и вызовы', pressed: true })).toBeVisible();
+  expect(display.getByRole('button', { name: 'Матрица связей', current: 'page' })).toBeVisible();
+  await userEvent.click(content.getByRole('button', { name: 'Данные и потоки' }));
+  expect(
+    await screen.findByRole('button', { name: 'Данные и потоки', pressed: true }),
+  ).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Матрица связей', current: 'page' })).toBeVisible();
+  await userEvent.click(screen.getByRole('button', { name: 'Каталог объектов' }));
+  expect(
+    await screen.findByRole('button', { name: 'Каталог объектов', current: 'page' }),
+  ).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Данные и потоки', pressed: true })).toBeVisible();
+});
+
 it('labels an imported mixed view without treating reverse data arrows as calls', async () => {
   server.use(
     http.post('/api/tasks/:task/model-view', () =>
@@ -437,6 +463,9 @@ it('labels an imported mixed view without treating reverse data arrows as calls'
     ),
   );
   mount('diagram', { section: 'interactions', edge: interactionId });
+  const legend = await screen.findByRole('group', { name: 'Направление стрелок' });
+  expect(legend).toHaveTextContent('Вызов направлен от инициатора к получателю');
+  expect(legend).toHaveTextContent('Данные идут от источника к получателю');
   await userEvent.click(await screen.findByRole('button', { name: 'Как читать схему' }));
   expect(
     within(screen.getByRole('dialog', { name: 'Как читать схему' })).getByText(

@@ -1436,6 +1436,20 @@ export type ChatCreate = {
 };
 
 /**
+ * ChatQuestionPreview
+ */
+export type ChatQuestionPreview = {
+  /**
+   * Asked At
+   */
+  asked_at: string;
+  /**
+   * Text
+   */
+  text: string;
+};
+
+/**
  * ChatSnapshot
  */
 export type ChatSnapshot = {
@@ -1504,6 +1518,7 @@ export type ChatView = {
    * Id
    */
   id: string;
+  last_question?: ChatQuestionPreview | null;
   /**
    * Pinned
    */

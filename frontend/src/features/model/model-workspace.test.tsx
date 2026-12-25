@@ -263,7 +263,7 @@ it('resolves the overview draft number to its immutable digest instead of the la
   mount(`/model?draft=1&view=${callView}`);
   await screen.findByRole('region', { name: 'Взаимодействия' });
   expect(screen.getByRole('combobox', { name: 'Редакция' })).toHaveDisplayValue('Черновик №1');
-  await userEvent.click(screen.getByText('Снимок и профиль проекции'));
+  await userEvent.click(screen.getByText('Диагностика для разработчика'));
   expect(screen.getByText('Черновик №1', { selector: 'p' })).toBeVisible();
 });
 

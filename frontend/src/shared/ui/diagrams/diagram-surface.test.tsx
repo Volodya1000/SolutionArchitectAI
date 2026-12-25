@@ -4,7 +4,7 @@ import { DiagramSurface } from './diagram-surface';
 
 let resize: (width: number, height?: number) => void;
 
-function mount(naturalHeight = 600) {
+function mount(naturalHeight = 600, readable = false) {
   vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
   vi.stubGlobal(
     'ResizeObserver',
@@ -20,7 +20,7 @@ function mount(naturalHeight = 600) {
       disconnect() {}
     },
   );
-  render(<DiagramSurface src="/view.svg" title="Потоки" fitWidth />);
+  render(<DiagramSurface src="/view.svg" title="Потоки" fitWidth readable={readable} />);
   const image = screen.getByRole('img');
   Object.defineProperty(image, 'naturalWidth', { value: 1200 });
   Object.defineProperty(image, 'naturalHeight', { value: naturalHeight });
@@ -48,6 +48,20 @@ it('fits tall diagrams vertically without cutting off downstream systems', () =>
   act(() => resize(960, 450));
   expect(image).toHaveStyle({ width: '300px' });
   act(() => resize(960, 900));
+  expect(image).toHaveStyle({ width: '600px' });
+});
+
+it('keeps readable labels by default and fits width independently of height on request', () => {
+  const image = mount(1000, true);
+  act(() => resize(1440, 770));
+  const scale = screen.getByRole('combobox', { name: 'Масштаб схемы' });
+  expect(scale).toHaveValue('readable');
+  expect(image).toHaveStyle({ width: '1200px' });
+  fireEvent.change(scale, { target: { value: 'width' } });
+  expect(image).toHaveStyle({ width: '1440px' });
+  act(() => resize(840, 500));
+  expect(image).toHaveStyle({ width: '840px' });
+  fireEvent.change(scale, { target: { value: 'fit' } });
   expect(image).toHaveStyle({ width: '600px' });
 });
 

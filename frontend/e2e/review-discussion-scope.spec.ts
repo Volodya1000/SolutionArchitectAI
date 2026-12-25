@@ -112,7 +112,11 @@ async function assertMobileDiscussionLayout(page: Page) {
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
-    await panel.scrollIntoViewIfNeeded();
+    await expect(panel).toBeHidden();
+    await page.getByRole('button', { name: 'Контекст и действия', exact: true }).click();
     await expect(panel).toBeInViewport();
+    await expect(composer).toBeHidden();
+    await page.getByRole('button', { name: 'Скрыть контекст', exact: true }).click();
+    await expect(composer).toBeInViewport();
   }
 }

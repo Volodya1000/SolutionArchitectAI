@@ -79,6 +79,7 @@ function WorkspaceSurface({ children, ...props }: Props & { children?: ReactNode
       title={props.title}
       focusPoint={props.focusPoint}
       fitWidth
+      readable
       leadingTools={
         <DiagramHelp onOpen={rememberScroll} onReturn={restoreScroll}>
           {props.help}

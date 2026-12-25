@@ -20,11 +20,13 @@ _PROTOCOL: Final[re.Pattern[str]] = re.compile(
 )
 _METHOD: Final[re.Pattern[str]] = re.compile(
     r"\b(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+"
-    r"(?:https?://[\w.-]+(?::\d+)?)?(/[a-z0-9_./{}%~-]*)(?![\w/?#])",
+    r"(?:(?P<scheme>https?)://[\w.-]+(?P<port>:\d+)?)?"
+    r"(?P<path>/[a-z0-9_./{}%~-]*)(?![\w/?#])",
     re.I,
 )
 _PORT: Final[re.Pattern[str]] = re.compile(
-    r"(?:\b(?:порт|порту|порта|порте|port)\b\s*[:=№]?\s*|\bhttps?://[\w.-]+:|\bhttps?[/ :])"
+    r"(?:\b(?:порт|порту|порта|порте|port)\b\s*[:=№]?\s*|\bhttps?://[\w.-]+:"
+    r"|\bhttps?:\s*|\bhttps[/ ](?=\d\d))"
     r"([0-9]{1,5})(?![\w.-]*\d)\b",
     re.I,
 )
@@ -88,7 +90,11 @@ def _mode(value: str) -> str:
 
 
 def _facts(call: DesignCall, ref: str, quote: str, *, source: str) -> ProvenConnection | None:
-    endpoints: set[str] = {f"{m[1].upper()} {m[2].rstrip('.')}" for m in _METHOD.finditer(quote)}
+    endpoints: set[str] = {
+        f"{m[1].upper()} {m['path'].rstrip('.')}" for m in _METHOD.finditer(quote)
+    }
+    # Words such as 'sync' or 'jwt' in a hostname or route do not specify call settings.
+    quote = _METHOD.sub(r"\g<scheme>\g<port>", quote)
     protocols: set[str] = {m[0].upper() for m in _PROTOCOL.finditer(quote)}
     ports: set[int] = {
         int(m[1]) for pattern in (_PORT, _TABLE_PORT) for m in pattern.finditer(quote)

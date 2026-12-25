@@ -4,10 +4,27 @@ from typing import Final
 from uuid import UUID
 
 from pydantic import TypeAdapter
-from sqlalchemy import Nullable, Result, Row, ScalarResult, Select, case, cast, func, select, text
+from sqlalchemy import (
+    DateTime,
+    Nullable,
+    Result,
+    Row,
+    ScalarResult,
+    Select,
+    String,
+    case,
+    cast,
+    func,
+    select,
+    text,
+    true,
+    type_coerce,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 from sqlalchemy.sql.elements import Case
+from sqlalchemy.sql.selectable import LateralFromClause
 
 from solution_architect_ai.application.errors.chat_errors import (
     DiscussionStateConflict,
@@ -29,6 +46,7 @@ from solution_architect_ai.domain.discussions import (
     DiscussionState,
     require_open_discussion,
 )
+from solution_architect_ai.domain.messages import MessageRole
 from solution_architect_ai.domain.runs import ACTIVE_STATUSES, RunStatus
 from solution_architect_ai.persistence.discussions.models import DiscussionRow
 from solution_architect_ai.persistence.models import ChatRow, MessageRow, PreferenceRow, RunRow
@@ -46,7 +64,13 @@ _TITLE_WIRE_STATES: Final[dict[RunStatus | None, ChatTitleState]] = {
 }
 
 
-def chat_view(row: ChatRow, *, discussion_kind: str | None = None) -> ChatView:
+def chat_view(
+    row: ChatRow,
+    *,
+    discussion_kind: str | None = None,
+    question: str | None = None,
+    asked_at: datetime | None = None,
+) -> ChatView:
     status: RunStatus | None = read_stored_value(
         TypeAdapter(RunStatus | None),
         row.title_generation_status,
@@ -69,6 +93,14 @@ def chat_view(row: ChatRow, *, discussion_kind: str | None = None) -> ChatView:
             "state": row.state,
             "state_revision": row.state_revision,
             "created_at": row.created_at,
+            "last_question": (
+                {
+                    "text": question[:160] + "…" if len(question) > 160 else question,
+                    "asked_at": asked_at,
+                }
+                if question and asked_at
+                else None
+            ),
         },
         failure=StoredDataCorrupt("stored_data_corrupt"),
     )
@@ -94,12 +126,37 @@ def run_view(row: RunRow, message: MessageRow) -> RunView:
     )
 
 
+def _latest_question() -> LateralFromClause:
+    # Messages have an order, but no timestamp. Use the matching model run,
+    # never the date of an unrelated diagram or the chat's creation date.
+    user: type[MessageRow] = aliased(MessageRow)
+    answer: type[MessageRow] = aliased(MessageRow)
+    return (
+        select(
+            func.substr(user.content, 1, 161).label("preview"),
+            RunRow.created_at.label("asked_at"),
+        )
+        .select_from(RunRow)
+        .join(answer, answer.id == RunRow.assistant_message_id)
+        .join(user, (user.chat_id == RunRow.chat_id) & (user.position == answer.position - 1))
+        .where(
+            RunRow.chat_id == ChatRow.id,
+            answer.chat_id == ChatRow.id,
+            user.role == MessageRole.USER,
+        )
+        .order_by(answer.position.desc())
+        .limit(1)
+        .correlate(ChatRow)
+        .lateral()
+    )
+
+
 class Queries:
     def __init__(self, session: AsyncSession, *, task_id: UUID = DEFAULT_TASK_ID) -> None:
         self.session: AsyncSession = session
         self.task_id: UUID = task_id
 
-    def _chat_views(self) -> Select[ChatRow, str | None]:
+    def _chat_views(self) -> Select[ChatRow, str | None, str | None, datetime | None]:
         # A corrupt binding must not abort the transaction before the worker can
         # report stored_data_corrupt when loading the full discussion.
         kind: Case[str] = case(
@@ -108,31 +165,39 @@ class Queries:
                 cast(DiscussionRow.binding_json, JSONB)["view"]["kind"].as_string(),
             )
         )
+        latest: LateralFromClause = _latest_question()
         return (
             select(
                 ChatRow,
                 Nullable(kind),
+                Nullable(type_coerce(latest.c.preview, String)),
+                Nullable(type_coerce(latest.c.asked_at, DateTime(timezone=True))),
             )
+            .select_from(ChatRow)
             .outerjoin(DiscussionRow, DiscussionRow.chat_id == ChatRow.id)
+            .outerjoin(latest, true())
             .where(ChatRow.task_id == self.task_id)
         )
 
     async def list_chats(self) -> list[ChatView]:
-        rows: Result[ChatRow, str | None] = await self.session.execute(
+        rows: Result[ChatRow, str | None, str | None, datetime | None] = await self.session.execute(
             self._chat_views().order_by(
                 ChatRow.pinned.desc(), ChatRow.created_at.desc(), ChatRow.id
             )
         )
-        return [chat_view(row, discussion_kind=kind) for row, kind in rows]
+        return [
+            chat_view(row, discussion_kind=kind, question=question, asked_at=asked_at)
+            for row, kind, question, asked_at in rows
+        ]
 
     async def get_chat(self, chat_id: UUID) -> ChatView:
-        result: Result[ChatRow, str | None] = await self.session.execute(
-            self._chat_views().where(ChatRow.id == chat_id)
-        )
-        pair: Row[ChatRow, str | None] | None = result.one_or_none()
+        result: Result[
+            ChatRow, str | None, str | None, datetime | None
+        ] = await self.session.execute(self._chat_views().where(ChatRow.id == chat_id))
+        pair: Row[ChatRow, str | None, str | None, datetime | None] | None = result.one_or_none()
         if pair is None:
             raise Missing("chat")
-        return chat_view(pair[0], discussion_kind=pair[1])
+        return chat_view(pair[0], discussion_kind=pair[1], question=pair[2], asked_at=pair[3])
 
     async def chat_row(
         self, chat_id: UUID, *, lock: bool = False, require_open: bool = False

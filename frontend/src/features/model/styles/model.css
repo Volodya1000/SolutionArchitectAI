@@ -354,19 +354,66 @@
   min-width: 0;
 }
 .model-content-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
   border-bottom: 1px solid var(--border);
-  margin-top: 8px;
+  margin-top: 12px;
 }
 .model-content-controls .model-artifact-access {
   margin: 0;
+  align-items: center;
 }
 .model-selected-view .model-tabs {
   margin: 0;
   border: 0;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.model-choice-label {
+  flex: 0 0 120px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.model-direction-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 12px;
+}
+.model-direction-legend span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+}
+.model-direction-legend span::before {
+  content: '';
+  flex: 0 0 26px;
+  border-top: 2px solid var(--brand);
+}
+.model-direction-legend .model-flow-line::before {
+  border-top-style: dashed;
+}
+.model-direction-legend span::after {
+  content: '';
+  position: absolute;
+  left: 21px;
+  border: 5px solid transparent;
+  border-left-color: var(--brand);
+}
+@media (max-width: 760px) {
+  .model-choice-label {
+    flex-basis: 100%;
+    margin-bottom: 2px;
+  }
+  .model-selected-view .model-tabs .button {
+    flex-shrink: 1;
+    white-space: normal;
+  }
 }
 .model-selected-view .diagram-toolbar {
   margin: 8px 0;
@@ -376,10 +423,12 @@
   min-height: 36px;
 }
 .model-selected-view .diagram-zoom-canvas {
-  max-height: max(300px, calc(100dvh - 370px));
+  height: clamp(360px, calc(100dvh - 248px), 960px);
+  max-height: none;
   scrollbar-gutter: stable;
 }
 .model-selected-view .diagram-dialog .diagram-zoom-canvas {
+  height: calc(95dvh - 200px);
   max-height: calc(95dvh - 200px);
 }
 @media (max-width: 899px) {

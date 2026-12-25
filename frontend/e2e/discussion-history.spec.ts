@@ -78,10 +78,13 @@ for (const scenario of [
     await page.goto(address);
     await page.getByRole('combobox', { name: 'Тема', exact: true }).selectOption(scenario.theme);
     const source = page.getByRole('link', { name: 'Вернуться к источнику · BRD v1', exact: true });
+    const context = page.getByRole('button', { name: 'Контекст и действия', exact: true });
+    if (scenario.width < 500) await context.click();
     await expect(source).toHaveAttribute(
       'href',
       new RegExp(`version=${version.version_id}.*fragment=${fragment.fragment_id}`),
     );
+    if (scenario.width < 500) await page.getByRole('button', { name: 'Скрыть контекст' }).click();
     await send(page, 'Как обеспечить ежедневную загрузку R-02 и сохранить проверяемый источник?');
     await waitForCompletedResponse(page);
     const before = await read();
@@ -130,6 +133,7 @@ for (const scenario of [
     await saved.focus();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(new RegExp(`${address}$`));
+    if (scenario.width < 500) await context.click();
     await expect(source).toBeVisible();
     await source.click();
     await expect(page).toHaveURL(

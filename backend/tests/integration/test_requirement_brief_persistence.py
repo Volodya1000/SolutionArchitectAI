@@ -1,8 +1,8 @@
 from typing import Final
 
 import pytest
-from backend.test_helpers.extraction_resources import ExtractionResources, upload
 
+from backend.test_helpers.extraction_resources import ExtractionResources, upload
 from solution_architect_ai.application.errors.chat_errors import Conflict
 from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
 from solution_architect_ai.application.models.inbound.extraction_models import ExtractionView

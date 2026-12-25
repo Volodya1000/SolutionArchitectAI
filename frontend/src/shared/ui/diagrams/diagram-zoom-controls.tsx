@@ -2,10 +2,10 @@ import { RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import { Button } from '../button';
 import type { useDiagramZoom } from './use-diagram-zoom';
 
-type Props = Pick<ReturnType<typeof useDiagramZoom>, 'zoom' | 'manual' | 'setManual' | 'adjust'> & {
+type Props = Pick<ReturnType<typeof useDiagramZoom>, 'zoom' | 'mode' | 'setMode' | 'adjust'> & {
   fitWidth: boolean;
 };
-export function DiagramZoomControls({ zoom, manual, setManual, adjust, fitWidth }: Props) {
+export function DiagramZoomControls({ zoom, mode, setMode, adjust, fitWidth }: Props) {
   return (
     <>
       <Button
@@ -27,7 +27,7 @@ export function DiagramZoomControls({ zoom, manual, setManual, adjust, fitWidth 
       >
         <ZoomIn size={18} aria-hidden="true" />
       </Button>
-      <Button variant="outline" onClick={() => setManual(100)}>
+      <Button variant="outline" onClick={() => setMode(100)}>
         <RotateCcw size={16} aria-hidden="true" /> {fitWidth ? '100%' : 'Сбросить масштаб'}
       </Button>
       {fitWidth ? (
@@ -35,11 +35,18 @@ export function DiagramZoomControls({ zoom, manual, setManual, adjust, fitWidth 
           Масштаб
           <select
             aria-label="Масштаб схемы"
-            value={manual === null ? 'fit' : String(manual)}
-            onChange={(event) =>
-              setManual(event.target.value === 'fit' ? null : Number(event.target.value))
-            }
+            value={String(mode)}
+            onChange={(event) => {
+              const value = event.currentTarget.value;
+              setMode(
+                value === 'fit' || value === 'width' || value === 'readable'
+                  ? value
+                  : Number(value),
+              );
+            }}
           >
+            <option value="readable">Для чтения</option>
+            <option value="width">По ширине</option>
             <option value="fit">Вся схема</option>
             {[
               ...new Set([
@@ -51,7 +58,7 @@ export function DiagramZoomControls({ zoom, manual, setManual, adjust, fitWidth 
                 200,
                 250,
                 300,
-                ...(manual === null ? [] : [manual]),
+                ...(typeof mode === 'number' ? [mode] : []),
               ]),
             ]
               .sort((a, b) => a - b)
@@ -71,8 +78,8 @@ export function DiagramZoomControls({ zoom, manual, setManual, adjust, fitWidth 
             min="50"
             max="300"
             step="25"
-            value={manual ?? 100}
-            onChange={(event) => setManual(Number(event.target.value))}
+            value={zoom}
+            onChange={(event) => setMode(Number(event.target.value))}
           />
         </label>
       )}

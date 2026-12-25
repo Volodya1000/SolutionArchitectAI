@@ -2,6 +2,11 @@ import re
 from collections.abc import Mapping
 from typing import Final
 
+from solution_architect_ai.application.internal.context.discussion.requirement_citations import (
+    RequirementCitations,
+    mention_boundary,
+)
+
 _REFERENCE: Final[re.Pattern[str]] = re.compile(r"\[([^\]\n]*)\]\(([^)]*)\)")
 _URL: Final[re.Pattern[str]] = re.compile(
     r"https?://[^\s<>()`]+|/(?:documents|requirements)\?[^\s<>()`]+"
@@ -10,22 +15,58 @@ _URL_PREFIXES: Final[tuple[str, ...]] = ("http://", "https://", "/documents?", "
 _MAX_PENDING: Final[int] = 8192
 
 
+def _link_boundary(text: str) -> int:
+    opening: int = text.rfind("[")
+    if opening == -1:
+        return len(text)
+    closing: int = text.find("]", opening)
+    if closing < 0 or closing == len(text) - 1:
+        return opening
+    if text[closing + 1] == "(" and ")" not in text[closing + 2 :]:
+        return opening
+    return len(text)
+
+
 class DiscussionCitationStream:
-    def __init__(self, references: Mapping[str, str] | None) -> None:
+    def __init__(
+        self,
+        references: Mapping[str, str] | None,
+        *,
+        requirement_codes: Mapping[str, str] | None = None,
+    ) -> None:
         self.references: Mapping[str, str] | None = references
         self.pending: str = ""
+        self._prefix: str = ""
+        self._requirements: RequirementCitations = RequirementCitations(
+            references or {}, requirement_codes or {}
+        )
 
     def replace(self, match: re.Match[str]) -> str:
+        label: str | None = self._requirements.label(match[1], match[2])
+        if label is None:
+            return self._requirements.reject()
+        if self.references is None:
+            return match[0]
         target: str | None = (
-            self.references.get(match[2][4:])
-            if self.references is not None and match[2].startswith("ref:")
-            else None
+            self.references.get(match[2][4:]) if match[2].startswith("ref:") else None
         )
-        return f"[{match[1]}]({target})" if target else match[1]
+        return f"[{label}]({target})" if target else label
+
+    def _checked_text(self, text: str) -> str:
+        segments: list[str] = []
+        cursor: int = 0
+        prefix: str = self._prefix
+        link: re.Match[str]
+        for link in _REFERENCE.finditer(text):
+            segments.append(self._requirements.plain(text[cursor : link.start()], prefix))
+            segments.append(self.replace(link))
+            prefix = ""
+            cursor = link.end()
+        segments.append(self._requirements.plain(text[cursor:], prefix))
+        self._prefix = (self._prefix + text)[-2:]
+        return "".join(segments)
 
     def feed(self, text: str, *, final: bool = False) -> str:
-        if self.references is None:
-            return text
         self.pending += text
         boundary: int = self.ready_boundary(final=final)
         ready: str = self.pending[:boundary]
@@ -34,15 +75,17 @@ class DiscussionCitationStream:
             # An unfinished model token must not hold the response indefinitely or
             # later join emitted text into an unchecked link.
             self.pending = ""
-            ready += " Citation omitted. "
-        return _URL.sub(self.neutralize_url, _REFERENCE.sub(self.replace, ready))
+            ready += " Слишком длинная ссылка пропущена. "
+        checked: str = self._checked_text(ready)
+        checked = _URL.sub(self.neutralize_url, checked)
+        if final:
+            checked += self._requirements.notice()
+        return checked
 
     def ready_boundary(self, *, final: bool) -> int:
         if final:
             return len(self.pending)
-        boundary: int = self.pending.rfind("[")
-        if boundary < 0 or ")" in self.pending[boundary:]:
-            boundary = len(self.pending)
+        boundary: int = min(_link_boundary(self.pending), mention_boundary(self.pending))
         match: re.Match[str]
         for match in _URL.finditer(self.pending):
             if match.end() == len(self.pending):
@@ -57,8 +100,8 @@ class DiscussionCitationStream:
 
     def neutralize_url(self, match: re.Match[str]) -> str:
         target: str = match[0]
-        return (
-            target
-            if self.references is not None and target in self.references.values()
-            else f"`{target}`"
-        )
+        if self.references is not None and target in self.references.values():
+            return target
+        if target.startswith("/requirements?") and "requirement=" in target:
+            return self._requirements.reject()
+        return target if self.references is None else f"`{target}`"

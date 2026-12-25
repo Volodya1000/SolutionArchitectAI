@@ -6,10 +6,10 @@ from uuid import UUID, uuid4
 
 import httpx
 import pytest
-from backend.test_helpers.architecture_analysis_http import complete_reporting_analysis
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from backend.test_helpers.architecture_analysis_http import complete_reporting_analysis
 from solution_architect_ai.application.models.inbound.architecture_dto import DraftView
 from solution_architect_ai.application.models.inbound.clarification_models import ClarificationView
 from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView

@@ -1,29 +1,33 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 
 type Point = { x: number; y: number };
+export type ZoomMode = 'fit' | 'width' | 'readable' | number;
+
+function scale(mode: ZoomMode, horizontal: number, vertical: number) {
+  if (typeof mode === 'number') return mode;
+  if (mode === 'width') return horizontal * 100;
+  const full = Math.min(horizontal, vertical, 2);
+  return (mode === 'readable' ? Math.max(1, full) : full) * 100;
+}
 
 export function useDiagramZoom(
   canvas: RefObject<HTMLDivElement | null>,
-  fitWidth: boolean,
+  initial: ZoomMode,
   focusPoint?: Point,
 ) {
-  const [manual, setManual] = useState<number | null>(fitWidth ? null : 100);
+  const [mode, setMode] = useState<ZoomMode>(initial);
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const [available, setAvailable] = useState({ width: 0, height: 0 });
-  const fit =
-    width && available.width
-      ? Math.min(
-          available.width / width,
-          height && available.height ? available.height / height : Infinity,
-          2,
-        )
-      : 1;
-  const zoom = manual ?? fit * 100;
+  const zoom = scale(
+    mode,
+    width && available.width ? available.width / width : 1,
+    height && available.height ? available.height / height : Infinity,
+  );
   const currentZoom = useRef(zoom);
   useEffect(() => {
     currentZoom.current = zoom;
   }, [zoom]);
-  const adjust = (step: number) => setManual(clampZoom(zoom + step));
+  const adjust = (step: number) => setMode(clampZoom(zoom + step));
   useEffect(() => {
     const element = canvas.current;
     if (!element) return;
@@ -34,7 +38,7 @@ export function useDiagramZoom(
     const wheel = (event: WheelEvent) => {
       if (!(event.ctrlKey || event.metaKey) || event.deltaY === 0) return;
       event.preventDefault();
-      setManual(clampZoom(currentZoom.current + (event.deltaY < 0 ? 25 : -25)));
+      setMode(clampZoom(currentZoom.current + (event.deltaY < 0 ? 25 : -25)));
     };
     element.addEventListener('wheel', wheel, { passive: false });
     return () => {
@@ -52,7 +56,7 @@ export function useDiagramZoom(
       top: Math.max(0, (y * zoom) / 100 - element.clientHeight / 2),
     });
   }, [canvas, x, y, zoom, width]);
-  return { zoom, width, setSize, manual, setManual, adjust };
+  return { zoom, width, setSize, mode, setMode, adjust };
 }
 
 function clampZoom(value: number) {

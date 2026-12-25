@@ -256,6 +256,14 @@ export const zCatalogDigest = z.string().regex(/^[0-9a-f]{64}$/);
 
 export const zCatalogName = z.string().min(1).max(240);
 
+/**
+ * ChatQuestionPreview
+ */
+export const zChatQuestionPreview = z.object({
+  asked_at: z.iso.datetime({ offset: true }),
+  text: z.string().max(161),
+});
+
 export const zChatTitle = z.string().min(1).max(120);
 
 /**
@@ -549,6 +557,7 @@ export const zChatView = z.object({
     .enum(['question', 'assumption', 'requirement', 'source', 'decision', 'model_data'])
     .nullable(),
   id: z.uuid(),
+  last_question: zChatQuestionPreview.nullish(),
   pinned: z.boolean().default(false),
   state: zDiscussionState.default('open'),
   state_revision: z.int().gte(0).default(0),

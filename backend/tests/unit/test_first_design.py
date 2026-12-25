@@ -4,9 +4,9 @@ from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 import pytest
-from backend.test_helpers.architecture_pin_boundaries import pinned_boundary_model
 from pydantic import ValidationError
 
+from backend.test_helpers.architecture_pin_boundaries import pinned_boundary_model
 from solution_architect_ai.application.errors.proposal_errors import (
     ProposalBaseChanged,
     ProposalFailure,
@@ -359,6 +359,29 @@ def test_no_implicit_default_port_or_security() -> None:
     quote: str = "«Приём документов» вызывает «Архив поручений» по HTTPS."
     assert proven_connections(context(quote), two_calls()) == (
         ProvenConnection(call_key="save", ref="R1", quote=quote, protocol="HTTPS"),
+    )
+
+
+@pytest.mark.parametrize("version", ["HTTP/2", "HTTP/3", "HTTP/1.1"])
+def test_http_versions_are_not_port_numbers(version: str) -> None:
+    quote: str = f"Приём документов → Архив поручений: GET /orders по {version}."
+    assert proven_connections(context(quote), two_calls()) == (
+        ProvenConnection(
+            call_key="save", ref="R1", quote=quote, protocol="HTTP", endpoint="GET /orders"
+        ),
+    )
+
+
+def test_paths_and_hostnames_do_not_supply_protocol_mode_or_authentication() -> None:
+    quote: str = "Приём документов → Архив поручений: GET https://jwt.example/sync/http/8443"
+    assert proven_connections(context(quote), two_calls()) == (
+        ProvenConnection(
+            call_key="save",
+            ref="R1",
+            quote=quote,
+            protocol="HTTPS",
+            endpoint="GET /sync/http/8443",
+        ),
     )
 
 

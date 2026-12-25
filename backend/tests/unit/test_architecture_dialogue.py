@@ -3,9 +3,9 @@ from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 import pytest
-from backend.test_helpers.data_flows import DAILY_FLOW, REFERENCE, REFERENCE_FLOW, data_record
 from pydantic import ValidationError
 
+from backend.test_helpers.data_flows import DAILY_FLOW, REFERENCE, REFERENCE_FLOW, data_record
 from solution_architect_ai.application.errors.proposal_errors import (
     ProposalBaseChanged,
     ProposalFailure,

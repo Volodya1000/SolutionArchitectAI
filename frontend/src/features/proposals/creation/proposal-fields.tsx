@@ -1,6 +1,6 @@
 import { type ProposalChoices, type ProposalView } from '../../../shared/api/resources/proposals';
 import { sessionStore } from '../../../shared/storage/session-storage';
-import { displayTitle } from '../../../shared/ui/content/display-text';
+import { displayText, displayTitle } from '../../../shared/ui/content/display-text';
 import { ProposalEvidence } from '../evidence/proposal-evidence';
 import { proposalEvidenceKey, type DraftFields } from './proposal-draft';
 export function ProposalSketchChoice({
@@ -42,6 +42,8 @@ export function ProposalRequest({
       <label>
         Запрос изменения
         <textarea
+          required
+          placeholder="Например, покажи, кто обрабатывает ошибку каталога"
           value={draft.request}
           onChange={(event) => {
             setDraft({ ...draft, request: event.target.value, confirmed: null });
@@ -53,6 +55,7 @@ export function ProposalRequest({
         <label>
           Что исправить
           <textarea
+            required
             value={draft.feedback}
             onChange={(event) => {
               setDraft({ ...draft, feedback: event.target.value, confirmed: null });
@@ -99,6 +102,7 @@ export function ProposalChoiceFields({
       <label className="proposal-confirm">
         <input
           type="checkbox"
+          required
           checked={draft.confirmed === proposalEvidenceKey(choices, draft)}
           disabled={!selected}
           onChange={(event) =>
@@ -112,6 +116,12 @@ export function ProposalChoiceFields({
       </label>
     </>
   );
+}
+
+function optionName(item: ProposalChoices['requirements'][number], index: number) {
+  const code = item.code || 'Требование №' + (index + 1);
+  const summary = displayText(item.title || item.text, { omitCode: true });
+  return code + ' · ' + displayTitle(summary, 'Без названия', 70);
 }
 
 function ProposalSelection({
@@ -134,25 +144,22 @@ function ProposalSelection({
       <label>
         Требование
         <select
+          required
           disabled={fixed}
           value={requirementId}
           onChange={(event) => selectRequirement(event.target.value)}
         >
           <option value="">Выберите требование</option>
-          {choices.requirements.map((requirement) => (
+          {choices.requirements.map((requirement, index) => (
             <option key={requirement.id} value={requirement.id}>
-              {requirement.code &&
-              !displayTitle(requirement.title).startsWith(`${requirement.code} · `)
-                ? `${requirement.code} · `
-                : ''}
-              {displayTitle(requirement.title)}
+              {optionName(requirement, index)}
             </option>
           ))}
         </select>
       </label>
       <label>
         Логический вид
-        <select value={viewId} onChange={(event) => selectView(event.target.value)}>
+        <select required value={viewId} onChange={(event) => selectView(event.target.value)}>
           <option value="">Выберите вид</option>
           {choices.views.map((view) => (
             <option key={view.id} value={view.id}>

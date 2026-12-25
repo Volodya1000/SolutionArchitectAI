@@ -12,6 +12,7 @@ import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { type Snapshot } from '../../shared/api/contracts/chat-contracts';
 import {
+  proposalChoicesFixture,
   proposalFixture,
   proposalProgressFixture,
 } from '../../shared/api/resources/proposal-test-fixtures';
@@ -88,6 +89,47 @@ const server = setupServer(
   http.get('/api/tasks/:task/chats/:chat/proposals', () => HttpResponse.json([])),
   http.get('/api/tasks/:task/chats/:chat/sketches', () => HttpResponse.json([])),
 );
+
+it('keeps separate drafts but exposes only the chosen action and its instructions', async () => {
+  server.use(
+    http.get('/api/tasks/:task/diagram-sources', () =>
+      HttpResponse.json([{ source: sketchFixture.source, label: 'Черновик №7' }]),
+    ),
+    http.get('/api/tasks/:task/chats/:chat/proposal-choices', () =>
+      HttpResponse.json(proposalChoicesFixture),
+    ),
+  );
+  show();
+  const message = await screen.findByRole('textbox', { name: 'Сообщение' });
+  await userEvent.type(message, 'Вопрос о каталоге');
+  const change = await screen.findByRole('button', { name: 'Предложить изменение' });
+  await userEvent.click(change);
+  await userEvent.type(
+    await screen.findByRole('textbox', { name: 'Запрос изменения' }),
+    'Добавить проверку',
+  );
+  expect(screen.queryByRole('textbox', { name: 'Сообщение' })).not.toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: 'Получить предложение' })).toBeDisabled();
+  expect(screen.getByText(/Выберите требование и представление/)).toBeVisible();
+  const sketch = screen.getByRole('button', { name: 'Эскиз потоков данных' });
+  await userEvent.click(sketch);
+  const description = await screen.findByRole('textbox', { name: 'Что показать на эскизе' });
+  await userEvent.clear(description);
+  await userEvent.type(description, 'Только обмен');
+  expect(screen.getAllByRole('textbox')).toHaveLength(1);
+  await userEvent.click(change);
+  expect(screen.getByRole('textbox', { name: 'Запрос изменения' })).toHaveValue(
+    'Добавить проверку',
+  );
+  await userEvent.click(sketch);
+  expect(screen.getByRole('textbox', { name: 'Что показать на эскизе' })).toHaveValue(
+    'Только обмен',
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Вернуться к сообщению' }));
+  expect(screen.getByRole('textbox', { name: 'Сообщение' })).toHaveValue('Вопрос о каталоге');
+  await userEvent.click(screen.getByRole('button', { name: 'Скрыть контекст' }));
+  expect(screen.queryByRole('group', { name: 'Действия с моделью' })).not.toBeInTheDocument();
+});
 
 it('restores persisted sketch cards from the chat index after a new page load', async () => {
   const sketch = { ...sketchFixture, chat_id: fixtureId('a') };
@@ -888,3 +930,28 @@ it.each(['Изменённая подпись', 'Проекция модели: 
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
   },
 );
+
+it('keeps the review link to the referenced analysis visible in a reopened answer', async () => {
+  const path = '/requirements?run=' + fixtureId('extraction');
+  snapshot = {
+    ...empty,
+    messages: [
+      {
+        id: fixtureId('answer'),
+        role: 'assistant',
+        position: 1,
+        incomplete: false,
+        content:
+          '«ссылка не подтверждена»\n\n> **Проверьте ссылки на требования.** ' +
+          '[Сверить требования](' +
+          path +
+          ')',
+      },
+    ],
+  };
+  show();
+  const answer = await screen.findByRole('article', { name: 'Ответ ассистента' });
+  const review = await within(answer).findByRole('link', { name: 'Сверить требования' });
+  expect(review).toHaveAttribute('href', path);
+  expect(within(answer).getByText('Проверьте ссылки на требования.')).toBeVisible();
+});

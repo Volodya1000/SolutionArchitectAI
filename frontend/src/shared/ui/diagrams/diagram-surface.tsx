@@ -7,6 +7,7 @@ export function DiagramSurface({
   canvasRef,
   focusPoint,
   fitWidth = false,
+  readable = false,
   leadingTools,
   trailingTools,
 }: {
@@ -15,14 +16,15 @@ export function DiagramSurface({
   canvasRef?: RefObject<HTMLDivElement | null> | undefined;
   focusPoint?: { x: number; y: number } | undefined;
   fitWidth?: boolean;
+  readable?: boolean;
   leadingTools?: ReactNode;
   trailingTools?: ReactNode;
 }) {
   const localCanvas = useRef<HTMLDivElement>(null);
   const canvas = canvasRef ?? localCanvas;
-  const { zoom, width, setSize, manual, setManual, adjust } = useDiagramZoom(
+  const { zoom, width, setSize, mode, setMode, adjust } = useDiagramZoom(
     canvas,
-    fitWidth,
+    fitWidth ? (readable ? 'readable' : 'fit') : 100,
     focusPoint,
   );
   const [error, setError] = useState(false);
@@ -30,7 +32,7 @@ export function DiagramSurface({
     <div className="diagram-surface">
       <div className="diagram-actions diagram-toolbar">
         {leadingTools}
-        <DiagramZoomControls {...{ zoom, manual, setManual, adjust, fitWidth }} />
+        <DiagramZoomControls {...{ zoom, mode, setMode, adjust, fitWidth }} />
         {trailingTools}
       </div>
       {!fitWidth && (
@@ -51,7 +53,7 @@ export function DiagramSurface({
         onKeyDown={(event) => {
           if (!['+', '=', '-', '0'].includes(event.key)) return;
           event.preventDefault();
-          if (event.key === '0') setManual(100);
+          if (event.key === '0') setMode(100);
           else adjust(event.key === '-' ? -25 : 25);
         }}
       >

@@ -2690,6 +2690,24 @@
         "title": "ChatCreate",
         "type": "object"
       },
+      "ChatQuestionPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "asked_at": {
+            "format": "date-time",
+            "title": "Asked At",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 161,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": ["text", "asked_at"],
+        "title": "ChatQuestionPreview",
+        "type": "object"
+      },
       "ChatSnapshot": {
         "additionalProperties": false,
         "properties": {
@@ -2810,6 +2828,16 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "last_question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatQuestionPreview"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "pinned": {
             "default": false,

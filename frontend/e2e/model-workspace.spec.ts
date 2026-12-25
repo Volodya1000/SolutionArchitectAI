@@ -152,11 +152,29 @@ async function checkLayouts(page: Page) {
         rendered: element.getBoundingClientRect().width,
         natural: element.naturalWidth,
       }));
-      expect(dimensions.rendered).toBeGreaterThan(0);
+      const scale = workspace.getByRole('combobox', { name: 'Масштаб схемы' });
+      await expect(scale).toHaveValue('readable');
+      expect(dimensions.rendered).toBeGreaterThanOrEqual(dimensions.natural);
+      await scale.selectOption('width');
+      await expect(scale).toHaveValue('width');
+      await expect
+        .poll(() =>
+          canvas.evaluate((element) => {
+            const image = element.querySelector('img');
+            const style = getComputedStyle(element);
+            const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+            return Math.abs(
+              (image?.getBoundingClientRect().width ?? 0) + padding - element.clientWidth,
+            );
+          }),
+        )
+        .toBeLessThanOrEqual(1);
+      await scale.selectOption('fit');
       expect(
         await canvas.evaluate((element) => element.scrollWidth - element.clientWidth),
       ).toBeLessThanOrEqual(1);
-      await expect(workspace.getByRole('combobox', { name: 'Масштаб схемы' })).toHaveValue('fit');
+      await expect(scale).toHaveValue('fit');
+      await scale.selectOption('readable');
       const tiles = workspace.locator('.model-view-tile');
       const first = await tiles.nth(0).boundingBox();
       const second = await tiles.nth(1).boundingBox();

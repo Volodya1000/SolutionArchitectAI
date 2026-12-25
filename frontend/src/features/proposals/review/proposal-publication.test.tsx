@@ -379,7 +379,7 @@ it('opens the accepted diagram with the saved version, digest and view instead o
   show();
   await userEvent.click(screen.getByRole('button', { name: 'Показать принятую схему' }));
   await screen.findByRole('option', { name: 'Компоненты отчётности' });
-  await userEvent.click(screen.getByRole('button', { name: 'Добавить схему в чат' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Добавить в историю чата' }));
   await screen.findByText('Схема сохранена в истории чата.');
   expect(sources).toEqual([{ kind: 'draft', version: 8, digest: accepted.accepted_digest }]);
   expect(diagrams).toEqual([

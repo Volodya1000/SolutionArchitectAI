@@ -3,9 +3,9 @@ from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 import pytest
-from backend.test_helpers.architecture_pin_boundaries import pinned_boundary_model
 from pydantic import ValidationError
 
+from backend.test_helpers.architecture_pin_boundaries import pinned_boundary_model
 from solution_architect_ai.application.errors.proposal_errors import ProposalBaseChanged
 from solution_architect_ai.application.internal.architecture.initial.context import (
     FirstDesignContext,

@@ -226,7 +226,7 @@ it('compares the stored parent and child with an accessible overlay and keeps ha
   expect(screen.getByText(`Эскиз: ${revisedSketchFixture.sketch_id}`)).not.toBeVisible();
   expect(screen.getByText(`SHA-256 SVG: ${revisedSketchFixture.svg_digest}`)).not.toBeVisible();
   await userEvent.click(screen.getByText('Описание и основания'));
-  await userEvent.click(screen.getByText('Технические сведения'));
+  await userEvent.click(screen.getByText('Диагностика для разработчика'));
   expect(screen.getByText(`Эскиз: ${revisedSketchFixture.sketch_id}`)).toBeVisible();
 });
 

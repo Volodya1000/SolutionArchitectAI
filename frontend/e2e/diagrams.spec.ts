@@ -103,7 +103,7 @@ test('real model diagrams retain old and newly published names across reload', a
     await (await page.request.post('/api/chats', { data: { title: 'Приёмка PlantUML' } })).json(),
   );
   await page.goto(`/chats/${chat.id}`);
-  await page.getByRole('button', { name: 'Прикрепить схему' }).click();
+  await page.getByRole('button', { name: 'Выбрать схему' }).click();
   const revisions = page.getByRole('combobox', { name: 'Редакция' });
   await expect(revisions.getByRole('option', { name: /Публикация черновика №1/ })).toHaveCount(1);
   await revisions.selectOption({
@@ -119,7 +119,7 @@ test('real model diagrams retain old and newly published names across reload', a
       response.url().endsWith(`/chats/${chat.id}/diagrams`) &&
       response.request().method() === 'POST',
   );
-  await page.getByRole('button', { name: 'Добавить схему в чат' }).click();
+  await page.getByRole('button', { name: 'Добавить в историю чата' }).click();
   const first = zDiagramView.parse(await (await firstResponse).json());
   const svg = await page.request.get(`${root}/diagrams/${first.message_id}/files/svg`);
   expect(svg.ok()).toBe(true);
@@ -163,7 +163,7 @@ test('real model diagrams retain old and newly published names across reload', a
   await page
     .getByRole('combobox', { name: 'Представление' })
     .selectOption({ label: 'Взаимодействия отчётности' });
-  await page.getByRole('button', { name: 'Добавить схему в чат' }).click();
+  await page.getByRole('button', { name: 'Добавить в историю чата' }).click();
   await expect(
     page.getByRole('figure', { name: 'Схема: Взаимодействия отчётности' }),
   ).toBeVisible();
@@ -196,7 +196,7 @@ test('real model diagrams retain old and newly published names across reload', a
   await page
     .getByRole('combobox', { name: 'Представление' })
     .selectOption({ label: 'Потоки данных отчётности' });
-  await page.getByRole('button', { name: 'Добавить схему в чат' }).click();
+  await page.getByRole('button', { name: 'Добавить в историю чата' }).click();
   await expect(page.getByRole('figure', { name: 'Схема: Потоки данных отчётности' })).toHaveCount(
     2,
   );
@@ -211,31 +211,37 @@ test('real model diagrams retain old and newly published names across reload', a
   await expect(cards.last().getByText('Git-редакция', { exact: true }).first()).toBeVisible();
   const fullPin = cards.first().getByText(`Git SHA: ${firstPin.sha}`, { exact: true });
   await expect(fullPin).toBeHidden();
-  await cards.first().getByText('Технические сведения', { exact: true }).click();
+  await cards.first().getByText('Диагностика для разработчика', { exact: true }).click();
   const publishedPin = cards
     .last()
     .getByText(`Git SHA: ${publication.commit_sha}`, { exact: true });
   await expect(publishedPin).toBeHidden();
-  await cards.last().getByText('Технические сведения', { exact: true }).click();
+  await cards.last().getByText('Диагностика для разработчика', { exact: true }).click();
   await expect(publishedPin).toBeVisible();
   expect(publication.commit_sha).not.toBe(firstPin.sha);
-  await cards.last().getByText('Технические сведения', { exact: true }).click();
+  await cards.last().getByText('Диагностика для разработчика', { exact: true }).click();
   await expect(fullPin).toBeVisible();
-  await cards.first().getByText('Технические сведения', { exact: true }).click();
+  await cards.first().getByText('Диагностика для разработчика', { exact: true }).click();
   await cards
     .first()
     .getByText(/Объекты и отношения/)
     .click();
   await cards.first().getByRole('searchbox').fill('N1');
   await expect(cards.first().getByText('Сервис отчётности', { exact: true })).toBeVisible();
+  await expect(cards.first().getByText(component, { exact: true })).toBeHidden();
+  await cards.first().getByText('Диагностика для разработчика', { exact: true }).click();
   await expect(cards.first().getByText(component, { exact: true })).toBeVisible();
+  await cards.first().getByText('Диагностика для разработчика', { exact: true }).click();
   await cards
     .last()
     .getByText(/Объекты и отношения/)
     .click();
   await cards.last().getByRole('searchbox').fill('N1');
   await expect(cards.last().getByText('Сервис новой отчётности', { exact: true })).toBeVisible();
+  await expect(cards.last().getByText(component, { exact: true })).toBeHidden();
+  await cards.last().getByText('Диагностика для разработчика', { exact: true }).click();
   await expect(cards.last().getByText(component, { exact: true })).toBeVisible();
+  await cards.last().getByText('Диагностика для разработчика', { exact: true }).click();
   await checkThemes(page, cards);
   const old = zDiagramView.parse(
     await (await page.request.get(`${root}/diagrams/${first.message_id}`)).json(),

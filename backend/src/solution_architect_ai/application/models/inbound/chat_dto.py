@@ -63,6 +63,11 @@ class StartRun(DTO):
     content: Text
 
 
+class ChatQuestionPreview(DTO):
+    text: str = Field(max_length=161)
+    asked_at: datetime
+
+
 class ChatView(DTO):
     id: UUID
     task_id: UUID
@@ -76,6 +81,7 @@ class ChatView(DTO):
     state: DiscussionState = DiscussionState.OPEN
     state_revision: int = Field(default=0, ge=0)
     created_at: datetime
+    last_question: ChatQuestionPreview | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class MessageView(DTO):

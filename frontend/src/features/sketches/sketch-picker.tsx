@@ -19,6 +19,7 @@ import { Button } from '../../shared/ui/button';
 import { FormFields } from '../../shared/ui/forms/form-fields';
 import { revisionLabel } from '../../shared/ui/labels/revision-label';
 import { useSketchCommand } from './use-sketch-command';
+import { useChatAction } from '../../shared/ui/navigation/chat-action';
 
 type SketchCommandState = ReturnType<typeof useSketchCommand>;
 type SketchFormProps = { taskId: string; chatId: string; kind: SketchKind; parent?: SketchView };
@@ -27,35 +28,45 @@ type SourceChoices = Awaited<ReturnType<typeof diagramSources>>;
 export function SketchPicker({ taskId, chatId }: { taskId: string; chatId: string }) {
   const command = useSketchCommand(taskId, chatId);
   const [kind, setKind] = useState<SketchKind | null>(() => command.pending?.kind ?? null);
+  const panel = useChatAction('sketch', !!kind);
   const blocked = command.mutation.isPending || Boolean(command.pending);
+  function choose(next: SketchKind) {
+    panel.show(!panel.open || next !== kind);
+    setKind(next);
+  }
   return (
     <div className="sketch-picker">
       <div className="sketch-type-actions" role="group" aria-label="Эскизы обсуждения">
         <Button
           variant="outline"
-          aria-expanded={kind === 'data_flow'}
-          disabled={blocked}
-          onClick={() => setKind((current) => (current === 'data_flow' ? null : 'data_flow'))}
+          aria-expanded={panel.open && kind === 'data_flow'}
+          disabled={blocked && (panel.open || kind !== 'data_flow')}
+          onClick={() => choose('data_flow')}
         >
           Эскиз потоков данных
         </Button>
         <Button
           variant="outline"
-          aria-expanded={kind === 'intersystem'}
-          disabled={blocked}
-          onClick={() => setKind((current) => (current === 'intersystem' ? null : 'intersystem'))}
+          aria-expanded={panel.open && kind === 'intersystem'}
+          disabled={blocked && (panel.open || kind !== 'intersystem')}
+          onClick={() => choose('intersystem')}
         >
           Эскиз взаимодействий
         </Button>
       </div>
       {kind && (
-        <SketchFormFields
-          key={`${chatId}:${kind}`}
-          taskId={taskId}
-          chatId={chatId}
-          kind={kind}
-          command={command}
-        />
+        <div hidden={!panel.open} className="chat-action-sheet">
+          <p className="chat-action-hint">
+            ИИ нарисует эскиз для обсуждения. Эскиз появится в чате и не изменит черновик.
+          </p>
+          <SketchFormFields
+            key={`${chatId}:${kind}`}
+            taskId={taskId}
+            chatId={chatId}
+            kind={kind}
+            command={command}
+          />
+        </div>
       )}
     </div>
   );

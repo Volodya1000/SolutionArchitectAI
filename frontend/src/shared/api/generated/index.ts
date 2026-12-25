@@ -170,6 +170,7 @@ export type {
   ChangeStateApiTasksTaskIdChatsChatIdStatePostResponse,
   ChangeStateApiTasksTaskIdChatsChatIdStatePostResponses,
   ChatCreate,
+  ChatQuestionPreview,
   ChatsApiChatsGetData,
   ChatsApiChatsGetError,
   ChatsApiChatsGetErrors,

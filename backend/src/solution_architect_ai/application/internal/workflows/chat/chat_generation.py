@@ -211,6 +211,7 @@ class ChatGenerationWorkflow:
                 run_id,
                 messages,
                 discussion.references if discussion is not None else None,
+                discussion.requirement_codes if discussion is not None else {},
             ),
             self.generation_policy.retry_settings(),
             partial(self.can_retry, run_id),
@@ -226,11 +227,17 @@ class ChatGenerationWorkflow:
         return not current.content
 
     async def consume(
-        self, run_id: UUID, messages: list[MessageView], references: Mapping[str, str] | None = None
+        self,
+        run_id: UUID,
+        messages: list[MessageView],
+        references: Mapping[str, str] | None = None,
+        requirement_codes: Mapping[str, str] | None = None,
     ) -> None:
         finish: str | None = None
         has_text: bool = False
-        citations: DiscussionCitationStream = DiscussionCitationStream(references)
+        citations: DiscussionCitationStream = DiscussionCitationStream(
+            references, requirement_codes=requirement_codes or {}
+        )
         chunks: AsyncIterator[Chunk]
         async with self.llm.stream(messages) as chunks:
             chunk: Chunk

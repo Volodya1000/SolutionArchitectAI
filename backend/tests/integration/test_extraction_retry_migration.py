@@ -3,10 +3,11 @@ from typing import Final
 import pytest
 from alembic import command
 from alembic.config import Config
-from backend.test_helpers.extraction_resources import ExtractionResources
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import AsyncEngine
+
+from backend.test_helpers.extraction_resources import ExtractionResources
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
 

@@ -6,6 +6,7 @@ import { MarkdownTextPrimitive } from '@assistant-ui/react-markdown';
 import { Bot, Check, Copy, UserRound } from 'lucide-react';
 import { Children, isValidElement, type ComponentProps } from 'react';
 import remarkGfm from 'remark-gfm';
+import { Link } from 'react-router';
 import { runSchema, terminal } from '../../shared/api/contracts/chat-contracts';
 import { useTaskScope } from '../../shared/api/scope/task-context';
 import { DiagramCard } from '../diagrams';
@@ -203,6 +204,13 @@ function MarkdownImage({ src, alt }: ComponentProps<'img'>) {
 
 function MarkdownLink({ href, children, ...props }: ComponentProps<'a'>) {
   const scope = useTaskScope();
+  if (href && /^\/requirements(?:\?|$)/u.test(href)) {
+    return (
+      <Link {...props} to={scope.href(href)} className="chat-requirement-link">
+        {children}
+      </Link>
+    );
+  }
   return (
     <a {...props} href={href ? scope.href(href) : href}>
       {children}
