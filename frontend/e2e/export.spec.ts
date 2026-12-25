@@ -211,7 +211,9 @@ test('A · комплект после проверки и чтение без �
   const history = info.outputPath('previous.html');
   await download(page, 'Скачать A-07 · HTML', history);
   expect(readFileSync(history, 'utf8')).not.toContain('Срок соблюдён');
-  await expect(section).toContainText('0 из 7 согласовано');
+  await expect(section).toContainText('Можно открыть 7 из 7 артефактов');
+  await expect(section).toContainText('Согласование вне приложения');
+  await expect(section).not.toContainText('из 7 согласовано');
   await layouts(page);
   await select.selectOption('1');
   await expect(zip).toBeDisabled({ timeout: 10000 });

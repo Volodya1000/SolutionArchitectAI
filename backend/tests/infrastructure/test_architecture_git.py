@@ -29,6 +29,7 @@ from solution_architect_ai.domain.architecture.model import (
     Provenance,
     TaskArchitectureScope,
 )
+from solution_architect_ai.domain.task_branches import task_branch_ref
 from solution_architect_ai.infrastructure.git.repository import LocalArchitectureRepository
 from solution_architect_ai.persistence.architecture.canonical import canonical_model
 from solution_architect_ai.persistence.architecture.codec import JsonArchitectureCodec
@@ -139,6 +140,28 @@ async def test_branch_creation_checks_main_and_existing_intent_atomically(tmp_pa
     assert await adapter.create_task_branch(scope, branch, head, operation) == head
     with pytest.raises(ArchitectureFailure, match="intent"):
         await adapter.create_task_branch(scope, branch, head, uuid4())
+
+
+async def test_named_task_branch_supports_a_long_windows_ref_lock_path(tmp_path: Path) -> None:
+    scope: RepositoryScope = RepositoryScope(uuid4(), uuid4())
+    root: Path = tmp_path / ("r" * max(1, 126 - len(str(tmp_path))))
+    repository: LocalArchitectureRepository = LocalArchitectureRepository(
+        root, JsonArchitectureCodec()
+    )
+    branch: str = task_branch_ref(UUID(int=3), "Подробное описание архитектуры музейного каталога")
+    assert len(str(root / f"{scope.repository_id}.git" / f"{branch}.lock")) > 260
+    model: ArchitectureModel = ArchitectureModel(scope.workspace_id, "Museum")
+    head: str = await repository.provision(scope, model)
+
+    assert await repository.create_task_branch(scope, branch, head, uuid4()) == head
+    assert await repository.read_head(scope, branch) == head
+    frozen: FrozenCommit = repository.plan_commit(
+        scope, replace(model, name="Museum catalog"), metadata(head)
+    )
+    updated: str = await repository.commit_changes(scope, frozen)
+    assert (await repository.publish_ref(scope, branch, head, updated)).published
+    assert await repository.read_head(scope, branch) == updated
+    assert await repository.read_head(scope, "refs/heads/main") == head
 
 
 async def test_branch_creation_retry_after_advance_returns_original_base_without_reset(

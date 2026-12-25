@@ -7,6 +7,9 @@ from solution_architect_ai.application.errors.proposal_errors import (
     ProposalErrorCode,
     ProposalFailure,
 )
+from solution_architect_ai.application.internal.architecture.initial.connection_evidence import (
+    covers_directed_apis,
+)
 from solution_architect_ai.application.internal.architecture.initial.context import (
     FirstDesignContext,
     active_requirements,
@@ -312,6 +315,17 @@ def validate_response(
     _validate_mentions(design, context)
     if isinstance(design, FirstDesign):
         validate_design(design, context, exact_quotes=True)
+        require(
+            covers_directed_apis(context, design),
+            "calls",
+            "missing_explicit_call",
+            rule="missing_explicit_call",
+            feedback=(
+                "A supplied API contract has no matching directed call. For each "
+                "'Caller → Receiver: METHOD /path ... port' use those exact participant names, "
+                "including grammatical case, correct initiation direction and its R key in the call refs."
+            ),
+        )
         _validate_requested_data(design)
         if isinstance(response.result, RoutedPacket):
             _check_fields(response.result, context)

@@ -13,6 +13,7 @@ from solution_architect_ai.domain.architecture.common import ApprovalStatus
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,
     ArchitectureObject,
+    Decision,
     ObjectKind,
     Relationship,
     RelationshipKind,
@@ -25,15 +26,9 @@ def _has_design_origin(item: ArchitectureObject) -> bool:
 
 def require_replaceable(model: ArchitectureModel) -> None:
     """Only one complete generated logical view may be rebuilt, never a partial catalogue."""
-    if (
-        not model.objects
-        or len(model.views) != 1
-        or len(model.folders) != 1
-        or model.views[0].viewpoint != "logical"
-        or model.views[0].references
-        or model.views[0].groups
-        or not any(_has_design_origin(o) for o in model.objects)
-    ):
+    if not model.objects or len(model.views) != 1 or len(model.folders) != 1:
+        raise ProposalBaseChanged()
+    if model.views[0].viewpoint != "logical" or model.views[0].references or model.views[0].groups:
         raise ProposalBaseChanged()
     # A call owns its transport interface. The interface is part of the catalogue
     # but has no separate node in a logical view.
@@ -49,7 +44,12 @@ def require_replaceable(model: ArchitectureModel) -> None:
         or {r.id for r in model.relationships} != {e.relationship_id for e in model.views[0].edges}
     ):
         raise ProposalBaseChanged()
-    for item in (*model.objects, *model.relationships, *model.decisions):
+    items: tuple[ArchitectureObject | Relationship | Decision, ...] = (
+        *model.objects,
+        *model.relationships,
+        *model.decisions,
+    )
+    for item in items:
         if item.provenance.kind not in {"ai", "manual"} or item.approval.status in {
             ApprovalStatus.APPROVED,
             ApprovalStatus.PENDING,
@@ -90,12 +90,23 @@ def previous_design(
     # Keep evidence and aliases exclusive to the active analysis. The older design is
     # reference material, never a way to resurrect superseded sources or decisions.
     names: dict[UUID, str] = {o.id: o.name for o in model.objects}
+    calls: dict[UUID, str] = {
+        link.id: link.name
+        for link in model.relationships
+        if link.kind == RelationshipKind.INTERACTION
+    }
     return PriorDesign(
         source=source,
         replaces_draft=source == "draft" or replaces_draft,
         instruction=instruction,
         objects=tuple(
-            PreviousItem(name=o.name, kind=o.kind.value, purpose=_purpose(o))
+            PreviousItem(
+                name=o.name,
+                kind=o.kind.value,
+                purpose=_purpose(o),
+                owner=names[o.owner_id] if o.kind == ObjectKind.DATA and o.owner_id else None,
+                storage=names[o.storage_id] if o.storage_id else None,
+            )
             for o in model.objects
             if o.kind != ObjectKind.INTERFACE
         ),
@@ -108,8 +119,13 @@ def previous_design(
                 target=names[r.target_id],
                 data=tuple(names[d] for d in r.semantics.data_ids),
                 contract=_contract(r, model),
+                call=calls[r.semantics.interaction_id] if r.semantics.interaction_id else None,
+                access=r.semantics.access_mode.value
+                if r.kind == RelationshipKind.DATA_FLOW
+                else None,
             )
             for r in model.relationships
         ),
         decisions=tuple(d.proposal for d in model.decisions),
+        alternatives=tuple(d.alternative for d in model.decisions),
     )

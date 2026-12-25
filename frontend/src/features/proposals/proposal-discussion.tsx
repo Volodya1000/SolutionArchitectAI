@@ -12,7 +12,8 @@ import { QueryError } from '../../shared/ui/feedback/query-error';
 import { TaskLink } from '../../shared/ui/navigation/task-link';
 import { ProposalForm } from './creation/proposal-form';
 import type { DraftView } from '../../shared/api/resources/architecture-entry';
-import { FirstLaunch, FirstDesignContext, launchLabel } from './first-launch';
+import { FirstLaunch, FirstDesignContext } from './first-launch';
+import { launchLabel } from './launch-label';
 function topic(draft: DraftView) {
   return (
     (draft.model?.objects.length ? 'Пересмотр схем · черновик №' : 'Первая схема · черновик №') +

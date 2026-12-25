@@ -26,7 +26,7 @@ export function reviewAuthor(p: ProposalView) {
   if (manual) {
     const author = manual.author?.trim();
     if (author && origins.every((origin) => origin?.kind === 'manual' && origin.author === author))
-      return 'Уточнил вручную · ' + author;
+      return { manualAuthor: author };
     return 'Содержит ручные уточнения';
   }
   if (origins.length && origins.every((origin) => origin?.kind === 'ai'))

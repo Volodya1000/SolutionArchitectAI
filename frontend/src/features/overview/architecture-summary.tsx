@@ -81,12 +81,19 @@ export function ExpectedArtifacts({ overview }: { overview: TaskOverviewData }) 
     >
       <div className="overview-card-heading">
         <h2 id="overview-artifacts-title">Файлы комплекта</h2>
-        <span className="overview-count">
-          {architecture?.ready_artifacts_count ?? 0} из 7 согласовано
-        </span>
+        {architecture && <span className="overview-count">Черновик</span>}
       </div>
       {architecture && (
-        <DraftDownloads title={overview.task.title} version={architecture.draft_version} />
+        <>
+          <div className="artifact-approval">
+            <h3>Согласование вне приложения</h3>
+            <p>
+              Проверьте схемы и реестр решений. Когда обе схемы готовы, передайте ZIP на проверку и
+              зафиксируйте решение в своей системе. В архиве сохранится пометка «Черновик».
+            </p>
+          </div>
+          <DraftDownloads title={overview.task.title} version={architecture.draft_version} />
+        </>
       )}
       {architecture && drafts.size > 0 ? (
         <details className="export-analysis">

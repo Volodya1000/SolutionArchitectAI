@@ -7741,6 +7741,16 @@
               }
             ]
           },
+          "replaced_draft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriorDesign"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "resume_version": {
             "title": "Resume Version",
             "type": "integer"
@@ -10127,6 +10137,28 @@
       "PreviousItem": {
         "additionalProperties": false,
         "properties": {
+          "access": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access"
+          },
+          "call": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Call"
+          },
           "contract": {
             "default": [],
             "items": {
@@ -10151,6 +10183,17 @@
             "title": "Name",
             "type": "string"
           },
+          "owner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner"
+          },
           "purpose": {
             "title": "Purpose",
             "type": "string"
@@ -10165,6 +10208,17 @@
               }
             ],
             "title": "Source"
+          },
+          "storage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage"
           },
           "target": {
             "anyOf": [
@@ -10185,6 +10239,13 @@
       "PriorDesign": {
         "additionalProperties": false,
         "properties": {
+          "alternatives": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Alternatives",
+            "type": "array"
+          },
           "decisions": {
             "items": {
               "type": "string"

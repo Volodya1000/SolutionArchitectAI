@@ -74,6 +74,19 @@ function DecisionChanges({ proposal }: { proposal: ProposalView }) {
   return decisions.length > 0 ? <p>Решения · {decisions.join(', ')}</p> : null;
 }
 
+function ProjectionImpact({ proposal }: { proposal: ProposalView }) {
+  const projections = new Set(proposal.diff.map((row) => row.subject?.projection));
+  return (
+    <>
+      {projections.has('data') && <span>Данные и потоки</span>}
+      {projections.has('interactions') && <span>Системы и вызовы</span>}
+      {projections.has('both') && <span>Общие объекты обеих проекций</span>}
+      {proposal.affected_views.length > 0 && (
+        <span>Затронуто представлений · {new Set(proposal.affected_views).size}</span>
+      )}
+    </>
+  );
+}
 function hasComparison(proposal: ProposalView) {
   return 'previous' in proposal.requirement && proposal.requirement.previous;
 }
@@ -83,7 +96,7 @@ export function ProposalImpact({ proposal }: { proposal: ProposalView }) {
   const objects = changesIn(proposal, 'objects');
   const links = changesIn(proposal, 'relationships');
   const views = changesIn(proposal, 'views');
-  const projections = new Set(proposal.diff.map((row) => row.subject?.projection));
+
   const risks = proposal.evidence.filter(
     (e) => e.analysis_ref?.kind === 'risk' && e.analysis_ref.status === 'open',
   );
@@ -112,12 +125,7 @@ export function ProposalImpact({ proposal }: { proposal: ProposalView }) {
           {views.length > 0 && <p>Представления · {views.join(', ')}</p>}
         </>
       )}
-      {projections.has('data') && <span>Данные и потоки</span>}
-      {projections.has('interactions') && <span>Системы и вызовы</span>}
-      {projections.has('both') && <span>Общие объекты обеих проекций</span>}
-      {proposal.affected_views.length > 0 && (
-        <span>Затронуто представлений · {new Set(proposal.affected_views).size}</span>
-      )}
+      <ProjectionImpact proposal={proposal} />
       {risks.map((r) => (
         <p className="evidence-warning" key={r.ref}>
           Открытый риск · {r.quote}

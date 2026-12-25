@@ -43,17 +43,39 @@ function edgeLine(
   };
 }
 
+function ownership(purpose: string, owner?: string | null, storage?: string | null) {
+  return [purpose, owner && 'Владелец — ' + owner, storage && 'Хранение — ' + storage]
+    .filter(Boolean)
+    .join(' · ');
+}
+function linkage(call?: string | null, access?: string | null) {
+  const flags: Record<string, string> = {
+    read: 'Чтение',
+    write: 'Запись',
+    read_write: 'Чтение и запись',
+  };
+  const mode = access && flags[access];
+  return [...(call ? ['Вызов — ' + call] : []), ...(mode ? [mode] : [])];
+}
+
 function currentLines(review: Review): Line[] {
   const d = review.design;
   const participants = [d.system, ...d.participants, ...d.datasets];
   const names = new Map(participants.map((i) => [i.key, i.name]));
   const name = (key: string) => names.get(key) ?? 'Неизвестный объект';
+  const calls = new Map(d.calls.map((c) => [c.key, c.name]));
   return [
     objectLine('system', d.system.name, d.system.purpose),
     ...d.participants.map((p) =>
       objectLine(p.kind === 'external' ? 'system' : p.kind, p.name, p.purpose),
     ),
-    ...d.datasets.map((o) => objectLine('data', o.name, o.purpose)),
+    ...d.datasets.map((o) =>
+      objectLine(
+        'data',
+        o.name,
+        ownership(o.purpose, name(o.owner), o.storage ? name(o.storage) : undefined),
+      ),
+    ),
     ...d.calls.map((c) =>
       edgeLine(
         'interaction',
@@ -65,7 +87,10 @@ function currentLines(review: Review): Line[] {
       ),
     ),
     ...d.flows.map((f) =>
-      edgeLine('data_flow', name(f.source), name(f.target), f.name, f.purpose, f.data.map(name)),
+      edgeLine('data_flow', name(f.source), name(f.target), f.name, f.purpose, [
+        ...f.data.map(name),
+        ...linkage(f.call ? calls.get(f.call) : undefined, f.access),
+      ]),
     ),
   ];
 }
@@ -74,15 +99,51 @@ function currentLines(review: Review): Line[] {
 // comparison keys. Match identical records first to preserve parallel calls.
 export function compareDesign(prior: Prior, review: Review): Change[] {
   const old = [
-    ...prior.objects.map((o) => objectLine(o.kind, o.name, o.purpose)),
+    ...prior.objects.map((o) =>
+      objectLine(o.kind, o.name, ownership(o.purpose, o.owner, o.storage)),
+    ),
     ...prior.links.map((r) =>
       edgeLine(r.kind, r.source ?? '', r.target ?? '', r.name, r.purpose, [
         ...r.data,
         ...r.contract,
+        ...linkage(r.call, r.access),
       ]),
     ),
   ];
-  const available = new Set(currentLines(review));
+  return compareLines(old, currentLines(review));
+}
+
+export function compareDecisions(prior: Prior, review: Review) {
+  const current = review.design;
+  const before = prior.decisions.map((decision, index) => ({
+    key: 'decision',
+    detail: [decision, prior.alternatives?.[index]].filter(Boolean).join('\n'),
+  }));
+  const after = [
+    {
+      key: 'decision',
+      detail: current.rationale + '\n' + current.alternative + ' ' + current.consequences,
+    },
+    ...current.assumptions.map((a) => ({
+      key: 'decision',
+      detail:
+        'Допущение: ' +
+        a.text +
+        ' Проверяет ' +
+        a.responsible +
+        '. ' +
+        a.verify +
+        ' Риск: ' +
+        a.risk +
+        '\n' +
+        a.mitigation,
+    })),
+  ];
+  return compareLines(before, after);
+}
+
+function compareLines(old: Line[], nextLines: Line[]): Change[] {
+  const available = new Set(nextLines);
   const changed = old.filter((row) => {
     const same = [...available].find((next) => next.key === row.key && next.detail === row.detail);
     if (!same) return true;

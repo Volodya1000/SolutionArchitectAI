@@ -17,6 +17,9 @@ from solution_architect_ai.application.internal.architecture.initial.context imp
     FirstDesignContext,
     first_context,
 )
+from solution_architect_ai.application.internal.architecture.proposals.design_revision import (
+    previous_design,
+)
 from solution_architect_ai.application.internal.architecture.proposals.proposal_generation_snapshot import (
     generation_snapshot,
 )
@@ -102,6 +105,13 @@ def first_record(
         digest=snapshot.digest,
         namespace=proposal_id,
         title=title,
+        # In a chain of corrections the parent may already have discarded manual
+        # properties. The user still needs the baseline that acceptance replaces.
+        replaced_draft=previous_design(base.model, "Сохранённая архитектура", "draft")
+        if discussion.previous
+        and discussion.previous.replaces_draft
+        and discussion.previous.source == "proposal"
+        else None,
         previous=discussion.previous,
     )
     identity: ProposalIdentity = ProposalIdentity(

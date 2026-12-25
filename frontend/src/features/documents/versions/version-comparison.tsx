@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, GitCompare, X } from 'lucide-react';
 import { parsedDocumentOptions } from '../../../shared/api/queries/document-queries';
@@ -7,25 +7,30 @@ import { useTaskScope } from '../../../shared/api/scope/task-context';
 import { Button } from '../../../shared/ui/button';
 import { documentVersionLabel } from '../../../shared/ui/labels/resource-labels';
 import { TaskLink } from '../../../shared/ui/navigation/task-link';
-import { changedPassages, changedWords, type TextChange, type Token } from './text-diff';
-import './version-comparison.css';
+import { changedPassages } from './text-diff';
+import { Words, type TextChange } from '../../../shared/ui/content/word-diff';
+import '../../../shared/ui/content/comparison.css';
 
 type Props = { versions: DocumentVersion[]; choose: (id: string) => void };
 
-export function VersionComparison({ versions, choose }: Props) {
+export function VersionComparison({
+  versions,
+  choose,
+  initialOpen,
+}: Props & { initialOpen: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initialOpen);
+  useEffect(() => {
+    const node = dialog.current;
+    if (open && node && !node.open) {
+      if (node.showModal) node.showModal();
+      else node.setAttribute('open', '');
+    }
+  }, [open]);
   if (versions.length < 2) return null;
   return (
     <>
-      <Button
-        variant="outline"
-        onClick={() => {
-          setOpen(true);
-          if (dialog.current?.showModal) dialog.current.showModal();
-          else dialog.current?.setAttribute('open', '');
-        }}
-      >
+      <Button variant="outline" onClick={() => setOpen(true)}>
         <GitCompare size={16} aria-hidden="true" /> Сравнить версии
       </Button>
       <dialog
@@ -171,18 +176,17 @@ function Changes({ before, after }: TextChange) {
 }
 
 function Passage({ change }: { change: TextChange }) {
-  const tokens = useMemo(() => changedWords(change), [change]);
   return (
     <li>
       <div>
         <strong>Было</strong>
-        <p>{change.before ? <Words tokens={tokens} previous /> : 'Добавлен новый фрагмент'}</p>
+        <p>{change.before ? <Words change={change} previous /> : 'Добавлен новый фрагмент'}</p>
       </div>
       <div>
         <strong>Стало</strong>
         <p>
           {change.after ? (
-            <Words tokens={tokens} previous={false} />
+            <Words change={change} previous={false} />
           ) : change.before ? (
             'Фрагмент удалён'
           ) : (
@@ -192,11 +196,4 @@ function Passage({ change }: { change: TextChange }) {
       </div>
     </li>
   );
-}
-function Words({ tokens, previous }: { tokens: Token[]; previous: boolean }) {
-  return tokens.map(({ added, removed, value }, i) => {
-    if (added) return previous ? null : <ins key={i}>{value}</ins>;
-    if (removed) return previous ? <del key={i}>{value}</del> : null;
-    return value;
-  });
 }

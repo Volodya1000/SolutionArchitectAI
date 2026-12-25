@@ -5,6 +5,7 @@ import pytest
 from solution_architect_ai.application.internal.policies.requirement_briefs import (
     changed_conditions,
     concise_wording,
+    protected_terms,
 )
 
 _REQUEST: Final[str] = (
@@ -103,6 +104,61 @@ def test_preserve_json_fields_negation_disjunction_and_manual_restart() -> None:
 def test_losing_or_reordering_the_intermediary_is_flagged(edited: str) -> None:
     source: str = "Сервис передаёт исходный JSON клиенту без изменений."
     assert "сервис" in changed_conditions(source, edited)
+
+
+_CALLS: Final[str] = (
+    "Экран → Сервис расписания: GET /halls/17/hours по HTTPS, порт 8443. "
+    "Сервис расписания → Каталог музея: GET /halls/17/hours по HTTPS, порт 443."
+)
+
+
+def test_technical_values_cannot_be_swapped_between_calls_with_identical_paths() -> None:
+    shorter: str = _CALLS.replace(" по HTTPS, порт", " HTTPS")
+    assert changed_conditions(_CALLS, shorter) == []
+    swapped: str = shorter.replace(" 443.", " 8443.").replace(" 8443.", " 443.", 1)
+    assert changed_conditions(_CALLS, swapped) == ["8443", "443"]
+
+
+@pytest.mark.parametrize(
+    ("original", "reordered"),
+    [
+        ("Заказ → Банк: POST /payment.", "Банк → Заказ: POST /payment."),
+        ("Заказ → Банк: POST /payment.", "Заказ ← Банк: POST /payment."),
+        ("Заказ -> Банк, порт 443.", "Банк -> Заказ, порт 443."),
+        ("Клиент → «eShop»: HTTPS 443.", "Клиент → «eshop»: HTTPS 443."),
+        ("Порт 443.", "Терминал → Шлюз: порт 443."),
+        ("Сервис заказов → Банк: HTTPS 443.", "Сервис чеков → Банк: HTTPS 443."),
+        ("Экран → Сервис: HTTPS 443.", "Экран → Сервис: 443 HTTPS."),
+        ("«Архив» хранить 90 дней, «Счета» — 30 дней.", "«Счета» — 90 дней, «Архив» — 30 дней."),
+        ("«День» — 1, «Ночь» — 2.", "«День» и «Ночь» — 1, 2."),
+        ("Поля opensAt и closesAt.", "Поля closesAt и opensAt."),
+        (
+            "Терминал → Банк: GET /orders, HTTPS 443. Терминал → Архив: POST /log, HTTPS 8443.",
+            "Терминал → Архив: GET /orders, HTTPS 443. Терминал → Банк: POST /log, HTTPS 8443.",
+        ),
+        (
+            "При ошибке не сохранять JSON, при успехе сохранять JSON.",
+            "При ошибке сохранять JSON, при успехе не сохранять JSON.",
+        ),
+        (
+            "Экран вызывает сервис по HTTPS. Сервис передаёт JSON.",
+            "Экран вызывает сервис. Сервис передаёт по HTTPS JSON.",
+        ),
+    ],
+)
+def test_values_retain_their_order_and_associated_subjects(original: str, reordered: str) -> None:
+    assert changed_conditions(original, reordered)
+
+
+def test_generation_receives_literals_and_values_interleaved_in_source_order() -> None:
+    assert protected_terms("«Архив» хранить 90 дней, «Счета» — 30 дней.") == [
+        "«Архив»",
+        "90",
+        "дней",
+        "«Счета»",
+        "30",
+        "дней",
+    ]
 
 
 @pytest.mark.parametrize(

@@ -106,6 +106,7 @@
 
 .repository-choice-row > label {
   flex: 0 1 370px;
+  min-width: 0;
 }
 
 .repository-choice-row .repository-head-label {
@@ -132,7 +133,54 @@
 
 .repository-publish-form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
+}
+
+.publication-overview {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 16px;
+  background: var(--wash);
+  border-radius: 10px;
+  font-size: 14px;
+}
+.publication-overview p {
+  margin: 0;
+}
+.repository-draft-meta {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.publication-overview > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  margin: 0;
+  padding: 0;
+  gap: 8px;
+  list-style: none;
+}
+.publication-overview > ul > li {
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.publication-overview > ul > li span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.repository-page .repository-review-details > summary {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+}
+.repository-page .repository-review-details > summary:hover {
+  background: var(--wash);
 }
 
 .repository-publish-form label {

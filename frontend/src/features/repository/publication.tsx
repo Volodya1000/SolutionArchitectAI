@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { useLocation } from 'react-router';
 import { Upload } from 'lucide-react';
 import type { RepositoryHistory } from '../../shared/api/resources/repository';
@@ -11,7 +11,8 @@ import {
 import { Button } from '../../shared/ui/button';
 import { usePublication } from './use-publication';
 import { useRepositoryPublication } from './publication-controller';
-import { RepositoryDiffSummary, RepositoryModelDiff } from './model-diff';
+import { RepositoryModelDiff } from './model-diff';
+import { PublicationOverview } from './publication-overview';
 import { DraftBaseReview } from './base-review';
 
 type PublicationState = ReturnType<typeof usePublication>;
@@ -39,8 +40,7 @@ export function RepositoryPublication({ history }: { history: RepositoryHistory 
         Публикация рабочей редакции
       </h2>
       <p className="repository-description">
-        Выберите принятую редакцию, рассмотрите её изменения и опубликуйте отдельной командой в
-        ветку задачи.
+        Выберите редакцию, проверьте изменения и объясните, зачем их сохранять в истории Git.
       </p>
       <PublicationForm controller={controller} history={history} />
       <PublicationFeedback state={controller.state} />
@@ -56,6 +56,8 @@ function PublicationForm({
   history: RepositoryHistory;
 }) {
   const { busy, reason, changeReason, version } = controller;
+  const hint = useId();
+  const missing = publicationHint(controller, history);
   return (
     <form
       className="repository-publish-form"
@@ -75,7 +77,8 @@ function PublicationForm({
             {version === null && <option value="">Нет рабочей редакции</option>}
             {history.drafts.map((draft) => (
               <option key={draft.version} value={draft.version}>
-                Черновик №{draft.version} ·{' '}
+                Черновик №{draft.version} · {new Date(draft.created_at).toLocaleDateString('ru-RU')}{' '}
+                ·{' '}
                 {draft.version === history.status.draft_version
                   ? 'текущая редакция'
                   : 'прошлая редакция'}
@@ -84,7 +87,7 @@ function PublicationForm({
           </select>
         </label>
       </div>
-      <PublicationPreview controller={controller} currentVersion={history.status.draft_version} />
+      <PublicationPreview controller={controller} history={history} />
       <label>
         Причина публикации
         <textarea
@@ -97,42 +100,75 @@ function PublicationForm({
           onChange={(event) => changeReason(event.target.value)}
         />
       </label>
-      {controller.block && <p className="repository-warning">{controller.block}</p>}
-      <CandidateValidation draft={controller.draft} />
-      {controller.wrongBase && (
-        <p className="repository-warning">
-          База выбранной редакции отличается от HEAD. Для текущего черновика рассмотрите и примите
-          новое основание ниже.
-        </p>
-      )}
       {controller.published ? (
         <p role="status" className="repository-success">
           Черновик №{version} опубликован в рабочей ветке.
         </p>
       ) : (
-        <Button type="submit" disabled={controller.disabled}>
-          <Upload size={16} aria-hidden="true" />
-          Опубликовать редакцию
-        </Button>
+        <>
+          {missing && (
+            <p
+              id={hint}
+              className="repository-warning"
+              role={controller.draft?.valid === false ? 'alert' : undefined}
+            >
+              {missing}
+            </p>
+          )}
+          <Button
+            type="submit"
+            disabled={controller.disabled}
+            aria-describedby={missing ? hint : undefined}
+          >
+            <Upload size={16} aria-hidden="true" />
+            Опубликовать редакцию
+          </Button>
+        </>
       )}
       <SnapshotIdentity preview={controller.preview} expectedHead={controller.expectedHead} />
     </form>
   );
 }
-function CandidateValidation({ draft }: { draft: PublicationController['draft'] }) {
-  if (!draft || draft.valid) return null;
-  return (
-    <p role="alert">Редакция не прошла структурную проверку. Исправьте её перед публикацией.</p>
-  );
+function repositoryHint(block: string, { status }: RepositoryHistory) {
+  if (status.draft_version === null || status.binding.git_state !== 'ready') return block;
+  if (!status.observed_head || status.observed_head !== status.binding.head_sha)
+    return 'Рабочая ветка изменилась. Сверьте её состояние с журналом операций.';
+  return block;
+}
+
+function publicationHint(controller: PublicationController, history: RepositoryHistory) {
+  if (!controller.disabled) return '';
+  if (controller.busy)
+    return 'Дождитесь результата предыдущей публикации или проверьте её состояние ниже.';
+  if (controller.block) return repositoryHint(controller.block, history);
+  if (!controller.draft)
+    return 'Редакция недоступна. Обновите список и выберите доступный черновик.';
+  if (!controller.draft.valid)
+    return 'Редакция не прошла структурную проверку. Исправьте её перед публикацией.';
+  if (controller.wrongBase)
+    return 'Рабочая ветка изменилась после создания редакции. Перейдите к текущему черновику и рассмотрите новое основание ниже.';
+  if (controller.review.isError)
+    return 'Не удалось проверить изменения. Обновите сравнение и проверьте его ещё раз.';
+  if (!controller.preview || controller.review.isFetching)
+    return 'Дождитесь загрузки изменений выбранной редакции.';
+  return missingConfirmation(controller.confirmed, controller.reason.trim());
+}
+
+function missingConfirmation(confirmed: boolean, reason: string) {
+  if (confirmed) return 'Укажите причину публикации.';
+  return reason
+    ? 'Просмотрите изменения и поставьте флажок подтверждения.'
+    : 'Просмотрите изменения, поставьте флажок и укажите причину публикации.';
 }
 function PublicationPreview({
   controller,
-  currentVersion,
+  history,
 }: {
   controller: PublicationController;
-  currentVersion: number | null;
+  history: RepositoryHistory;
 }) {
   const { review, preview, version, confirmed } = controller;
+  const currentVersion = history.status.draft_version;
   return (
     <>
       {review.isFetching && <p role="status">Проверяем выбранный снимок и читаем изменения…</p>}
@@ -150,16 +186,16 @@ function PublicationPreview({
           </Button>
         </div>
       )}
-      {preview && (
+      {preview && controller.draft && (
         <>
-          <RepositoryDiffSummary diff={preview.diff} />
+          <PublicationOverview history={history} draft={controller.draft} diff={preview.diff} />
           <details className="repository-review-details">
             <summary>
-              Рассмотреть изменения черновика №{version} · изменений: {preview.diff.entities.length}
+              Рассмотреть изменения черновика №{version} · все файлы ({preview.diff.files.length})
             </summary>
             <RepositoryModelDiff
               diff={preview.diff}
-              label={`Изменения черновика №${String(version)} относительно HEAD`}
+              label={`Изменения черновика №${String(version)} относительно рабочей ветки`}
             />
             <Button
               type="button"
@@ -178,7 +214,7 @@ function PublicationPreview({
               <strong>Вы публикуете прошлую редакцию №{version}</strong>
               <p>
                 Черновик №{currentVersion} сохранится без изменений. Перед его публикацией
-                потребуется рассмотреть diff на новом HEAD и принять новое основание.
+                потребуется сравнить его с обновлённой веткой и принять новое основание.
               </p>
             </div>
           )}
@@ -206,7 +242,7 @@ function SnapshotIdentity({
   if (!preview) return null;
   return (
     <details>
-      <summary>Неизменяемый снимок и основание</summary>
+      <summary>Технические сведения о снимке</summary>
       <p>
         Ожидаемый HEAD: <code>{expectedHead ?? 'Не задан'}</code>
       </p>

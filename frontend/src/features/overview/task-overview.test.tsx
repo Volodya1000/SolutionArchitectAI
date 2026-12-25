@@ -143,9 +143,11 @@ it('shows the actual task, a concrete requirement, and four links to its saved d
     'href',
     `/model?run=${runId}`,
   );
-  expect(
-    metrics.getByRole('link', { name: /0\s*из 7\s*согласованных артефактов/ }),
-  ).toHaveAttribute('href', `/?run=${runId}#overview-artifacts`);
+  expect(metrics.getByRole('link', { name: /7\s*видов артефактов/ })).toHaveAttribute(
+    'href',
+    `/?run=${runId}#overview-artifacts`,
+  );
+  expect(metrics.queryByText(/согласован/)).not.toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Все вопросы (4)' })).toHaveAttribute(
     'href',
     `/questions?run=${runId}&questions=all`,
@@ -358,6 +360,12 @@ it.each([true, false])(
     show();
     const progress = within(await screen.findByRole('region', { name: 'Ход проектирования' }));
     expect(progress.getByText(matches ? '4 из 4' : '3 из 4')).toBeVisible();
+    if (matches) {
+      expect(progress.getByText(/Черновик со схемами готов к просмотру/)).toBeVisible();
+      expect(progress.getByText(/Согласование проходит вне приложения/)).toBeVisible();
+    } else {
+      expect(progress.queryByText(/Черновик со схемами готов/)).not.toBeInTheDocument();
+    }
     expect(progress.getByRole('link', { name: /Спроектировать архитектуру/ })).toHaveTextContent(
       matches ? 'Схемы готовы' : 'Другая версия',
     );
@@ -480,7 +488,11 @@ it('separates saved intermediate projections from the seven unfinished final art
   expect(
     within(screen.getByRole('list', { name: 'Состав итогового комплекта' })).getAllByRole('link'),
   ).toHaveLength(1);
-  expect(screen.getByText('0 из 7 согласовано')).toBeVisible();
+  expect(screen.getByText('Можно открыть 3 из 7 артефактов')).toBeVisible();
+  expect(screen.getByText(/каталоги могут быть пустыми/)).toBeVisible();
+  expect(screen.getByText('Согласование вне приложения')).toBeVisible();
+  expect(screen.getByText(/передайте ZIP на проверку/)).toBeVisible();
+  expect(screen.queryByText(/из 7 согласовано/)).not.toBeInTheDocument();
   server.use(
     http.post('/api/tasks/:id/draft-export/A-06.json', () => HttpResponse.json({ title: 'Музей' })),
   );

@@ -56,6 +56,34 @@ it('shows the exact reviewed historical requirement once, with one code and no t
   expect(entry).toEqual(before);
 });
 
+it('shows a long title to its end and records identical wording only once in history', async () => {
+  const entry = memoryEntry();
+  entry.display_title =
+    'Вызов из публичного интерфейса к каталогу проходит через сервис получения карточки, ' +
+    'который обращается к внешнему каталогу через порт 8443.';
+  entry.decision.proposal = entry.rationale;
+  const requirement = entry.requirements[0]!;
+  requirement.normalized_text = requirement.original_text;
+  show(entry);
+  expect(screen.getByRole('heading', { name: entry.display_title })).toBeVisible();
+  await userEvent.click(screen.getByText('Исходная запись и история'));
+  const original = within(screen.getByRole('group', { name: 'Исходная запись' }));
+  expect(original.getByText(entry.rationale, { selector: 'pre' })).toBeVisible();
+  expect(original.getByText('Решение и обоснование совпадают')).toBeVisible();
+  expect(original.getByText('Принятая и исходная формулировки совпадают')).toBeVisible();
+});
+
+it('keeps both verbatim records when even one port differs', async () => {
+  const entry = memoryEntry();
+  entry.decision.proposal = 'Сервис обращается к каталогу через порт 443.';
+  entry.rationale = 'Сервис обращается к каталогу через порт 8443.';
+  show(entry);
+  await userEvent.click(screen.getByText('Исходная запись и история'));
+  const original = within(screen.getByRole('group', { name: 'Исходная запись' }));
+  expect(original.getByText(entry.decision.proposal)).toBeVisible();
+  expect(original.getByText(entry.rationale)).toBeVisible();
+});
+
 it('preserves different reasons, source facts, numeric values and alternative roles', () => {
   const entry = memoryEntry();
   entry.requirements[0]!.normalized_text = 'Значение 13.5. Не требуется отключать очередь.';

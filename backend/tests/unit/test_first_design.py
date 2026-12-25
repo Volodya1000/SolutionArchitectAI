@@ -688,6 +688,18 @@ def test_free_text_cannot_invent_a_requirement_with_valid_structured_refs(name: 
         validate_response(updated, context("R-03. See also R-99."))
 
 
+def test_misspelled_recipient_cannot_silently_drop_an_explicit_endpoint() -> None:
+    response: FirstDesignResponse = FirstDesignResponse.model_validate(
+        initial_answer(), strict=True
+    )
+    quote: str = (
+        "Вызовы выполняются синхронно. "
+        "Приём документов → Архив договоров: POST /orders по HTTPS, порт 443."
+    )
+    with pytest.raises(EvidenceValidationFailure, match="explicit_call"):
+        validate_response(response, context(quote))
+
+
 def test_free_text_can_name_the_requirement_declared_in_the_current_source() -> None:
     question: FirstDesignQuestion = FirstDesignQuestion(
         tag="needs_input",

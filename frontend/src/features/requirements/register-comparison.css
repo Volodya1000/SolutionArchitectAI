@@ -1,0 +1,33 @@
+.register-counts,
+.register-show-same {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block: 12px;
+}
+.register-counts span {
+  display: inline-flex;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+.compare-register .passage-list li:is(.same, .ambiguous) > div,
+.compare-register .passage-list .onlyAfter > div:first-child,
+.compare-register .passage-list .onlyBefore > div:last-child {
+  background: var(--surface);
+}
+.compare-register .passage-list li > div + div {
+  border-inline-start: 1px solid var(--border);
+}
+.compare-register .passage-list p.notice {
+  margin: 4px 0 12px;
+}
+.register-intro:has(.version-compare) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}

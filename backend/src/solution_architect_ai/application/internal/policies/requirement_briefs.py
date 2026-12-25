@@ -25,15 +25,27 @@ _CONDITION: Final[re.Pattern[str]] = re.compile(
     + r"|секунд\w*|минут\w*|час|часа|часов|часы|дней|дня|дням|день|сут\w*|месяц\w*|лет|год\w*)\b",
     re.IGNORECASE,
 )
+_ARROW: Final[str] = r"(?:→|⇒|←|⇐|->|<-)"
 _TRANSFER: Final[re.Pattern[str]] = re.compile(
-    r"\b(?:получа|вызыва|переда|отправля|запраши|принима|возвраща)\w*\b", re.IGNORECASE
+    r"\b(?:получа|вызыва|переда|отправля|запраши|принима|возвраща)\w*\b|" + _ARROW,
+    re.IGNORECASE,
 )
 # A response can retain the payload, numbers and verbs yet silently skip a hop.
 # Preserve explicit endpoint names and their order in transfers. A paraphrase
 # using other roles needs a human to restore the original wording.
-_ENDPOINT: Final[re.Pattern[str]] = re.compile(
+_ENDPOINT: Final[str] = (
     r"\b(?:сервис|клиент|экран|каталог|шлюз|портал|отправител|получател|оператор|"
-    r"пользовател|сервер|поставщик|потребител|посредник|модул|систем)\w*\b",
+    r"пользовател|сервер|поставщик|потребител|посредник|модул|систем)\w*\b"
+)
+# In an explicit route heading keep both complete names. Matching just the role
+# "service" cannot distinguish two services with different contracts.
+_ROUTE: Final[str] = (
+    r"(?:^|(?<=[,.;!?\n]))(?P<route>[^:,;.!?\n]{1,120}"
+    + _ARROW
+    + r"[^:,;.!?\n]{1,120})(?=[:,;.!?\n]|$)"
+)
+_TRANSFER_TERMS: Final[re.Pattern[str]] = re.compile(
+    "|".join((_ROUTE, _CONDITION.pattern, _ENDPOINT, _ARROW)),
     re.IGNORECASE,
 )
 _PREFIX: Final[re.Pattern[str]] = re.compile(
@@ -95,32 +107,39 @@ def _normalize_term(value: str) -> str:
     return value.casefold()
 
 
-def _terms(text: str) -> list[str]:
-    canonical: str = _REDUNDANT_BAN.sub(r"\g<ban>", _QUOTED.sub("\ue000", text))
-    literals: list[str] = _QUOTED.findall(text)
-    return literals + [
-        _normalize_term(match.group().strip()) for match in _CONDITION.finditer(canonical)
+def _terms(text: str, *, transfer: bool) -> list[str]:
+    # Collapse a restated ban only outside verbatim labels. Keep labels inline:
+    # extracting them first would lose their association with quantities.
+    canonical: str = "".join(
+        part if index % 2 else _REDUNDANT_BAN.sub(r"\g<ban>", part)
+        for index, part in enumerate(_QUOTED.split(text))
+    )
+    pattern: re.Pattern[str] = _TRANSFER_TERMS if transfer else _CONDITION
+    return [
+        match.group().strip()
+        if match.lastgroup == "route"
+        else _normalize_term(match.group().strip())
+        for match in pattern.finditer(canonical)
     ]
 
 
-def _endpoints(text: str) -> list[str]:
-    return [name.casefold() for name in _ENDPOINT.findall(_QUOTED.sub("", text))]
-
-
 def protected_terms(text: str) -> list[str]:
-    return _terms(text) + (_endpoints(text) if _TRANSFER.search(text) else [])
+    return _terms(text, transfer=bool(_TRANSFER.search(text)))
 
 
 def changed_conditions(original: str, edited: str) -> list[str]:
-    source: Counter[str] = Counter(_terms(original))
-    revised: Counter[str] = Counter(_terms(edited))
+    transfer: bool = bool(_TRANSFER.search(original) or _TRANSFER.search(edited))
+    before: list[str] = _terms(original, transfer=transfer)
+    after: list[str] = _terms(edited, transfer=transfer)
+    if before == after:
+        return []
+    source: Counter[str] = Counter(before)
+    revised: Counter[str] = Counter(after)
     changed: list[str] = [item for item in (source | revised) if source[item] != revised[item]]
-    if _TRANSFER.search(original):
-        endpoints: list[str] = _endpoints(original)
-        proposed: list[str] = _endpoints(edited)
-        if endpoints != proposed:
-            changed.extend(dict.fromkeys([*endpoints, *proposed]))
-    return changed
+    if changed:
+        return changed
+    # Same multiplicities can still assign each port to the wrong call.
+    return list(dict.fromkeys(a for a, b in zip(before, after, strict=True) if a != b))
 
 
 def _shorten_clause(sentence: str) -> str:

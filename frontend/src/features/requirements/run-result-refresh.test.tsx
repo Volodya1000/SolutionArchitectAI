@@ -143,6 +143,46 @@ it('does not allow a pre-transition response to overwrite the actionable view', 
   expect(reads).toBe(2);
 });
 
+it('keeps the saved list in place while refreshing an already loaded result', async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const completed = { ...run, status: 'completed' };
+  let reads = 0;
+  let release: (() => void) | undefined;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  server.use(
+    http.get('/api/extractions/history', () =>
+      HttpResponse.json({ items: [completed], has_more: false }),
+    ),
+    http.get(`/api/extractions/${run.id}/status`, () => HttpResponse.json(completed)),
+    http.get(`/api/extractions/${run.id}`, async () => {
+      if (++reads > 1) await gate;
+      return HttpResponse.json(completed);
+    }),
+    http.get(`/api/extractions/${run.id}/clarifications`, () => HttpResponse.json(empty)),
+  );
+  render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[`/?run=${run.id}&tab=clarifications`]}>
+        <Requirements />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  const list = await screen.findByText('Вопросов пока нет.');
+  const update = client.refetchQueries({ type: 'active' });
+  try {
+    await waitFor(() => expect(reads).toBe(2));
+    expect(list).toBeVisible();
+    expect(screen.queryByText('Загружаем результат…')).not.toBeInTheDocument();
+  } finally {
+    await act(async () => {
+      release?.();
+      await update;
+    });
+  }
+});
+
 it('refreshes when the compact status changes while the full result retains its older status', async () => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   let reads = 0;

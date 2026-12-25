@@ -18,14 +18,16 @@ export function DocumentCard({
   selected,
   toggle,
   selectVersion,
+  compare,
 }: {
+  compare: boolean;
   document: Document;
   selected: ReadonlySet<string>;
   toggle: (id: string) => void;
   selectVersion: (ids: string[], id: string) => void;
 }) {
   const scope = useTaskScope();
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(compare);
   const versions = useQuery({
     ...documentVersionsOptions(scope, document.file_id),
     enabled: expanded || selected.size > 1,
@@ -72,47 +74,43 @@ export function DocumentCard({
             />
           )}
           {versions.data && (
-            <p>
-              Отметьте версии, которые нужно передать ИИ. Флажок последней версии связан с выбором
-              на карточке.
-            </p>
-          )}
-          {versions.data && (
-            <VersionComparison
-              versions={versions.data}
-              choose={(id) =>
-                selectVersion(
-                  versions.data.map((v) => v.version_id),
-                  id,
-                )
-              }
-            />
-          )}
-          {versions.data && (
-            <div className="table-scroll">
-              <table className="workspace-table document-version-table">
-                <caption className="sr-only">Версии {document.name}</caption>
-                <thead>
-                  <tr>
-                    <th>Анализ</th>
-                    <th>Версия</th>
-                    <th>Тип и размер</th>
-                    <th>Загружена</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {versions.data.map((version) => (
-                    <VersionRow
-                      key={version.version_id}
-                      version={version}
-                      versions={versions.data}
-                      selected={selected.has(version.version_id)}
-                      toggle={toggle}
-                    />
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <>
+              <p>Выберите версии для извлечения требований. Для обновления достаточно последней.</p>
+              <VersionComparison
+                initialOpen={compare}
+                versions={versions.data}
+                choose={(id) =>
+                  selectVersion(
+                    versions.data.map((v) => v.version_id),
+                    id,
+                  )
+                }
+              />
+              <div className="table-scroll">
+                <table className="workspace-table document-version-table">
+                  <caption className="sr-only">Версии {document.name}</caption>
+                  <thead>
+                    <tr>
+                      <th>Анализ</th>
+                      <th>Версия</th>
+                      <th>Тип и размер</th>
+                      <th>Загружена</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {versions.data.map((version) => (
+                      <VersionRow
+                        key={version.version_id}
+                        version={version}
+                        versions={versions.data}
+                        selected={selected.has(version.version_id)}
+                        toggle={toggle}
+                      />
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
           <UploadForm fileId={document.file_id} name={document.name} />
         </>

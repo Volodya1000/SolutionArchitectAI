@@ -4,7 +4,8 @@ import type { ProposalView } from '../../../shared/api/resources/proposals';
 import { TaskLink } from '../../../shared/ui/navigation/task-link';
 import { Button } from '../../../shared/ui/button';
 import type { useFirstCommand } from '../hooks/use-proposal-command';
-import { compareDesign } from './semantic-comparison';
+import { compareDecisions, compareDesign } from './semantic-comparison';
+import { Words } from '../../../shared/ui/content/word-diff';
 import './design-revision.css';
 
 type Review = NonNullable<ProposalView['first_design']>;
@@ -51,7 +52,6 @@ export function RequestRevision({
           <label>
             Что нужно изменить?
             <textarea
-              autoFocus
               rows={3}
               required
               maxLength={1800}
@@ -76,40 +76,34 @@ export function RequestRevision({
   );
 }
 
+type ComparisonBase = Parameters<typeof compareDesign>[0];
+type Differences = ReturnType<typeof compareDesign>;
+
 export function DesignComparison({ proposal, review }: { proposal: ProposalView; review: Review }) {
   const basis = proposal.requirement;
   if (!('previous' in basis) || !basis.previous) return null;
   const prior = basis.previous;
-  const changes = compareDesign(prior, review);
+  const current = basis.replaced_draft ?? prior;
   return (
     <section className="design-comparison" aria-label="Сравнение вариантов архитектуры">
       <h4>
-        {prior.source === 'proposal'
+        {current.source === 'proposal'
           ? 'Как изменилось предложение'
           : 'Сравнение с сохранённой архитектурой'}
       </h4>
       {prior.source === 'proposal' && <blockquote>{prior.instruction}</blockquote>}
       {prior.replaces_draft && proposal.status === 'ready' && (
         <p className="notice">
-          При принятии новый вариант целиком заменит текущую схему и её решения. Прежняя модель
-          останется в истории редакций.
+          Принятие заменит схему и её решения целиком. Проверьте ручные настройки, которых нет в
+          новых требованиях. Прежняя модель останется в истории редакций.
         </p>
       )}
-      {changes.length === 0 ? (
-        <p>Состав, назначение объектов и связи совпадают. Проверьте обоснование и ограничения.</p>
-      ) : (
-        <div className="design-comparison-list">
-          <div className="design-comparison-row">
-            <strong>Было</strong>
-            <strong>Предлагается</strong>
-          </div>
-          {changes.map(({ before, after }, i) => (
-            <div key={i} className="design-comparison-row">
-              <div className={before ? 'was' : undefined}>{before ?? <small>Добавлено</small>}</div>
-              <div className={after ? 'now' : undefined}>{after ?? <small>Удалено</small>}</div>
-            </div>
-          ))}
-        </div>
+      <DifferencesWith prior={current} review={review} />
+      {basis.replaced_draft && (
+        <details>
+          <summary>Сравнить с предыдущим предложением ИИ</summary>
+          <DifferencesWith prior={prior} review={review} />
+        </details>
       )}
       {proposal.parent_proposal_id && (
         <TaskLink className="text-link" to={'/proposals/' + proposal.parent_proposal_id}>
@@ -117,5 +111,56 @@ export function DesignComparison({ proposal, review }: { proposal: ProposalView;
         </TaskLink>
       )}
     </section>
+  );
+}
+
+function DifferencesWith({ prior, review }: { prior: ComparisonBase; review: Review }) {
+  const changes = compareDesign(prior, review);
+  const reasoning = compareDecisions(prior, review);
+  return (
+    <>
+      {changes.length ? (
+        <DifferenceList changes={changes} />
+      ) : (
+        <p>
+          В показанных свойствах объектов и связей различий нет. Проверьте обоснование и
+          ограничения.
+        </p>
+      )}
+      {reasoning.length > 0 && (
+        <details>
+          <summary>Что изменилось в решениях и допущениях</summary>
+          <DifferenceList changes={reasoning} />
+        </details>
+      )}
+    </>
+  );
+}
+
+function DifferenceList({ changes }: { changes: Differences }) {
+  return (
+    <div className="design-comparison-list">
+      <div className="design-comparison-row">
+        <strong>Было</strong>
+        <strong>Предлагается</strong>
+      </div>
+      {changes.map(({ before, after }, i) => {
+        const change = before && after ? { before, after } : null;
+        return (
+          <div key={i} className="design-comparison-row">
+            <div className={before ? 'was' : undefined}>
+              {change ? <Words change={change} previous /> : (before ?? <small>Добавлено</small>)}
+            </div>
+            <div className={after ? 'now' : undefined}>
+              {change ? (
+                <Words change={change} previous={false} />
+              ) : (
+                (after ?? <small>Удалено</small>)
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
   );
 }

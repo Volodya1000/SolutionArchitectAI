@@ -58,5 +58,9 @@ it.each([
   expect(summary).toHaveTextContent(label);
   expect(summary).toHaveTextContent('Запрос · ' + request);
   expect(summary).not.toHaveTextContent('Уточнил вручную · Борис');
+  if (label.includes(a)) {
+    expect(screen.getByText(label)).not.toBeVisible();
+    expect(screen.getByText('Идентификатор автора правки')).toBeVisible();
+  }
   if (accepted) expect(summary).toHaveTextContent('Решение · Вера');
 });

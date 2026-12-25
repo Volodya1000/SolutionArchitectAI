@@ -4164,6 +4164,7 @@ export type FirstDesignBasis = {
    */
   namespace: string;
   previous?: PriorDesign | null;
+  replaced_draft?: PriorDesign | null;
   /**
    * Resume Version
    */
@@ -5662,6 +5663,14 @@ export type PreparedBrdAddendum = {
  */
 export type PreviousItem = {
   /**
+   * Access
+   */
+  access?: string | null;
+  /**
+   * Call
+   */
+  call?: string | null;
+  /**
    * Contract
    */
   contract: Array<string>;
@@ -5678,6 +5687,10 @@ export type PreviousItem = {
    */
   name: string;
   /**
+   * Owner
+   */
+  owner?: string | null;
+  /**
    * Purpose
    */
   purpose: string;
@@ -5685,6 +5698,10 @@ export type PreviousItem = {
    * Source
    */
   source: string | null;
+  /**
+   * Storage
+   */
+  storage?: string | null;
   /**
    * Target
    */
@@ -5695,6 +5712,10 @@ export type PreviousItem = {
  * PriorDesign
  */
 export type PriorDesign = {
+  /**
+   * Alternatives
+   */
+  alternatives?: Array<string>;
   /**
    * Decisions
    */

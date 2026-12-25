@@ -1,3 +1,7 @@
+.version-compare header h2 {
+  font-size: 1.12rem;
+  font-weight: 650;
+}
 .version-compare {
   width: min(1120px, 95vw);
   max-height: 90dvh;

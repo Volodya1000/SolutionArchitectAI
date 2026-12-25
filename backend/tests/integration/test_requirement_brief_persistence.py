@@ -23,12 +23,12 @@ async def test_edit_and_reject_are_durable_without_overwriting_the_verified_sour
     resources: ExtractionResources,
 ) -> None:
     original: str = "Важно отметить, что система хранит данные 30 дней."
-    version: DocumentVersionView = await upload(resources, "# Архив\n\n" + original + "\n")
+    version: DocumentVersionView = await upload(resources, original + "\n")
     run: ExtractionView = await resources.start([version.version_id])
     worker: ExtractionWorker = await resources.container.get(ExtractionWorker)
     await worker.execute(run.id)
     snapshot: ExtractionView = await resources.view(run.id)
-    assert len(snapshot.requirements) == 1
+    assert [item.original_text for item in snapshot.requirements] == [original]
     service: RequirementBriefService = await resources.container.get(RequirementBriefService)
     briefs: list[RequirementBrief] = await service.list_briefs(run.id)
     assert len(briefs) == 1

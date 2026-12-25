@@ -51,10 +51,7 @@ export function DraftDownloads({ title, version }: { title: string; version: num
   return (
     <>
       <div className="export-heading">
-        <div>
-          <strong>{title}</strong>
-          <p>Черновик. Не согласовано</p>
-        </div>
+        <strong>{title}</strong>
         <label>
           Редакция комплекта
           <select value={selected} onChange={(event) => select(event.target.value)}>
@@ -206,6 +203,26 @@ function catalogDiagram(id: string | undefined) {
   return artifacts.find(([code]) => code === target);
 }
 
+function ExportSummary({ preview, ready }: { preview: ExportPreview; ready: boolean }) {
+  // Count each viewable artifact once, regardless of its additional download formats.
+  const openable = artifacts.filter(([, , files]) => preview.available.includes(files[0]));
+  return (
+    <div>
+      <strong>
+        Можно открыть {openable.length} из {artifacts.length} артефактов
+      </strong>
+      {!ready && <p>До подготовки схем каталоги могут быть пустыми.</p>}
+      <p className="export-pending">
+        <span>Открытых вопросов · {preview.questions.length}</span>
+        <span>Открытых рисков · {preview.risks.length}</span>
+      </p>
+      {[...preview.questions, ...preview.risks].map((item, i) => (
+        <p key={i}>{item}</p>
+      ))}
+    </div>
+  );
+}
+
 function Downloads({
   preview,
   refresh,
@@ -235,15 +252,7 @@ function Downloads({
     <>
       {guidance}
       <div className="export-summary">
-        <div>
-          <strong>
-            Открытых вопросов · {preview.questions.length} &nbsp; Открытых рисков ·{' '}
-            {preview.risks.length}
-          </strong>
-          {[...preview.questions, ...preview.risks].map((item, i) => (
-            <p key={i}>{item}</p>
-          ))}
-        </div>
+        <ExportSummary preview={preview} ready={ready} />
         <Button
           disabled={!ready || download.isPending}
           onClick={() => download.mutate('draft.zip')}
@@ -282,7 +291,7 @@ function Downloads({
                   {name}
                 </button>
               ) : (
-                <span>{name} · Пока нет схемы</span>
+                <span>{name} · Недоступно в этой редакции</span>
               )}
               <div className="export-actions">
                 {files.map((file) => {
@@ -330,10 +339,6 @@ function Downloads({
 export function ExpectedList({ drafts }: { drafts: Map<string, string> }) {
   return (
     <>
-      <p className="overview-description">
-        Считаются только согласованные артефакты. Наличие рабочего черновика не означает
-        согласования комплекта.
-      </p>
       {drafts.size > 0 && (
         <p className="overview-description">Для просмотра доступны файлы рабочего черновика.</p>
       )}

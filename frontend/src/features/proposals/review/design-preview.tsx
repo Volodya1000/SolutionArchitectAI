@@ -196,7 +196,7 @@ export function DesignPreview(model: Preview) {
   const [showCalls, setShowCalls] = useState(!flows.length);
   const [expanded, setExpanded] = useState(false);
   const [display, setDisplay] = useState<Presentation>('Диаграмма');
-  if (!calls.length && !flows.length) return null;
+  if (calls.length + flows.length === 0) return null;
   const edges = previewEdges(model, showCalls);
   const graph = (
     <>

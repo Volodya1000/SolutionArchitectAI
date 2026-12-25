@@ -116,7 +116,8 @@ export function Documents() {
       <div className="document-list">
         {documents.data?.map((document) => (
           <DocumentCard
-            key={document.file_id}
+            key={document.file_id + String(search.get('compare') === document.file_id)}
+            compare={search.get('compare') === document.file_id}
             document={document}
             selected={selected}
             toggle={toggle}

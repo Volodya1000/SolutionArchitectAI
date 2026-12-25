@@ -21,9 +21,9 @@ const presentation = {
     tone: 'blue',
   },
   artifacts: {
-    forms: ['согласованного артефакта', 'согласованных артефактов', 'согласованных артефактов'],
+    forms: ['вид артефакта', 'вида артефактов', 'видов артефактов'],
     icon: Boxes,
-    tone: 'green',
+    tone: 'violet',
   },
 } satisfies Record<
   Metric['kind'],
@@ -35,15 +35,14 @@ export function OverviewMetrics({ metrics }: { metrics: Metric[] }) {
     <nav className="overview-metrics" aria-label="Показатели задачи">
       {metrics.map((metric) => {
         const { forms, icon: Icon, tone } = presentation[metric.kind];
-        const form = plural.select(metric.expected_count ?? metric.count);
+        // Approval is external. The catalog size does not imply any file is populated.
+        const count = metric.kind === 'artifacts' ? metric.expected_count : metric.count;
+        const form = plural.select(count ?? 0);
         const label = forms[form === 'one' ? 0 : form === 'few' ? 1 : 2];
         return (
           <Link key={metric.kind} to={metric.href} className="overview-metric">
             <span>
-              <strong>
-                {metric.count}
-                {metric.expected_count !== null && <small> из {metric.expected_count}</small>}
-              </strong>
+              <strong>{count ?? '—'}</strong>
               <span className="overview-metric-label">{label}</span>
             </span>
             <span className={`overview-icon overview-tone-${tone}`} aria-hidden="true">

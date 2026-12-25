@@ -181,6 +181,9 @@
 
 .fresh-task-dialog {
   width: min(27rem, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  overflow: auto;
   padding: 22px;
   background: var(--surface);
   color: var(--ink);

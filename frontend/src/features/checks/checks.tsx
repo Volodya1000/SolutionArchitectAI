@@ -26,6 +26,10 @@ export function Checks() {
   return (
     <div className="workspace-content check-page">
       <h1 tabIndex={-1}>Проверки архитектуры</h1>
+      <p>
+        Здесь можно сравнить срок готовности данных с требованием или вручную подтвердить чтение
+        данных на схеме. Для оценки производительности нужен отдельный замер.
+      </p>
       {query.isPending && <p role="status">Загружаем журнал…</p>}
       {query.isError && <QueryError error={query.error} retry={() => void query.refetch()} />}
       {query.isSuccess && <JournalPage journal={query.data} />}

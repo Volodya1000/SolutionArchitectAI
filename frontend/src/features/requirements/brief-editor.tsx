@@ -57,7 +57,7 @@ function warning(mismatch: BriefMismatch) {
   if (mismatch.reason === 'not_shorter') return 'Сделайте формулировку короче оригинала.';
   const terms = mismatch.terms.slice(0, 6).join(', ');
   return (
-    'Изменились важные условия или число упоминаний. Сохраните их в исходном виде — ' +
+    'Изменились важные условия, их порядок или число упоминаний. Сохраните их в исходном виде — ' +
     terms +
     (mismatch.terms.length > 6 ? '…' : '.')
   );

@@ -122,7 +122,7 @@ test('the real register exposes search and scoped actions on the first desktop a
   });
   await expect(page).toHaveURL(/\/chats\//);
   const chat = page.url();
-  await page.getByRole('button', { name: 'Назад по истории' }).click();
+  await page.getByRole('button', { name: 'Назад по истории' }).press('Enter');
   await expect(page.getByRole('searchbox', { name: /^Поиск требований/ })).toHaveValue(
     '20 пользователей',
   );
@@ -132,6 +132,6 @@ test('the real register exposes search and scoped actions on the first desktop a
   );
   await expect(page.getByRole('row', { selected: true })).toBeFocused();
   await expect.poll(() => content.evaluate((node) => node.scrollTop)).toBe(scroll);
-  await page.getByRole('button', { name: 'Вперёд по истории' }).click();
+  await page.getByRole('button', { name: 'Вперёд по истории' }).press('Enter');
   await expect(page).toHaveURL(chat);
 });

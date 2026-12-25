@@ -64,13 +64,20 @@ test('A · срок, отказ, принятие и история', async ({ p
   expect(initial.version).toBe(2);
   const journal = root + '/architecture-checks/runs';
   const history = async () => zCheckJournal.parse(await (await page.request.get(journal)).json());
-  const req = page.getByRole('combobox', { name: 'Требование', exact: true });
-  const source = page.getByLabel('Точная цитата');
+  const req = page.getByRole('group', { name: 'Требование', exact: true });
+  const source = page.getByRole('group', { name: 'Точная цитата', exact: true });
   const flow = page.getByLabel('Проверяемый поток');
   const choose = async (code: string, quote: string, name: string) => {
     const item = draft.model!.requirements.find((r) => r.original_text.startsWith(code))!;
-    await req.selectOption(item.id);
-    await source.selectOption(item.evidence.find((s) => s.quote?.includes(quote))!.id);
+    const pin = item.evidence.find((s) => s.quote?.includes(quote))!;
+    await req.getByRole('searchbox').fill(code);
+    await req.getByRole('button').filter({ hasText: code }).click();
+    await source.getByRole('searchbox').fill(quote);
+    await source.getByRole('button').filter({ hasText: quote }).click();
+    await expect(source.getByRole('link', { name: /Сверить с документом/ })).toHaveAttribute(
+      'href',
+      new RegExp(pin.fragment_id!),
+    );
     await flow.selectOption(draft.model!.relationships.find((r) => r.name === name)!.id);
   };
   const run = async (name: string) => {

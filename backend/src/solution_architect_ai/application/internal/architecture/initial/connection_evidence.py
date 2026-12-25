@@ -132,6 +132,34 @@ def _quotes(evidence: ProposalEvidence) -> Iterator[str]:
         yield pin.quote
 
 
+def _explicit_routes(text: str) -> Iterator[str]:
+    # Only a standalone directed API contract is binding. A mention of a port in
+    # a narrative, alternative, negative example or unrelated URL is not a call.
+    for clause in re.split(r"\n|(?<=[.!?;])\s+", text):
+        candidate: str = clause.strip()
+        if _UNCERTAIN.search(candidate) or not _METHOD.search(candidate):
+            continue
+        if re.fullmatch(
+            r"[^→:!?\n]{1,95}\s*(?:→|->|⇒)\s*[^→:!?\n]{1,95}:\s*"
+            r"(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+\S+.*",
+            candidate,
+            re.I,
+        ) and _PORT.search(candidate):
+            yield candidate
+
+
+def covers_directed_apis(context: FirstDesignContext, design: FirstDesign) -> bool:
+    """Report an omitted call or name mismatch without guessing the intended recipient."""
+    for alias, ground in context.grounds.items():
+        for quote in _quotes(ground.evidence):
+            for route in _explicit_routes(quote):
+                if not any(
+                    alias in call.refs and _applies(route, call, design) for call in design.calls
+                ):
+                    return False
+    return True
+
+
 def _from_pin(
     text: str, design: FirstDesign, call: DesignCall, ref: str
 ) -> ProvenConnection | None:

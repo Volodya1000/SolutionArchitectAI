@@ -17,6 +17,7 @@ import {
 } from '../../shared/api/queries/use-extraction-history';
 import { QueryError } from '../../shared/ui/feedback/query-error';
 import { Button } from '../../shared/ui/button';
+import { RegisterComparison } from './register-comparison';
 import { RunStatus } from './run-status';
 import { RunResult } from './run-result';
 import { ReviewCoverage } from './review-coverage';
@@ -25,13 +26,17 @@ import { fragmentCoverageReady } from '../../shared/api/resources/analysis-readi
 import { ExtractionWarnings } from '../../shared/ui/content/extraction-status-details';
 import { ExtractionCoverageNotice } from './coverage-notice';
 
+function registerHeading(questionsPage: boolean) {
+  return questionsPage
+    ? { title: 'Вопросы', label: 'Рабочая область вопросов' }
+    : { title: 'Требования', label: 'Рабочая область требований' };
+}
+
 export function Requirements({ questionsPage = false }: { questionsPage?: boolean }) {
   const [search, setSearch] = useSearchParams();
   const { history, runs } = useExtractionHistory();
   const selectedId = search.get('run') ?? runs[0]?.id;
-  const heading = questionsPage
-    ? { title: 'Вопросы', label: 'Рабочая область вопросов' }
-    : { title: 'Требования', label: 'Рабочая область требований' };
+  const heading = registerHeading(questionsPage);
   return (
     <div
       className="workspace-content"
@@ -43,6 +48,7 @@ export function Requirements({ questionsPage = false }: { questionsPage?: boolea
     >
       <div className="page-intro register-intro">
         <h1>{heading.title}</h1>
+        {!questionsPage && <RegisterComparison runs={runs} selectedId={selectedId} />}
       </div>
       {history.isPending && <p role="status">Загружаем историю извлечений…</p>}
       {history.isError && (
@@ -155,7 +161,7 @@ function RunPanel({
       <AnalysisStatus status={status.data} run={run.data} />
       <ExtractionRetry run={status.data} runId={id} />
       {status.data && <ReviewCoverage run={status.data} />}
-      {run.isFetching && <p role="status">Загружаем результат…</p>}
+      {run.isLoading && <p role="status">Загружаем результат…</p>}
       {run.isError && (
         <QueryError
           error={run.error}

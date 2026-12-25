@@ -48,7 +48,47 @@
 }
 .design-comparison-row > * {
   padding: 10px;
+  white-space: pre-line;
   border-radius: 6px;
+}
+.design-comparison-row ins,
+.design-comparison-row del {
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+.design-comparison-row ins {
+  background-color: rgb(0 180 120 / 24%);
+}
+.design-comparison-row del {
+  background-color: rgb(233 48 80 / 18%);
+}
+.design-comparison details {
+  width: 100%;
+  min-width: 0;
+}
+.design-comparison details > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+@media (max-width: 700px) {
+  .design-comparison-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .design-comparison-row:first-child {
+    display: none;
+  }
+  .design-comparison-row .was::before,
+  .design-comparison-row .now::before {
+    font-weight: 650;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .design-comparison-row .was::before {
+    content: 'Было';
+  }
+  .design-comparison-row .now::before {
+    content: 'Предлагается';
+  }
 }
 .design-comparison-row .was {
   background: rgba(211, 62, 60, 0.1);

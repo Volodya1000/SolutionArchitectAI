@@ -367,9 +367,7 @@ async function checkOverview(
       'href',
       path + '/model?draft=' + version + '&run=' + snapshot.selected_analysis?.id,
     );
-    await expect(
-      metrics.getByRole('link', { name: '0 из 7 согласованных артефактов' }),
-    ).toBeVisible();
+    await expect(metrics.getByRole('link', { name: '7 видов артефактов' })).toBeVisible();
     if (proposal) {
       await overview.getByRole('link', { name: 'Сравнить изменения', exact: true }).click();
       await expect(overview).toHaveURL(new RegExp(path + '/proposals/' + proposal + '$'));

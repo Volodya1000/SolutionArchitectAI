@@ -248,6 +248,9 @@ it('explains observed versus recorded HEAD divergence and blocks a new publicati
   expect(alert).toHaveTextContent('отличается от сохранённого');
   expect(alert).toHaveTextContent('Восстановите разрешённую базу');
   expect(screen.getByRole('button', { name: 'Опубликовать редакцию' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Опубликовать редакцию' })).toHaveAccessibleDescription(
+    'Рабочая ветка изменилась. Сверьте её состояние с журналом операций.',
+  );
 });
 
 it('shows loading and a useful empty state before any accepted revision exists', async () => {
@@ -447,7 +450,7 @@ it('publishes the explicitly reviewed historical snapshot while preserving the n
   expect(screen.getByText(/Черновик №2 сохранится без изменений/)).toBeVisible();
   await user.click(screen.getByText(/Рассмотреть изменения черновика №1/));
   const diff = await screen.findByRole('region', {
-    name: 'Изменения черновика №1 относительно HEAD',
+    name: 'Изменения черновика №1 относительно рабочей ветки',
   });
   const change = within(diff).getByRole('article');
   expect(within(change).getByText('Загрузка в 06:00 UTC')).toBeVisible();
@@ -502,6 +505,67 @@ it('requires another explicit review when the selected draft changes', async () 
   ).not.toBeChecked();
   expect(screen.getByRole('button', { name: 'Опубликовать редакцию' })).toBeDisabled();
   expect(screen.getByLabelText('Причина публикации')).toHaveValue('Фиксируем выбранную редакцию');
+});
+
+it('показывает адрес публикации и называет каждое недостающее подтверждение рядом с кнопкой', async () => {
+  const user = userEvent.setup();
+  mount();
+  const confirmed = await screen.findByRole('checkbox', {
+    name: /Я рассмотрел изменения черновика №2/,
+  });
+  const publish = screen.getByRole('button', { name: 'Опубликовать редакцию' });
+  expect(publish).toBeDisabled();
+  expect(publish).toHaveAccessibleDescription(
+    'Просмотрите изменения, поставьте флажок и укажите причину публикации.',
+  );
+  const impact = screen.getByRole('group', { name: 'Что изменится при публикации' });
+  expect(impact).toHaveTextContent('в рабочей Git-ветке задачи');
+  expect(impact).not.toHaveTextContent(task);
+  expect(impact).toHaveTextContent(
+    'Основная ветка main и сохранённые черновики останутся без изменений.',
+  );
+  expect(impact).toHaveTextContent('09.12.2026');
+  expect(impact).toHaveTextContent('Архитектор');
+  expect(impact).not.toHaveTextContent(head);
+  await user.click(confirmed);
+  expect(publish).toHaveAccessibleDescription('Укажите причину публикации.');
+  await user.type(screen.getByLabelText('Причина публикации'), 'Зафиксировать новую схему');
+  expect(publish).toBeEnabled();
+  expect(publish).not.toHaveAccessibleDescription();
+  await user.click(confirmed);
+  expect(publish).toBeDisabled();
+  expect(publish).toHaveAccessibleDescription(
+    'Просмотрите изменения и поставьте флажок подтверждения.',
+  );
+});
+
+it('группирует весь набор изменений и не показывает ID файлов в сводке', async () => {
+  const entities: ModelDiff['entities'] = [
+    ...modelDiff.entities,
+    { collection: 'requirements', id: fixtureId('one'), change: 'added', fields: [] },
+    { collection: 'requirements', id: fixtureId('two'), change: 'added', fields: [] },
+    { collection: 'requirements', id: fixtureId('three'), change: 'changed', fields: ['status'] },
+    { collection: 'checks', id: fixtureId('four'), change: 'deleted', fields: [] },
+  ];
+  server.use(
+    http.get('/api/tasks/:task/architecture/publication-review', () =>
+      HttpResponse.json({
+        ...review(2),
+        diff: { ...modelDiff, entities },
+      }),
+    ),
+  );
+  mount();
+  const summary = await screen.findByRole('list', { name: 'Изменения по категориям' });
+  const groups = within(summary).getAllByRole('listitem');
+  expect(groups).toHaveLength(3);
+  expect(groups[0]).toHaveTextContent('Объекты');
+  expect(groups[0]).toHaveTextContent('Изменено 1');
+  expect(groups[1]).toHaveTextContent('Требования');
+  expect(groups[1]).toHaveTextContent('Добавлено 2 · Изменено 1');
+  expect(groups[2]).toHaveTextContent('Проверки');
+  expect(groups[2]).toHaveTextContent('Удалено 1');
+  expect(summary).not.toHaveTextContent(entity);
 });
 
 it('refuses a publication review for another digest or current version', async () => {
@@ -767,6 +831,8 @@ it('shows a normal published state without proposing another base acceptance for
   expect(
     screen.queryByRole('region', { name: 'Новое основание текущего черновика' }),
   ).not.toBeInTheDocument();
-  expect(screen.queryByText(/База выбранной редакции отличается от HEAD/)).not.toBeInTheDocument();
+  expect(
+    screen.queryByText(/Рабочая ветка изменилась после создания редакции/),
+  ).not.toBeInTheDocument();
   expect(screen.getByLabelText('Причина публикации')).toBeDisabled();
 });

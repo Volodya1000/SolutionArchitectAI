@@ -26,7 +26,7 @@ export type DecisionDisplay = {
 };
 
 function narrativeText(value: string, labeledCodes: readonly (string | null)[] = []): string {
-  return displayText(
+  const normalized = displayText(
     displaySegments(value)
       .map((segment) =>
         segment.code
@@ -41,6 +41,10 @@ function narrativeText(value: string, labeledCodes: readonly (string | null)[] =
       )
       .join(''),
   );
+  const code = labeledCodes.find((label) => label && normalized.startsWith(label));
+  if (!code) return normalized;
+  const body = normalized.slice(code.length);
+  return /^[.:)]\s+\S/u.test(body) ? body.slice(1).trimStart() : normalized;
 }
 
 export function decisionTitle(entry: MemoryEntry): string {
@@ -52,7 +56,7 @@ export function decisionTitle(entry: MemoryEntry): string {
       if (title.endsWith(suffix)) title = title.slice(0, -suffix.length).trim();
     }
   }
-  return displayTitle(title, 'Архитектурное решение');
+  return displayTitle(title.replace(/\s+/gu, ' '), 'Архитектурное решение', Infinity);
 }
 
 function repeatedGeneratedReason(entry: MemoryEntry): boolean {
@@ -78,7 +82,7 @@ function repeatedGeneratedReason(entry: MemoryEntry): boolean {
   });
 }
 
-function allSources(entry: MemoryEntry): MemorySource[] {
+export function allSources(entry: MemoryEntry): MemorySource[] {
   const sources = [
     ...entry.requirements.flatMap((item) => item.evidence),
     ...entry.rules.flatMap((item) => item.evidence),

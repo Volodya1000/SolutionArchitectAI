@@ -1,7 +1,5 @@
-import { diffArrays, diffWordsWithSpace } from 'diff';
-
-export type TextChange = { before: string; after: string };
-export type Token = { value: string; added?: boolean; removed?: boolean };
+import { diffArrays } from 'diff';
+import type { TextChange } from '../../../shared/ui/content/word-diff';
 
 // Bound edit distance as well as input size. A wholesale rewrite can be quadratic.
 const limits = { maxEditLength: 700, timeout: 170 };
@@ -29,15 +27,4 @@ export function changedPassages(before: string, after: string): TextChange[] | n
   }
   flush();
   return changes;
-}
-
-export function changedWords({ before, after }: TextChange): Token[] {
-  if (before && after && before.length + after.length < 8000) {
-    const tokens = diffWordsWithSpace(before, after, { maxEditLength: 180, timeout: 30 });
-    if (tokens) return tokens;
-  }
-  return [
-    { value: before, removed: true },
-    { value: after, added: true },
-  ];
 }

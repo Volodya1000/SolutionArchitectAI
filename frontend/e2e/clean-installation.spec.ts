@@ -10,6 +10,32 @@ async function newTask(page: Page, name: string) {
   return new URL(page.url()).pathname;
 }
 
+async function openFreshTask(page: Page, name: string) {
+  const original = page.url();
+  const trigger = page.getByRole('button', { name: 'С чистого листа', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Начать с чистого листа' });
+  const title = dialog.getByRole('textbox', { name: 'Название задачи' });
+  await trigger.press('Enter');
+  await expect(title).toBeFocused();
+  const position = await dialog.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return [
+      Math.abs(rect.left + rect.right - window.innerWidth),
+      Math.abs(rect.top + rect.bottom - window.innerHeight),
+    ];
+  });
+  expect(Math.max(...position)).toBeLessThanOrEqual(2);
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await trigger.press('Enter');
+  await title.fill(name);
+  await title.press('Enter');
+  await expect(page).toHaveURL(
+    (url) => url.href !== original && /\/tasks\/[0-9a-f-]+\/documents$/.test(url.pathname),
+  );
+  return new URL(page.url()).pathname.replace(/\/documents$/, '');
+}
+
 test('a provisioned project creates independent tasks and retains BRD and chat after reload', async ({
   page,
 }, info) => {
@@ -27,9 +53,9 @@ test('a provisioned project creates independent tasks and retains BRD and chat a
   await expect(
     page.getByText('Версия сохранена. Ранее загруженные версии доступны в истории.'),
   ).toBeVisible();
-  const second = await newTask(page, `Вторая задача ${crypto.randomUUID()}`);
+  const second = await openFreshTask(page, `Вторая задача ${crypto.randomUUID()}`);
   expect(second).not.toBe(first);
-  await page.getByRole('link', { name: 'Документы', exact: true }).click();
+  await expect(page.getByLabel('Новый документ', { exact: true })).toBeAttached();
   await expect(page.getByRole('button', { name: 'История версий rooms.md' })).toHaveCount(0);
   await page.goto(`${first}/documents`);
   await expect(page.getByRole('button', { name: 'История версий rooms.md' })).toBeVisible();

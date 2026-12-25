@@ -39,7 +39,10 @@ export function CheckSummary({ base }: { base?: number }) {
             {journal.risks.map((r) => displayText(r)).join(' · ')}
           </p>
         )}
-        <small>Без замера производительность не подтверждена. Согласование отдельно.</small>
+        <small>
+          Сверьте срок в модели с требованием к потоку данных. Фактическое время работы измеряют
+          отдельно.
+        </small>
       </div>
       <TaskLink className="text-link" to={checkLink(journal)}>
         Открыть проверки

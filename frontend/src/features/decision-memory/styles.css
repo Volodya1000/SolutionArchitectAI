@@ -116,6 +116,16 @@
   color: var(--text);
   font-weight: 600;
   line-height: 1.65;
+  font-size: 16px;
+  min-width: 0;
+  text-wrap: pretty;
+}
+.memory-row-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 18px;
   font-size: 14px;
 }
 .memory-row-heading > a:hover {
@@ -175,10 +185,11 @@
   padding: 26px 28px 18px;
 }
 .decision-heading {
-  margin-bottom: 26px;
+  margin-bottom: 18px;
 }
 .decision-heading h2 {
-  font-size: 23px;
+  font-size: clamp(18px, 2vw, 23px);
+  text-wrap: pretty;
   font-weight: 650;
   letter-spacing: -0.35px;
   line-height: 1.4;
@@ -190,7 +201,7 @@
   align-items: center;
   gap: 8px 14px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .decision-meta time {
@@ -205,23 +216,21 @@
 }
 .decision-section h3 {
   margin: 0 0 7px;
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.5;
   font-weight: 600;
   color: var(--muted);
 }
 .decision-section p {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.85;
+  font-size: 16px;
+  line-height: 1.65;
   white-space: pre-wrap;
   max-width: 86ch;
 }
 .decision-requirement {
-  padding: 14px 18px;
-  background: var(--wash);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  padding: 2px 0 2px 16px;
+  border-inline-start: 3px solid var(--accent-soft);
 }
 .decision-requirement h3 {
   color: var(--accent);
@@ -255,8 +264,8 @@
 }
 .memory-original {
   margin-top: 18px;
-  font-size: 12px;
-  color: var(--muted);
+  font-size: 14px;
+  color: var(--text);
 }
 .memory-original summary {
   width: max-content;
@@ -266,19 +275,18 @@
 }
 .memory-original-content {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   margin-top: 16px;
 }
 .memory-original-content h3 {
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: 15px;
 }
 .memory-original-content pre {
   margin: 0;
-  padding: 12px;
-  background: var(--wash);
-  border: 1px solid var(--border);
-  border-radius: 7px;
+  padding-inline-start: 14px;
+  border-inline-start: 2px solid var(--border);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font-family: inherit;
@@ -301,7 +309,8 @@
   margin: 0 0 20px;
 }
 .memory-code {
-  flex-shrink: 0;
+  flex: 0 1 auto;
+  max-width: 40%;
   background: var(--wash);
   color: var(--muted);
   font-size: 11px;
@@ -314,8 +323,80 @@
 }
 .memory-row-summary p {
   color: var(--muted);
-  font-size: 13px;
-  line-height: 1.8;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.memory-history-notice,
+.decision-basis {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0 0 20px;
+}
+.decision-basis {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding-block: 12px;
+  border-block: 1px solid var(--border);
+}
+.decision-basis-attention {
+  border: none;
+  border-inline-start: 3px solid var(--amber);
+  background: var(--sand);
+  padding: 14px 16px;
+  border-radius: 6px;
+}
+.decision-basis > strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--amber);
+}
+.decision-basis p {
+  margin: 0;
+}
+.decision-basis a,
+.memory-history-notice a {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+.decision-basis-attention a {
+  color: var(--brand2);
+}
+.decision-basis summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding-block: 4px;
+}
+.decision-change {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+.decision-change > div {
+  background: var(--surface);
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.decision-change strong {
+  display: block;
+  margin-block-end: 6px;
+}
+.decision-change mark {
+  padding-inline: 0.15em;
+  font-weight: 650;
+  border-radius: 3px;
+  color: var(--red);
+  background: var(--rose);
+}
+.decision-change > div + div mark {
+  color: var(--green);
+  background: var(--mint);
+}
+.decision-change p {
+  white-space: pre-wrap;
 }
 .memory-warning {
   border: 1px solid var(--border);
@@ -413,11 +494,10 @@
     gap: 22px;
   }
   .decision-requirement {
-    padding: 12px 14px;
+    padding-inline-start: 12px;
   }
   .decision-section p {
-    font-size: 14px;
-    line-height: 1.8;
+    font-size: 15px;
   }
   .memory-original-content dl {
     grid-template-columns: minmax(0, 1fr);
@@ -435,8 +515,8 @@
   .memory-actions > .button {
     flex-basis: 100%;
   }
-  .memory-row-heading {
-    flex-direction: row;
+  .memory-code {
+    max-width: 100%;
   }
   .memory-actions .button {
     white-space: normal;

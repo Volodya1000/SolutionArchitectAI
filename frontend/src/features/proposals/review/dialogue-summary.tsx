@@ -40,11 +40,17 @@ function DecisionSubject({ proposal: p }: { proposal: ProposalView }) {
       <div>
         <h3>{subject}</h3>
         <p>
-          {author && <>{author} · </>}
+          {author && <>{typeof author === 'string' ? author : 'Ручное уточнение'} · </>}
           {p.author_name !== 'Локальный архитектор' && <>Запрос · {p.author_name} · </>}На основе
           редакции №{p.base_version} ·{' '}
           <time dateTime={p.created_at}>{new Date(p.created_at).toLocaleString('ru-RU')}</time>
         </p>
+        {author && typeof author !== 'string' && (
+          <details>
+            <summary>Идентификатор автора правки</summary>
+            <span>Уточнил вручную · {author.manualAuthor}</span>
+          </details>
+        )}
       </div>
       {p.decision_actor_name && <span>Решение · {p.decision_actor_name}</span>}
     </>
@@ -70,7 +76,7 @@ function DecisionOutcome({ proposal: p }: { proposal: ProposalView }) {
             </>
           )}
           {isFirstArchitecture(p)
-            ? 'Это первая архитектура. В историю уже вошли подготовка требований и привязка к ветке Git. '
+            ? 'Это первая архитектура. Номер редакции учитывает и сохранение требований. '
             : ''}
           Принятие создаст редакцию №{p.base_version + 1} без публикации.{' '}
           {p.actions.includes('reject') && (

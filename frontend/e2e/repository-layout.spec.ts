@@ -162,7 +162,7 @@ test('publication and immutable files stay readable with keyboard on desktop and
       await changes.focus();
       await page.keyboard.press('Enter');
       const diff = page.getByRole('region', {
-        name: 'Изменения черновика №1 относительно HEAD',
+        name: 'Изменения черновика №1 относительно рабочей ветки',
         exact: true,
       });
       const fileChanges = diff.getByRole('article');

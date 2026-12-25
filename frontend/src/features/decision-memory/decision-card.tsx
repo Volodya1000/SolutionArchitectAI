@@ -8,13 +8,20 @@ import { decisionDisplay, type DecisionDisplay, type MemorySource } from './deci
 import { OriginalDecision } from './original-decision';
 import { ReadableContent } from '../../shared/ui/content/readable-content';
 import { DecisionMeta } from './status';
+import { DecisionSources } from './decision-sources';
+import type { DecisionBasis } from './use-decision-basis';
 import type { ReactNode } from 'react';
 import { sourceName, sourceLocation } from './source-label';
 import { VersionedSourceLabel } from './versioned-source-label';
 
 type CardProps = { entry: MemoryEntry; version: number; chatId: string | undefined };
 
-export function DecisionCard({ entry, version, chatId }: CardProps) {
+export function DecisionCard({
+  entry,
+  version,
+  chatId,
+  basis,
+}: CardProps & { basis?: DecisionBasis }) {
   const display = decisionDisplay(entry);
   const origin = entry.origin;
   const query = memoryReturnQuery(entry.decision.id, version, chatId);
@@ -24,9 +31,15 @@ export function DecisionCard({ entry, version, chatId }: CardProps) {
         <h2 id="decision-title">{display.title}</h2>
         <DecisionMeta entry={entry} />
       </header>
+      {basis && <DecisionSources entry={entry} basis={basis} />}
       <DecisionNotice entry={entry} />
       <div className="decision-narrative" role="region" aria-label="Основание выбора">
-        {display.reason && <Narrative title="Почему так" text={display.reason} />}
+        {display.reason && (
+          <Narrative
+            title={entry.rationale === entry.decision.proposal ? 'Решение' : 'Почему так'}
+            text={display.reason}
+          />
+        )}
         <DecisionGrounds display={display} entry={entry} version={version} chatId={chatId} />
         {display.alternative && (
           <Narrative title="Рассмотренная альтернатива" text={display.alternative} />

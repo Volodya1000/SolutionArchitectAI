@@ -1533,12 +1533,16 @@ export const zPrepareRefinement = z.object({
  * PreviousItem
  */
 export const zPreviousItem = z.object({
+  access: z.string().nullish(),
+  call: z.string().nullish(),
   contract: z.array(z.string()).default([]),
   data: z.array(z.string()).default([]),
   kind: z.string(),
   name: z.string(),
+  owner: z.string().nullish(),
   purpose: z.string(),
   source: z.string().nullable(),
+  storage: z.string().nullish(),
   target: z.string().nullable(),
 });
 
@@ -1546,6 +1550,7 @@ export const zPreviousItem = z.object({
  * PriorDesign
  */
 export const zPriorDesign = z.object({
+  alternatives: z.array(z.string()).optional(),
   decisions: z.array(z.string()),
   instruction: zDescription,
   links: z.array(zPreviousItem),
@@ -1562,6 +1567,7 @@ export const zFirstDesignBasis = z.object({
   digest: zDigest,
   namespace: z.uuid(),
   previous: zPriorDesign.nullish(),
+  replaced_draft: zPriorDesign.nullish(),
   resume_version: z.int(),
   run_id: z.uuid(),
   title: z.string(),

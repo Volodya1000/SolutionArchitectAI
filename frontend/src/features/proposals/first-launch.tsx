@@ -7,6 +7,7 @@ import { proposalChoices, proposalError } from '../../shared/api/resources/propo
 import { useTaskScope } from '../../shared/api/scope/task-context';
 import { Button } from '../../shared/ui/button';
 import { TaskLink } from '../../shared/ui/navigation/task-link';
+import { launchLabel } from './launch-label';
 import { useFirstCommand } from './hooks/use-proposal-command';
 
 function isCurrent(
@@ -14,11 +15,6 @@ function isCurrent(
   draft: DraftView,
 ) {
   return pins?.base_version === draft.version;
-}
-export function launchLabel(draft: DraftView) {
-  return draft.model?.objects.length
-    ? 'Обновить архитектуру по требованиям'
-    : 'Предложить архитектуру';
 }
 export function FirstLaunch({
   draft,

@@ -24,6 +24,10 @@ class PreviousItem(ImmutableDTO):
     target: str | None = None
     data: tuple[str, ...] = ()
     contract: tuple[str, ...] = ()
+    owner: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    storage: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    call: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    access: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class PriorDesign(ImmutableDTO):
@@ -33,6 +37,7 @@ class PriorDesign(ImmutableDTO):
     objects: tuple[PreviousItem, ...]
     links: tuple[PreviousItem, ...]
     decisions: tuple[str, ...]
+    alternatives: tuple[str, ...] = Field(default_factory=tuple, exclude_if=lambda rows: not rows)
 
 
 class DesignChange(ImmutableDTO):
@@ -42,6 +47,7 @@ class DesignChange(ImmutableDTO):
 
 
 class FirstDesignBasis(ImmutableDTO):
+    replaced_draft: PriorDesign | None = Field(default=None, exclude_if=lambda value: value is None)
     previous: PriorDesign | None = Field(default=None, exclude_if=lambda value: value is None)
     run_id: UUID
     cycle: int

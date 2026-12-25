@@ -25,6 +25,16 @@ def require_branch(value: str) -> str:
     return value
 
 
+def git_environment() -> dict[str, str]:
+    return {
+        **{key: value for key, value in os.environ.items() if not key.startswith("GIT_")},
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "GIT_CONFIG_GLOBAL": os.devnull,
+        "GIT_NO_REPLACE_OBJECTS": "1",
+        "GIT_TERMINAL_PROMPT": "0",
+    }
+
+
 class GitCommands:
     def __init__(self, root: Path) -> None:
         self.root: Path = root.resolve()
@@ -41,6 +51,18 @@ class GitCommands:
             )
         return path
 
+    def invocation(self, repository_id: UUID) -> tuple[str, ...]:
+        # Git for Windows also needs long paths for update-ref's temporary .lock
+        # file. A process-local flag covers both writes and read-side ref guards.
+        return (
+            self.executable,
+            "-c",
+            "core.hooksPath=",
+            "-c",
+            "core.longpaths=true",
+            f"--git-dir={self.repository_path(repository_id)}",
+        )
+
     async def run(
         self,
         repository_id: UUID,
@@ -54,30 +76,13 @@ class GitCommands:
     def execute(
         self, repository_id: UUID, arguments: tuple[str, ...], payload: bytes | None, check: bool
     ) -> subprocess.CompletedProcess[bytes]:
-        environment: dict[str, str] = {
-            key: value for key, value in os.environ.items() if not key.startswith("GIT_")
-        }
-        environment.update(
-            {
-                "GIT_CONFIG_NOSYSTEM": "1",
-                "GIT_CONFIG_GLOBAL": os.devnull,
-                "GIT_NO_REPLACE_OBJECTS": "1",
-                "GIT_TERMINAL_PROMPT": "0",
-            }
-        )
         try:
             result: subprocess.CompletedProcess[bytes] = subprocess.run(  # nosec B603 - Executable resolved once; argv never uses a shell.
-                [
-                    self.executable,
-                    "-c",
-                    "core.hooksPath=",
-                    f"--git-dir={self.repository_path(repository_id)}",
-                    *arguments,
-                ],
+                [*self.invocation(repository_id), *arguments],
                 input=payload,
                 capture_output=True,
                 timeout=30,
-                env=environment,
+                env=git_environment(),
                 check=False,
             )
         except (OSError, subprocess.TimeoutExpired) as error:
