@@ -16,7 +16,11 @@ _CONDITION: Final[re.Pattern[str]] = re.compile(
     + r"|(?:/[\w.~{}%-]+)+(?<!\.)"
     + r"|[a-zA-Z][a-zA-Z\d_.:-]*\b"
     + r"|\b(?:по \w+скому времени)\b"
-    + r"|(?:[<>!=≤≥]=?\s*)?[+-]?\d+(?:[.,:/-]\d+)*\s*%?"
+    + r"|(?:[<>!=≤≥]=?\s*)?[+-]?\d+(?:[.,:/-]\d+)*(?:\s*%)?"
+    # A unit adjacent to a number has no word boundary. A one-letter unit
+    # without a quantity may also be a preposition.
+    + r"|(?<=\d)[ \t\u00a0\u202f]*(?:нс|мкс|мс|\u0441|сек|мин|ч|сут|[кмгт]\u0431|[кмгт]?бит)\b"
+    + r"|\b(?:к|в|\u0441|от)(?=\s+\d{1,2}:\d{2}\b)"
     + r"|\b(?:или|либо|если|когда|кроме|только|не|нет|без|ни|нельзя|никогда|никак\w*"
     + rf"|запрещ\w*|заново|\u043e\u0431[\u0430е]|обои[хм]|кажд\w*|{_ONE}"
     + r"|два|две|двух|двумя"
@@ -27,12 +31,18 @@ _CONDITION: Final[re.Pattern[str]] = re.compile(
     + r"|рабоч\w*|календарн\w*|миллисекунд\w*|мс|[кмгт]\u0431|(?:кило|мега|гига|тера)?байт\w*"
     + r"|три|тре[хм]|трё[хм]|раза?|ровно|синхрон\w*|асинхрон\w*|автоматическ\w*"
     + r"|менее|более|позже|раньше|до|после|сразу|одновременно|долж\w*|обязан\w*"
+    + r"|дольше|меньше|больше|позднее|ранее|минимум|максимум|в течение|через|спустя"
     + r"|секунд\w*|минут\w*|час|часа|часов|часы|дней|дня|дням|день|сут\w*|месяц\w*|лет|год\w*)\b",
     re.IGNORECASE,
 )
 _ARROW: Final[str] = r"(?:→|⇒|←|⇐|->|<-)"
-_ACTION: Final[str] = r"\b(?:получа|вызыва|переда|отправля|запраши|принима|возвраща|верну)\w*\b"
+_ACTION: Final[str] = (
+    r"\b(?:получа|вызыва|переда|отправля|запраши|принима|возвраща|верну|обраща|направля)\w*\b"
+)
 _TRANSFER: Final[re.Pattern[str]] = re.compile(_ACTION + "|" + _ARROW, re.IGNORECASE)
+_SCOPED: Final[re.Pattern[str]] = re.compile(
+    _ACTION + r"|\b(?:кроме|за исключением|исключая|если только|исключени[ея])\b", re.IGNORECASE
+)
 # A response can retain the payload, numbers and verbs yet silently skip a hop.
 # Preserve explicit endpoint names and their order in transfers. A paraphrase
 # using other roles needs a human to restore the original wording.
@@ -90,7 +100,6 @@ _REPLACEMENTS: Final[tuple[tuple[re.Pattern[str], str], ...]] = tuple(
         (r"\bв случае наличия\b", "при наличии"),
         (r"\b(?:предоставляет пользователю возможность)\b", "позволяет пользователю"),
         (r"\bв течение периода времени\b", "в течение"),
-        (r"\b(?:по истечении срока длительностью)\b", "через"),
         (r"\bв целях обеспечения\b", "для обеспечения"),
         (r"\bдля того, чтобы\b", "чтобы"),
         (r"\b(?:осуществляет проверку)\b", "проверяет"),
@@ -134,7 +143,10 @@ def _terms(text: str, *, transfer: bool) -> list[str]:
 
 def _canonical_phrases(text: str) -> str:
     handoff: str = _HANDOFF.sub("передаёт данные", text)
-    return _REDUNDANT_BAN.sub(r"\g<ban>", handoff)
+    deadline: str = re.sub(
+        r"\b(?:по истечении срока длительностью)\b", "через", handoff, flags=re.IGNORECASE
+    )
+    return _REDUNDANT_BAN.sub(r"\g<ban>", deadline)
 
 
 def protected_terms(text: str) -> list[str]:
@@ -145,7 +157,25 @@ def changed_conditions(original: str, edited: str) -> list[str]:
     transfer: bool = bool(_TRANSFER.search(original) or _TRANSFER.search(edited))
     before: list[str] = _terms(original, transfer=transfer)
     after: list[str] = _terms(edited, transfer=transfer)
-    return _differences(before, after)
+    changed: list[str] = _differences(before, after)
+    if changed:
+        return changed
+    return _differences(_scoped_words(original), _scoped_words(edited))
+
+
+def _scoped_words(text: str) -> list[str]:
+    # Arbitrary participant names and exception subjects cannot be enumerated.
+    # In those clauses allow the known filler reductions, then compare the
+    # remaining words in order. Other clauses still allow manual paraphrases.
+    if not _SCOPED.search(text):
+        return []
+    clauses: list[str] = re.split(r"[.!?;](?:\s+|$)|\n+", _reduce_wording(text))
+    return [
+        word
+        for clause in clauses
+        if _SCOPED.search(clause)
+        for word in re.findall(r"\w+|,", clause.casefold())
+    ]
 
 
 def _differences(before: list[str], after: list[str]) -> list[str]:
