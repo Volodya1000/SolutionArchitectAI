@@ -1,9 +1,11 @@
 import {
   useInfiniteQuery,
   useQuery,
+  useQueryClient,
   type InfiniteData,
   type QueryClient,
 } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import {
   extractionActive,
   extractionSummarySchema,
@@ -36,8 +38,9 @@ export function useExtractionHistory() {
 
 export function useExtractionStatus(id: string, initial?: ExtractionSummary) {
   const { key: scopeKey } = useTaskScope();
+  const client = useQueryClient();
   const { readExtractionStatus } = useExtractionApi();
-  return useQuery({
+  const status = useQuery({
     queryKey: extractionStatusKey(id, scopeKey),
     queryFn: () => readExtractionStatus(id),
     initialData: initial,
@@ -47,6 +50,27 @@ export function useExtractionStatus(id: string, initial?: ExtractionSummary) {
         ? 1000
         : false,
   });
+  const { data, isFetchedAfterMount } = status;
+  useEffect(() => {
+    if (!isFetchedAfterMount || !initial || !data || initial.status === data.status) return;
+    // The comparison and selector read the paged history, not the polled detail.
+    updateHistory(client, data, scopeKey);
+  }, [client, data, initial, isFetchedAfterMount, scopeKey]);
+  return status;
+}
+
+function updateHistory(client: QueryClient, summary: ExtractionSummary, key: readonly unknown[]) {
+  client.setQueryData<InfiniteData<ExtractionPage, number>>(
+    taskKeys(key).extractionHistory(),
+    (old) =>
+      old && {
+        ...old,
+        pages: old.pages.map((page) => ({
+          ...page,
+          items: page.items.map((item) => (item.id === summary.id ? summary : item)),
+        })),
+      },
+  );
 }
 
 export function recordExtraction(
@@ -59,17 +83,7 @@ export function recordExtraction(
   const summary = extractionSummarySchema.parse(run);
   client.setQueryData(extractionStatusKey(run.id, scopeKey), summary);
   if (!extractionActive(run)) client.setQueryData(taskKeys(scopeKey).extraction(run.id), run);
-  client.setQueryData<InfiniteData<ExtractionPage, number>>(extractionHistoryKey, (old) => {
-    if (!old) return old;
-    const pages = old.pages;
-    return {
-      pageParams: old.pageParams,
-      pages: pages.map((page) => ({
-        ...page,
-        items: page.items.map((item) => (item.id === run.id ? summary : item)),
-      })),
-    };
-  });
+  updateHistory(client, summary, scopeKey);
   void client.invalidateQueries({ queryKey: extractionHistoryKey });
   void client.invalidateQueries({ queryKey: taskKeys(scopeKey).overview() });
 }
