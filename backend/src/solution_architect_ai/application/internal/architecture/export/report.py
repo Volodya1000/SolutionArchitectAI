@@ -140,7 +140,8 @@ def _decision_sources(model: ArchitectureModel, decision: Decision) -> list[str]
     ]
 
 
-def _decision(model: ArchitectureModel, decision: Decision, number: int) -> str:
+def _decision(snapshot: ExportSnapshot, decision: Decision, number: int) -> str:
+    model: ArchitectureModel = snapshot.model
     current: str = (
         "Актуально" if decision.freshness == Freshness.CURRENT else "Требует перепроверки"
     )
@@ -152,6 +153,8 @@ def _decision(model: ArchitectureModel, decision: Decision, number: int) -> str:
             for ref in (*decision.requirement_refs, *decision.provenance.requirement_refs)
         )
     ]
+    if snapshot.journal.risks:
+        links.append(link("#risks", "Открытые риски ↑"))
     documents: str = "<br>".join(_decision_sources(model, decision))
     return f"""<article id="{decision.id}"><b>Решение №{number} · {_DECISION[decision.status]}</b> · {current}
 <h3>{text(decision.proposal)}</h3><p>Основание — {text(" · ".join(decision.provenance.basis))}</p>
@@ -195,7 +198,9 @@ def report_page(snapshot: ExportSnapshot) -> bytes:
     model: ArchitectureModel = snapshot.model
     history: tuple[CheckRecord, ...] = snapshot.journal.history
     reports: str = "".join(_record(snapshot, r) for r in history)
-    decisions: str = "".join(_decision(model, d, n) for n, d in enumerate(model.decisions, start=1))
+    decisions: str = "".join(
+        _decision(snapshot, d, n) for n, d in enumerate(model.decisions, start=1)
+    )
     labels: dict[CheckOutcome, str] = {
         CheckOutcome.PASSED: "успешно",
         CheckOutcome.VIOLATION: "нарушение",

@@ -123,8 +123,9 @@ async function offline(page: Page, dir: string, files: string[]) {
   await page.getByRole('link', { name: 'A-01' }).click();
   const row = page
     .getByRole('row')
-    .filter({ hasText: 'R-02' })
-    .filter({ has: page.getByRole('link', { name: 'Передача справочника' }) });
+    .filter({ has: page.locator('strong').filter({ hasText: /^R-02\b/ }) });
+  const relations = row.getByText(/^Показать связи \(\d+\)$/);
+  await relations.press('Enter');
   await row.getByRole('link', { name: 'Передача справочника' }).click();
   await expect(page.locator(':target')).toContainText('06:15 UTC');
   await capture(page, 'data');
@@ -135,7 +136,16 @@ async function offline(page: Page, dir: string, files: string[]) {
   await expect(page.locator(':target')).toContainText('Запрос справочника');
   await capture(page, 'calls');
   await page.getByRole('link', { name: 'A-01' }).click();
-  await row.getByRole('link', { name: /Решение ·/ }).click();
+  await relations.press('Enter');
+  const decision = row.getByRole('link', { name: /^Решение №\d+$/ });
+  const title = await decision.innerText();
+  const requirementId = await row.getAttribute('id');
+  expect(requirementId).toBeTruthy();
+  await decision.click();
+  await expect(page.locator(':target')).toContainText(title);
+  await expect(
+    page.locator(':target').getByRole('link', { name: 'R-02', exact: true }),
+  ).toHaveAttribute('href', `A-01.html#${requirementId}`);
   await expect(page.locator(':target')).toContainText('Альтернатива');
   await page.locator(':target').getByRole('link', { name: 'Открытые риски ↑' }).click();
   await expect(page.locator(':target')).toContainText('N-01');

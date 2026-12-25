@@ -41,10 +41,18 @@ def initial(deadline: str, reading: str) -> dict[str, object]:
         ),
         "exclusions": "Пилотный срез загрузки и чтения.",
         "rationale": "Разделяем загрузку справочника и чтение данных отчётности.",
-        "alternative": "Единый обработчик.",
+        "alternative": {
+            "compliant_mechanism": "Единый обработчик.",
+            "tradeoff_and_switch_condition": (
+                "Подходит, если загрузка не мешает чтению отчётности."
+            ),
+        },
         "consequences": "При едином обработчике загрузка может задержать чтение.",
         "constraints": [
-            "Доступность выгрузки к 05:45 не гарантирует готовность справочника."
+            {
+                "rule": "Доступность выгрузки к 05:45 не гарантирует готовность справочника.",
+                "observable_effect": "Срок готовности проверяется отдельно от старта загрузки.",
+            }
         ],
         "unknowns": ["Нужен замер времени ответа."],
         "participants": [
@@ -75,6 +83,7 @@ def initial(deadline: str, reading: str) -> dict[str, object]:
                 **item("directory", "Справочник", "Подразделения.", deadline),
                 "owner": "catalog",
                 "storage": "catalog",
+                "specified_fields": [],
             },
             {
                 **item(
@@ -85,9 +94,10 @@ def initial(deadline: str, reading: str) -> dict[str, object]:
                 ),
                 "owner": "store",
                 "storage": "store",
+                "specified_fields": [],
             },
         ],
-        "exchanges": [
+        "routes": [
             {
                 **item(
                     "delivery",
@@ -95,27 +105,21 @@ def initial(deadline: str, reading: str) -> dict[str, object]:
                     "Ежедневная загрузка в 06:00 UTC.",
                     deadline,
                 ),
-                "source": "catalog",
-                "target": "loader",
+                "call_path": ["loader", "catalog"],
                 "data": ["directory"],
-                "access": "read",
-                "invocation": {
-                    **item(
-                        "fetch", "Запрос справочника", "Загрузка в 06:00 UTC.", deadline
-                    ),
-                    "initiator": "target",
-                },
+                "operation": "read",
+                "query_inputs": [],
+                "invocation": item(
+                    "fetch", "Запрос справочника", "Загрузка в 06:00 UTC.", deadline
+                ),
             },
             {
                 **item("summary", "Чтение продаж", "Продажи за день.", reading),
-                "source": "store",
-                "target": "report",
+                "call_path": ["report", "store"],
                 "data": ["sales"],
-                "access": "read",
-                "invocation": {
-                    **item("query", "Запрос продаж", "Чтение для сводки.", reading),
-                    "initiator": "target",
-                },
+                "operation": "read",
+                "query_inputs": [],
+                "invocation": item("query", "Запрос продаж", "Чтение для сводки.", reading),
             },
         ],
         "assumptions": [],
