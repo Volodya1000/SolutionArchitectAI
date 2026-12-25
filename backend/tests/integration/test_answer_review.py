@@ -399,9 +399,8 @@ def upgrade(connection: Connection, *, old: bool) -> None:
 
 async def test_upgrade_preserves_discussion_and_decision(discussion_resources: Resources) -> None:
     resources: Resources = discussion_resources
-    session: AsyncSession
-    async with resources.stores.sessions.begin() as session:
-        await (await session.connection()).run_sync(upgrade, old=True)
+    # Only use today's document and chat stores against today's schema. The
+    # downgrade leaves the source, decisions and discussion rows in place.
     version: DocumentVersionView = await upload(resources)
     run_id: UUID
     requirement_id: UUID
@@ -415,13 +414,27 @@ async def test_upgrade_preserves_discussion_and_decision(discussion_resources: R
         )
     )
     before: DiscussionView | None = await resources.discussions.get(chat.id)
+    assert before is not None
+    session: AsyncSession
     async with resources.stores.sessions.begin() as session:
+        await (await session.connection()).run_sync(upgrade, old=True)
+        assert (
+            await session.scalar(text("SELECT version_num FROM alembic_version"))
+            == "0029_architecture_checks"
+        )
         await session.execute(
             text(
                 "UPDATE discussions SET binding_json = ((binding_json::jsonb - 'pinned') #- '{view,question}')::text"
             )
         )
         await (await session.connection()).run_sync(upgrade, old=False)
+        assert (
+            await session.scalar(
+                text("SELECT archived_at IS NULL FROM document_versions WHERE version_id = :id"),
+                {"id": version.version_id},
+            )
+            is True
+        )
     assert await resources.discussions.get(chat.id) == before
     view: ClarificationView | None = await resources.discussions.get_clarifications(chat.id)
     assert view is not None

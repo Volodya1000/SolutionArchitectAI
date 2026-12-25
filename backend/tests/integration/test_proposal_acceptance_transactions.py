@@ -93,6 +93,10 @@ from solution_architect_ai.domain.architecture.common import EntityRevision
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,
 )
+from solution_architect_ai.infrastructure.workers.architecture_recovery_worker import (
+    ArchitectureRecoveryWorker,
+)
+from solution_architect_ai.infrastructure.workers.task_workers import TaskWorkerSupervisor
 from solution_architect_ai.persistence.architecture.models import ArchitectureRevisionRow
 from solution_architect_ai.persistence.models import TaskRow
 from solution_architect_ai.persistence.proposals.models import ProposalCommandRow
@@ -491,6 +495,21 @@ def migrate_decision_metadata(connection: Connection, *, upgrade: bool) -> None:
         migration_command.downgrade(config, "0016_architecture_proposals")
 
 
+async def stop_workers_for_offline_migration(resources: PublicationResources) -> None:
+    # The queue polls runs JOIN chats. Neither worker may read a partially
+    # downgraded schema or deadlock with the DDL locks on those tables.
+    supervisor: TaskWorkerSupervisor = await resources.app.state.dishka_container.get(
+        TaskWorkerSupervisor
+    )
+    recovery: ArchitectureRecoveryWorker = await resources.app.state.dishka_container.get(
+        ArchitectureRecoveryWorker
+    )
+    supervisor.stopping.set()
+    recovery.stopping.set()
+    workers: list[asyncio.Task[None]] = resources.app.state.worker_tasks
+    await asyncio.gather(*workers)
+
+
 @pytest.fixture(name="legacy_acceptance_case")
 async def legacy_acceptance_case_fixture(
     tmp_path: Path,
@@ -506,6 +525,7 @@ async def legacy_acceptance_case_fixture(
 
 async def test_downgrade_cannot_orphan_a_named_task_branch(acceptance_case: AcceptanceCase) -> None:
     resources: PublicationResources = acceptance_case.resources
+    await stop_workers_for_offline_migration(resources)
     session: AsyncSession
     async with resources.sessions() as session:
         connection: AsyncConnection = await session.connection()
@@ -525,6 +545,7 @@ async def test_upgrade_keeps_6a_review_and_accepts_it_with_decision_audit(
     legacy_acceptance_case: AcceptanceCase,
 ) -> None:
     case: AcceptanceCase = legacy_acceptance_case
+    await stop_workers_for_offline_migration(case.resources)
     session: AsyncSession
     async with case.resources.sessions() as session, session.begin():
         await session.execute(
