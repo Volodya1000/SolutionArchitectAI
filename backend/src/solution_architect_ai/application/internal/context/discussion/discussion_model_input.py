@@ -68,25 +68,26 @@ class DiscussionInputBuilder:
             reason=source.reason,
         )
 
+    def _register_source(self, source: SourceRef) -> None:
+        if source.version_id is None:
+            return
+        label: str = self.source_labels[(source.version_id, source.fragment_id)]
+        run: UUID | None = self.context.subject.analysis_id
+        suffix: str = f"&run={run}" if run else ""
+        self.references[label] = (
+            f"/documents?version={source.version_id}&fragment={source.fragment_id}{suffix}"
+        )
+        # A neighbouring row may declare a number absent from the focused
+        # analysis. A mention inside that row is not a declaration.
+        code: str | None = requirement_code(source.quote)
+        if code and source.status == EvidenceStatus.VERIFIED:
+            self.requirement_codes[label] = code
+
     def sources(self) -> list[DiscussionInputSource]:
         result: list[DiscussionInputSource] = []
         source: SourceRef
         for source in self.context.source_fragments:
-            label: str = self.source_labels[(source.version_id, source.fragment_id)]
-            if source.version_id is not None:
-                suffix: str = (
-                    f"&run={self.context.subject.analysis_id}"
-                    if self.context.subject.analysis_id
-                    else ""
-                )
-                self.references[label] = (
-                    f"/documents?version={source.version_id}&fragment={source.fragment_id}{suffix}"
-                )
-                # A neighbouring row may declare a number absent from the
-                # focused analysis. A mention inside that row is not a declaration.
-                code: str | None = requirement_code(source.quote)
-                if code and source.status == EvidenceStatus.VERIFIED:
-                    self.requirement_codes[label] = code
+            self._register_source(source)
             result.append(
                 DiscussionInputSource(
                     **self.evidence(source).model_dump(),
@@ -103,7 +104,7 @@ class DiscussionInputBuilder:
         if (
             code
             and requirement.sources
-            and requirement_code(requirement.sources[0].quote) == code
+            and requirement.original_text == "\n".join(s.quote for s in requirement.sources)
             and all(source.status == EvidenceStatus.VERIFIED for source in requirement.sources)
         ):
             self.requirement_codes[label] = code

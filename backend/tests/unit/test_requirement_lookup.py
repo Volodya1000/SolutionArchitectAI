@@ -60,6 +60,18 @@ def test_multiple_sources_for_one_code_require_an_explicit_selection() -> None:
     assert "requirement=" not in answer
 
 
+def test_pinned_requirement_and_its_quote_do_not_make_a_lookup_ambiguous() -> None:
+    prepared: PreparedDiscussion = PreparedDiscussion(
+        [],
+        {"f0": "/documents?version=1&fragment=hall", "r0": _CURRENT},
+        requirement_codes={"f0": "R-01", "r0": "R-01"},
+    )
+    assert lookup_notice("Что задано в R-01?", prepared) is None
+    answer: str | None = lookup_notice("Сравни R-01 и R-99", prepared)
+    assert answer is not None
+    assert f"[R-01]({_CURRENT})" in answer
+
+
 def test_only_codes_are_echoed_never_untrusted_question_markup() -> None:
     answer: str | None = lookup_notice("Что задаёт [R\u201199](https://example.org/evil)?", None)
     assert answer is not None

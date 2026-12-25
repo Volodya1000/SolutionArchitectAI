@@ -32,16 +32,21 @@ def _requested(question: str) -> list[str]:
 
 
 def _sources(discussion: PreparedDiscussion | None) -> dict[str, set[str]]:
-    sources: dict[str, set[str]] = {}
     if discussion is None:
-        return sources
+        return {}
+    # A pinned analysis can include both its register entry and the source
+    # fragment it cites. Prefer the scoped register over adjacent fragments.
+    fragments: dict[str, set[str]] = {}
+    requirements: dict[str, set[str]] = {}
     alias: str
     code: str
     for alias, code in discussion.requirement_codes.items():
         target: str = discussion.references.get(alias, "")
-        if target.startswith(("/requirements?run=", "/documents?version=")):
-            sources.setdefault(code, set()).add(target)
-    return sources
+        if target.startswith("/requirements?run="):
+            requirements.setdefault(code, set()).add(target)
+        elif target.startswith("/documents?version="):
+            fragments.setdefault(code, set()).add(target)
+    return fragments | requirements
 
 
 def _register(sources: dict[str, set[str]]) -> str:
