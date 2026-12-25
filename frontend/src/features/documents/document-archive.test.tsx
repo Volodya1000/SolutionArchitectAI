@@ -6,6 +6,8 @@ import { setupServer } from 'msw/node';
 import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { fixtureHash, fixtureId } from '../../shared/api/resources/test-network-fixtures';
+import { taskKeys } from '../../shared/api/queries/query-keys';
+import { scopeKey } from '../../shared/api/scope/task-address';
 import { sessionStore } from '../../shared/storage/session-storage';
 import { Documents } from './documents';
 import { analysisDraft, extractionCommand } from './saved-work';
@@ -41,26 +43,41 @@ afterEach(() => {
   sessionStore.clear();
 });
 
-function show(archived: string[] = [], whole = false, search = '') {
+function documentState(archived: string[], whole: boolean) {
+  const unavailable = whole ? [v1.version_id, v2.version_id] : archived;
+  return {
+    name: 'BRD.md',
+    file_id: v1.file_id,
+    task_id: v1.task_id,
+    created_at: v1.uploaded_at,
+    archived_at: whole ? v1.uploaded_at : null,
+    archived_version_ids: unavailable,
+    latest_version: [v2, v1].find((version) => !unavailable.includes(version.version_id)) ?? null,
+  };
+}
+
+function show({
+  archived = [],
+  whole = false,
+  search = '',
+  cached = false,
+  loseReply = false,
+}: {
+  archived?: string[];
+  whole?: boolean;
+  search?: string;
+  cached?: boolean;
+  loseReply?: boolean;
+} = {}) {
   const writes: unknown[] = [];
   const histories: string[] = [];
   const matches: string[] = [];
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: 1000 } },
+  });
+  if (cached) client.setQueryData(taskKeys(scopeKey).documents(), [documentState([], false)]);
   server.use(
-    http.get('/api/documents', () => {
-      const unavailable = whole ? [v1.version_id, v2.version_id] : archived;
-      return HttpResponse.json([
-        {
-          name: 'BRD.md',
-          file_id: v1.file_id,
-          task_id: v1.task_id,
-          created_at: v1.uploaded_at,
-          archived_at: whole ? v1.uploaded_at : null,
-          archived_version_ids: unavailable,
-          latest_version:
-            [v2, v1].find((version) => !unavailable.includes(version.version_id)) ?? null,
-        },
-      ]);
-    }),
+    http.get('/api/documents', () => HttpResponse.json([documentState(archived, whole)])),
     http.get('/api/documents/:id/versions', ({ params }) => {
       histories.push(String(params.id));
       return HttpResponse.json([v2, v1]);
@@ -72,7 +89,7 @@ function show(archived: string[] = [], whole = false, search = '') {
     http.put('/api/documents/:id/archive', async ({ params, request }) => {
       writes.push([params.id, await request.json()]);
       whole = !whole;
-      return HttpResponse.json({ archived: whole });
+      return loseReply ? HttpResponse.error() : HttpResponse.json({ archived: whole });
     }),
     http.put('/api/documents/:id/versions/:version/archive', async ({ params, request }) => {
       const id = String(params.version);
@@ -83,9 +100,7 @@ function show(archived: string[] = [], whole = false, search = '') {
     }),
   );
   render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
+    <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={['/documents' + search]}>
         <Documents />
       </MemoryRouter>
@@ -143,7 +158,7 @@ it('confirms only the addressed version and preserves source links, pending comm
 
 it('prunes stale archived choices before matching, keeping diff available without selecting an archived version', async () => {
   analysisDraft.save({ versionIds: [v2.version_id, v1.version_id], scope: 'Проверить сроки' });
-  const { matches } = show([v2.version_id]);
+  const { matches } = show({ archived: [v2.version_id] });
   expect(await screen.findByRole('checkbox', { name: /Выбрать последнюю версию/ })).toBeChecked();
   await waitFor(() => expect(matches.length).toBeGreaterThan(0));
   expect(matches.join()).not.toContain(v2.version_id);
@@ -157,7 +172,7 @@ it('prunes stale archived choices before matching, keeping diff available withou
 });
 
 it('archives the whole document separately and preserves earlier version archives on restore', async () => {
-  const { writes } = show([v1.version_id]);
+  const { writes } = show({ archived: [v1.version_id] });
   await userEvent.click(await screen.findByRole('checkbox', { name: /Выбрать последнюю версию/ }));
   await click('Добавить версию BRD.md');
   expect(screen.getByRole('combobox', { name: 'Куда загрузить файл' })).toHaveFocus();
@@ -190,7 +205,7 @@ it('archives the whole document separately and preserves earlier version archive
 });
 
 it('explains an empty active card and keeps its version restoration available on a failed request', async () => {
-  show([v1.version_id, v2.version_id]);
+  show({ archived: [v1.version_id, v2.version_id] });
   expect(await screen.findByText(/Все версии в архиве/u)).toBeVisible();
   expect(screen.getByRole('button', { name: 'Добавить версию BRD.md' })).toBeEnabled();
   await click('История версий BRD.md');
@@ -211,8 +226,24 @@ it('explains an empty active card and keeps its version restoration available on
 });
 
 it('opens a bookmarked comparison even if its document is now archived', async () => {
-  show([], true, '?compare=' + v1.file_id);
+  show({ whole: true, search: '?compare=' + v1.file_id });
   const comparison = await screen.findByRole('dialog', { name: 'Сравнение версий BRD' });
   expect(within(comparison).getByRole('button', { name: 'Выбрать v2 для анализа' })).toBeDisabled();
   expect(screen.queryByLabelText('Новая редакция BRD.md')).not.toBeInTheDocument();
+});
+
+it('refreshes a recently cached card before matching a draft archived by another session', async () => {
+  analysisDraft.save({ versionIds: [v2.version_id], scope: 'Сроки' });
+  const { matches } = show({ cached: true, archived: [v2.version_id] });
+  await waitFor(() => expect(analysisDraft.read()).toEqual({ versionIds: [], scope: 'Сроки' }));
+  expect(matches).toEqual([]);
+  expect(screen.getByRole('button', { name: 'Извлечь требования' })).toBeDisabled();
+});
+
+it('recognizes an already archived document after a lost response without another write', async () => {
+  const { writes } = show({ loseReply: true });
+  await click('Архивировать документ BRD.md');
+  await confirm();
+  expect(await screen.findByRole('button', { name: /Архив документов/ })).toHaveFocus();
+  expect(writes).toEqual([[v1.file_id, { archived: true }]]);
 });
