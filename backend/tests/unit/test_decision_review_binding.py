@@ -588,7 +588,7 @@ def test_answer_survives_regrouping_only_for_the_same_immutable_source_version(
         normalized_text="\n".join(item.original_text for item in context.requirements),
         sources=[source for requirement in context.requirements for source in requirement.sources],
     )
-    fragments = (
+    fragments: tuple[ContextFragment, ...] = (
         tuple(replace(item, version_id=uuid4()) for item in context.part.fragments)
         if change_version
         else context.part.fragments

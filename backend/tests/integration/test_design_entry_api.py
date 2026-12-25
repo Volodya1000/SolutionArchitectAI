@@ -1,5 +1,6 @@
 import asyncio
 import json
+from collections.abc import Awaitable, Callable
 from hashlib import sha256
 from typing import Final
 from uuid import UUID, uuid4
@@ -244,7 +245,9 @@ async def test_first_design_rollback_then_concurrent_replay(
     child: ProposalView = await first_review(analysis_client, basis, task)
     url: str = f"{task}/proposals/{child.proposal_id}/accept"
     body: dict[str, object] = accept_payload(child)
-    original = SqlAlchemyProposalStore.decision
+    original: Callable[
+        [SqlAlchemyProposalStore, ProposalView, UUID, str, ProposalAction], Awaitable[None]
+    ] = SqlAlchemyProposalStore.decision
 
     async def interrupt(
         store: SqlAlchemyProposalStore,

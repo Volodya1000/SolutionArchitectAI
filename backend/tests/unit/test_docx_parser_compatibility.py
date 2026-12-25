@@ -1,4 +1,4 @@
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
@@ -14,6 +14,9 @@ from pypdf import PdfWriter
 from solution_architect_ai.application.errors.document_errors import (
     DocumentErrorCode,
     DocumentFailure,
+)
+from solution_architect_ai.application.internal.architecture.sources.source_models import (
+    SourceVerification,
 )
 from solution_architect_ai.application.internal.architecture.sources.source_pin_service import (
     SourcePinService,
@@ -321,7 +324,7 @@ async def test_batch_reproduces_version_once_but_verifies_each_pin(
     case: DocxCase = await docx_case(tmp_path, monkeypatch, DOCX_PARSER_VERSION)
     pin: SourcePin = source_pin(case.saved, case.version)
     reads: list[UUID] = []
-    original = case.service.get_parse_in_workspace
+    original: Callable[[UUID, UUID], Awaitable[StoredParse]] = case.service.get_parse_in_workspace
 
     async def counted(version_id: UUID, workspace_id: UUID) -> StoredParse:
         reads.append(version_id)
@@ -329,7 +332,7 @@ async def test_batch_reproduces_version_once_but_verifies_each_pin(
 
     monkeypatch.setattr(case.service, "get_parse_in_workspace", counted)
     verifier: SourcePinService = SourcePinService(case.service)
-    results = await verifier.verify_source_pins(
+    results: tuple[SourceVerification, ...] = await verifier.verify_source_pins(
         case.scope, (pin, replace(pin, parse_digest="0" * 64), replace(pin, quote="wrong"), pin)
     )
     assert [result.verified for result in results] == [True, False, False, True]

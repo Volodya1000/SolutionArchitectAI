@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from uuid import UUID
 
-from sqlalchemy import ScalarResult, Select, cast, func, select
+from sqlalchemy import ColumnElement, Result, Row, ScalarResult, Select, cast, func, select
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -116,7 +116,7 @@ class SqlAlchemyProposalStore:
         await Queries(self.session, task_id=self.actor.task_id).chat_row(chat_id, lock=lock)
 
     async def get(self, proposal_id: UUID, *, lock: bool = False) -> ProposalRecord:
-        query = (
+        query: Select[ProposalRow] = (
             select(ProposalRow)
             .where(
                 ProposalRow.id == proposal_id,
@@ -134,27 +134,30 @@ class SqlAlchemyProposalStore:
         return proposal_record(row)
 
     async def progress(self, proposal_id: UUID) -> ProposalProgress:
-        result = await self.session.execute(
-            select(
-                ProposalRow.chat_id,
-                ProposalRow.state,
-                cast(ProposalRow.command_json, JSONB)["expected_version"].as_integer(),
-            ).where(
+        expected_version: ColumnElement[int] = cast(ProposalRow.command_json, JSONB)[
+            "expected_version"
+        ].as_integer()
+        result: Result[UUID, str, int] = await self.session.execute(
+            select(ProposalRow.chat_id, ProposalRow.state, expected_version).where(
                 ProposalRow.id == proposal_id,
                 ProposalRow.task_id == self.actor.task_id,
                 ProposalRow.workspace_id == self.workspace_id,
             )
         )
-        row = result.one_or_none()
+        row: Row[UUID, str, int] | None = result.one_or_none()
         if row is None:
             raise Missing("proposal")
-        await self.chat(row.chat_id)
-        status: ProposalStatus = ProposalStatus(row.state)
+        chat_id: UUID
+        state: str
+        base_version: int
+        chat_id, state, base_version = row
+        await self.chat(chat_id)
+        status: ProposalStatus = ProposalStatus(state)
         return ProposalProgress(
             proposal_id=proposal_id,
-            chat_id=row.chat_id,
+            chat_id=chat_id,
             status=status,
-            base_version=row[2],
+            base_version=base_version,
             actions=tuple(
                 action
                 for action in proposal_actions(status, write=self.actor.can_write)

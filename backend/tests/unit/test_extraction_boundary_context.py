@@ -17,6 +17,7 @@ from solution_architect_ai.application.internal.context.context_models import (
 )
 from solution_architect_ai.application.internal.context.context_payload import (
     InventoryContextPayload,
+    PromptFragment,
 )
 from solution_architect_ai.application.internal.context.extraction.extraction_context_builder import (
     ExtractionContextBuilder,
@@ -143,7 +144,7 @@ def test_wrapped_boundary_has_authentic_neighbor_context_with_unique_primary_cov
         ]
         assert len({row.fragment_id for row in payload.fragments}) == len(payload.fragments)
         for index, item in enumerate(part.fragments):
-            offered = [
+            offered: list[PromptFragment] = [
                 row for row in payload.fragments if row.fragment_id.split(":")[0] == f"f{index}"
             ]
             assert "".join(row.text for row in offered) == item.text

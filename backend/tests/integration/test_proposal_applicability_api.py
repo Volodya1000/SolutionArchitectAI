@@ -1,4 +1,5 @@
 import asyncio
+from collections.abc import Awaitable, Callable
 from dataclasses import replace
 from hashlib import sha256
 from typing import Final
@@ -79,6 +80,10 @@ __all__: Final[tuple[str, ...]] = (
     "mixed_proposal_fixture",
     "prepared_proposal_fixture",
 )
+
+type ResolveTask = Callable[
+    [TaskContextResolver, UUID, TaskAccess], Awaitable[ArchitectureTaskContext]
+]
 
 pytestmark: Final[list[pytest.MarkDecorator]] = [pytest.mark.anyio, pytest.mark.integration]
 
@@ -217,7 +222,10 @@ async def test_new_material_invalidates_the_complete_catalogue_before_scope_writ
         ),
     )
     if during_preflight:
-        original_load = ProposalPreflight.load
+        original_load: Callable[
+            [ProposalPreflight, int | None, str | None, EntityRevision | None, UUID | None],
+            Awaitable[VerifiedProposalBase],
+        ] = ProposalPreflight.load
 
         async def change_after_load(
             preflight: ProposalPreflight,
@@ -281,7 +289,7 @@ async def test_read_only_actor_can_inspect_but_cannot_confirm_applicability(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     pending, review, _ = mixed_proposal
-    original_resolve = TaskContextResolver.resolve
+    original_resolve: ResolveTask = TaskContextResolver.resolve
 
     async def read_only(
         resolver: TaskContextResolver, task_id: UUID, _access: TaskAccess
@@ -489,7 +497,10 @@ async def test_supported_applicable_condition_accepts_after_explicit_semantic_re
     )
     assert changed.validation.valid
     assert changed.canonical_json is not None
-    original_design = ArchitectureDesignAgent.design
+    original_design: Callable[
+        [ArchitectureDesignAgent, DesignContext, ModelProfile, ExecutionBudget],
+        Awaitable[DesignResponse],
+    ] = ArchitectureDesignAgent.design
 
     async def supported_control(
         agent: ArchitectureDesignAgent,
@@ -616,7 +627,7 @@ async def test_two_architects_cannot_overwrite_a_newer_needs_input_review(
 ) -> None:
     pending, review, _ = mixed_proposal
     actor: list[str] = ["Architect B"]
-    original_resolve = TaskContextResolver.resolve
+    original_resolve: ResolveTask = TaskContextResolver.resolve
 
     async def resolve(
         resolver: TaskContextResolver, task_id: UUID, access: TaskAccess

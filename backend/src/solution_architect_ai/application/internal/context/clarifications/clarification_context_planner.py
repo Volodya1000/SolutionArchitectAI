@@ -275,7 +275,7 @@ class ClarificationContextPlanner:
         if len(fragments) > 1:
             return await self.partition_sources(original, fragments, requirements, history)
         if len(requirements) > 1:
-            middle = len(requirements) // 2
+            middle: int = len(requirements) // 2
             return [
                 *await self.source_windows(original, fragments, requirements[:middle], history),
                 *await self.source_windows(original, fragments, requirements[middle:], history),
@@ -300,7 +300,7 @@ class ClarificationContextPlanner:
                 StructuredErrorCode.CONTEXT_TOO_LARGE,
                 diagnostic="clarification_history_or_source_exceeds_context",
             )
-        middle = len(fragment.text) // 2
+        middle: int = len(fragment.text) // 2
         return [
             *await self.source_windows(
                 original, (replace(fragment, text=fragment.text[:middle]),), [], history

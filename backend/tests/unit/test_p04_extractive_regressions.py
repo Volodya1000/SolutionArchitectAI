@@ -22,6 +22,7 @@ from solution_architect_ai.application.internal.models.extraction_agent_models i
     AgentRequest,
     AgentResult,
 )
+from solution_architect_ai.application.internal.models.extraction_output import ExtractedRequirement
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
@@ -89,7 +90,7 @@ async def test_selected_proxy_clause_preserves_its_scope_and_protocols(label: st
         ExecutionBudget(1, monotonic() + 10, 10, correction_retries=0),
     )
     assert len(result.payload.requirements) == 1
-    requirement = result.payload.requirements[0]
+    requirement: ExtractedRequirement = result.payload.requirements[0]
     assert (
         requirement.normalized_text
         == requirement.original_text

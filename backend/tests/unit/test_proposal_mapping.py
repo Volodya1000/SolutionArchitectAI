@@ -29,7 +29,10 @@ from solution_architect_ai.application.internal.models.design_preview_models imp
     DesignPreview,
     DesignPreviewStatus,
 )
-from solution_architect_ai.application.models.inbound.proposal_models import ProposalView
+from solution_architect_ai.application.models.inbound.proposal_models import (
+    ProposalEvidence,
+    ProposalView,
+)
 from solution_architect_ai.domain.architecture.analysis import (
     AnalysisAnswer,
     AnalysisAssumption,
@@ -113,7 +116,7 @@ def test_question_card_retains_gap_and_exact_answer_identity() -> None:
     assert card.review_digest == "690a7bcfca5911f6cc3c4fa688195587f16684c731c0e1c2ee73573758777e5d"
     assert card.gap == "Граница ответственности не указана"
     assert card.dependent_decision == "Назначить исполнителя"
-    evidence = card.evidence[0]
+    evidence: ProposalEvidence = card.evidence[0]
     assert (evidence.kind, evidence.entity_id, evidence.revision) == ("answer", UUID(int=11), 2)
     assert evidence.analysis_ref is not None
     assert evidence.analysis_ref.question_id == UUID(int=13)
