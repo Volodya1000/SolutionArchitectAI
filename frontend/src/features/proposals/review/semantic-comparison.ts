@@ -5,7 +5,7 @@ type Basis = Extract<ProposalView['requirement'], { digest: string }>;
 type Prior = NonNullable<Basis['previous']>;
 type Line = { key: string; detail: string };
 type Change = { before?: string; after?: string };
-type Contract = {
+export type Contract = {
   endpoint?: string | null;
   protocol?: string | null;
   port?: number | string | null;
@@ -13,31 +13,36 @@ type Contract = {
   mode?: string | null;
 };
 
+export const connectionFields = [
+  ['endpoint', 'Метод'],
+  ['protocol', 'Протокол'],
+  ['port', 'Порт'],
+  ['security', 'Защита и доступ'],
+  ['mode', 'Режим вызова'],
+] as const;
+
 export function parameters(contract?: Contract) {
   if (!contract) return [];
-  return [
-    contract.endpoint && 'Метод — ' + contract.endpoint,
-    contract.protocol && 'Протокол — ' + contract.protocol,
-    contract.port && 'Порт — ' + String(contract.port),
-    contract.security && 'Защита и доступ — ' + contract.security,
-    contract.mode && 'Режим вызова — ' + contract.mode,
-  ].filter((s): s is string => Boolean(s));
+  return connectionFields.flatMap(([key, label]) => {
+    const value = contract[key];
+    return value ? [label + ' — ' + String(value)] : [];
+  });
+}
+
+export function previousTransport(item: Prior['links'][number]) {
+  if (item.transport) return item.transport;
+  // Older comparisons discarded empty slots, so only complete records are unambiguous.
+  if (item.contract.length === connectionFields.length) {
+    const [endpoint = null, protocol = null, port = null, security = null, mode = null] =
+      item.contract;
+    return { endpoint, protocol, port, security, mode };
+  }
+  return undefined;
 }
 
 function previousParameters(item: Prior['links'][number]) {
-  if (item.transport) return parameters(item.transport);
-  // Older comparisons discarded empty slots, so only complete records are unambiguous.
-  if (item.contract.length === 5) {
-    const [endpoint, protocol, port, security, mode] = item.contract;
-    return parameters({
-      endpoint: endpoint!,
-      protocol: protocol!,
-      port: port!,
-      security: security!,
-      mode: mode!,
-    });
-  }
-  return item.contract;
+  const settings = previousTransport(item);
+  return settings ? parameters(settings) : item.contract;
 }
 
 function objectLine(kind: string, name: string, purpose: string): Line {

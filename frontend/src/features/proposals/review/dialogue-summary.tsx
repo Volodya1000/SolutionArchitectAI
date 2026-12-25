@@ -9,6 +9,7 @@ import { ReadableContent } from '../../../shared/ui/content/readable-content';
 import { proposalTitle } from './proposal-format';
 import { ProposalImpact } from './proposal-impact';
 import { reviewAuthor } from './proposal-authorship';
+import { ConnectionComparison } from './connection-comparison';
 
 export function DecisionSummary({
   proposal: p,
@@ -19,6 +20,7 @@ export function DecisionSummary({
 }) {
   return (
     <>
+      {p && <ConnectionComparison proposal={p} />}
       <section className="dialogue-summary" aria-label="Предмет и решение">
         {p && <DecisionSubject proposal={p} />}
         {children}

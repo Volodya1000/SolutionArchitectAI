@@ -84,12 +84,6 @@ export function DesignComparison({ proposal, review }: { proposal: ProposalView;
           : 'Сравнение с сохранённой архитектурой'}
       </h4>
       {prior.source === 'proposal' && <blockquote>{prior.instruction}</blockquote>}
-      {prior.replaces_draft && proposal.status === 'ready' && (
-        <p className="notice">
-          Принятие заменит схему и её решения целиком. Проверьте ручные настройки, которых нет в
-          новых требованиях. Прежняя модель останется в истории редакций.
-        </p>
-      )}
       <DifferencesWith prior={current} review={review} />
       {basis.replaced_draft && (
         <details>

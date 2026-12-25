@@ -138,3 +138,50 @@
   display: block;
   color: var(--muted);
 }
+
+.connection-comparison {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-block: 10px;
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: 10px;
+  background: var(--wash);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.compared-connections {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+
+.proposal-card .connection-comparison :is(h3, p) {
+  margin: 0;
+}
+.connection-comparison [role='group'] {
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 4px;
+}
+.manual-connection {
+  padding: 1px 8px;
+  border-radius: 12px;
+  color: var(--accent);
+  background: var(--lilac);
+  font-weight: 650;
+  font-size: 0.875rem;
+}
+.connection-comparison del {
+  background: rgb(233 48 80 / 18%);
+}
+.connection-comparison ins {
+  background: rgb(0 180 120 / 24%);
+  text-underline-offset: 3px;
+  font-weight: bold;
+}

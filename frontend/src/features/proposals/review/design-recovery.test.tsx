@@ -135,6 +135,9 @@ it('retries only on request and replays a lost receipt once on the same discussi
   );
   const first = openCard(failed);
   const button = await screen.findByRole('button', { name: retry });
+  expect(
+    screen.getByRole('heading', { level: 2, name: 'Не удалось подготовить предложение' }),
+  ).toBeVisible();
   expect(screen.getByText(/без вашего подтверждения/iu)).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Принять в черновик' })).not.toBeInTheDocument();
   expect(sent).toHaveLength(0);
