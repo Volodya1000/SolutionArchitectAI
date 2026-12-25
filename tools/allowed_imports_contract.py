@@ -48,7 +48,7 @@ class AllowedImportsContract(Contract):
         self, field_name: Literal["source_modules", "target_modules", "allowed_modules"]
     ) -> tuple[str, ...]:
         # Import Linter replaces the descriptors with values validated by ModuleNamesField.parse.
-        return cast(tuple[str, ...], getattr(self, field_name))
+        return tuple(cast(tuple[str, ...], getattr(self, field_name)))
 
     def validate(self) -> None:
         errors: dict[str, str] = {}
