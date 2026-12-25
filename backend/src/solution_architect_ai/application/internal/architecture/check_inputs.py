@@ -2,10 +2,13 @@ from hashlib import sha256
 from typing import Final
 from uuid import UUID
 
+from pydantic import Field
+
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
 from solution_architect_ai.application.models.inbound.check_models import (
     CheckBinding,
     ReadConfirmation,
+    TimeoutRule,
 )
 from solution_architect_ai.application.models.inbound.immutable_dto import ImmutableDTO
 from solution_architect_ai.domain.architecture.model import (
@@ -15,11 +18,13 @@ from solution_architect_ai.domain.architecture.model import (
     Relationship,
     RelationshipKind,
 )
+from solution_architect_ai.domain.architecture.request_timeout import request_limit_ms
 from solution_architect_ai.domain.architecture.requirements import Requirement, SourcePin
 from solution_architect_ai.domain.architecture.source_identity import source_pin_input_digest
 from solution_architect_ai.domain.requirements import RequirementCategory
 
 VALIDATOR: Final[str] = "draft-deadline/1"
+TIMEOUT_VALIDATOR: Final[str] = "request-timeout/1"
 
 
 class CheckInputs(ImmutableDTO):
@@ -28,6 +33,7 @@ class CheckInputs(ImmutableDTO):
     flow: Relationship
     objects: tuple[ArchitectureObject, ...]
     interaction: Relationship | None
+    timeout_ms: int | None = Field(default=None, exclude_if=lambda value: value is None)
 
     def digest(self) -> str:
         return sha256(self.model_dump_json().encode()).hexdigest()
@@ -35,6 +41,48 @@ class CheckInputs(ImmutableDTO):
     def label(self) -> str:
         names: dict[UUID, str] = {obj.id: obj.name for obj in self.objects}
         return f"{self.flow.name} · {names[self.flow.source_id]} → {names[self.flow.target_id]}"
+
+
+def bound_timeout(
+    model: ArchitectureModel, flow: Relationship, call: Relationship | None, pin: SourcePin
+) -> int:
+    if (
+        call is None
+        or call.kind != RelationshipKind.INTERACTION
+        or call.source_id == call.target_id
+        or {flow.source_id, flow.target_id} != {call.source_id, call.target_id}
+    ):
+        raise ArchitectureFailure(
+            "check_call_missing", "Для этого потока нужен вызов между теми же участниками."
+        )
+    calls: set[UUID] = {
+        item.id
+        for item in model.relationships
+        if item.kind == RelationshipKind.INTERACTION and pin.id in item.provenance.source_ids
+    }
+    names: dict[UUID, str] = {obj.id: obj.name for obj in model.objects}
+    limit: int | None = request_limit_ms(
+        pin.quote or "",
+        names[call.source_id],
+        names[call.target_id],
+        single_binding=calls == {call.id},
+    )
+    if limit is None:
+        raise ArchitectureFailure(
+            "check_timeout_ambiguous",
+            "Выберите цитату, явно задающую один тайм-аут для этого вызова (секунды или миллисекунды).",
+        )
+    return limit
+
+
+def _source(model: ArchitectureModel, req: Requirement, source_id: UUID) -> SourcePin:
+    pin: SourcePin | None = next((p for p in req.evidence if p.id == source_id), None)
+    if pin is None or not any(
+        isinstance(s, SourcePin) and source_pin_input_digest(s) == source_pin_input_digest(pin)
+        for s in model.sources
+    ):
+        raise ArchitectureFailure("check_source_missing", "Select evidence for this requirement")
+    return pin
 
 
 def resolve_inputs(model: ArchitectureModel, binding: CheckBinding) -> CheckInputs:
@@ -61,21 +109,26 @@ def resolve_inputs(model: ArchitectureModel, binding: CheckBinding) -> CheckInpu
         AccessMode.READ_WRITE,
     }:
         raise ArchitectureFailure("check_read_required", "Select a reading relationship")
-    pin: SourcePin | None = next((p for p in req.evidence if p.id == binding.source_id), None)
-    if pin is None or not any(
-        isinstance(s, SourcePin) and source_pin_input_digest(s) == source_pin_input_digest(pin)
-        for s in model.sources
-    ):
-        raise ArchitectureFailure("check_source_missing", "Select evidence for this requirement")
+    pin: SourcePin = _source(model, req, binding.source_id)
     ids: set[UUID] = {flow.source_id, flow.target_id, *flow.semantics.data_ids}
+    interaction: Relationship | None = next(
+        (f for f in model.relationships if f.id == flow.semantics.interaction_id), None
+    )
+    timeout_ms: int | None = None
+    if isinstance(binding, TimeoutRule):
+        timeout_ms = bound_timeout(model, flow, interaction, pin)
+        ids.update(
+            link.semantics.interface_id
+            for link in (flow, interaction)
+            if link is not None and link.semantics.interface_id is not None
+        )
     return CheckInputs(
         requirement=req,
         pin=pin,
         flow=flow,
         objects=tuple(sorted((o for o in model.objects if o.id in ids), key=lambda o: o.id)),
-        interaction=next(
-            (f for f in model.relationships if f.id == flow.semantics.interaction_id), None
-        ),
+        interaction=interaction,
+        timeout_ms=timeout_ms,
     )
 
 

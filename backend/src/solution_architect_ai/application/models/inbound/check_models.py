@@ -6,6 +6,10 @@ from pydantic import Field, StringConstraints
 
 from solution_architect_ai.application.models.inbound.diagram_models import DraftDiagramSource
 from solution_architect_ai.application.models.inbound.immutable_dto import ImmutableDTO
+from solution_architect_ai.application.models.inbound.timeout_measurement import (
+    RequestMeasurement,
+    TimeoutPlan,
+)
 from solution_architect_ai.domain.architecture.checks import CheckOutcome
 from solution_architect_ai.domain.architecture.deadline import CLOCK
 from solution_architect_ai.domain.architecture.diagnostics import ValidationIssue
@@ -38,11 +42,19 @@ class ReadConfirmation(CheckBinding):
     reason: Explanation
 
 
+class TimeoutRule(CheckBinding):
+    kind: Literal["timeout"]
+    measurement: RequestMeasurement | None = None
+
+
+type CheckRule = DeadlineRule | ReadConfirmation | TimeoutRule
+
+
 class CheckCommand(ImmutableDTO):
     task_id: UUID
     operation_id: UUID
     draft: DraftDiagramSource
-    declaration: Annotated[DeadlineRule | ReadConfirmation, Field(discriminator="kind")]
+    declaration: Annotated[CheckRule, Field(discriminator="kind")]
 
 
 class CheckRecord(ImmutableDTO):
@@ -59,6 +71,7 @@ class CheckRecord(ImmutableDTO):
     actual: str | None
     outcome: CheckOutcome | None
     verified: bool
+    timeout_plan: TimeoutPlan | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class CheckJournal(ImmutableDTO):

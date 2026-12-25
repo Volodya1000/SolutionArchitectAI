@@ -16,10 +16,17 @@ from solution_architect_ai.application.internal.architecture.export.register imp
 from solution_architect_ai.application.internal.architecture.export.snapshot import ExportSnapshot
 from solution_architect_ai.application.models.inbound.check_models import (
     CheckRecord,
+    CheckRule,
     DeadlineRule,
     ReadConfirmation,
+    TimeoutRule,
 )
 from solution_architect_ai.application.models.inbound.export_models import ExportFile
+from solution_architect_ai.application.models.inbound.timeout_measurement import (
+    HttpObservation,
+    RequestMeasurement,
+    TimeoutPlan,
+)
 from solution_architect_ai.domain.architecture.checks import CheckOutcome, Freshness
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,
@@ -40,10 +47,44 @@ _DECISION: Final[dict[DecisionStatus, str]] = {
     DecisionStatus.PROPOSED: "Предложено",
     DecisionStatus.SUPERSEDED: "Заменено",
 }
+_MEASUREMENT: Final[dict[CheckOutcome, str]] = {
+    CheckOutcome.PASSED: "Ответ получен за отведённое время",
+    CheckOutcome.VIOLATION: "Ответ не получен за отведённое время",
+    CheckOutcome.NOT_RUN: "Нет заключения по тайм-ауту",
+}
+
+
+def _timeout(plan: TimeoutPlan | None, sample: RequestMeasurement | None) -> str:
+    if not plan:
+        return "Привязка замера недоступна."
+    direction: str = (
+        f"Вызов {text(plan.caller)} → {text(plan.receiver)} · тайм-аут {plan.limit_ms} мс"
+    )
+    if not sample:
+        return f"{direction}<br>Замер отсутствует."
+    environment: str = {
+        "loopback": f"Учебный замер · локальный сервер · задержка {sample.simulated_delay_ms} мс",
+        "integration": "Интеграционный стенд",
+        "production": "Рабочая среда",
+    }[sample.environment]
+    result: str = (
+        f"HTTP {sample.result.status_code}"
+        if isinstance(sample.result, HttpObservation)
+        else "Истёк тайм-аут"
+        if sample.result.kind == "timeout"
+        else "Ошибка сети"
+    )
+    return (
+        f"{direction}<br>{environment} · {sample.measured_at.isoformat()}<br>"
+        f"{sample.method} · {sample.elapsed_us / 1000:.3f} мс · {result}<br>"
+        "Импортирован один замер. Работа сервиса при другой нагрузке не проверялась."
+    )
 
 
 def _condition(record: CheckRecord) -> str:
-    rule: DeadlineRule | ReadConfirmation = record.command.declaration
+    rule: CheckRule = record.command.declaration
+    if isinstance(rule, TimeoutRule):
+        return _timeout(record.timeout_plan, rule.measurement)
     if isinstance(rule, ReadConfirmation):
         return (
             f"Область — {text(rule.scope)}<br>Основание — {text(rule.reason)}"
@@ -58,9 +99,10 @@ def _condition(record: CheckRecord) -> str:
 
 def _record(snapshot: ExportSnapshot, record: CheckRecord) -> str:
     key: UUID = record.command.operation_id
-    rule: DeadlineRule | ReadConfirmation = record.command.declaration
+    rule: CheckRule = record.command.declaration
     status: str = "Актуально" if key in snapshot.journal.current_ids else "Устарело"
-    outcome: str = _OUTCOME[record.outcome] if record.outcome else "Частично подтверждено вручную"
+    labels: dict[CheckOutcome, str] = _MEASUREMENT if isinstance(rule, TimeoutRule) else _OUTCOME
+    outcome: str = labels[record.outcome] if record.outcome else "Частично подтверждено вручную"
     origin: str = "Источник проверен" if record.verified else "Источник не подтверждён"
     flow: str = text(record.flow)
     if key in snapshot.journal.current_ids:
@@ -186,16 +228,18 @@ def report_page(snapshot: ExportSnapshot) -> bytes:
         ""
         if not history
         or any(
-            r.outcome and r.command.operation_id in snapshot.journal.current_ids for r in history
+            isinstance(r.command.declaration, DeadlineRule)
+            and r.command.operation_id in snapshot.journal.current_ids
+            for r in history
         )
         else "<p>Актуальной проверки срока нет.</p>"
     )
     return page(
         snapshot,
         ExportFile.REPORT,
-        f"<p>{link('#checks', 'Проверки срока загрузки')} · {link('#decisions', 'Решения и альтернативы')} · {link('#model', 'Проверки модели')}</p>"
-        f'{_risks(snapshot)}<h2 id="checks">Проверки срока загрузки · {len(history)}</h2>{missing}'
-        f"{'<p>Срок загрузки не подтверждает производительность. Нужен отдельный замер.</p>' if history else ''}"
+        f"<p>{link('#checks', 'Проверки и замеры')} · {link('#decisions', 'Решения и альтернативы')} · {link('#model', 'Проверки модели')}</p>"
+        f'{_risks(snapshot)}<h2 id="checks">Проверки и замеры · {len(history)}</h2>{missing}'
+        f"{'<p>Срок готовности и ручная проверка чтения данных не подтверждают время ответа.</p>' if history else ''}"
         f"{reports or '<p>Проверки не запускались.</p>'}"
         f'<h2 id="decisions">Решения и альтернативы</h2>{decisions or "<p>Решений нет.</p>"}'
         f'<details id="model"><summary>Записи модели · {summary}</summary>'
