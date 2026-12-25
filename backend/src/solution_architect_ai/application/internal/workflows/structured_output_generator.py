@@ -24,6 +24,10 @@ from solution_architect_ai.application.internal.prompts.structured_prompt import
 from solution_architect_ai.application.internal.validation.structured_response_validator import (
     validate_value,
 )
+from solution_architect_ai.application.internal.workflows.design_diagnostics import (
+    AttemptTiming,
+    measure_attempt,
+)
 from solution_architect_ai.application.models.outbound.structured_models import (
     StructuredMessage,
     StructuredRequest,
@@ -145,19 +149,24 @@ class StructuredOutputGenerator:
         await self.check_context(current, schema)
         await budget.reserve()
         budget.check()
-        started: float = monotonic()
-        response: StructuredResponse[T] | None = None
-        failure: StructuredGenerationFailure | None = None
-        try:
-            response = await self._request(current, schema, budget.request_timeout)
+        timing: AttemptTiming
+        with measure_attempt(budget, schema) as timing:
+            response: StructuredResponse[T] = await self._request(
+                current, schema, budget.request_timeout
+            )
             budget.check()
+            received: float = monotonic()
+            # An adapter can return during cancellation instead of propagating the timeout.
+            if received - timing.started >= budget.request_timeout:
+                raise StructuredGenerationFailure(StructuredErrorCode.TIMEOUT, retryable=True)
+            timing.validation_started = received
+            timing.input_tokens = response.input_tokens
+            timing.output_tokens = response.output_tokens
             correction.last_response = response.text
-            return validate_value(self.response_decoder.decode(response, schema), validator)
-        except StructuredGenerationFailure as error:
-            failure = error
-            raise
-        finally:
-            log_design_attempt(budget, schema, started, response, failure)
+            value: T = validate_value(self.response_decoder.decode(response, schema), validator)
+            # Synchronous decoding and contract checks cannot be preempted by the async timer.
+            budget.check()
+            return value
 
     async def _request[T: BaseModel](
         self, current: StructuredRequest, schema: type[T], request_timeout: float
@@ -200,31 +209,6 @@ class StructuredOutputGenerator:
             if error.reason in _CORRECTABLE
             else budget.network_retries - budget.network_failures
         )
-
-
-def log_design_attempt[T: BaseModel](
-    budget: ExecutionBudget,
-    schema: type[T],
-    started: float,
-    response: StructuredResponse[T] | None,
-    failure: StructuredGenerationFailure | None,
-) -> None:
-    if budget.proposal_id is None and budget.sketch_id is None:
-        return
-    input_tokens: int = response.input_tokens if response else 0
-    output_tokens: int = response.output_tokens if response else 0
-    logger.log(
-        logging.WARNING if failure else logging.INFO,
-        "%s id=%s schema=%s attempt=%d elapsed_ms=%d input_tokens=%s output_tokens=%s reason=%s",
-        "proposal_attempt" if budget.proposal_id else "sketch_attempt",
-        budget.proposal_id or budget.sketch_id,
-        schema.__name__,
-        budget.requests,
-        (monotonic() - started) * 1000,
-        input_tokens or None,
-        output_tokens or None,
-        failure.safe_reason if failure else "-",
-    )
 
 
 def check_correction_guidance(request: StructuredRequest) -> None:
