@@ -89,6 +89,7 @@ for (const [width, height, columns] of [
   [720, 450, 4],
   [390, 844, 2],
   [360, 844, 1],
+  [320, 780, 1],
 ] as const) {
   test(`conversation actions and Markdown tables fit at ${width}px`, async ({ page }, testInfo) => {
     let empty = true;
@@ -201,7 +202,14 @@ for (const [width, height, columns] of [
       exact: true,
     });
     await expect(heading).toBeVisible();
-    if (width < 500) expect((await heading.boundingBox())!.height).toBeLessThanOrEqual(40);
+    if (width < 500) {
+      const title = (await heading.boundingBox())!;
+      expect(title.height).toBeLessThanOrEqual(40);
+      expect(title.width).toBeGreaterThanOrEqual(width / 3);
+      const model = page.getByRole('link', { name: /Подключение модели/ });
+      await expect(model).toBeInViewport({ ratio: 1 });
+      expect(await model.evaluate((link) => link.scrollWidth <= link.clientWidth)).toBe(true);
+    }
     const history = page.getByRole('region', { name: 'История сообщений', exact: true });
     await expect(history.getByRole('table')).toHaveCount(6);
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
