@@ -5315,6 +5315,18 @@
       "DiagramChoice": {
         "additionalProperties": false,
         "properties": {
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
           "label": {
             "title": "Label",
             "type": "string"
@@ -5323,7 +5335,7 @@
             "$ref": "#/components/schemas/DiagramSource-Output"
           }
         },
-        "required": ["source", "label"],
+        "required": ["source", "label", "created_at"],
         "title": "DiagramChoice",
         "type": "object"
       },

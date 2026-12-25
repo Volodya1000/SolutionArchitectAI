@@ -94,7 +94,7 @@ const server = setupServer(
 it('keeps separate drafts but exposes only the chosen action and its instructions', async () => {
   server.use(
     http.get('/api/tasks/:task/diagram-sources', () =>
-      HttpResponse.json([{ source: sketchFixture.source, label: 'Черновик №7' }]),
+      HttpResponse.json([{ source: sketchFixture.source, created_at: null, label: 'Черновик №7' }]),
     ),
     http.get('/api/tasks/:task/chats/:chat/proposal-choices', () =>
       HttpResponse.json(proposalChoicesFixture),
@@ -191,7 +191,7 @@ it('shows a returned sketch while an earlier empty history request is still pend
       return HttpResponse.json([sketch]);
     }),
     http.get('/api/tasks/:task/diagram-sources', () =>
-      HttpResponse.json([{ source: sketch.source, label: 'Черновик №7' }]),
+      HttpResponse.json([{ source: sketch.source, created_at: null, label: 'Черновик №7' }]),
     ),
     http.post('/api/tasks/:task/chats/:chat/sketches', () => {
       snapshot = {

@@ -16,7 +16,7 @@ import {
 import { taskKeys } from '../../shared/api/queries/query-keys';
 import { useTaskScope } from '../../shared/api/scope/task-context';
 import { Button } from '../../shared/ui/button';
-import { revisionLabel } from '../../shared/ui/labels/revision-label';
+import { diagramChoiceLabel, revisionLabel } from '../../shared/ui/labels/revision-label';
 import { useChatAction } from '../../shared/ui/navigation/chat-action';
 
 export function DiagramPicker({ taskId, chatId }: { taskId: string; chatId: string }) {
@@ -97,9 +97,7 @@ function DiagramForm({ taskId, chatId }: { taskId: string; chatId: string }) {
             <option value="">Выберите редакцию</option>
             {options.map((choice) => (
               <option key={JSON.stringify(choice.source)} value={JSON.stringify(choice.source)}>
-                {choice.source.kind === 'git'
-                  ? revisionLabel(choice.label, choice.source.sha)
-                  : choice.label}
+                {diagramChoiceLabel(choice)}
               </option>
             ))}
           </select>

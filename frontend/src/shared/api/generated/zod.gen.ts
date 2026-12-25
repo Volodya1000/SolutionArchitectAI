@@ -869,6 +869,7 @@ export const zDiagramSourceOutput = z.discriminatedUnion('kind', [
  * DiagramChoice
  */
 export const zDiagramChoice = z.object({
+  created_at: z.iso.datetime({ offset: true }).nullable(),
   label: z.string(),
   source: zDiagramSourceOutput,
 });

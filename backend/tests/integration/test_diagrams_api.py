@@ -234,6 +234,10 @@ async def test_unavailable_optional_git_base_does_not_hide_saved_drafts(
             DiagramChoice.model_validate(value)
             for value in (await client.get(root + "/diagram-sources")).json()
         ]
+        saved: DiagramChoice = next(item for item in before if item.source.kind == "draft")
+        assert saved.created_at is not None
+        assert saved.created_at.utcoffset() is not None
+        assert saved.label == "Черновик №1"
         repository_path: Path = resources.repository.commands.repository_path(
             resources.scope.repository_id
         )

@@ -36,8 +36,8 @@ const observedSources: unknown[] = [];
 const server = setupServer(
   http.get('/api/tasks/:task/diagram-sources', () =>
     HttpResponse.json([
-      { source: { ...modelSource, version: 3 }, label: 'Черновик №3' },
-      { source: modelSource, label: 'Черновик №2' },
+      { source: { ...modelSource, version: 3 }, created_at: null, label: 'Черновик №3' },
+      { source: modelSource, created_at: null, label: 'Черновик №2' },
     ]),
   ),
   http.post('/api/tasks/:task/diagram-views', () => HttpResponse.json({ views: modelViews })),
@@ -265,7 +265,7 @@ async function editPort(port: string) {
   const user = userEvent.setup();
   server.use(
     http.get('/api/tasks/:task/diagram-sources', () =>
-      HttpResponse.json([{ source: modelSource, label: 'Черновик №2' }]),
+      HttpResponse.json([{ source: modelSource, created_at: null, label: 'Черновик №2' }]),
     ),
   );
   mount('matrix');

@@ -2823,6 +2823,10 @@ export type DesignItem = {
  */
 export type DiagramChoice = {
   /**
+   * Created At
+   */
+  created_at: string | null;
+  /**
    * Label
    */
   label: string;

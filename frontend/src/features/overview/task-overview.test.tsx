@@ -451,7 +451,7 @@ it('separates saved intermediate projections from the seven unfinished final art
   const source = { kind: 'draft', version: 4, digest: 'd'.repeat(64) };
   server.use(
     http.get('/api/tasks/:id/diagram-sources', () =>
-      HttpResponse.json([{ source, label: 'Снимок 4' }]),
+      HttpResponse.json([{ source, created_at: null, label: 'Снимок 4' }]),
     ),
     http.post('/api/tasks/:id/draft-export/preview', () =>
       HttpResponse.json({
@@ -716,7 +716,11 @@ it('opens the matching first design before acceptance and offers a switch from a
     http.get('/api/tasks/:id/overview', () => HttpResponse.json(data)),
     http.get('/api/tasks/:id/diagram-sources', () =>
       HttpResponse.json(
-        [current, previous].map((source) => ({ source, label: 'Снимок ' + source.version })),
+        [current, previous].map((source) => ({
+          source,
+          created_at: null,
+          label: 'Снимок ' + source.version,
+        })),
       ),
     ),
     http.get('/api/tasks/:id/proposals', () =>

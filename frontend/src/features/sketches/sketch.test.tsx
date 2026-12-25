@@ -23,7 +23,7 @@ import { SketchPicker } from './sketch-picker';
 
 const server = setupServer(
   http.get('/api/tasks/:task/diagram-sources', () =>
-    HttpResponse.json([{ source: sketchFixture.source, label: 'Черновик №7' }]),
+    HttpResponse.json([{ source: sketchFixture.source, created_at: null, label: 'Черновик №7' }]),
   ),
   http.get('/api/tasks/:task/sketches/:id', ({ params }) =>
     HttpResponse.json(

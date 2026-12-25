@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -85,6 +86,7 @@ class DiagramView(DTO):
 class DiagramChoice(DTO):
     source: DiagramSource
     label: str
+    created_at: datetime | None = None
 
 
 class DiagramViewChoice(DTO):

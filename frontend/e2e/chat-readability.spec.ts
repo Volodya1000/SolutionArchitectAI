@@ -143,7 +143,11 @@ for (const [width, columns] of [
         },
       }),
       [`/api/tasks/${defaultTaskId}/diagram-sources`]: [
-        { label: 'Сохранённая редакция', source: { kind: 'git', sha: 'a'.repeat(40) } },
+        {
+          created_at: null,
+          label: 'Сохранённая редакция',
+          source: { kind: 'git', sha: 'a'.repeat(40) },
+        },
       ],
       '/api/chats': [snapshot.chat],
       [`/api/chats/${chatId}`]: snapshot,

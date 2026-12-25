@@ -7,7 +7,7 @@ import { useModelWorkspace } from './model-state';
 import { TaskLink } from '../../shared/ui/navigation/task-link';
 import { Button } from '../../shared/ui/button';
 import { displayText } from '../../shared/ui/content/display-text';
-import { revisionLabel } from '../../shared/ui/labels/revision-label';
+import { diagramChoiceLabel } from '../../shared/ui/labels/revision-label';
 
 function canEditDraft({ source, sources }: ReturnType<typeof useModelWorkspace>) {
   const latest = latestDiagramSource(sources.data);
@@ -136,9 +136,7 @@ function SourcePicker({ state }: { state: ReturnType<typeof useModelWorkspace> }
             )}
             {choices.map((choice) => (
               <option key={JSON.stringify(choice.source)} value={JSON.stringify(choice.source)}>
-                {choice.source.kind === 'git'
-                  ? revisionLabel(choice.label, choice.source.sha)
-                  : choice.label}
+                {diagramChoiceLabel(choice)}
               </option>
             ))}
           </select>

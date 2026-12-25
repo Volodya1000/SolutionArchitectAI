@@ -96,7 +96,7 @@ const server = setupServer(
     }),
   ),
   http.get('/api/tasks/:task/diagram-sources', () =>
-    HttpResponse.json([{ source, label: 'Черновик №1 · сегодня' }]),
+    HttpResponse.json([{ source, created_at: null, label: 'Черновик №1 · сегодня' }]),
   ),
   http.post('/api/tasks/:task/diagram-views', () =>
     HttpResponse.json({
@@ -119,9 +119,9 @@ it('starts with the newest available draft even if the server lists old drafts f
   server.use(
     http.get('/api/tasks/:task/diagram-sources', () =>
       HttpResponse.json([
-        { source, label: 'Черновик №1' },
-        { source: newest, label: 'Черновик №8' },
-        { source: { kind: 'git', sha: 'a'.repeat(40) }, label: 'История' },
+        { source, created_at: null, label: 'Черновик №1' },
+        { source: newest, created_at: null, label: 'Черновик №8' },
+        { source: { kind: 'git', sha: 'a'.repeat(40) }, created_at: null, label: 'История' },
       ]),
     ),
     http.post('/api/tasks/:task/diagram-views', async ({ request }) =>
@@ -189,8 +189,12 @@ it('retains the chosen immutable source when a newer revision is inserted', asyn
   server.use(
     http.get('/api/tasks/:task/diagram-sources', () =>
       HttpResponse.json([
-        { source: { kind: 'git', sha: 'b'.repeat(40) }, label: 'Новая публикация' },
-        { source, label: 'Черновик №1 · сегодня' },
+        {
+          source: { kind: 'git', sha: 'b'.repeat(40) },
+          created_at: null,
+          label: 'Новая публикация',
+        },
+        { source, created_at: null, label: 'Черновик №1 · сегодня' },
       ]),
     ),
   );

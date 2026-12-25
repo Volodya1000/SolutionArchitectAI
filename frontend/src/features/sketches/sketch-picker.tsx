@@ -17,7 +17,7 @@ import { useTaskScope } from '../../shared/api/scope/task-context';
 import { sessionStore } from '../../shared/storage/session-storage';
 import { Button } from '../../shared/ui/button';
 import { FormFields } from '../../shared/ui/forms/form-fields';
-import { revisionLabel } from '../../shared/ui/labels/revision-label';
+import { diagramChoiceLabel } from '../../shared/ui/labels/revision-label';
 import { useSketchCommand } from './use-sketch-command';
 import { useChatAction } from '../../shared/ui/navigation/chat-action';
 
@@ -177,9 +177,7 @@ function SketchSourceChoice({
         <option value="">Выберите редакцию</option>
         {sources.map((choice) => (
           <option key={diagramSourceKey(choice.source)} value={diagramSourceKey(choice.source)}>
-            {choice.source.kind === 'git'
-              ? revisionLabel(choice.label, choice.source.sha)
-              : choice.label}
+            {diagramChoiceLabel(choice)}
           </option>
         ))}
       </select>

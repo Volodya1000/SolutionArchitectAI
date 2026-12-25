@@ -77,7 +77,8 @@ class SqlAlchemyDiagramStore:
             [
                 DiagramChoice(
                     source=GitDiagramSource(sha=sha),
-                    label=f"Публикация черновика №{version} · {created:%d.%m.%Y %H:%M} · {sha[:8]}",
+                    label=f"Публикация черновика №{version} · {sha[:8]}",
+                    created_at=created,
                 )
                 for version, created, sha in publications
                 if sha is not None
@@ -85,7 +86,8 @@ class SqlAlchemyDiagramStore:
             + [
                 DiagramChoice(
                     source=DraftDiagramSource(version=version, digest=digest),
-                    label=f"Черновик №{version} · {created:%d.%m.%Y %H:%M}",
+                    label=f"Черновик №{version}",
+                    created_at=created,
                 )
                 for version, created, digest in drafts
             ]

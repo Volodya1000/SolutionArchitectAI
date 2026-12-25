@@ -116,7 +116,7 @@ const server = setupServer(
     }),
   ),
   http.get('/api/tasks/:task/diagram-sources', () =>
-    HttpResponse.json([{ source, label: 'Черновик №1' }]),
+    HttpResponse.json([{ source, created_at: null, label: 'Черновик №1' }]),
   ),
   http.post('/api/tasks/:task/model-data', () =>
     HttpResponse.json({
@@ -251,12 +251,35 @@ it.each(['invalid', ''])(
   },
 );
 
+it('shows the saved revision in the same local time as the proposal', async () => {
+  const created = '2026-12-25T22:04:54Z';
+  server.use(
+    http.get('/api/tasks/:task/diagram-sources', () =>
+      HttpResponse.json([
+        {
+          source: { kind: 'draft', version: 2, digest: 'c'.repeat(64) },
+          created_at: null,
+          label: 'Черновик №2',
+        },
+        { source, label: 'Черновик №1', created_at: created },
+      ]),
+    ),
+  );
+  mount('/model?draft=1');
+  const label = 'Черновик №1 · ' + new Date(created).toLocaleString('ru-RU');
+  expect(await screen.findByRole('combobox', { name: 'Редакция' })).toHaveDisplayValue(label);
+});
+
 it('resolves the overview draft number to its immutable digest instead of the latest snapshot', async () => {
   server.use(
     http.get('/api/tasks/:task/diagram-sources', () =>
       HttpResponse.json([
-        { source: { kind: 'draft', version: 2, digest: 'c'.repeat(64) }, label: 'Черновик №2' },
-        { source, label: 'Черновик №1' },
+        {
+          source: { kind: 'draft', version: 2, digest: 'c'.repeat(64) },
+          created_at: null,
+          label: 'Черновик №2',
+        },
+        { source, created_at: null, label: 'Черновик №1' },
       ]),
     ),
   );
@@ -278,14 +301,14 @@ it('waits for refreshed revisions before auto-pinning a cached old default after
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   client.setQueryData(
     [...createTaskScope(task).key, 'diagram-sources'],
-    [{ source, label: 'Черновик №1' }],
+    [{ source, created_at: null, label: 'Черновик №1' }],
   );
   server.use(
     http.get('/api/tasks/:task/diagram-sources', async () => {
       await delay(20);
       return HttpResponse.json([
-        { source: latest, label: 'Черновик №2' },
-        { source, label: 'Черновик №1' },
+        { source: latest, created_at: null, label: 'Черновик №2' },
+        { source, created_at: null, label: 'Черновик №1' },
       ]);
     }),
     http.post('/api/tasks/:task/model-view', () =>
