@@ -49,7 +49,7 @@ export function DocumentCard({
             expanded ? `Скрыть историю ${document.name}` : `История версий ${document.name}`
           }
         >
-          {expanded ? 'Скрыть историю' : 'История версий и загрузка новой'}
+          {expanded ? 'Скрыть историю' : 'История версий'}
         </Button>
       </div>
       {!expanded && (
