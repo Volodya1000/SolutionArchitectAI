@@ -49,7 +49,7 @@
 | --- | ---: | ---: | ---: |
 | Приложение | 661 → 661 | 2880 → 2880 | 8456 → 8479 |
 | Alembic | 33 → 33 | 77 → 77 | 145 → 145 |
-| Тесты | 308 → 321 | 2634 → 2625 | 9303 → 9322 |
+| Тесты | 308 → 322 | 2634 → 2626 | 9303 → 9324 |
 | Фабрики и помощники тестов | 50 → 53 | 195 → 209 | 606 → 630 |
 | Tools | 54 → 54 | 405 → 405 | 1511 → 1518 |
 
@@ -64,7 +64,17 @@
 внешней аннотацией и имена, полученные распаковкой, в цикле или в `with`.
 Изменения атрибутов исключений, двойников и HTTP-обработчиков относятся к атрибутам
 базовых классов. Три поля контракта Import Linter типизированы. Для двух UUID
-демонстрации добавлен `Final`. Миграции не редактировались.
+демонстрации добавлен `Final`. Файлы ревизий и схема базы данных сохранены.
+
+При проверке обновления схемы на PostgreSQL Alembic дважды предупредил об устаревшем
+разделении путей к модулям. [Проверка двух путей](../../backend/tests/unit/test_migration_paths.py)
+воспроизвела ошибку. Имена каталогов с пробелом и запятой распадались на части.
+С [настройкой `path_separator = os`](../../backend/alembic.ini) оба пути сохраняются
+целиком, тест проходит с `-W error::DeprecationWarning`. Повторный запуск
+[интеграционного сценария](../../backend/tests/integration/test_proposal_acceptance_transactions.py)
+`test_upgrade_keeps_6a_review_and_accepts_it_with_decision_audit` прошёл с тем же флагом.
+После отката и повторного применения миграции сохранена строка JSON прежнего предложения.
+Проверены принятие версии 2 и имя участника, принявшего предложение.
 
 Проверка отдельных имён не гарантирует, что каждый локальный тип записан явно.
 При отдельном подсчёте первых привязок без предшествующей аннотации по всем четырём каталогам
@@ -103,10 +113,10 @@ mypy также вывел `Result[UUID, str, int]` и `Row[UUID, str, int] | No
 остановился с 3451 собранным случаем и двумя ошибками импорта. Модули
 `test_chat_titles.py` и `test_decision_memory.py` имели одинаковые имена в unit и integration.
 На той же базе с одноразовым `--import-mode=importlib` собрались все 3475 случаев.
-После закрепления режима в проекте обычная команда собирает 3479. Сравнение мультимножеств
+После закрепления режима в проекте обычная команда собирает 3480. Сравнение мультимножеств
 имён и параметров без изменившихся путей не нашло потерь. Добавлены две пробы инструментов,
-[проверка одноимённых модулей с разными фикстурами](../../backend/tests/quality/test_test_import_boundaries.py)
-и отказ при подмене запрошенного типа схемы.
+[проверка одноимённых модулей с разными фикстурами](../../backend/tests/quality/test_test_import_boundaries.py),
+отказ при подмене запрошенного типа схемы и проверка путей Alembic.
 
 | Крупный файл на исходной базе | Сценарии после переноса | Максимум строк в одном тестовом модуле | Случаи до → после |
 | --- | --- | ---: | ---: |
@@ -114,6 +124,13 @@ mypy также вывел `Result[UUID, str, int]` и `Row[UUID, str, int] | No
 | `unit/test_design_core.py`, 878 строк | [Контекст](../../backend/tests/unit/design/test_context.py), создание, подтверждение источников, предварительный просмотр и правила | 239 | 25 → 25 |
 | `integration/test_proposals_api.py`, 898 строк | [История](../../backend/tests/integration/proposals/test_history.py), решения, гонки, источники и генерация | 247 | 22 → 22 |
 | `review/proposal.test.tsx`, 929 строк | [Запуск](../../frontend/src/features/proposals/review/scenarios/proposal-start.test.tsx), исправления, доказательства, решения и доступ | 263 | 31 → 31 |
+
+Дополнительно сопоставлены сами проверки. В трёх наборах Python все 344 исходных
+выражения `assert` и вызова `pytest.raises` сохранились в функциях с прежними именами.
+После усиления проверок эскиза их 348. У сценариев предложений в TypeScript совпали
+118 цепочек проверок `expect(...)` после нормализации форматирования и равнозначной
+замены `['operation_id']` на `.operation_id` у проверенных команд. Сравнение деревьев
+помогает обнаружить пропуски при переносе, а поведение проверено запуском сценариев.
 
 Фабрики [эскизов](../../backend/test_helpers/sketch_generation.py) и
 [каталога](../../backend/test_helpers/design_catalogue.py) создают новые значения.
@@ -134,6 +151,40 @@ mypy также вывел `Result[UUID, str, int]` и `Row[UUID, str, int] | No
 местное время, хотя фикстуры задавали часы в UTC. Теперь в них зафиксировано местное
 время с сериализацией в ISO. Все 9 проверок этих модулей прошли отдельно в
 `Europe/Moscow`, `UTC` и `America/New_York` с прежними точными ожиданиями.
+
+## Воспроизведение проверок
+
+Команда `uv run --locked --project backend python -m tools.quality` принимает
+название этапа. В `quality-probes` прошли 150 проверок. Ещё 42 быстрые проверки
+отнесены к `backend-unit`. Этап `contracts` подтвердил совпадение HTTP-схемы и клиента,
+границы модулей и отказы на заведомо ошибочных примерах TypeScript. Для повторения
+сбора нужны `uv run --locked --project backend pytest --collect-only -q backend/tests`,
+`pnpm --dir frontend exec vitest list --json` и `pnpm --dir frontend exec playwright test --list`.
+
+В `backend-static` пройдены строгий mypy по 1123 файлам, Ruff, Pylint, Bandit,
+15 контрактов импортов и проверка когнитивной сложности. Этап `repository-static`
+проверил рабочие процессы CI, орфографию, YAML, Markdown и локальные ссылки.
+Этап `frontend-static` прошёл с ESLint, Prettier и TypeScript. Сборка
+`pnpm --dir frontend build` успешна. Vite предупредил о размере модуля чатов
+в 595,90 кБ после минификации и 177,60 кБ после gzip. Порог 500 кБ сохранён.
+
+В двух запусках с PostgreSQL и Git прошли 61 и 53 проверки. Девять проверок работы
+с источниками повторяются в обоих запусках, всего проверено 105 разных сценариев.
+Для повторения из корня репозитория можно выполнить обе команды.
+
+```sh
+uv run --locked --project backend python -m tools.quality backend-integration --workers 0 -- \
+  backend/tests/integration/proposals \
+  backend/tests/integration/test_sql_loading_efficiency.py::test_clarification_read_batches_questions_decisions_and_risks \
+  backend/tests/integration/test_proposal_acceptance_transactions.py \
+  backend/tests/integration/test_discussions.py \
+  backend/tests/integration/test_clarification_commands.py
+uv run --locked --project backend python -m tools.quality backend-integration --workers 0 -- \
+  backend/tests/integration/proposals/test_sources.py \
+  backend/tests/integration/test_architecture_publication.py \
+  backend/tests/integration/test_design_entry_api.py \
+  backend/tests/integration/test_proposal_applicability_api.py
+```
 
 ## Браузерная проверка
 
