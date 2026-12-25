@@ -39,6 +39,7 @@ from solution_architect_ai.di.main import create_app
 from solution_architect_ai.di.providers.architecture import ScopedArchitectureFactory
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.infrastructure.git.repository import LocalArchitectureRepository
+from solution_architect_ai.persistence.models import TaskRow
 from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID
 
 
@@ -71,6 +72,7 @@ async def publication_resources(
     *,
     observer: PublicationObserver | None = None,
     seed: ArchitectureModel | None = None,
+    reserved_branch: str | None = None,
 ) -> AsyncGenerator[PublicationResources]:
     monkeypatch.setenv("SAA_GIT__ROOT", str(tmp_path / "git"))
     monkeypatch.setenv("SAA_STORAGE__ROOT", str(tmp_path / "files"))
@@ -92,13 +94,20 @@ async def publication_resources(
             DEFAULT_TASK_ID
         )
         await service.provision_workspace(seed)
+        sessions: async_sessionmaker[AsyncSession] = await app.state.dishka_container.get(
+            async_sessionmaker[AsyncSession]
+        )
+        if reserved_branch is not None:
+            session: AsyncSession
+            async with sessions.begin() as session:
+                task: TaskRow | None = await session.get(TaskRow, DEFAULT_TASK_ID)
+                assert task is not None
+                assert task.branch_ref is None
+                task.branch_ref = reserved_branch
         binding: TaskBinding = await service.initialize(uuid4())
         gate.enabled = True
         repository: LocalArchitectureRepository = await app.state.dishka_container.get(
             LocalArchitectureRepository
-        )
-        sessions: async_sessionmaker[AsyncSession] = await app.state.dishka_container.get(
-            async_sessionmaker[AsyncSession]
         )
         actor: ActorContext = await app.state.dishka_container.get(ActorContext)
         workspace: WorkspacePublicationService = await app.state.dishka_container.get(

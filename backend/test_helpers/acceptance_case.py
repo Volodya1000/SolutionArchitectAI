@@ -121,8 +121,11 @@ async def acceptance_resources(
     *,
     data_flows: bool = False,
     interactions: bool = False,
+    reserved_branch: str | None = None,
 ) -> AsyncGenerator[AcceptanceCase]:
-    async with publication_resources(tmp_path, monkeypatch) as resources:
+    async with publication_resources(
+        tmp_path, monkeypatch, reserved_branch=reserved_branch
+    ) as resources:
         chat_id: UUID = uuid4()
         session: AsyncSession
         async with resources.sessions() as session, session.begin():
