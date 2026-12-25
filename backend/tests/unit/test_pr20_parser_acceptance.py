@@ -70,6 +70,7 @@ from solution_architect_ai.application.protocols.outbound.store_context_protocol
 from solution_architect_ai.application.services.discussion_service import DiscussionService
 from solution_architect_ai.application.services.document_service import DocumentService
 from solution_architect_ai.domain.documents import DocumentFragment, ParsedDocument, SourceLocator
+from solution_architect_ai.domain.requirements import RequirementCategory
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
 from solution_architect_ai.infrastructure.parsers.document_parser import DocumentParser
 from solution_architect_ai.infrastructure.parsers.document_validator import DOCX_MIME
@@ -104,7 +105,7 @@ def test_literal_pipe_statement_keeps_its_exact_candidate_quote(
         RequirementsExtraction(
             requirements=[
                 ExtractedRequirement(
-                    category="functional",
+                    category=RequirementCategory.FUNCTIONAL,
                     original_text=PIPE_STATEMENT,
                     normalized_text=PIPE_STATEMENT,
                     evidence=[

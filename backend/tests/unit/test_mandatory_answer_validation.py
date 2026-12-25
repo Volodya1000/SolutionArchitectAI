@@ -77,7 +77,7 @@ def test_current_factual_correction_is_reviewable_after_reopening_without_histor
         author_id=uuid4(),
         author="Архитектор",
         created_at=datetime.now(UTC),
-        requirement_ids=[requirement.id],
+        requirement_ids=(requirement.id,),
     )
     previous: DecisionResult = current.model_copy(
         update={"decision_id": uuid4(), "question_revision": 1}

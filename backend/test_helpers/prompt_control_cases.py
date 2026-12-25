@@ -23,6 +23,7 @@ from solution_architect_ai.domain.documents import (
     ParsedDocument,
     SourceLocator,
 )
+from solution_architect_ai.domain.requirements import RequirementCategory
 
 PROFILE: Final = ModelProfile("test", StructuredMode.JSON_TEXT, 1048576, 16384, 512, 32768, False)
 READING: Final[str] = (
@@ -84,7 +85,7 @@ def operation_context(result: str, rule: str) -> ClarificationContext:
     requirements: list[RequirementView] = [referenced_requirement(document, f) for f in fragments]
     row: RequirementView = RequirementView(
         id=uuid4(),
-        category="functional",
+        category=RequirementCategory.FUNCTIONAL,
         original_text="\n".join(f.text for f in cells),
         normalized_text="\n".join(f.text for f in cells),
         sources=[r.sources[0] for r in requirements[:3]],

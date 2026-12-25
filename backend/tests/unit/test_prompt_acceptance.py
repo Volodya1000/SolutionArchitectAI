@@ -191,14 +191,14 @@ def resume(result: ClarificationReviewResult) -> None:
         questions=result.questions,
         conflict_assessments=result.assessments,
     )
+    source_sha: str | None = view.questions[0].sources[0].sha256
+    assert source_sha is not None
     check_resume(
         view,
         ResumeRun(
             operation_id=uuid4(),
             question_revisions={q.id: q.revision for q in view.questions},
-            source_versions=[
-                SourceVersion(version_id=UUID(int=2), sha256=view.questions[0].sources[0].sha256)
-            ],
+            source_versions=[SourceVersion(version_id=UUID(int=2), sha256=source_sha)],
         ),
     )
 

@@ -226,7 +226,7 @@ def pending_assumption() -> DecisionResult:
         author_id=UUID(int=5),
         author="Architect",
         created_at=datetime(2026, 12, 1, tzinfo=UTC),
-        requirement_ids=[UUID(int=6)],
+        requirement_ids=(UUID(int=6),),
         assumption=AssumptionDetails(
             responsible="Owner",
             verification_condition="Review",

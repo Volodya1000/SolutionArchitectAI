@@ -64,6 +64,7 @@ from solution_architect_ai.application.models.outbound.clarification_review_mode
     ReviewedQuestionDecision,
 )
 from solution_architect_ai.domain.documents import DocumentFragment, ParsedDocument
+from solution_architect_ai.domain.requirements import EvidenceStatus
 from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
 from solution_architect_ai.infrastructure.llm.response_decoder import PydanticResponseDecoder
@@ -203,7 +204,7 @@ def saved_storage_review_fixture(
                 fragment_id=str(parent.fragment_id),
                 locator=LocatorView.model_validate(asdict(parent.locator)),
                 quote=text,
-                status="verified",
+                status=EvidenceStatus.VERIFIED,
                 reason=None,
             )
         )

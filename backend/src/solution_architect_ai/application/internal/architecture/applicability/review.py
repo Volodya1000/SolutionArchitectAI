@@ -22,6 +22,7 @@ from solution_architect_ai.application.internal.models.design_agent_models impor
 from solution_architect_ai.application.internal.models.design_context_models import DesignContext
 from solution_architect_ai.application.models.inbound.applicability_models import (
     ApplicabilityChoice,
+    ApplicabilityKind,
 )
 from solution_architect_ai.domain.architecture.checks import (
     CheckOrigin,
@@ -44,7 +45,7 @@ from solution_architect_ai.domain.architecture.requirements import (
 from solution_architect_ai.domain.requirements import RequirementCategory
 
 VALIDATOR: Final[str] = "architect-applicability/v1"
-type Obligation = tuple[SubjectKind, Requirement | ArchitectureRule]
+type Obligation = tuple[ApplicabilityKind, Requirement | ArchitectureRule]
 
 
 def ambiguous_obligations(context: DesignContext) -> tuple[Obligation, ...]:

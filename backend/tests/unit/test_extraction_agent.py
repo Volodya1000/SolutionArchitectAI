@@ -150,7 +150,7 @@ def test_context_labels_do_not_confuse_equal_text_in_different_versions(part: Co
 
 def candidate(part: ContextPart, text: str = "Сохранять отчёты.") -> ExtractedRequirement:
     return ExtractedRequirement(
-        category="functional",
+        category=RequirementCategory.FUNCTIONAL,
         original_text="Система должна сохранять отчёты.",
         normalized_text=text,
         evidence=[

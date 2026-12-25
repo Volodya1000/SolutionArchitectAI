@@ -58,7 +58,7 @@ from solution_architect_ai.application.models.inbound.model_profile import (
     StructuredMode,
 )
 from solution_architect_ai.domain.documents import ParsedDocument
-from solution_architect_ai.domain.requirements import EvidenceStatus
+from solution_architect_ai.domain.requirements import EvidenceStatus, RequirementCategory
 
 FIRST: Final[str] = "Responses take no more than 3 seconds. "
 SECOND: Final[str] = "If the directory fails, preserve confirmed bookings."
@@ -146,7 +146,9 @@ def test_partial_physical_fragment_does_not_count_as_complete_inventory() -> Non
     context: ClarificationContext = range_context()
     selected: ExtractiveInventory = ExtractiveInventory(
         requirements=[
-            SelectedRequirement(category="constraint", source_fragment_ids=[f"f0:0:{len(FIRST)}"])
+            SelectedRequirement(
+                category=RequirementCategory.CONSTRAINT, source_fragment_ids=[f"f0:0:{len(FIRST)}"]
+            )
         ],
         contradictions=[],
         non_requirement_fragments=[],
@@ -169,7 +171,7 @@ def test_extractive_row_uses_one_authentic_contiguous_span_within_one_physical_f
     selected: ExtractiveInventory = ExtractiveInventory(
         requirements=[
             SelectedRequirement(
-                category="constraint",
+                category=RequirementCategory.CONSTRAINT,
                 source_fragment_ids=list(source_selection_bindings(context.part)),
             )
         ],

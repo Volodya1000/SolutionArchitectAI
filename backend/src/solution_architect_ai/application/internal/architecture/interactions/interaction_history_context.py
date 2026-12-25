@@ -82,7 +82,7 @@ def _matching_history_alias(
         after
     ):
         return None
-    identifier: str = path.split("/")[-1].removesuffix(".json")
+    identifier: str = path.rsplit("/", maxsplit=1)[-1].removesuffix(".json")
     return identities.get(identifier)
 
 

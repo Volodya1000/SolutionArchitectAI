@@ -358,7 +358,7 @@ async def add_decision(
         author_id=uuid4(),
         author="Architect",
         created_at=datetime.now(UTC),
-        requirement_ids=question.requirement_ids,
+        requirement_ids=tuple(question.requirement_ids),
     )
     risk: RiskView = RiskView(
         id=uuid4(), decision_id=decision.decision_id, consequences="Delay", mitigation="Review"

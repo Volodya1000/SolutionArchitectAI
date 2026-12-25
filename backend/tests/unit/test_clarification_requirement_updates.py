@@ -50,7 +50,7 @@ def access_scenario() -> tuple[
         author_id=UUID(int=5),
         author="Owner",
         created_at=datetime(2026, 11, 29, tzinfo=UTC),
-        requirement_ids=[first.id],
+        requirement_ids=(first.id,),
     )
     return first, second, question, decision
 

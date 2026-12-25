@@ -41,6 +41,7 @@ from solution_architect_ai.application.internal.models.proposal_state import (
     ProposalState,
 )
 from solution_architect_ai.application.models.inbound.proposal_models import (
+    ProposalStatus,
     ProposalView,
     StartProposal,
 )
@@ -98,7 +99,7 @@ def review_envelope(case: EvaluationCase, run: RunResult) -> ProposalRecord:
         chat_id=case.input.chat_id,
         parent_proposal_id=None,
         request_text=context.request_text,
-        status="running",
+        status=ProposalStatus.RUNNING,
         base_version=1,
         base_digest=pins.digest,
         base_head="a" * 40,
