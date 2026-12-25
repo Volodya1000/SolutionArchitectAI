@@ -8,8 +8,10 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { zDraftView } from '../../shared/api/generated/zod.gen';
 import {
+  proposalChoicesFixture,
   proposalFixture,
   proposalProgressFixture,
+  proposalReceiptFixture,
 } from '../../shared/api/resources/proposal-test-fixtures';
 import { createTaskScope, TaskContext } from '../../shared/api/scope/task-context';
 import {
@@ -305,6 +307,145 @@ it('keeps preparation immediately available for an explicit completed-analysis e
   expect(
     screen.queryByRole('button', { name: 'Подготовить новое предложение' }),
   ).not.toBeInTheDocument();
+});
+
+function existingModelDiscussion() {
+  const chat = {
+    id: proposalFixture.chat_id,
+    task_id: taskId,
+    title: 'Перенос архива',
+    created_at: basis.created_at,
+  };
+  const draft = zDraftView.parse({
+    ...basis,
+    model: {
+      ...basis.model,
+      objects: [
+        {
+          id: fixtureId('archive'),
+          name: 'Архив',
+          kind: 'system',
+          alias: null,
+          owner_id: null,
+          platform_id: null,
+          storage_id: null,
+          attributes: [{ name: 'design_origin', value: 'archive' }],
+          approval: {},
+          quality: {},
+          provenance: { kind: 'ai', author: 'Проектировщик' },
+        },
+      ],
+      views: [
+        {
+          id: proposalFixture.view_id,
+          name: 'Платежи и архив',
+          folder_id: fixtureId('folder'),
+          viewpoint: 'logical',
+          renderer: {
+            canvas: null,
+            direction: null,
+            engine: null,
+            image: null,
+            layout: null,
+            source: null,
+          },
+        },
+      ],
+    },
+  });
+  server.use(
+    http.get('/api/tasks/:task/architecture-draft', () => HttpResponse.json(draft)),
+    http.get('/api/tasks/:task/proposals', () => HttpResponse.json([proposalFixture])),
+    http.get('/api/tasks/:task/chats', () => HttpResponse.json([chat])),
+    http.get('/api/tasks/:task/chats/:chat/proposal-choices', () =>
+      HttpResponse.json({ ...proposalChoicesFixture, base_version: basis.version }),
+    ),
+  );
+  return chat;
+}
+
+it('opens a linked element discussion and restores its saved request', async () => {
+  const chat = existingModelDiscussion();
+  const link = `/tasks/${taskId}/proposals?chat=${chat.id}`;
+  const first = show(link);
+  const request = await screen.findByRole('textbox', { name: 'Запрос изменения' });
+  expect(request).toBeVisible();
+  expect(screen.getByRole('combobox', { name: 'Обсуждение для предложения' })).toHaveValue(chat.id);
+  await userEvent.type(request, 'Добавить архив');
+  first.unmount();
+  show(link);
+  expect(await screen.findByRole('textbox', { name: 'Запрос изменения' })).toHaveValue(
+    'Добавить архив',
+  );
+});
+
+it('keeps a linked architecture rebuild separate from an element request', async () => {
+  const chat = existingModelDiscussion();
+  show(`/tasks/${taskId}/proposals?rebuildChat=${chat.id}`);
+  expect(
+    await screen.findByRole('button', { name: 'Обновить архитектуру по требованиям' }),
+  ).toBeEnabled();
+  const picker = screen.getByLabelText('Обсуждение для предложения');
+  expect(picker).not.toBeVisible();
+  await userEvent.click(screen.getByText('Изменить отдельный элемент модели'));
+  expect(picker).toBeVisible();
+  expect(picker).toHaveValue('');
+  expect(screen.queryByRole('textbox', { name: 'Запрос изменения' })).not.toBeInTheDocument();
+});
+
+it('starts a rebuild exactly once in the newly created discussion from proposal history', async () => {
+  const chat = {
+    ...existingModelDiscussion(),
+    title: 'Пересмотр схем · черновик №' + basis.version,
+  };
+  const other = { ...chat, id: fixtureId('manual-chat'), title: 'Проектирование архитектуры' };
+  const requests: unknown[] = [];
+  let created = false;
+  server.use(
+    http.get('/api/tasks/:task/chats', () => HttpResponse.json(created ? [other, chat] : [other])),
+    http.post('/api/tasks/:task/chats', () => {
+      created = true;
+      return HttpResponse.json(chat, { status: 201 });
+    }),
+    http.post('/api/tasks/:task/chats/:chat/proposals', async ({ params, request }) => {
+      requests.push({ chatId: params['chat'], body: await request.json() });
+      return HttpResponse.json(proposalReceiptFixture(), { status: 202 });
+    }),
+  );
+  show();
+  await userEvent.click(
+    await screen.findByRole('button', { name: 'Подготовить новое предложение' }),
+  );
+  await userEvent.click(
+    await screen.findByRole('button', { name: 'Обновить архитектуру по требованиям' }),
+  );
+  expect(
+    await screen.findByRole('article', { name: 'Предложение изменения модели' }),
+  ).toBeVisible();
+  expect(requests).toHaveLength(1);
+  expect(requests[0]).toMatchObject({
+    chatId: chat.id,
+    body: {
+      design_scope: 'initial_architecture',
+      expected_version: basis.version,
+      replace_existing: true,
+    },
+  });
+});
+
+it('never substitutes another discussion for a closed rebuild link', async () => {
+  const chat = existingModelDiscussion();
+  const other = { ...chat, id: fixtureId('another-chat'), title: 'Проектирование архитектуры' };
+  server.use(
+    http.get('/api/tasks/:task/chats', () =>
+      HttpResponse.json([{ ...chat, state: 'closed' }, other]),
+    ),
+  );
+  show(`/tasks/${taskId}/proposals?rebuildChat=${chat.id}`);
+  const resume = await screen.findByRole('link', { name: 'Открыть обсуждение и возобновить тему' });
+  expect(resume).toBeVisible();
+  expect(resume).toHaveAttribute('href', `/tasks/${taskId}/chats/${chat.id}`);
+  expect(screen.queryByRole('button', { name: 'Обновить архитектуру по требованиям' })).toBeNull();
 });
 
 it.each([

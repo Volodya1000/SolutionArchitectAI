@@ -394,7 +394,7 @@ it('marks clarification complete only for a completed analysis without open ques
   show();
   const progress = await screen.findByRole('region', { name: 'Ход проектирования' });
   const clarification = within(progress).getByRole('link', { name: /Уточнить требования/ });
-  expect(within(clarification).getByText('Нет вопросов')).toBeVisible();
+  expect(within(clarification).getByText('Нет открытых вопросов')).toBeVisible();
   expect(within(progress).getByText('Анализ выполнен')).toBeVisible();
 });
 
@@ -467,8 +467,10 @@ it('separates saved intermediate projections from the seven unfinished final art
     'href',
     `/tasks/${taskId}/model?draft=5&view=${fixtureId('overview-view')}`,
   );
-  expect(screen.getByText(/Модель основана на другом анализе или цикле/)).toBeVisible();
-  expect(screen.getByText('Черновик №5 · цикл анализа 3')).toBeVisible();
+  const summary = screen.getByRole('region', { name: 'Состояние архитектуры' });
+  expect(within(summary).getByText(/Модель использует другую версию требований/)).toBeVisible();
+  expect(within(summary).getByText('Черновик №5')).toBeVisible();
+  expect(summary).not.toHaveTextContent('цикл анализа');
   expect(screen.queryByRole('combobox', { name: 'Редакция комплекта' })).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole('link', { name: 'Посмотреть артефакты' }));
   await userEvent.selectOptions(

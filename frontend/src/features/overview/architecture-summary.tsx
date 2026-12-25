@@ -18,10 +18,7 @@ export function ArchitectureSummary({ overview }: { overview: TaskOverviewData }
       </div>
       {architecture ? (
         <>
-          <p className="overview-description">
-            Черновик №{architecture.draft_version}
-            {architecture.cycle !== null && ` · цикл анализа ${architecture.cycle + 1}`}
-          </p>
+          <p className="overview-description">Черновик №{architecture.draft_version}</p>
           {!architecture.valid && (
             <p className="overview-warning">
               Схемы недоступны. Структура рабочего черновика не прошла проверку.
@@ -29,8 +26,8 @@ export function ArchitectureSummary({ overview }: { overview: TaskOverviewData }
           )}
           {!architecture.selected_analysis_matches && (
             <p className="overview-warning">
-              Модель основана на другом анализе или цикле. Её схемы не подтверждают результат
-              выбранного анализа.
+              Модель использует другую версию требований. Сверьте изменения на странице
+              «Проектирование», прежде чем использовать схемы.
             </p>
           )}
           {!architecture.valid && architecture.last_valid_version !== null && (

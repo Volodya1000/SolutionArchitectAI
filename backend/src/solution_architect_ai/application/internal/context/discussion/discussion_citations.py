@@ -45,7 +45,7 @@ class DiscussionCitationStream:
     def replace(self, match: re.Match[str]) -> str:
         label: str | None = self._requirements.label(match[1], match[2])
         if label is None:
-            return self._requirements.reject()
+            return self._requirements.reject(match)
         if self.references is None:
             return match[0]
         if match[2] in self._requirements.alias_by_url:

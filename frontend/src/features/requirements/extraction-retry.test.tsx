@@ -117,18 +117,25 @@ it('preserves a source correction and its reason after a lost response and remou
   const user = userEvent.setup();
   const first = show({ ...failedExtraction, error_code: 'evidence_invalid' });
   expect(await screen.findByText(/Кандидатов сохранено: 53/)).toBeVisible();
-  expect(screen.getByRole('link', { name: /Открыть проблемный фрагмент/ })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: 'Открыть проблемный фрагмент' })).toHaveAttribute(
     'href',
     `/tasks/${retryTaskId}/documents?version=${source.version_id}&fragment=${source.fragment_id}&run=${failedExtraction.id}`,
   );
+  expect(screen.getByText('Строка 7 · Восстановление')).not.toBeVisible();
+  await user.click(screen.getByText('Место в документе'));
+  expect(screen.getByText('Строка 7 · Восстановление')).toBeVisible();
   const save = screen.getByRole('button', { name: 'Сохранить привязку и продолжить' });
   const reason = screen.getByRole('textbox', { name: 'Причина исправления' });
-  const selected = { name: /Проверить выбранный источник/ };
+  const selected = { name: 'Проверить выбранный источник' };
   expect(save).toBeDisabled();
   expect(screen.queryByRole('link', selected)).not.toBeInTheDocument();
   await user.type(reason, 'Сверено');
   expect(save).toBeDisabled();
   await user.clear(reason);
+  expect(screen.getByRole('option', { name: 'Фрагмент 1' })).toHaveValue(
+    fixtureId('alternative-fragment'),
+  );
+  expect(screen.getByRole('option', { name: 'Фрагмент 2' })).toHaveValue(target.fragment_id);
   await user.selectOptions(
     screen.getByRole('combobox', { name: 'Правильный фрагмент' }),
     target.fragment_id,

@@ -116,13 +116,15 @@ it('shows the full effective requirement and original pinned quote even without 
   expect(screen.getByText(requirement.normalized_text)).toBeVisible();
   const panel = screen.getByRole('complementary', { name: 'Предмет и источники обсуждения' });
   expect(within(panel).getByText(source.quote, { selector: '.readable-content p' })).toBeVisible();
-  expect(within(panel).getByRole('link', { name: 'Источник · Строки 2–3' })).toHaveAttribute(
+  expect(within(panel).getByRole('link', { name: 'Открыть источник' })).toHaveAttribute(
     'href',
     `/documents?version=${fixtureId('v1')}&fragment=${fixtureId('fragment')}&run=${fixtureId('analysis')}`,
   );
   expect(within(panel).queryByText('Блокирующих вопросов: 0')).not.toBeInTheDocument();
   expect(within(panel).getByText(new RegExp(`SHA-256: ${fixtureHash('abc')}`))).not.toBeVisible();
+  expect(within(panel).getByText('Строки 2–3 · Срок')).not.toBeVisible();
   await userEvent.click(within(panel).getByText('Технические сведения источника'));
+  expect(within(panel).getByText('Строки 2–3 · Срок')).toBeVisible();
   expect(within(panel).getByText(new RegExp(`SHA-256: ${fixtureHash('abc')}`))).toBeVisible();
 });
 
@@ -254,7 +256,7 @@ it('shows only the selected immutable fragment in a direct source discussion', a
   expect(screen.getByText(source.quote, { selector: '.readable-content p' })).toBeVisible();
   expect(screen.queryByText('Соседний фрагмент')).not.toBeInTheDocument();
   expect(screen.queryByText('Уточнения A-01')).not.toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Источник · Строки 2–3' })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: 'Открыть источник' })).toHaveAttribute(
     'href',
     `/documents?version=${fixtureId('v1')}&fragment=${fixtureId('fragment')}`,
   );

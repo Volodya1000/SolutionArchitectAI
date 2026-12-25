@@ -4,6 +4,12 @@ import { SourceGroupLabel } from '../../shared/ui/labels/source-group-label';
 import { groupSources } from '../../shared/ui/labels/group-sources';
 import type { SourceRef } from '../../shared/api/resources/extractions';
 
+function citationLabel(source: SourceRef, index: number, count: number) {
+  if (source.locator?.kind === 'lines') return count > 1 ? `Цитата ${index + 1}` : 'Открыть цитату';
+  const label = 'Открыть цитату · ' + sourceLabel(source);
+  return count > 1 ? label + ' · ' + displayTitle(source.quote, 'Фрагмент', 80) : label;
+}
+
 export function Evidence({
   sources,
   showGroupLabel = true,
@@ -41,9 +47,7 @@ export function Evidence({
                     selection={{ id: requirementId, label: requirementText }}
                     runId={runId}
                   >
-                    Открыть цитату
-                    {!/^Строк/iu.test(sourceLabel(source)) && <> · {sourceLabel(source)}</>}
-                    {sources.length > 1 && <> · {displayTitle(source.quote, 'Фрагмент', 80)}</>}
+                    {citationLabel(source, index, sources.length)}
                   </CitationLink>
                 ) : (
                   <>

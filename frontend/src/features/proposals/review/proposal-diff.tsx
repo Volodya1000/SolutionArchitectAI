@@ -41,7 +41,7 @@ function ProposalChanges({
               <pre>{change.before ?? 'Отсутствует в базовой редакции'}</pre>
             </div>
             <div>
-              <h5>{current === undefined ? '+ Предлагается' : 'Текущая база №' + current}</h5>
+              <h5>{current === undefined ? '+ Предлагается' : 'Стало в редакции №' + current}</h5>
               <ChangeAuthor origin={changeOrigin(change.after)} />
               <pre>{change.after ?? 'Удалено из модели'}</pre>
             </div>
@@ -68,7 +68,7 @@ export function ProposalStaleComparison({ proposal }: { proposal: ProposalView }
   return (
     <section aria-label="Что изменилось с момента предложения">
       <h4>Что изменилось с момента предложения</h4>
-      <p>Текущая база: черновик №{comparison.version}</p>
+      <p>Текущая редакция №{comparison.version}</p>
       {comparison.diagnostic && (
         <p role="alert" className="notice">
           {comparisonDiagnostics[comparison.diagnostic] ??

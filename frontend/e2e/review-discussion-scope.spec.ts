@@ -81,7 +81,9 @@ test('a source panel uses the server scope and keeps another requirement assumpt
   await pinned.getByText('Оригинал цитаты', { exact: true }).click();
   await expect(pinned.locator('pre')).toHaveText(firstCondition);
   const address = new URL(
-    (await pinned.getByRole('link', { name: /^Источник ·/ }).getAttribute('href')) ?? '',
+    (await pinned
+      .getByRole('link', { name: 'Открыть источник', exact: true })
+      .getAttribute('href')) ?? '',
     page.url(),
   );
   expect(address.searchParams.get('version')).toBe(version.version_id);

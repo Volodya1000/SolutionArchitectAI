@@ -11,7 +11,7 @@ import { DecisionMeta } from './status';
 import { DecisionSources } from './decision-sources';
 import type { DecisionBasis } from './use-decision-basis';
 import type { ReactNode } from 'react';
-import { sourceName, sourceLocation } from './source-label';
+import { sourceName, sourceCaption } from './source-label';
 import { VersionedSourceLabel } from './versioned-source-label';
 
 type CardProps = { entry: MemoryEntry; version: number; chatId: string | undefined };
@@ -138,11 +138,11 @@ function GroundSources({
   return (
     <div className="decision-ground-sources">
       <SourceActions
-        sources={display.sources.filter(({ source }) => ids.includes(source.id))}
+        sources={display.sources}
+        ids={ids}
         decisionId={entry.decision.id}
         version={version}
         chatId={chatId}
-        named
       />
     </div>
   );
@@ -184,30 +184,33 @@ function SourceNotes({
 
 function SourceActions({
   sources,
-  named = false,
+  ids,
   ...props
 }: {
   sources: DecisionDisplay['sources'];
-  named?: boolean;
+  ids?: string[];
   decisionId: string;
   version: number;
   chatId: string | undefined;
 }) {
-  return sources.map(({ source }, index) => (
-    <SourceAction
-      key={source.id}
-      source={source}
-      {...props}
-      compact={named}
-      label={
-        named ? (
-          <SourceLinkLabel source={source} sources={sources} position={index} />
-        ) : (
-          'Открыть источник'
-        )
-      }
-    />
-  ));
+  return sources.map(({ source }, index) => {
+    if (ids && !ids.includes(source.id)) return null;
+    return (
+      <SourceAction
+        key={source.id}
+        source={source}
+        {...props}
+        compact={Boolean(ids)}
+        label={
+          ids ? (
+            <SourceLinkLabel source={source} sources={sources} position={index} />
+          ) : (
+            'Открыть источник'
+          )
+        }
+      />
+    );
+  });
 }
 
 function SourceLinkLabel({
@@ -222,14 +225,13 @@ function SourceLinkLabel({
   const versions = sources.some(
     (item) =>
       item.source.version_id !== source.version_id &&
-      sourceName(item.source) === sourceName(source) &&
-      sourceLocation(item.source) === sourceLocation(source),
+      sourceName(item.source) === sourceName(source),
   );
   return versions ? (
     <VersionedSourceLabel source={source} position={position} />
   ) : (
     <>
-      {sourceName(source)} · {sourceLocation(source)}
+      {sourceName(source)} · {sourceCaption(source, position)}
     </>
   );
 }

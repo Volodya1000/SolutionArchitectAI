@@ -77,7 +77,7 @@ export function ProposalChoiceFields({
   const selected = choices.requirements.find((item) => item.id === draft.requirementId);
   return (
     <>
-      <p>База: черновик №{choices.base_version}</p>
+      <p>На основе редакции №{choices.base_version}</p>
       <ProposalSelection
         choices={choices}
         requirementId={draft.requirementId}

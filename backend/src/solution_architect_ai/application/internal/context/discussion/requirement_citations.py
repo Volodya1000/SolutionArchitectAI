@@ -43,8 +43,10 @@ class RequirementCitations:
         self.known: set[str] = set(self.codes.values())
         self.unconfirmed: bool = False
 
-    def reject(self) -> str:
+    def reject(self, token: re.Match[str] | None = None) -> str:
         self.unconfirmed = True
+        if token and token.start() and token.string[token.start() - 1] in '«“„"':
+            return "ссылка не подтверждена"
         return "«ссылка не подтверждена»"
 
     def notice(self) -> str:
@@ -54,8 +56,8 @@ class RequirementCitations:
             (url.partition("&requirement=")[0] for url in self.targets.values()), "/requirements"
         )
         return (
-            "\n\n> **Проверьте ссылки на требования.** ИИ указал номер, которого нет среди "
-            "переданных требований, или дал ссылку на другое требование. "
+            "\n\n> **Проверьте ссылки на требования.** Контекст чата не подтверждает номер "
+            "или адрес требования. Такая ссылка скрыта. "
             f"[Сверить требования]({register})"
         )
 
@@ -80,10 +82,10 @@ class RequirementCitations:
 
     def _render(self, token: re.Match[str]) -> str:
         if not _technical(token):
-            return token[0] if "R-" + token["number"] in self.known else self.reject()
+            return token[0] if "R-" + token["number"] in self.known else self.reject(token)
         alias: str = "r" + token["number"]
         if token["dash"] or alias not in self.targets:
-            return self.reject()
+            return self.reject(token)
         label: str = self.codes.get(alias, "требование")
         return f"[{label}]({self.targets[alias]})"
 

@@ -172,7 +172,11 @@ it('accepts only the reviewed proposal and requires a separate reasoned command 
     'Нет замера времени ответа',
   );
   await userEvent.click(await screen.findByRole('button', { name: 'Принять в черновик' }));
-  expect(await screen.findByText('черновик №8 · основание №7', { exact: false })).toBeVisible();
+  expect(await screen.findByText('Принято в черновик')).toBeVisible();
+  expect(screen.getByText('№8')).toBeVisible();
+  expect(screen.getByRole('region', { name: 'Предмет и решение' })).toHaveTextContent(
+    'На основе редакции №7',
+  );
   expect(publications).toHaveLength(0);
   expect(decisions).toEqual([
     expect.objectContaining({

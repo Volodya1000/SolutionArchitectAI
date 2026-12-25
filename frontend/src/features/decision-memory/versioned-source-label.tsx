@@ -1,6 +1,6 @@
 import { useDocumentVersionLabel } from '../../shared/ui/labels/use-document-version-label';
 import type { MemorySource } from './decision-display';
-import { sourceName, sourceLocation } from './source-label';
+import { sourceName, sourceCaption } from './source-label';
 
 export function VersionedSourceLabel({
   source,
@@ -10,10 +10,13 @@ export function VersionedSourceLabel({
   position: number;
 }) {
   const { version, label } = useDocumentVersionLabel(source.version_id);
-  return (
+  return version.isSuccess ? (
     <>
-      {version.isSuccess ? label : `${sourceName(source)} · снимок ${position + 1}`} ·{' '}
-      {sourceLocation(source)}
+      {label} · {sourceCaption(source, position)}
+    </>
+  ) : (
+    <>
+      {sourceName(source)} · снимок {position + 1}
     </>
   );
 }

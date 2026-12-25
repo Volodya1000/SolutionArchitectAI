@@ -160,6 +160,10 @@ test('persisted reference keeps A04 calls separate from response flows across A0
     `${root}/model?${new URLSearchParams({ snapshot: JSON.stringify(choice.source), view: usage.view_id, section: 'interactions', tab: 'matrix', interaction: call.id }).toString()}`,
   );
   await page.getByRole('dialog').getByRole('button', { name: 'Обсудить', exact: true }).click();
+  const composer = page.getByRole('textbox', { name: 'Сообщение', exact: true });
+  await expect(composer).toBeInViewport();
+  await page.getByRole('button', { name: 'Контекст и действия', exact: true }).press('Enter');
+  await expect(composer).toBeHidden();
   await expect(page.getByText('Обсуждение взаимодействий', { exact: true })).toBeVisible();
   const chatId = new URL(page.url()).pathname.split('/').at(-1)!;
   const discussion = zDiscussionView.parse(

@@ -127,10 +127,11 @@ function PreparedArchitecture({
 }
 
 function ModelActions({ draft }: { draft: DraftView }) {
+  const [search] = useSearchParams();
   return (
     <>
       {canRebuild(draft) && <ProposalDiscussion initial={draft} key={draft.version} />}
-      <details>
+      <details open={search.has('chat')}>
         <summary>Изменить отдельный элемент модели</summary>
         <ProposalDiscussion />
       </details>

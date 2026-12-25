@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { expectModelActions } from './chat-helpers';
 import { snapshotSchema } from '../src/shared/api/contracts/chat-contracts';
 import { zDraftView, zProjectSummary, zTaskSummary } from '../src/shared/api/generated/zod.gen';
 import { defaultTaskId } from '../src/shared/api/scope/task-address';
@@ -58,7 +59,36 @@ const snapshot = snapshotSchema.parse({
   ],
 });
 
-for (const width of [1440, 1024, 390, 360]) {
+async function switchSketches(page: Page) {
+  const input = page.getByRole('textbox', { name: 'Сообщение', exact: true });
+  const flow = page.getByRole('button', { name: 'Эскиз потоков данных', exact: true });
+  const calls = page.getByRole('button', { name: 'Эскиз взаимодействий', exact: true });
+  const instruction = page.getByRole('textbox', { name: 'Что показать на эскизе', exact: true });
+  await input.fill('Что обновилось в справочнике?');
+  await page.getByRole('button', { name: 'Контекст и действия', exact: true }).press('Enter');
+  await flow.press('Enter');
+  await expect(input).toBeHidden();
+  await expect(flow).toHaveAttribute('aria-expanded', 'true');
+  await instruction.fill('Передача справочника');
+  await calls.press('Enter');
+  await expect(flow).toHaveAttribute('aria-expanded', 'false');
+  await expect(calls).toHaveAttribute('aria-expanded', 'true');
+  await expect(instruction).toHaveValue('');
+  await instruction.fill('Запрос обновления');
+  await flow.press('Enter');
+  await expect(instruction).toHaveValue('Передача справочника');
+  await page.getByRole('button', { name: 'Вернуться к сообщению', exact: true }).press('Enter');
+  await expect(instruction).toBeHidden();
+  await expect(input).toBeInViewport();
+  await expect(input).toHaveValue('Что обновилось в справочнике?');
+}
+
+for (const [width, columns] of [
+  [1440, 2],
+  [1024, 4],
+  [390, 2],
+  [360, 1],
+] as const) {
   test(`conversation actions and Markdown tables fit at ${width}px`, async ({ page }, testInfo) => {
     let empty = true;
     const project = zProjectSummary.parse({
@@ -214,6 +244,7 @@ for (const width of [1440, 1024, 390, 360]) {
     await expect(
       page.getByRole('button', { name: 'Предложить изменение', exact: true }),
     ).toBeVisible();
+    await expectModelActions(page, columns);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
@@ -222,5 +253,6 @@ for (const width of [1440, 1024, 390, 360]) {
     await expect(history).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'Сообщение' })).toBeInViewport();
     await page.screenshot({ path: testInfo.outputPath(`conversation-${width}.png`) });
+    await switchSketches(page);
   });
 }

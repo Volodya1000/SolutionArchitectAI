@@ -55,6 +55,15 @@ def test_unknown_or_misattributed_requirement_never_becomes_a_fact_or_link(answe
     assert render(list(answer)) == result
 
 
+def test_unknown_number_quoted_in_a_denial_has_no_duplicate_quotes_or_false_target() -> None:
+    answer: str = "Реестр не содержит требования «R-99». Есть R-17."
+    expected: str = "Реестр не содержит требования «ссылка не подтверждена». Есть R-17."
+    for split in range(len(answer) + 1):
+        checked: str = render([answer[:split], answer[split:]])
+        assert checked.partition("\n")[0] == expected
+        assert checked.count("[Сверить требования]") == 1
+
+
 def test_aliases_resolve_only_to_actual_codes_in_the_current_call() -> None:
     answer: str = "[r0], [R-09](ref:r1), ref:r0, r1."
     expected: str = f"[R-17]({_FIRST}), [R-09]({_SECOND}), [R-17]({_FIRST}), [R-09]({_SECOND})."

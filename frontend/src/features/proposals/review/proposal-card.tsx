@@ -169,13 +169,8 @@ function ProposalHeading({
           )}
           {proposalStatus(proposal, progress)}
         </span>
-        {(!proposal || proposal.accepted_version) && (
-          <small>
-            {' '}
-            · {proposal?.accepted_version ? `черновик №${proposal.accepted_version} · ` : ''}
-            основание №{progress.base_version}
-          </small>
-        )}
+        {proposal?.accepted_version && <span> №{proposal.accepted_version}</span>}
+        {!proposal && <small> · На основе редакции №{progress.base_version}</small>}
       </p>
     </header>
   );

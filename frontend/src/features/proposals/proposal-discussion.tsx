@@ -1,5 +1,4 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
-import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { z } from 'zod';
 import { chatSchema } from '../../shared/api/contracts/chat-contracts';
@@ -23,19 +22,23 @@ function topic(draft: DraftView) {
 export function ProposalDiscussion({ initial }: { initial?: DraftView }) {
   const scope = useTaskScope();
   const [search, setSearch] = useSearchParams();
-  const [chatId, setChatId] = useState(search.get('chat') ?? '');
+  // Whole-model and single-element proposals can coexist on this page.
+  // Keep their destinations separate when returning via a link or browser history.
+  const parameter = initial?.model?.objects.length ? 'rebuildChat' : 'chat';
+  const chatId = search.get(parameter) ?? '';
+  function selectChat(id: string) {
+    const next = new URLSearchParams(search);
+    next.delete(parameter === 'chat' ? 'rebuildChat' : 'chat');
+    next.set(parameter, id);
+    void setSearch(next);
+  }
   const chats = useQuery({
     ...chatListOptions(scope),
     retry: false,
   });
   const create = useCreateDiscussion(
     initial ? topic(initial) : 'Проектирование архитектуры',
-    (id) => {
-      setChatId(id);
-      const next = new URLSearchParams(search);
-      next.set('chat', id);
-      void setSearch(next);
-    },
+    selectChat,
     chatId,
   );
   if (initial)
@@ -46,7 +49,7 @@ export function ProposalDiscussion({ initial }: { initial?: DraftView }) {
       <p>Для изменений существующей модели выберите, где сохранить обсуждение предложения.</p>
       <label>
         Обсуждение для предложения
-        <select value={chatId} onChange={(event) => setChatId(event.target.value)}>
+        <select value={chatId} onChange={(event) => selectChat(event.target.value)}>
           <option value="">Выберите обсуждение</option>
           {chats.data
             ?.filter((chat) => chat.state === 'open')
@@ -85,15 +88,20 @@ function SelectedDiscussion({
 }) {
   if (!chatId || !chats) return null;
   const chat = chats.find((item) => item.id === chatId);
-  if (!chat || chat.state !== 'open')
-    return (
-      <p className="notice">
-        Выбранное обсуждение недоступно или завершено.{' '}
-        <TaskLink to={`/chats/${chatId}`}>Открыть обсуждение и возобновить тему</TaskLink>
-      </p>
-    );
+  if (!chat || chat.state !== 'open') return <UnavailableDiscussion chatId={chatId} />;
 
   return <ProposalForm key={chatId} taskId={taskId} chatId={chatId} />;
+}
+
+function UnavailableDiscussion({ chatId }: { chatId: string }) {
+  return (
+    <p className="notice">
+      Выбранное обсуждение недоступно или завершено.{' '}
+      <TaskLink to={`/chats/${encodeURIComponent(chatId)}`}>
+        Открыть обсуждение и возобновить тему
+      </TaskLink>
+    </p>
+  );
 }
 function LaunchExplanation({ draft }: { draft: DraftView }) {
   const updating = Boolean(draft.model?.objects.length);
@@ -114,6 +122,23 @@ function LaunchExplanation({ draft }: { draft: DraftView }) {
     </>
   );
 }
+
+function findDesignDiscussion(
+  chats: readonly z.infer<typeof chatSchema>[],
+  draft: DraftView,
+  chatId: string,
+) {
+  const title = topic(draft);
+  return chats.find((chat) => {
+    if (chat.state !== 'open' || chat.discussion_kind) return false;
+    if (chatId) return chat.id === chatId;
+    return (
+      chat.title === title ||
+      (!draft.model?.objects.length && chat.title === 'Проектирование архитектуры')
+    );
+  });
+}
+
 function InitialDiscussion({
   initial,
   chats,
@@ -128,12 +153,8 @@ function InitialDiscussion({
   if (chats.isPending) return <p role="status">Проверяем историю задачи…</p>;
   if (chats.isError) return <QueryError error={chats.error} retry={() => void chats.refetch()} />;
 
-  const available = chats.data.filter((chat) => chat.state === 'open' && !chat.discussion_kind);
-  const selected =
-    available.find((chat) => chat.id === chatId) ??
-    available.find(
-      (chat) => chat.title === topic(initial) || chat.title === 'Проектирование архитектуры',
-    );
+  const selected = findDesignDiscussion(chats.data, initial, chatId);
+  if (chatId && !selected) return <UnavailableDiscussion chatId={chatId} />;
   return (
     <section className="entry-panel">
       <LaunchExplanation draft={initial} />

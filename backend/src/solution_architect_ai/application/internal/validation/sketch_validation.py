@@ -27,7 +27,10 @@ from solution_architect_ai.application.models.inbound.sketch_graph_models import
     SketchNode,
     SketchSource,
 )
-from solution_architect_ai.application.models.outbound.sketch_models import SketchGenerationContext
+from solution_architect_ai.application.models.outbound.sketch_models import (
+    DocumentSketchSource,
+    SketchGenerationContext,
+)
 from solution_architect_ai.domain.architecture.common import SubjectKind, SubjectRef
 from solution_architect_ai.domain.architecture.model import ArchitectureObject
 
@@ -62,11 +65,28 @@ def validated_sketch(
         if previous_graph is not None:
             _validate_stable_node(node, previous_graph)
     validate_catalog_roles(graph, context.model)
-    items: tuple[SketchNode | SketchEdge, ...] = (*graph.nodes, *graph.edges)
-    used: set[str] = {citation.ref for item in items for citation in item.evidence}
     if previous_graph is not None:
         _validate_stable_edges(graph, previous_graph)
-    return _validated_graph(graph, tuple(source for source in sources if source.ref in used))
+    return _visible_graph(graph, preview=isinstance(context.source, DocumentSketchSource))
+
+
+def _visible_graph(graph: SketchGraph, *, preview: bool) -> SketchGraph:
+    # The temporary BRD sketch illustrates documented paths. Only editable chat
+    # sketches need to retain unconnected participants between iterations.
+    endpoints: set[str] = {key for edge in graph.edges for key in (edge.source, edge.target)}
+    nodes: tuple[SketchNode, ...] = tuple(
+        node for node in graph.nodes if not preview or node.id in endpoints
+    )
+    items: tuple[SketchNode | SketchEdge, ...] = (*nodes, *graph.edges)
+    used: set[str] = {citation.ref for item in items for citation in item.evidence}
+    return SketchGraph(
+        title=graph.title,
+        kind=graph.kind,
+        nodes=nodes,
+        edges=graph.edges,
+        notes=graph.notes,
+        sources=tuple(source for source in graph.sources if source.ref in used),
+    )
 
 
 def _validate_prose(graph: SketchGraph) -> None:

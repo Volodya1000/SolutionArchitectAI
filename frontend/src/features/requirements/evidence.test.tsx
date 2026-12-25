@@ -62,3 +62,42 @@ it('separates documents and versions while keeping same-page quotations addressa
   await userEvent.click(screen.getByText('Оригинал формулировки'));
   expect(screen.getByText('Полная исходная формулировка')).toBeVisible();
 });
+
+it('numbers identical text citations across saved versions without repeating their text', async () => {
+  const quote = 'Часы работы музея';
+  const versions = [fixtureId('opening-v1'), fixtureId('opening-v2')];
+  const sources: SourceRef[] = versions.map((versionId) => ({
+    file_id: fixtureId('schedule'),
+    version_id: versionId,
+    fragment_id: fixtureId('opening'),
+    sha256: null,
+    locator: { kind: 'lines', start: 5, end: 5, section: 'Расписание', path: '' },
+    quote,
+    status: 'verified',
+    reason: null,
+  }));
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <MemoryRouter>
+        <Evidence
+          sources={sources}
+          originalText={quote}
+          runId={fixtureId('run')}
+          requirementId={fixtureId('hours')}
+          requirementText={quote}
+        />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  await userEvent.click(screen.getByText('Цитаты (2)'));
+  expect(screen.getAllByRole('link')).toHaveLength(2);
+  for (const [index, versionId] of versions.entries()) {
+    expect(screen.getByRole('link', { name: 'Цитата ' + (index + 1) })).toHaveAttribute(
+      'href',
+      `/documents?version=${versionId}&fragment=${fixtureId('opening')}&run=${fixtureId('run')}`,
+    );
+  }
+  expect(screen.queryByText(quote, { exact: false })).toBeNull();
+});

@@ -7,6 +7,7 @@ from typing import Final
 _CODE: Final[re.Pattern[str]] = re.compile(r"^R-[0-9]{1,5}[.:)]?\s+")
 _LITERAL: Final[str] = r"""«[^«»]*»|"[^"]*"|'[^']*'|\x60[^\x60]*\x60|“[^”]*”|„[^“]*“"""
 _QUOTED: Final[re.Pattern[str]] = re.compile(f"({_LITERAL})")
+_ONE: Final[str] = r"(?:один|одну|одна|одно|одного|одному|одним|одном|одной|одною)"
 # This is a lexical veto, never a claim of semantic equivalence. Counts matter:
 # two "once" constraints must not become one, even if the number remains present.
 _CONDITION: Final[re.Pattern[str]] = re.compile(
@@ -17,7 +18,7 @@ _CONDITION: Final[re.Pattern[str]] = re.compile(
     + r"|\b(?:по \w+скому времени)\b"
     + r"|(?:[<>!=≤≥]=?\s*)?[+-]?\d+(?:[.,:/-]\d+)*\s*%?"
     + r"|\b(?:или|либо|если|когда|кроме|только|не|нет|без|ни|нельзя|никогда|никак\w*"
-    + r"|запрещ\w*|заново|\u043e\u0431[\u0430е]|обои[хм]|кажд\w*|один|одн(?:у|а|о|ого|ому|им|ом|ой|ою)"
+    + rf"|запрещ\w*|заново|\u043e\u0431[\u0430е]|обои[хм]|кажд\w*|{_ONE}"
     + r"|два|две|двух|двумя"
     + r"|ошибк\w*|пуст\w*|нажатие|повтор\w*|изменени\w*|сохраня\w*"
     + r"|ответ\w*|запуска\w*|показыва\w*|отменя\w*|заверши\w*|любо[йеямуг]\w*|хотя бы"
@@ -110,7 +111,7 @@ def source_wording(text: str) -> str:
 def _normalize_term(value: str) -> str:
     if value.startswith(("«", '"', "'", "“", "„", "\x60", "/")) or value.isascii():
         return value
-    if re.fullmatch(r"одн(?:у|а|о|ого|ому|им|ом|ой|ою)", value, re.IGNORECASE):
+    if re.fullmatch(_ONE, value, re.IGNORECASE):
         return "один"
     return value.casefold()
 

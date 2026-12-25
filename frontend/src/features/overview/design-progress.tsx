@@ -130,7 +130,7 @@ function clarificationStage(overview: TaskOverviewData): Stage {
         : 'После анализа проверьте вопросы и сохраните решения.',
     icon: MessageCircle,
     state: noQuestions ? 'done' : answering ? 'current' : 'pending',
-    label: noQuestions ? 'Нет вопросов' : 'Не завершено',
+    label: noQuestions ? 'Нет открытых вопросов' : 'Не завершено',
     href: answering ? overview.next_action.href : overview.links.questions,
   };
 }

@@ -113,17 +113,17 @@ export function RequirementTable({
                   runId={runId}
                   brief={briefs?.get(requirement.id)}
                 />
-              </td>
-              <td>
-                <span className="register-status">
-                  {requirementState(requirement.id, requirement.category, questions, decisions)}
-                </span>
                 <RequirementClarifications
                   runId={runId}
                   requirementId={requirement.id}
                   questions={questions}
                   decisions={decisions}
                 />
+              </td>
+              <td>
+                <span className="register-status">
+                  {requirementState(requirement.id, requirement.category, questions, decisions)}
+                </span>
               </td>
               <td>
                 <Evidence

@@ -21,6 +21,36 @@ export const THEMES = ['light', 'dark', 'system'] as const;
 export const input = (page: Page) => page.getByRole('textbox', { name: LABELS.messageInput });
 export const answers = (page: Page) => page.getByRole('article', { name: LABELS.assistant });
 
+export async function expectModelActions(page: Page, columns: 1 | 2 | 4) {
+  const tools = page.getByRole('group', { name: 'Действия с моделью', exact: true });
+  const actions = tools.getByRole('button');
+  await expect(actions).toHaveText([
+    'Выбрать схему',
+    'Предложить изменение',
+    'Эскиз потоков данных',
+    'Эскиз взаимодействий',
+  ]);
+  await tools.scrollIntoViewIfNeeded();
+  await expect(tools).toBeInViewport({ ratio: 0.99 });
+  const boxes = await actions.evaluateAll((buttons) =>
+    buttons.map((button) => {
+      const { left, right, top, bottom } = button.getBoundingClientRect();
+      return { left, right, top, bottom, fits: button.scrollWidth <= button.clientWidth + 1 };
+    }),
+  );
+  for (const [index, box] of boxes.entries()) {
+    expect(box.fits).toBe(true);
+    if (index % columns) {
+      expect(box.top).toBe(boxes[index - 1]!.top);
+      expect(box.left).toBeGreaterThanOrEqual(boxes[index - 1]!.right);
+    }
+    if (index >= columns) {
+      expect(box.left).toBe(boxes[index - columns]!.left);
+      expect(box.top).toBeGreaterThanOrEqual(boxes[index - columns]!.bottom);
+    }
+  }
+}
+
 export async function openDiscussions(page: Page): Promise<void> {
   if (new URL(page.url()).pathname === '/chats') return;
   const back = page.getByRole('link', { name: 'Все обсуждения', exact: true });

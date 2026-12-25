@@ -8,6 +8,7 @@ from solution_architect_ai.application.internal.architecture.initial.context imp
     FirstDesignContext,
 )
 from solution_architect_ai.application.models.inbound.first_design import (
+    ConnectionDetails,
     DesignCall,
     FirstDesign,
     ProvenConnection,
@@ -41,13 +42,14 @@ _SECURITY: Final[re.Pattern[str]] = re.compile(
 _MODE: Final[re.Pattern[str]] = re.compile(
     r"\b(?:асинхронн\w*|синхронн\w*|a?sync(?:hronous(?:ly)?)?)\b", re.I
 )
-_BOTH: Final[re.Pattern[str]] = re.compile(
-    r"\b(?:ОБА|все|для обеих|для обоих|для всех|all|both)\s+"
+_SHARED: Final[re.Pattern[str]] = re.compile(
+    r"\b(?:(?P<pair>ОБА|для обеих|для обоих|both)|все|для всех|all)\s+"
     r"(?:(?:асинхронн\w*|синхронн\w*|a?sync(?:hronous)?)\s+)?(?:вызов\w*|запрос\w*|calls|requests)\b",
     re.I,
 )
 _UNCERTAIN: Final[re.Pattern[str]] = re.compile(
-    r"\?|\b(?:не|кроме|или|либо|возможно|например|планируется|вместо|or|except|not|for example)\b",
+    r"\?|\b(?:не|кроме|или|либо|возможно|например|планируется|вместо|запрещ\w*|нельзя|"
+    r"or|except|not|for example|forbidden|prohibited)\b",
     re.I,
 )
 
@@ -65,16 +67,23 @@ def _directed(quote: str, source: str, target: str) -> bool:
     )
 
 
-def _applies(quote: str, call: DesignCall, design: FirstDesign) -> bool:
-    if _UNCERTAIN.search(quote):
-        return False
-    shared: re.Match[str] | None = _BOTH.search(quote)
+def _clauses(text: str) -> Iterator[str]:
+    for part in re.split(r"\n|(?<=[.!?;])\s+", text):
+        if part.strip() and not _UNCERTAIN.search(part):
+            yield part.strip()
+
+
+def _applies(quote: str, call: DesignCall, design: FirstDesign, ref: str) -> bool:
+    shared: re.Match[str] | None = _SHARED.search(quote)
     if shared:
-        all_calls: bool = shared[0].casefold().startswith(("все", "для всех", "all"))
-        return (all_calls or len(design.calls) == 2) and not re.search(r"→|->|⇒|\|", quote)
+        # An unrelated operation neither invalidates nor inherits a pair contract.
+        scoped: bool = shared["pair"] is None or sum(ref in c.refs for c in design.calls) == 2
+        return scoped and not re.search(r"→|->|⇒|\|", quote)
     names: dict[str, str] = {p.key: p.name for p in design.participants}
     matches: list[str] = [
-        c.key for c in design.calls if _directed(quote, names[c.caller], names[c.target])
+        c.key
+        for c in design.calls
+        if ref in c.refs and _directed(quote, names[c.caller], names[c.target])
     ]
     return matches == [call.key] and len(re.findall(r"→|->|⇒", quote)) <= 1
 
@@ -89,7 +98,7 @@ def _mode(value: str) -> str:
     return "Асинхронный" if value.casefold().startswith(("асинхрон", "async")) else "Синхронный"
 
 
-def _facts(call: DesignCall, ref: str, quote: str, *, source: str) -> ProvenConnection | None:
+def _facts(quote: str) -> ConnectionDetails | None:
     endpoints: set[str] = {
         f"{m[1].upper()} {m['path'].rstrip('.')}" for m in _METHOD.finditer(quote)
     }
@@ -111,10 +120,7 @@ def _facts(call: DesignCall, ref: str, quote: str, *, source: str) -> ProvenConn
     endpoint: str | None = next(iter(endpoints), None)
     if endpoint and len(endpoint) > 160:
         return None
-    return ProvenConnection(
-        call_key=call.key,
-        ref=ref,
-        quote=source,
+    return ConnectionDetails(
         endpoint=endpoint,
         protocol=next(iter(protocols), None),
         port=next(iter(ports), None),
@@ -130,6 +136,29 @@ def _quotes(evidence: ProposalEvidence) -> Iterator[str]:
         return
     for pin in evidence.sources:
         yield pin.quote
+
+
+def _paired_contract(clause: str) -> bool:
+    scope: re.Match[str] | None = _SHARED.match(clause)
+    return (
+        scope is not None
+        and scope["pair"] is not None
+        and not re.search(r"→|->|⇒|\|", clause)
+        and _facts(clause) is not None
+    )
+
+
+def paired_call_refs(context: FirstDesignContext) -> tuple[str, ...]:
+    """Use only live, affirmative transport clauses scoped explicitly to two calls."""
+    return tuple(
+        alias
+        for alias, ground in context.grounds.items()
+        if any(
+            _paired_contract(clause)
+            for quote in _quotes(ground.evidence)
+            for clause in _clauses(quote)
+        )
+    )
 
 
 class DirectedCall(NamedTuple):
@@ -148,13 +177,8 @@ _DIRECTED: Final[re.Pattern[str]] = re.compile(
 def _explicit_routes(ref: str, text: str) -> Iterator[DirectedCall]:
     # Only a standalone directed API contract is binding. A mention of a port in
     # a narrative, alternative, negative example or unrelated URL is not a call.
-    for clause in re.split(r"\n|(?<=[.!?;])\s+", text):
-        candidate: str = clause.strip()
-        if (
-            _UNCERTAIN.search(candidate)
-            or not _METHOD.search(candidate)
-            or not _PORT.search(candidate)
-        ):
+    for candidate in _clauses(text):
+        if not _METHOD.search(candidate) or not _PORT.search(candidate):
             continue
         contract: re.Match[str] | None = _DIRECTED.fullmatch(candidate)
         if contract and len(re.findall(r"→|->|⇒", candidate)) == 1:
@@ -174,18 +198,21 @@ def directed_calls(context: FirstDesignContext) -> tuple[DirectedCall, ...]:
     )
 
 
-def covers_directed_apis(context: FirstDesignContext, design: FirstDesign) -> bool:
-    """Check the same nominal endpoints that were supplied as structured evidence."""
+def directed_bindings(
+    context: FirstDesignContext, design: FirstDesign
+) -> dict[DirectedCall, tuple[str, ...]]:
+    """Match the same aliases and ordered endpoints supplied as structured evidence."""
     names: dict[str, str] = {p.key: p.name.casefold() for p in design.participants}
-    supplied: set[DirectedCall] = {
-        DirectedCall(ref, names[call.caller], names[call.target])
-        for call in design.calls
-        for ref in call.refs
-    }
-    return all(
-        DirectedCall(route.ref, route.caller.casefold(), route.receiver.casefold()) in supplied
+    return {
+        route: tuple(
+            call.key
+            for call in design.calls
+            if route.ref in call.refs
+            and names[call.caller] == route.caller.casefold()
+            and names[call.target] == route.receiver.casefold()
+        )
         for route in directed_calls(context)
-    )
+    }
 
 
 def _from_pin(
@@ -193,14 +220,20 @@ def _from_pin(
 ) -> ProvenConnection | None:
     # A document may state the common mode once and list each endpoint
     # separately. Keep only clauses scoped to this call, from the same pin.
-    clauses: list[str] = [
-        part.strip()
-        for part in re.split(r"\n|(?<=[.!?;])\s+", text)
-        if part.strip() and _applies(part, call, design)
-    ]
-    if not clauses:
+    clauses: list[str] = [part for part in _clauses(text) if _applies(part, call, design, ref)]
+    facts: ConnectionDetails | None = _facts("\n".join(clauses))
+    if facts is None:
         return None
-    return _facts(call, ref, "\n".join(clauses), source=clauses[0] if len(clauses) == 1 else text)
+    return ProvenConnection(
+        call_key=call.key,
+        ref=ref,
+        quote=clauses[0] if len(clauses) == 1 else text,
+        endpoint=facts.endpoint,
+        protocol=facts.protocol,
+        port=facts.port,
+        security=facts.security,
+        mode=facts.mode,
+    )
 
 
 def _matches(

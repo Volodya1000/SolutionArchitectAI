@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Expand, X } from 'lucide-react';
 import type { ProposalView } from '../../../shared/api/resources/proposals';
 import { parameters } from './semantic-comparison';
@@ -191,10 +191,23 @@ function PreviewCatalog({ model, showCalls }: { model: Preview; showCalls: boole
     </div>
   );
 }
+// The dialog replaces the inline controls. Its trigger may no longer exist
+// when the reviewer closes it after switching to the table or catalog.
+function usePreviewFocus(expanded: boolean) {
+  const target = useRef<HTMLButtonElement>(null);
+  const wasExpanded = useRef(false);
+  useLayoutEffect(() => {
+    if (wasExpanded.current && !expanded) target.current?.focus();
+    wasExpanded.current = expanded;
+  }, [expanded]);
+  return target;
+}
+
 export function DesignPreview(model: Preview) {
   const { calls, flows } = model;
   const [showCalls, setShowCalls] = useState(!flows.length);
   const [expanded, setExpanded] = useState(false);
+  const returnFocus = usePreviewFocus(expanded);
   const [display, setDisplay] = useState<Presentation>('Диаграмма');
   if (calls.length + flows.length === 0) return null;
   const edges = previewEdges(model, showCalls);
@@ -233,6 +246,7 @@ export function DesignPreview(model: Preview) {
             <Button
               type="button"
               key={mode}
+              ref={mode === display && mode !== 'Диаграмма' ? returnFocus : undefined}
               variant="outline"
               aria-pressed={mode === display}
               onClick={() => setDisplay(mode)}
@@ -245,7 +259,12 @@ export function DesignPreview(model: Preview) {
         <>
           <div className="preview-action">
             {!expanded && (
-              <Button type="button" variant="outline" onClick={() => setExpanded(true)}>
+              <Button
+                ref={returnFocus}
+                type="button"
+                variant="outline"
+                onClick={() => setExpanded(true)}
+              >
                 <Expand size={16} aria-hidden="true" /> Развернуть схему
               </Button>
             )}

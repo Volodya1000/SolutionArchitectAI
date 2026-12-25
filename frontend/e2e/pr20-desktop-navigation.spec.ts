@@ -28,14 +28,18 @@ test('a requirement opens its question and returns with focus and a separately a
     .filter({ has: page.getByRole('link', { name: /^Открыть вопрос:/ }) })
     .first();
   await expect(row).toBeAttached();
-  await row.evaluate((element) => {
+  const scrollContext = await row.evaluate((element) => {
     const register = element.closest<HTMLElement>('[data-source-register]');
-    if (!(element instanceof HTMLElement) || !register)
+    const pageContent = register?.closest<HTMLElement>('.workspace-content');
+    if (!register || !pageContent)
       throw new Error('The requirement must be inside the real register');
-    const maximum = register.scrollHeight - register.clientHeight;
-    if (maximum <= 0) throw new Error('The fixture must exercise an overflowing register');
-    register.scrollTop = element.offsetTop < register.scrollHeight / 2 ? maximum : 0;
+    const maximum = pageContent.scrollHeight - pageContent.clientHeight;
+    const y = element.getBoundingClientRect().top - pageContent.getBoundingClientRect().top;
+    pageContent.scrollTop = y + pageContent.scrollTop < pageContent.scrollHeight / 2 ? maximum : 0;
+    return { maximum, nested: register.scrollHeight > register.clientHeight + 1 };
   });
+  expect(scrollContext.maximum).toBeGreaterThan(0);
+  expect(scrollContext.nested).toBe(false);
   await expect(row).not.toBeInViewport();
   await row.getByRole('link', { name: /^Открыть вопрос:/ }).click();
   const question = page.getByRole('region', {
@@ -60,9 +64,11 @@ test('a requirement opens its question and returns with focus and a separately a
   await question.getByRole('link', { name: 'Вернуться к выбранному требованию' }).click();
   await expect(row).toBeFocused();
   await expect(row.getByText('Добавленное условие архитектора', { exact: true })).toBeVisible();
-  await expect(
-    row.getByText('Отклонять запрос и показывать допустимый диапазон дат', { exact: true }),
-  ).toBeVisible();
+  const answer = row.getByText('Отклонять запрос и показывать допустимый диапазон дат', {
+    exact: true,
+  });
+  await expect(answer).toBeVisible();
+  expect((await answer.boundingBox())?.width).toBeGreaterThan(320);
   await expect(row.locator('time')).toHaveAttribute('datetime', /\d{4}-\d{2}-\d{2}T/);
   await expect(
     row.getByText('Основание: Решение архитектора после предметного обсуждения'),

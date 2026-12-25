@@ -201,12 +201,16 @@ it('distinguishes two versions of the same source and location under their ownin
   );
   show(entry);
   const ground = screen.getByRole('region', { name: 'R-02' });
-  const older = await within(ground).findByRole('link', { name: 'BRD.md · v1 · Строка 3' });
-  const newer = await within(ground).findByRole('link', { name: 'BRD.md · v2 · Строка 3' });
+  const older = await within(ground).findByRole('link', { name: 'BRD.md · v1 · Цитата 1' });
+  const newer = await within(ground).findByRole('link', { name: 'BRD.md · v2 · Цитата 2' });
   expect(new URL(older.getAttribute('href')!, 'http://localhost').searchParams.get('version')).toBe(
     first.version_id,
   );
   expect(new URL(newer.getAttribute('href')!, 'http://localhost').searchParams.get('version')).toBe(
     second.version_id,
   );
+  expect(within(ground).queryByText(/Строка 3/)).toBeNull();
+  await userEvent.click(screen.getByText('Исходная запись и история'));
+  await userEvent.click(screen.getByText('Идентификаторы, версии и исходные фрагменты'));
+  expect(screen.getAllByText('Строка 3')).toHaveLength(2);
 });

@@ -1,5 +1,7 @@
 import type { MemoryEntry } from '../../shared/api/resources/decision-memory';
+import { locatorText } from '../../shared/api/resources/documents';
 import { TaskLink } from '../../shared/ui/navigation/task-link';
+import { allSources } from './decision-display';
 
 export function OriginalDecision({ entry }: { entry: MemoryEntry }) {
   return (
@@ -51,13 +53,25 @@ function OriginalMetadata({ entry }: { entry: MemoryEntry }) {
             {item.code} · редакция {item.revision} · {item.id}
           </p>
         ))}
-        {entry.sources.map((source) => (
+        {allSources(entry).map((source) => (
           <section key={source.id}>
             <h3>{source.original_name || source.path || 'Источник'}</h3>
             <pre>{source.quote}</pre>
             <dl>
               <dt>Раздел</dt>
               <dd>{source.section}</dd>
+              {source.locator && (
+                <>
+                  <dt>Место в документе</dt>
+                  <dd>{locatorText(source.locator)}</dd>
+                </>
+              )}
+              {source.fragment_id && (
+                <>
+                  <dt>Фрагмент</dt>
+                  <dd>{source.fragment_id}</dd>
+                </>
+              )}
               <dt>Версия</dt>
               <dd>{source.version_id}</dd>
               <dt>SHA-256</dt>

@@ -289,8 +289,8 @@
 .register-search input {
   width: 100%;
 }
-.register-scroll {
-  max-height: 65vh;
+.table-scroll.register-scroll {
+  overflow: visible;
   border: 1px solid var(--border);
   border-radius: 0.5rem;
 }
@@ -307,11 +307,20 @@
 .requirements-table th:first-child {
   width: 11rem;
 }
-.requirements-table th:nth-child(2) {
-  width: 42%;
-}
 .requirements-table th:nth-child(3) {
-  width: 16%;
+  width: 11rem;
+}
+.requirements-table th:last-child {
+  width: 13rem;
+}
+.requirements-table .human-decision {
+  margin-block-start: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--sidebar);
+  line-height: 1.55;
+}
+.requirements-table .human-decision p {
+  margin: 0.4rem 0 0;
 }
 .requirements-table td {
   vertical-align: top;
@@ -347,11 +356,7 @@
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
-@container requirement-register (max-width: 50rem) {
-  .register-scroll {
-    max-height: none;
-    overflow: visible;
-  }
+@container requirement-register (max-width: 58rem) {
   .requirements-table,
   .requirements-table tbody {
     display: block;

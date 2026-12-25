@@ -69,6 +69,23 @@ async function importCatalog(page: Page, basis: z.infer<typeof zDraftView>) {
   expect(draft.model?.views[0]?.nodes.map((node) => node.object_id)).toEqual([systemId]);
   return { draft, catalog, componentId };
 }
+async function startElementDiscussion(page: Page) {
+  await page.getByText('Изменить отдельный элемент модели', { exact: true }).press('Enter');
+  await page.getByRole('button', { name: 'Новое обсуждение проектирования' }).click();
+  const picker = page.getByRole('combobox', { name: 'Обсуждение для предложения' });
+  const request = page.getByRole('textbox', { name: 'Запрос изменения', exact: true });
+  await request.fill('Проверить архив');
+  const address = new URL(page.url());
+  const id = address.searchParams.get('chat');
+  if (!id) throw new Error('The proposal link must identify the new discussion');
+  await picker.selectOption('');
+  await expect(request).toHaveCount(0);
+  await page.getByRole('button', { name: 'Назад по истории' }).press('Enter');
+  await expect(page).toHaveURL(address.href);
+  await expect(picker).toHaveValue(id);
+  await expect(request).toHaveValue('Проверить архив');
+}
+
 async function submitForm(
   page: Page,
   root: string,
@@ -319,7 +336,7 @@ test('own uploaded BRD reaches a first diff, rejection and child acceptance with
   const catalog = await importCatalog(page, basis);
   const ids = identifiers(catalog.draft);
   const baseline = await architectureState(page, root);
-  await page.getByRole('button', { name: 'Новое обсуждение проектирования' }).click();
+  await startElementDiscussion(page);
   const first = await submitForm(page, root, ids);
   expect(first.proposal.diff).toHaveLength(2);
   await page.getByText(/^Изменения модели \(/).focus();
@@ -386,6 +403,68 @@ test('own uploaded BRD reaches a first diff, rejection and child acceptance with
   await info.attach('design-entry.json', { path: evidencePath, contentType: 'application/json' });
 });
 
+async function checkDesignPreview(page: Page) {
+  const preview = page.getByRole('region', { name: 'Предпросмотр связей' });
+  const subject = preview.getByRole('group', { name: 'Что показать', exact: true });
+  const display = preview.getByRole('group', { name: 'Как показать', exact: true });
+  await expect(subject.getByRole('button')).toHaveText(['Данные и потоки', 'Системы и вызовы']);
+  await expect(display.getByRole('button')).toHaveText([
+    'Диаграмма',
+    'Матрица связей',
+    'Каталог объектов',
+  ]);
+  const expand = preview.getByRole('button', { name: 'Развернуть схему' });
+  await expand.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Схема предложения' });
+  const flows = dialog.getByRole('img', { name: 'Предварительная схема потоков' });
+  await expect(flows).toContainText('Передача поручения');
+  await expect(flows).toContainText('Хранилище оригиналов');
+  await page.keyboard.press('Escape');
+  await expect(expand).toBeFocused();
+  await expand.press('Enter');
+  await dialog.getByRole('button', { name: 'Системы и вызовы' }).press('Enter');
+  await expect(dialog.getByRole('img', { name: 'Предварительная схема вызовов' })).toContainText(
+    'Сохранение документа',
+  );
+  await dialog.getByRole('button', { name: 'Матрица связей' }).press('Enter');
+  const call = dialog.getByRole('row').filter({ hasText: 'Сохранение документа' });
+  await expect(call).toContainText('Приём документов → Хранилище оригиналов');
+  await dialog.getByRole('button', { name: 'Закрыть схему' }).press('Enter');
+  await expect(display.getByRole('button', { name: 'Матрица связей' })).toBeFocused();
+  await display.getByRole('button', { name: 'Каталог объектов' }).press('Enter');
+  await expect(preview.getByRole('cell', { name: 'Хранилище оригиналов' })).toBeVisible();
+  await expect(preview.getByRole('cell', { name: 'Оператор сверки' })).toHaveCount(0);
+  await display.getByRole('button', { name: 'Диаграмма' }).press('Enter');
+  await subject.getByRole('button', { name: 'Данные и потоки' }).press('Enter');
+  await expect(preview.getByRole('img', { name: 'Предварительная схема потоков' })).toBeVisible();
+}
+
+async function openAcceptedDiagrams(
+  page: Page,
+  proposal: Proposal,
+  accepted: Awaited<ReturnType<typeof architectureState>>,
+) {
+  const snapshot = { kind: 'draft', version: accepted.version, digest: accepted.digest };
+  const flows = page.getByRole('link', { name: 'Открыть потоки данных', exact: true });
+  const calls = page.getByRole('link', { name: 'Открыть вызовы систем', exact: true });
+  for (const [link, section] of [
+    [flows, 'data'],
+    [calls, 'interactions'],
+  ] as const) {
+    await expect(link).toBeVisible();
+    const target = new URL((await link.getAttribute('href')) ?? '', page.url());
+    expect(target.pathname).toBe(`/tasks/${proposal.task_id}/model`);
+    const source = zModelView.shape.source.parse(
+      JSON.parse(target.searchParams.get('snapshot') ?? 'null'),
+    );
+    expect(source).toEqual(snapshot);
+    expect(target.searchParams.get('view')).toBe(proposal.view_id);
+    expect(target.searchParams.get('section')).toBe(section);
+    expect(target.searchParams.get('tab')).toBe('diagram');
+  }
+  await flows.press('Enter');
+}
+
 test('P05 · свой BRD без каталога, отказ, выбор состава и точное принятие', async ({
   page,
 }, info) => {
@@ -421,6 +500,7 @@ test('P05 · свой BRD без каталога, отказ, выбор сос
     'Хранилище оригиналов',
   ]);
   await expect(page.getByRole('region', { name: 'Хранилище оригиналов' })).toBeVisible();
+  await checkDesignPreview(page);
   expect(await architectureState(page, root)).toEqual(baseline);
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
@@ -446,7 +526,15 @@ test('P05 · свой BRD без каталога, отказ, выбор сос
   });
   await page.reload();
   await expect(page.getByText('Принято в черновик', { exact: true })).toBeVisible();
-  await page.getByRole('link', { name: /Открыть модель черновика/ }).click();
+  await expect(page.getByRole('link', { name: /Открыть модель черновика/ })).toBeVisible();
+  await openAcceptedDiagrams(page, child, after);
+  await expect(page.getByRole('group', { name: 'Что показать' }).getByRole('button')).toHaveText([
+    'Данные и потоки',
+    'Системы и вызовы',
+  ]);
+  await expect(
+    page.getByRole('navigation', { name: 'Как показать' }).getByRole('button'),
+  ).toHaveText(['Диаграмма', 'Матрица связей', 'Каталог объектов']);
   await expect(
     page.getByRole('button', { name: 'Хранилище оригиналов', exact: true }),
   ).toBeVisible();

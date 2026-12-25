@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import type { SourceRef } from '../../shared/api/resources/extractions';
+import { locatorText } from '../../shared/api/resources/documents';
 import { Button } from '../../shared/ui/button';
 import { sameDisplayText } from '../../shared/ui/content/display-text';
 import { useDocumentVersionLabel } from '../../shared/ui/labels/use-document-version-label';
@@ -89,6 +90,15 @@ function CitationDialog({
             <strong>Формулировка модели</strong>
             <p>{requirementText}</p>
           </div>
+        )}
+        {source.locator && (
+          <details>
+            <summary>Технические сведения источника</summary>
+            <p>{locatorText(source.locator)}</p>
+            <p className="version-meta">
+              Версия {versionId} · Фрагмент {source.fragment_id}
+            </p>
+          </details>
         )}
       </div>
       <footer>{children}</footer>

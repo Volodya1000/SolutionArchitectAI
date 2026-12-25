@@ -6,6 +6,7 @@ from pydantic import JsonValue
 
 from solution_architect_ai.application.internal.architecture.initial.connection_evidence import (
     directed_calls,
+    paired_call_refs,
 )
 from solution_architect_ai.application.internal.architecture.initial.context import (
     FirstDesignContext,
@@ -22,7 +23,7 @@ from solution_architect_ai.domain.architecture.requirements import Requirement, 
 from solution_architect_ai.domain.documents import SourceLocator
 from solution_architect_ai.domain.messages import MessageRole
 
-FIRST_PROMPT_VERSION: Final = "initial-design/24"
+FIRST_PROMPT_VERSION: Final = "initial-design/25"
 INSTRUCTIONS: Final = " ".join(
     (
         "Design a first logical draft from the accepted analysis. Return one result. "
@@ -81,10 +82,13 @@ INSTRUCTIONS: Final = " ".join(
         "Every route MUST have a nonempty data list of existing dataset keys, including pushes. "
         "A read carries the returned dataset in data even when query_inputs is empty. "
         "When no data moves, do not invent a dataset or an empty route. "
-        "Use one route per end-to-end operation. call_path ALWAYS lists participant keys in CALL "
+        "Default to one route per end-to-end operation. call_path ALWAYS lists participant keys in CALL "
         "order, including every intermediary exactly once. For a read by X via B from Y return "
         'operation=read, call_path=["X","B","Y"], data=[result key]. The server generates X calling '
         "B and B calling Y and returns that result Y → B → X. Do not emit separate return routes. "
+        "Name invocation for what the caller REQUESTS and route for what the provider RETURNS. "
+        "When separate names are requested for each return, replace that multi-hop read with "
+        "two single-hop reads X → B and B → Y of the same data. Keep CALL order on each hop. "
         "query_inputs contains only separate documented query argument dataset keys, otherwise []. "
         "For write, read_write or push, start at sender and end at receiver, including intermediaries. "
         "Use a distinct invocation key, name, purpose and refs for each route. Only a call-free push "
@@ -175,7 +179,9 @@ INSTRUCTIONS: Final = " ".join(
         "FINAL API CHECK. When directed_calls is present, treat these as current evidence. Each pair "
         "must match participant names exactly. Replace conflicting old names everywhere. For each "
         "pair put the caller key immediately before the receiver key in a route.call_path. Include "
-        "its ref in invocation.refs. These are hops of one route when data pass through unchanged.",
+        "its ref in invocation.refs. Each paired_call_refs entry governs EXACTLY TWO call hops. "
+        "Cite it in invocation.refs on both. Count adjacent pairs in call_path, including when "
+        "revising a previous design. A response never adds a reverse invocation.",
     )
 )
 
@@ -223,6 +229,8 @@ def reading_order(context: FirstDesignContext) -> str:
         payload["directed_calls"] = [
             {"ref": call.ref, "caller": call.caller, "receiver": call.receiver} for call in calls
         ]
+    if pairs := paired_call_refs(context):
+        payload["paired_call_refs"] = list(pairs)
     return json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
 
 

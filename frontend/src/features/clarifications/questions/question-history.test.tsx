@@ -7,6 +7,70 @@ import { expect, it } from 'vitest';
 import { questionSchema } from '../../../shared/api/resources/clarifications';
 import { QuestionDetails } from './question-details';
 
+it('links each verified document fragment once by citation even at the same location in two versions', async () => {
+  const run = fixtureId('run');
+  const source = {
+    file_id: fixtureId('file'),
+    version_id: fixtureId('v1'),
+    sha256: fixtureHash('brd'),
+    fragment_id: fixtureId('opening'),
+    locator: { kind: 'lines', start: 5, end: 5, section: 'Расписание' },
+    quote: 'Открытие музея в 10:00.',
+    status: 'verified',
+    reason: null,
+  };
+  const second = { ...source, fragment_id: fixtureId('closing'), quote: 'Закрытие музея в 20:00.' };
+  const revised = { ...source, version_id: fixtureId('v2'), sha256: fixtureHash('revised') };
+  const question = questionSchema.parse({
+    id: fixtureId('hours'),
+    gap_key: 'schedule',
+    revision: 1,
+    text: 'Как показать часы работы?',
+    basis: 'Уточнить расписание.',
+    dependent_decision: 'Часы работы',
+    blocking: true,
+    status: 'open',
+    requirement_ids: [fixtureId('hours-requirement')],
+    sources: [
+      source,
+      second,
+      revised,
+      source,
+      { ...source, fragment_id: fixtureId('invalid'), status: 'unverified' },
+    ],
+    previous_basis: null,
+    previous_sources: [],
+    mandatory_conflict: null,
+    source_fingerprints: {},
+    requirement_fingerprints: {},
+    requirement_basis_fingerprints: {},
+  });
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <MemoryRouter>
+        <QuestionDetails question={question} runId={run} />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  expect(screen.getAllByRole('link', { name: /^Цитата / })).toHaveLength(3);
+  for (const [index, item] of [source, second, revised].entries()) {
+    expect(screen.getByRole('link', { name: 'Цитата ' + (index + 1) })).toHaveAttribute(
+      'href',
+      `/documents?version=${item.version_id}&fragment=${item.fragment_id}&run=${run}`,
+    );
+  }
+  await userEvent.click(screen.getByText('Источники вопроса: 5'));
+  expect(screen.getByRole('link', { name: 'Открыть источник 2' })).toHaveAttribute(
+    'href',
+    `/documents?version=${second.version_id}&fragment=${second.fragment_id}&run=${run}`,
+  );
+  expect(screen.getByText(second.quote)).toBeVisible();
+  expect(screen.getByText('Цитата не подтверждена исходным текстом.')).toBeVisible();
+  expect(screen.queryByRole('link', { name: /Строк[аи] \d/ })).toBeNull();
+});
+
 it('keeps old and new source wording comparable without binding an old version to the current analysis', async () => {
   const source = {
     file_id: fixtureId('file'),
@@ -66,11 +130,11 @@ it('keeps old and new source wording comparable without binding an old version t
   const previous = sourceCards.find((card) => within(card).queryByText('Хранить отчёты 30 дней.'));
   const current = sourceCards.find((card) => within(card).queryByText(source.quote));
   if (!previous || !current) throw new Error('Both source quotations must have their own card');
-  expect(within(previous).getByRole('link', { name: /Источник/ })).toHaveAttribute(
+  expect(within(previous).getByRole('link', { name: 'Открыть источник' })).toHaveAttribute(
     'href',
     `/documents?version=${fixtureId('v1')}&fragment=${fixtureId('fragment-v1')}`,
   );
-  expect(within(current).getByRole('link', { name: /Источник/ })).toHaveAttribute(
+  expect(within(current).getByRole('link', { name: 'Открыть источник' })).toHaveAttribute(
     'href',
     `/documents?version=${fixtureId('v2')}&fragment=${fixtureId('fragment-v2')}&run=${fixtureId('current-run')}`,
   );

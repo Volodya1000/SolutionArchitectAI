@@ -5,9 +5,8 @@ import {
 } from '../../../shared/ui/labels/resource-labels';
 import { SourceGroupLabel } from '../../../shared/ui/labels/source-group-label';
 import { groupSources } from '../../../shared/ui/labels/group-sources';
-import { displayTitle, sourceLabel } from '../../../shared/ui/content/display-text';
+import { displayText, displayTitle } from '../../../shared/ui/content/display-text';
 import type { Requirement } from '../../../shared/api/resources/extractions';
-import { displayText } from '../../../shared/ui/content/display-text';
 import { ReadableContent } from '../../../shared/ui/content/readable-content';
 import { type Question } from '../../../shared/api/resources/clarifications';
 import { PinnedSource } from '../discussion/discussion-subject';
@@ -53,10 +52,11 @@ export function QuestionDetails({
               question={question}
               runId={runId}
             />
-            {uniqueLocations(question).map((source) => (
+            {uniqueLocations(question).map((source, index, locations) => (
               <Link
                 className="text-link"
                 key={source.version_id + ':' + source.fragment_id}
+                title={displayTitle(source.quote, 'Открыть источник', 80)}
                 to={
                   '/documents?' +
                   new URLSearchParams({
@@ -66,7 +66,7 @@ export function QuestionDetails({
                   }).toString()
                 }
               >
-                {sourceLabel(source)}
+                {locations.length > 1 ? `Цитата ${index + 1}` : 'Открыть цитату'}
               </Link>
             ))}
           </div>
@@ -90,7 +90,8 @@ export function QuestionDetails({
                   key={`${source.fragment_id}:${index}`}
                   source={source}
                   runId={runId}
-                  linkLabel={`Источник · ${sourceLabel(source)} · ${displayTitle(source.quote, 'Фрагмент', 80)}`}
+                  index={index}
+                  count={question.sources.length}
                 />
               ))}
             </div>
@@ -105,7 +106,7 @@ function uniqueLocations(question: Question) {
   const locations = new Map<string, Question['sources'][number]>();
   for (const item of question.sources) {
     if (!item.version_id || !item.locator || item.status !== 'verified') continue;
-    const key = item.version_id + ':' + sourceLabel(item);
+    const key = item.version_id + ':' + item.fragment_id;
     if (!locations.has(key)) locations.set(key, item);
   }
   return [...locations.values()];
@@ -118,7 +119,13 @@ function QuestionBasisHistory({ question }: { question: Question }) {
       <summary>Изменение основания</summary>
       <p>Было: {displayText(question.previous_basis ?? 'Прежние источники')}</p>
       {question.previous_sources.map((source, index) => (
-        <PinnedSource key={`${source.fragment_id}:${index}`} source={source} runId={null} />
+        <PinnedSource
+          key={`${source.fragment_id}:${index}`}
+          source={source}
+          runId={null}
+          index={index}
+          count={question.previous_sources.length}
+        />
       ))}
       <p>Стало: {displayText(question.basis)}</p>
     </details>

@@ -8,7 +8,10 @@ from solution_architect_ai.application.errors.proposal_errors import (
     ProposalFailure,
 )
 from solution_architect_ai.application.internal.architecture.initial.connection_evidence import (
-    covers_directed_apis,
+    DirectedCall,
+    directed_bindings,
+    paired_call_refs,
+    proven_connections,
 )
 from solution_architect_ai.application.internal.architecture.initial.context import (
     FirstDesignContext,
@@ -308,6 +311,74 @@ def _validate_mentions(
     )
 
 
+def _mirrors_read(design: FirstDesign, pair: set[str], directed: set[str]) -> bool:
+    # A reply carries the original read's payload. An independent reverse API
+    # can be legitimate when the active evidence actually names that direction.
+    reversed_returns: set[tuple[str, str, frozenset[str]]] = {
+        (flow.target, flow.source, frozenset(flow.data))
+        for flow in design.flows
+        if flow.access == "read" and flow.call in pair
+    }
+    return any(
+        flow.access == "read"
+        and flow.call not in directed
+        and (flow.source, flow.target, frozenset(flow.data)) in reversed_returns
+        for flow in design.flows
+    )
+
+
+def _validate_call_contracts(design: FirstDesign, context: FirstDesignContext) -> None:
+    bindings: dict[DirectedCall, tuple[str, ...]] = directed_bindings(context, design)
+    require(
+        all(bindings.values()),
+        "calls",
+        "missing_explicit_call",
+        rule="missing_explicit_call",
+        feedback=(
+            "Use EXACT directed_calls caller/receiver as participant names even if previous names differ. "
+            "Put their keys in call_path in that order and include ref in invocation.refs."
+        ),
+    )
+    pairs: tuple[str, ...] = paired_call_refs(context)
+    if not pairs:
+        return
+    directed: set[str] = {key for keys in bindings.values() for key in keys}
+    known: set[str] = {row.call_key for row in proven_connections(context, design)}
+    for ref in pairs:
+        pair: set[str] = {call.key for call in design.calls if ref in call.refs}
+        require(
+            len(pair) == 2,
+            "calls",
+            "Для общего контракта необходимы два вызова.",
+            rule="paired_call_count",
+            feedback=(
+                f"{ref} requires exactly 2 call hops citing it in invocation.refs, got {len(pair)}. "
+                "A read X->B->Y already returns data Y->B->X. Remove reverse routes. "
+                "Keep independent calls separate."
+            ),
+        )
+        require(
+            not _mirrors_read(design, pair, directed),
+            "calls",
+            "Для ответа на чтение не нужен встречный вызов.",
+            rule="mirrored_read",
+            feedback=(
+                f"{ref} has a reverse read of the same data. Keep requester-to-provider "
+                "call_path. The server builds each return. Name invocation for the request, route for the result."
+            ),
+        )
+        require(
+            pair <= known,
+            "calls",
+            "Нельзя однозначно установить параметры обоих вызовов.",
+            rule="ambiguous_call_contract",
+            feedback=(
+                f"{ref}: cite the exact contract on each invocation. Remove conflicting or "
+                "unrelated refs. If current sources conflict, ask for clarification via needs_input."
+            ),
+        )
+
+
 def validate_response(
     response: FirstDesignResponse | RoutedResponse, context: FirstDesignContext
 ) -> None:
@@ -315,16 +386,7 @@ def validate_response(
     _validate_mentions(design, context)
     if isinstance(design, FirstDesign):
         validate_design(design, context, exact_quotes=True)
-        require(
-            covers_directed_apis(context, design),
-            "calls",
-            "missing_explicit_call",
-            rule="missing_explicit_call",
-            feedback=(
-                "Use EXACT directed_calls caller/receiver as participant names even if previous names differ. "
-                "Put their keys in call_path in that order and include ref in invocation.refs."
-            ),
-        )
+        _validate_call_contracts(design, context)
         _validate_requested_data(design)
         if isinstance(response.result, RoutedPacket):
             _check_fields(response.result, context)

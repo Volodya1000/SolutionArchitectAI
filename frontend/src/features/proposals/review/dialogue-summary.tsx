@@ -28,6 +28,10 @@ export function DecisionSummary({
   );
 }
 
+function hasActorName(name: string | null | undefined) {
+  return Boolean(name && name !== 'Локальный архитектор');
+}
+
 function DecisionSubject({ proposal: p }: { proposal: ProposalView }) {
   const subject =
     p.first_design?.design.system.name ??
@@ -41,8 +45,8 @@ function DecisionSubject({ proposal: p }: { proposal: ProposalView }) {
         <h3>{subject}</h3>
         <p>
           {author && <>{typeof author === 'string' ? author : 'Ручное уточнение'} · </>}
-          {p.author_name !== 'Локальный архитектор' && <>Запрос · {p.author_name} · </>}На основе
-          редакции №{p.base_version} ·{' '}
+          {hasActorName(p.author_name) && <>Запрос · {p.author_name} · </>}На основе редакции №
+          {p.base_version} ·{' '}
           <time dateTime={p.created_at}>{new Date(p.created_at).toLocaleString('ru-RU')}</time>
         </p>
         {author && typeof author !== 'string' && (
@@ -52,7 +56,7 @@ function DecisionSubject({ proposal: p }: { proposal: ProposalView }) {
           </details>
         )}
       </div>
-      {p.decision_actor_name && <span>Решение · {p.decision_actor_name}</span>}
+      {hasActorName(p.decision_actor_name) && <span>Решение · {p.decision_actor_name}</span>}
     </>
   );
 }

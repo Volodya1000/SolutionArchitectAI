@@ -4,11 +4,11 @@ export function sourceName(source: MemorySource): string {
   return source.alias || source.original_name || source.path || 'Источник';
 }
 
-export function sourceLocation(source: MemorySource): string {
+export function sourceCaption(source: MemorySource, position: number): string {
   const locator = source.locator;
-  if (!locator) return source.section || 'Сохранённый фрагмент';
+  if (!locator || locator.kind === 'lines')
+    return (source.fragment_id ? 'Цитата ' : 'Документ ') + (position + 1);
   const names: Readonly<Record<string, string>> = {
-    lines: 'Строка',
     page: 'Страница',
     paragraph: 'Абзац',
     table_cell: 'Ячейка',
