@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Пять маршрутов в SolutionArchitectAI</title>
+<style>
+* { box-sizing:border-box }
+:root { --ink:#181932; --grey:#4d526c; --link:#5036b1; --green:#086753; --line:#d9dced }
+body { margin:0; font:17px/1.55 Arial,"Liberation Sans",sans-serif; background:#f5f6fc; color:var(--ink); overflow-wrap:anywhere }
+button,input { font:inherit }
+button,summary,label { cursor:pointer }
+button,a { touch-action:manipulation }
+a { color:var(--link); text-underline-offset:.18em }
+a:hover { text-decoration-thickness:2px }
+:focus-visible { outline:3px solid #ae5a00; outline-offset:4px }
+button { border-radius:7px; padding:.48rem .85rem; color:var(--link); font-size:1rem; font-weight:bold;
+  border:1px solid #beb8df; background:white }
+button:enabled:hover { background:#f2eeff }
+button:disabled { color:#67677b; cursor:default; border-color:#ddd }
+h1,h2,h3,p,blockquote { margin:0 }
+h1,h2,h3 { line-height:1.17; text-wrap:balance }
+body > header { background:var(--ink); color:white }
+.inner,.body { max-width:1240px; margin:auto; padding-inline:clamp(16px,4vw,58px) }
+.inner { padding-block:22px 27px }
+.top,.links,.files,.progress,.toolbar,.copy { display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px }
+.top,.progress,.toolbar { justify-content:space-between }
+.top { padding-bottom:25px }
+.top strong { font-size:1.05rem; color:#86f2d8 }
+.links { font-size:1rem }
+.links a { color:white }
+header :focus-visible { outline-color:#ffd770 }
+h1 { font-size:clamp(1.9rem,3.5vw,2.6rem) }
+header p { margin-top:.61rem; color:#e4e4ff; max-width:920px }
+.body { display:grid; grid-template-columns:minmax(220px,265px) minmax(0,1fr); gap:clamp(18px,3vw,42px); align-items:start; padding-block:34px 50px }
+aside { position:sticky; top:24px }
+aside h2,.index { font-size:.94rem; font-weight:700; color:var(--grey); margin-bottom:12px }
+nav { display:grid; gap:5px }
+nav a { display:flex; align-items:center; min-height:50px; padding:11px 12px; gap:12px; text-decoration:none; color:var(--ink); border-radius:8px }
+nav a:hover { background:#e8e7f9 }
+nav a[aria-current] { color:white; background:var(--link) }
+nav a span { font-variant-numeric:tabular-nums; font-size:.93rem }
+nav a strong { line-height:1.25; font-size:1rem }
+aside p { color:var(--grey); font-size:.95rem; margin:20px 4px 0 }
+.route { background:white; padding:clamp(18px,3.25vw,38px); border:1px solid var(--line); border-radius:12px; margin-bottom:20px; scroll-margin:16px }
+.route h2 { font-size:clamp(1.6rem,2.7vw,2.05rem) }
+.route h2:focus { outline:none }
+.route h2:focus-visible { text-decoration:underline; text-underline-offset:.17em }
+.index { color:var(--link); font-variant-numeric:tabular-nums }
+.intro { color:#3b4159; margin-top:13px }
+.intro strong { color:var(--ink) }
+.files { margin-top:16px; font-size:1rem }
+.files a { font-weight:bold }
+.progress { padding-top:25px; margin-top:20px; border-top:1px solid var(--line) }
+summary { color:var(--link); font-weight:700 }
+.progress output { font-weight:bold; color:var(--green) }
+progress { width:100%; accent-color:var(--green); height:9px; display:block; border:0; margin:11px 0; background:#e4e6f2; border-radius:6px; overflow:hidden }
+progress::-webkit-progress-bar { background:#e4e6f2 }
+progress::-webkit-progress-value { background:var(--green) }
+progress::-moz-progress-bar { background:var(--green) }
+ol { margin:0; padding:0; list-style:none }
+li { padding:23px 0 25px; border-bottom:1px solid var(--line) }
+label { position:relative; display:flex; align-items:flex-start; gap:12px; font-weight:700; line-height:1.33; font-size:1.21rem }
+input[type=checkbox] { width:22px; height:22px; flex:none; margin:1px 0 0; accent-color:var(--green); cursor:pointer }
+li:has(:checked) label { color:var(--green) }
+li > p,li > details,.quote { margin:.65rem 0 0 34px }
+.expect { padding-left:12px; border-left:3px solid #39a888; color:#254f48 }
+.quote { padding:16px; background:#f3f2fe; border-radius:7px }
+blockquote { white-space:pre-wrap; user-select:all }
+.copy { margin-top:14px }
+.copy output { font-size:.96rem; font-weight:bold }
+.shot { display:inline-block; margin:13px 0 0 34px; font-size:1rem }
+.hint { margin:24px 0 }
+.hint p { margin-top:10px }
+.toolbar { font-size:1rem; gap:14px }
+.live .route:not(.current),body:not(.live) .control { display:none }
+[hidden] { display:none !important }
+@media (max-width:850px) {
+  .body { grid-template-columns:minmax(0,1fr); padding-block:20px }
+  aside { position:static }
+  nav { grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr)); gap:4px }
+  nav a { min-height:46px; padding:8px; gap:8px }
+  aside p { margin-top:10px }
+  .top { padding-bottom:15px }
+}
+@media(max-width:560px) {
+  body { font-size:16px }
+  .route { padding:18px 15px }
+  .links { gap:6px 14px }
+  .body { padding-inline:12px; gap:16px }
+  .inner { padding:18px }
+  li > p,li > details,.quote,.shot { margin-left:0 }
+  .progress button { font-size:.94rem }
+  label { font-size:1.1rem }
+  .quote { padding:12px }
+  .index { margin-bottom:7px }
+  .files { gap:8px 12px }
+}
+@media print {
+  body { font-size:11pt; color:black; background:white }
+  body > header { background:white; color:black }
+  .top,aside,.live .control,.toolbar,.shot,.index { display:none }
+  .inner,.body,li { display:block; padding:0 }
+  header p,.intro,.expect { color:black }
+  h1 { font-size:20pt }
+  .live .route:not(.current),.route { display:block; border:0; margin:0; padding:0; break-before:page }
+  .route:first-child { break-before:auto; margin-top:16px }
+  .route h2 { font-size:16pt }
+  li { break-inside:avoid; padding:10pt 0 }
+  .hint { break-inside:avoid }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <div class="top">
+      <strong>SolutionArchitectAI</strong>
+      <div class="links">
+        <a href="slides.html">Слайды</a><a href="slides.pdf">PDF</a><a href="slides.pptx" download>PowerPoint</a>
+        <a href="screens/index.html">Снимки</a><a href="result/index.html">Открыть готовый комплект</a>
+      </div>
+    </div>
+    <h1>Пять маршрутов от BRD до схемы</h1>
+    <p>Выберите любой маршрут. Для работы в приложении нужны запущенный проект и настроенная модель. Без сети используйте приложенные снимки, слайды и готовый комплект.</p>
+  </div>
+</header>
+<div class="body">
+  <aside>
+    <h2 id="list">Маршруты</h2>
+    <nav aria-labelledby="list">
+      <a href="#brief"><span>01</span><strong>Цитата и сокращение</strong></a>
+      <a href="#sources"><span>02</span><strong>Источники чата</strong></a>
+      <a href="#sketch"><span>03</span><strong>Предварительный эскиз</strong></a>
+      <a href="#review"><span>04</span><strong>Возражение и TLS</strong></a>
+      <a href="#revision"><span>05</span><strong>Версии и экспорт</strong></a>
+    </nav>
+    <p>Все BRD в папке <b>brd</b> учебные. Загрузите их в приложение самостоятельно. Здесь сохраняются только отметки шагов.</p>
+    <p id="nostore" hidden>Хранилище браузера недоступно. Отметки действуют до закрытия или перезагрузки страницы.</p>
+    <p><a href="talk.md">Сценарий на шесть минут</a></p>
+  </aside>
+<main>
+  <section class="route" id="brief" aria-labelledby="route0">
+    <p class="index">Маршрут 1 из 5</p>
+    <h2 id="route0" tabindex="-1">Сверить краткий текст с оригиналом</h2>
+    <p class="intro"><strong>Для старта</strong><br>Нужен проект, в котором можно создавать задачи. Для каждого из двух документов создайте отдельную учебную задачу.</p>
+    <div class="files"><span>Исходники в папке brd</span><a target="_blank" rel="noopener" href="brd/BRD-05.md">BRD-05.md</a><a target="_blank" rel="noopener" href="brd/BRD-04.md">BRD-04.md</a></div>
+    <div class="progress control">
+      <output aria-live="polite"></output>
+      <div class="toolbar"><button type="button" class="reset">Сбросить отметки</button><button type="button" class="undo" hidden>Вернуть отметки</button></div>
+    </div>
+    <progress class="control" max="6" value="0" aria-label="Выполнение маршрута 1"></progress>
+    <ol>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>1. Создайте задачу</span></label>
+        <p>Нажмите «С чистого листа», задайте имя «Часы работы зала» и выберите «Создать задачу». В «Документах» выберите BRD-05.md и нажмите «Загрузить документ».</p>
+        <p class="expect"><strong>Проверка</strong><br>В новой задаче появилась одна карточка с версией v1. Предыдущая задача доступна через меню проекта.</p>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>2. Откройте R-01</span></label>
+        <p>Отметьте только v1. Нажмите «Извлечь требования» и дождитесь результата. В реестре найдите R-01 и выберите «Открыть цитату».</p>
+        <p class="expect"><strong>Проверка</strong><br>Первоисточник задаёт по одному запросу от экрана к сервису и от сервиса к каталогу. Метод GET /halls/17/hours, протокол HTTPS и порт 443 общие.</p>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>3. Сравните формулировки</span></label>
+        <p>Закройте цитату. Под R-01 нажмите «Кратко · Сверить с оригиналом» или «Сократить формулировку». Сверьте левую и правую колонки. Текст ниже можно вставить в правое поле.</p>
+        <div class="quote">
+          <blockquote>Когда посетитель нажимает кнопку «Часы работы», экран один раз вызывает сервис расписания. Сервис ровно один раз запрашивает у каталога музея расписание зала 17. Оба вызова синхронные, GET /halls/17/hours по HTTPS, порт 443, без авторизации.</blockquote>
+          <div class="copy control"><button type="button" aria-label="Скопировать текст шага 3">Скопировать</button><output aria-live="polite"></output></div>
+        </div>
+        <p class="expect"><strong>Проверка</strong><br>Сохранились оба направления, кратность, синхронность и отсутствие авторизации. Оригинал по-прежнему виден слева.</p>
+        <a class="shot" target="_blank" rel="noopener" href="screens/01-brief.png">Сравнение R-01 (PNG)</a>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>4. Проверьте защиту от подмены</span></label>
+        <p>В правом поле замените только 443 на 8443. Нажмите «Использовать краткую версию». После предупреждения верните 443 и сохраните правильный текст.</p>
+        <p class="expect"><strong>Проверка</strong><br>Приложение отклоняет подмену порта. После перезагрузки откройте «Кратко · Сравнить и изменить» и снова сверьте цитату.</p>
+        <a class="shot" target="_blank" rel="noopener" href="screens/protected-port.png">Предупреждение о порте (PNG)</a>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>5. Проверьте условия ошибки</span></label>
+        <p>Откройте цитату R-03 и сравните её с предложенным сокращением. При потере условия выберите «Оставить оригинал».</p>
+        <p class="expect"><strong>Проверка</strong><br>Остаются пустой ответ, ошибка любого вызова, запрет автоматического повтора, новое нажатие и отсутствие хранения.</p>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>6. Повторите на коротком документе</span></label>
+        <p>Снова нажмите «С чистого листа». Загрузите BRD-04.md, извлеките требования и сверьте R-01. Вернитесь к прежней задаче через меню проекта.</p>
+        <p class="expect"><strong>Проверка</strong><br>GET /hall/1 и карточка зала относятся только ко второй задаче. Отсутствие вопросов и рисков допустимо. Оценивайте каждый появившийся вопрос по тексту BRD.</p>
+      </li>
+    </ol>
+    <details open class="hint"><summary>Если результат отличается</summary><p>Если справа нет подходящего сокращения, оставьте оригинал. Слишком короткий текст может потерять смысл, даже когда совпали числа. Сверьте документ и выбранную версию, если не видите нужный код.</p></details>
+    <div class="toolbar"><a href="slides.html#1">К слайду 1</a><a href="result/index.html">Комплект без сети</a><a href="#list">К маршрутам ↑</a></div>
+  </section>
+  <section class="route" id="sources" aria-labelledby="route1">
+    <p class="index">Маршрут 2 из 5</p>
+    <h2 id="route1" tabindex="-1">Сверить ответ чата с нужной версией BRD</h2>
+    <p class="intro"><strong>Для старта</strong><br>Создайте пустую задачу для двух версий одного документа. Каждый контрольный вопрос задавайте в новом пустом чате.</p>
+    <div class="files"><span>Исходники в папке brd</span><a target="_blank" rel="noopener" href="brd/BRD-05.md">BRD-05.md</a><a target="_blank" rel="noopener" href="brd/BRD-05-v2.md">BRD-05-v2.md</a></div>
+    <div class="progress control">
+      <output aria-live="polite"></output>
+      <div class="toolbar"><button type="button" class="reset">Сбросить отметки</button><button type="button" class="undo" hidden>Вернуть отметки</button></div>
+    </div>
+    <progress class="control" max="7" value="0" aria-label="Выполнение маршрута 2"></progress>
+    <ol>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>1. Подготовьте реестр</span></label>
+        <p>Выберите «С чистого листа», создайте задачу, загрузите BRD-05.md в «Документах». Отметьте v1 и нажмите «Извлечь требования».</p>
+        <p class="expect"><strong>Проверка</strong><br>Открывается реестр с R-01, R-02 и R-03. Обе части R-01 указывают на порт 443.</p>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>2. Спросите про R-01</span></label>
+        <p>В разделе «Обсуждения» откройте «Новый чат». Отправьте реплику ниже. Перейдите по ссылке R-01, откройте цитату и вернитесь назад.</p>
+        <div class="quote">
+          <blockquote>Что задаёт R-01? Укажи оба вызова, метод и порт. Дай ссылку на требование.</blockquote>
+          <div class="copy control"><button type="button" aria-label="Скопировать текст шага 2">Скопировать</button><output aria-live="polite"></output></div>
+        </div>
+        <p class="expect"><strong>Проверка</strong><br>Ссылка ведёт к соответствующей строке v1 этой задачи. В цитате есть оба вызова. Сопоставьте с ними ответ модели.</p>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>3. Проверьте несуществующий номер</span></label>
+        <p>Через «Обсуждения» откройте другой «Новый чат». Задайте второй вопрос и перезагрузите страницу после ответа.</p>
+        <div class="quote">
+          <blockquote>Что требует R-99? Приведи точную цитату и ссылку на это требование.</blockquote>
+          <div class="copy control"><button type="button" aria-label="Скопировать текст шага 3">Скопировать</button><output aria-live="polite"></output></div>
+        </div>
+        <p class="expect"><strong>Проверка</strong><br>Видна локальная «Проверка источников». Приложение предлагает реестр и не приводит вымышленную цитату или ссылку на R-99.</p>
+        <a class="shot" target="_blank" rel="noopener" href="screens/02-sources.png">Проверка R-99 без вызова модели (PNG)</a>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>4. Смените версию</span></label>
+        <p>В карточке BRD-05.md нажмите «Добавить версию» и укажите BRD-05-v2.md. Нажмите «Загрузить редакцию». Отметьте только v2, извлеките требования и дождитесь завершения анализа.</p>
+        <p class="expect"><strong>Проверка</strong><br>История содержит обе версии одного документа. Новое R-01 различает порты.</p>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>5. Сопоставьте старый и новый чат</span></label>
+        <p>Спросите о R-01 ещё раз в новом чате. Сверьте все доступные ссылки. Затем вернитесь в первое обсуждение и откройте прежнюю ссылку.</p>
+        <div class="quote">
+          <blockquote>Что задаёт R-01? Укажи оба вызова, метод и порт. Дай ссылку на требование.</blockquote>
+          <div class="copy control"><button type="button" aria-label="Скопировать текст шага 5">Скопировать</button><output aria-live="polite"></output></div>
+        </div>
+        <p class="expect"><strong>Проверка</strong><br>Новый источник относится к v2 с портами 8443 и 443. Прежняя ссылка открывает v1 с портом 443 для обоих вызовов.</p>
+        <a class="shot" target="_blank" rel="noopener" href="screens/source-r01.png">Ответ Gemini о R-01 из v2 (PNG)</a>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>6. Проверьте обратимость архива</span></label>
+        <p>В истории версий архивируйте только v1 и подтвердите «В архив». Ещё раз пройдите по старой ссылке R-01. Затем в истории нажмите «Восстановить» у v1.</p>
+        <p class="expect"><strong>Проверка</strong><br>Цитата старой версии по-прежнему открывается. После восстановления v1 не выбирается для анализа автоматически.</p>
+        <a class="shot" target="_blank" rel="noopener" href="screens/archived-source.png">Цитата архивной версии (PNG)</a>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>7. Проверьте изоляцию</span></label>
+        <p>Создайте ещё одну пустую задачу через «С чистого листа». Проверьте «Документы» и «Обсуждения». Вернитесь в прежнюю задачу кнопкой «Назад по истории».</p>
+        <p class="expect"><strong>Проверка</strong><br>В новой задаче нет чужих документов и тем. В исходной сохранилась история, а переход вперёд снова открывает новую задачу.</p>
+      </li>
+    </ol>
+    <details open class="hint"><summary>Если результат отличается</summary><p>Если вместо цитаты видите предупреждение, проверьте задачу, версию, завершение анализа и доступность источника. Номер в тексте сам по себе ничего не доказывает. Проверка ссылок не гарантирует верность пересказа.</p></details>
+    <div class="toolbar"><a href="slides.html#2">К слайду 2</a><a href="result/index.html">Комплект без сети</a><a href="#list">К маршрутам ↑</a></div>
+  </section>
+  <section class="route" id="sketch" aria-labelledby="route2">
+    <p class="index">Маршрут 3 из 5</p>
+    <h2 id="route2" tabindex="-1">Построить эскиз по неполному BRD</h2>
+    <p class="intro"><strong>Для старта</strong><br>Откройте «С чистого листа» и создайте задачу «Бронь экскурсии». Для этого маршрута не нужны готовые требования, решения или черновик.</p>
+    <div class="files"><span>Исходники в папке brd</span><a target="_blank" rel="noopener" href="brd/BRD-06-incomplete.md">BRD-06-incomplete.md</a></div>
+    <div class="progress control">
+      <output aria-live="polite"></output>
+      <div class="toolbar"><button type="button" class="reset">Сбросить отметки</button><button type="button" class="undo" hidden>Вернуть отметки</button></div>
+    </div>
+    <progress class="control" max="5" value="0" aria-label="Выполнение маршрута 3"></progress>
+    <ol>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>1. Загрузите черновой документ</span></label>
+        <p>В «Документах» выберите BRD-06-incomplete.md и нажмите «Загрузить документ». Оставьте извлечение требований на потом.</p>
+        <p class="expect"><strong>Проверка</strong><br>Есть одна доступная версия о бронировании. В ней не утверждён срок удержания брони.</p>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>2. Получите схему вызовов</span></label>
+        <p>Нажмите «Быстрый эскиз по BRD». Выберите «Системы и вызовы» и нажмите «Построить эскиз с ИИ».</p>
+        <p class="expect"><strong>Проверка</strong><br>В показанном примере экран обращается к сервису бронирования, а сервис проверяет места в каталоге. Схема помечена как предварительная.</p>
+        <a class="shot" target="_blank" rel="noopener" href="screens/03-sketch.png">Эскиз и допущения (PNG)</a>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>3. Проверьте основания</span></label>
+        <p>Раскройте «Связи и подтверждающие цитаты». Сопоставьте связи с R-01 и R-02. Прочитайте раздел «Что учесть».</p>
+        <p class="expect"><strong>Проверка</strong><br>Механизм бронирования, реакция на недоступность каталога и срок удержания требуют решения. Конкретного срока в BRD нет.</p>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>4. Проследите путь данных</span></label>
+        <p>Нажмите «Данные и потоки» и запустите построение для этого вида. Проследите передачу даты, кода экскурсии и числа мест.</p>
+        <p class="expect"><strong>Проверка</strong><br>Число свободных мест возвращается из каталога через сервис на экран. Передача результата сама по себе не означает обратный вызов.</p>
+        <a class="shot" target="_blank" rel="noopener" href="screens/sketch-flows.png">Потоки данных эскиза (PNG)</a>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>5. Закройте эскиз</span></label>
+        <p>При необходимости скачайте SVG. Нажмите Escape. Вернитесь к «Документам» и убедитесь, что черновик архитектуры не появился.</p>
+        <div class="quote">
+          <blockquote>Что в BRD сказано об удержании брони и недоступности каталога? Отдели прямые утверждения от того, что ещё предстоит согласовать.</blockquote>
+          <div class="copy control"><button type="button" aria-label="Скопировать текст шага 5">Скопировать</button><output aria-live="polite"></output></div>
+        </div>
+        <p class="expect"><strong>Проверка</strong><br>Эскиз временный. Вопросы остаются открытыми. Для обсуждения с командой можно скопировать вопрос ниже.</p>
+      </li>
+    </ol>
+    <details open class="hint"><summary>Если результат отличается</summary><p>Проверьте доступность последней версии. При нескольких версиях эскиз строится по последней доступной. Если модель не ответила вовремя или цитата не прошла проверку, откройте сохранённые снимки. Принять такой эскиз за готовую архитектуру нельзя.</p></details>
+    <div class="toolbar"><a href="slides.html#3">К слайду 3</a><a href="result/index.html">Комплект без сети</a><a href="#list">К маршрутам ↑</a></div>
+  </section>
+  <section class="route" id="review" aria-labelledby="route3">
+    <p class="index">Маршрут 4 из 5</p>
+    <h2 id="route3" tabindex="-1">Исправить решение и проверить ручную правку</h2>
+    <p class="intro"><strong>Для старта</strong><br>Создайте через «С чистого листа» отдельную задачу «Проверка расписания». Начните с одного BRD и без готовой схемы. Для исправления нужен вариант со статусом «Готово к рассмотрению».</p>
+    <div class="files"><span>Исходники в папке brd</span><a target="_blank" rel="noopener" href="brd/BRD-05.md">BRD-05.md</a></div>
+    <div class="progress control">
+      <output aria-live="polite"></output>
+      <div class="toolbar"><button type="button" class="reset">Сбросить отметки</button><button type="button" class="undo" hidden>Вернуть отметки</button></div>
+    </div>
+    <progress class="control" max="7" value="0" aria-label="Выполнение маршрута 4"></progress>
+    <ol>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>1. Подготовьте основание</span></label>
+        <p>Загрузите BRD-05.md, отметьте v1 и нажмите «Извлечь требования». После проверки R-01, R-02 и R-03 выберите «Перейти к проектированию», затем «Подготовить черновик».</p>
+        <p class="expect"><strong>Проверка</strong><br>В черновике появились требования. Если без ответа на вопрос продолжить нельзя, сверяйте его с BRD и зафиксируйте решение.</p>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>2. Получите исходный вариант</span></label>
+        <p>Нажмите «Предложить архитектуру». В предложении откройте «Системы и вызовы», затем «Матрица связей». Посмотрите, как сервис обрабатывает ответ каталога.</p>
+        <p class="expect"><strong>Проверка</strong><br>По R-01 нужны два запроса GET по HTTPS через 443. В учебном прогоне сервис просто пересылал JSON. Пока не принимайте вариант.</p>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>3. Возразите в обсуждении предложения</span></label>
+        <p>Нажмите «Попросить ИИ исправить». Вставьте реплику в поле «Что нужно изменить?» и выберите «Получить исправленный вариант».</p>
+        <div class="quote">
+          <blockquote>Не согласен с простой пересылкой. Сервис расписания должен проверять наличие opensAt и closesAt перед передачей JSON экрану. Если хотя бы одного поля нет, используйте предусмотренную R-03 ошибку. Сохраните имена участников, два вызова, их направление и параметры. Ответ JSON не создаёт обратного вызова.</blockquote>
+          <div class="copy control"><button type="button" aria-label="Скопировать текст шага 3">Скопировать</button><output aria-live="polite"></output></div>
+        </div>
+        <p class="expect"><strong>Проверка</strong><br>Появится отдельный вариант в том же обсуждении. Прежний вариант остаётся доступен до решения.</p>
+        <a class="shot" target="_blank" rel="noopener" href="screens/04-objection.png">Реплика и изменение роли сервиса (PNG)</a>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>4. Сравните варианты</span></label>
+        <p>В разделе «Как изменилось предложение» раскройте «Что изменилось в решениях и допущениях». Проверьте схему, матрицу и «Данные и потоки».</p>
+        <p class="expect"><strong>Проверка</strong><br>Сервис проверяет наличие обоих полей. При ошибке экран показывает «Расписание недоступно». Два возврата JSON не превращаются в дополнительные вызовы.</p>
+        <a class="shot" target="_blank" rel="noopener" href="screens/decisions.png">Обоснование до и после (PNG)</a>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>5. Отклоните исходный вариант</span></label>
+        <p>Только после получения годной замены нажмите «Открыть предыдущий вариант». Если там нет проверки полей, выберите «Отклонить», укажите причину и нажмите «Подтвердить отклонение».</p>
+        <div class="quote">
+          <blockquote>В этом варианте сервис передаёт JSON без проверки наличия обоих полей. Для черновика выбран вариант с проверкой.</blockquote>
+          <div class="copy control"><button type="button" aria-label="Скопировать текст шага 5">Скопировать</button><output aria-live="polite"></output></div>
+        </div>
+        <p class="expect"><strong>Проверка</strong><br>Отказ относится к исходному предложению. Если модель сразу учла оба поля, скорректируйте замечание и причину по фактическому различию.</p>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>6. Примите исправление</span></label>
+        <p>Вернитесь к исправленному варианту через «Назад по истории» или список предложений. Сверьте активную задачу и нажмите «Принять в черновик».</p>
+        <p class="expect"><strong>Проверка</strong><br>В разделе «Модель и схемы» появились обе схемы. Публикация в ветку задачи выполняется отдельной командой.</p>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>7. Задайте версию TLS</span></label>
+        <p>Откройте «Системы и вызовы» → «Матрица связей». У вызова от сервиса к каталогу выберите «Изменить параметры». В поле «Защита и доступ» вставьте значение ниже. Нажмите «Проверить изменения», сравните результат и примите его в черновик. Перезагрузите страницу.</p>
+        <div class="quote">
+          <blockquote>TLS 1.3, без авторизации</blockquote>
+          <div class="copy control"><button type="button" aria-label="Скопировать текст шага 7">Скопировать</button><output aria-live="polite"></output></div>
+        </div>
+        <p class="expect"><strong>Проверка</strong><br>В новой редакции у каталога указано TLS 1.3. Оба порта остаются 443. Предыдущая редакция доступна в списке.</p>
+        <a class="shot" target="_blank" rel="noopener" href="screens/calls-v1.png">Вызовы v1 после правки TLS (PNG)</a>
+      </li>
+    </ol>
+    <details open class="hint"><summary>Если результат отличается</summary><p>При сбое дождитесь окончательного статуса. Если результат команды неизвестен, сначала проверьте её исход в той же карточке. При подтверждённой ошибке нажмите «Повторить генерацию», пока исходное предложение доступно. Неверное направление или лишний вызов требуют исправления до принятия.</p></details>
+    <div class="toolbar"><a href="slides.html#4">К слайду 4</a><a href="result/index.html">Комплект без сети</a><a href="#list">К маршрутам ↑</a></div>
+  </section>
+  <section class="route" id="revision" aria-labelledby="route4">
+    <p class="index">Маршрут 5 из 5</p>
+    <h2 id="route4" tabindex="-1">Изменить один порт и проверить ZIP</h2>
+    <p class="intro"><strong>Для старта</strong><br>Нужна отдельная задача с принятым черновиком по BRD-05.md, проверкой двух полей и ручным TLS 1.3 на вызове каталога. Ниже есть подготовка с нуля. Номера редакций в новом прогоне могут отличаться.</p>
+    <div class="files"><span>Исходники в папке brd</span><a target="_blank" rel="noopener" href="brd/BRD-05.md">BRD-05.md</a><a target="_blank" rel="noopener" href="brd/BRD-05-v2.md">BRD-05-v2.md</a></div>
+    <div class="progress control">
+      <output aria-live="polite"></output>
+      <div class="toolbar"><button type="button" class="reset">Сбросить отметки</button><button type="button" class="undo" hidden>Вернуть отметки</button></div>
+    </div>
+    <progress class="control" max="7" value="0" aria-label="Выполнение маршрута 5"></progress>
+    <ol>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>1. Подготовьте v1 или проверьте готовую задачу</span></label>
+        <p>При старте с нуля создайте задачу, загрузите BRD-05.md и извлеките требования. Перейдите к проектированию, подготовьте черновик и нажмите «Предложить архитектуру». Через «Попросить ИИ исправить» запросите проверку полей. Примите корректный вариант. В матрице вызовов измените «Защита и доступ» у каталога на «TLS 1.3, без авторизации», проверьте изменения и примите их.</p>
+        <div class="quote">
+          <blockquote>Не согласен с простой пересылкой. Сервис расписания должен проверять наличие opensAt и closesAt перед передачей JSON экрану. Если хотя бы одного поля нет, используйте предусмотренную R-03 ошибку. Сохраните имена участников, два вызова, их направление и параметры. Ответ JSON не создаёт обратного вызова.</blockquote>
+          <div class="copy control"><button type="button" aria-label="Скопировать текст шага 1">Скопировать</button><output aria-live="polite"></output></div>
+        </div>
+        <p class="expect"><strong>Проверка</strong><br>В первой схеме два вызова через 443. Проверка opensAt и closesAt зафиксирована в решении. Запомните номер редакции с TLS.</p>
+        <a class="shot" target="_blank" rel="noopener" href="screens/calls-v1.png">Исходная матрица вызовов (PNG)</a>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>2. Добавьте v2 к той же карточке</span></label>
+        <p>В разделе «Документы» у BRD-05.md нажмите «Добавить версию». Выберите BRD-05-v2.md и «Загрузить редакцию». В истории нажмите «Сравнить версии», слева выберите v1, справа v2.</p>
+        <p class="expect"><strong>Проверка</strong><br>В одной карточке две версии. В R-01 второй версии появились отдельные параметры для каждого вызова.</p>
+        <a class="shot" target="_blank" rel="noopener" href="screens/document-diff.png">Различия текста BRD (PNG)</a>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>3. Сопоставьте требования</span></label>
+        <p>Для анализа оставьте только v2. Нажмите «Извлечь требования». После завершения нажмите «Сравнить требования». Проверьте порядок анализов и откройте цитаты из двух версий.</p>
+        <p class="expect"><strong>Проверка</strong><br>В этом примере изменилось одно требование. R-02 и R-03 остались прежними. Старый источник не заменился новым.</p>
+        <a class="shot" target="_blank" rel="noopener" href="screens/05-requirements.png">Что поменялось в R-01 (PNG)</a>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>4. Запросите обновление</span></label>
+        <p>Перейдите к проектированию. Выберите анализ v2 и «Создать новую редакцию». Затем нажмите «Обновить архитектуру по требованиям». Реплика ниже пригодится, если вариант потребуется уточнить.</p>
+        <div class="quote">
+          <blockquote>Проверь R-01 во второй версии. Экран вызывает сервис расписания через 8443. Сервис вызывает каталог через 443. Сохрани проверку opensAt и closesAt по решению архитектора и обработку ошибки по R-03. Возврат JSON остаётся потоком данных.</blockquote>
+          <div class="copy control"><button type="button" aria-label="Скопировать текст шага 4">Скопировать</button><output aria-live="polite"></output></div>
+        </div>
+        <p class="expect"><strong>Проверка</strong><br>Импорт меняет требования. До принятия предложения прежние схемы остаются в черновике. При ошибке сверяйте основание и статус повтора.</p>
+        <a class="shot" target="_blank" rel="noopener" href="screens/06-retry.png">Пример отказа и повторной попытки (PNG)</a>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>5. Проверьте конфликт до принятия</span></label>
+        <p>Сравните обе схемы и настройки. Сверьте переименованных участников и правило R-03. Вызов с экрана должен идти через 8443, вызов к каталогу через 443. Найдите ручное значение TLS. Отклоните неприемлемую замену или примите проверенный вариант в черновик.</p>
+        <p class="expect"><strong>Проверка</strong><br>Перед принятием видно, что будет заменено. В учебном прогоне исчезло явное условие TLS 1.3. Предыдущая редакция осталась в истории.</p>
+        <a class="shot" target="_blank" rel="noopener" href="screens/ports-warning.png">Предупреждение о ручной правке (PNG)</a>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>6. Проверьте обе матрицы</span></label>
+        <p>В «Модель и схемы» откройте старую и текущую редакции. Если TLS пропал, верните его через «Изменить параметры» на вызове каталога. Проверьте и примите отдельную правку. Перезагрузите страницу. Посмотрите «Матрица связей» для «Системы и вызовы» и «Данные и потоки».</p>
+        <div class="quote">
+          <blockquote>TLS 1.3, без авторизации</blockquote>
+          <div class="copy control"><button type="button" aria-label="Скопировать текст шага 6">Скопировать</button><output aria-live="polite"></output></div>
+        </div>
+        <p class="expect"><strong>Проверка</strong><br>Порты в новой редакции равны 8443 и 443. В старой оба равны 443. Обратно идут два потока расписания. Ручной TLS относится к каталогу.</p>
+        <a class="shot" target="_blank" rel="noopener" href="screens/09-calls.png">Новая матрица вызовов (PNG)</a>
+      </li>
+      <li>
+        <label><input type="checkbox" autocomplete="off"><span>7. Скачайте и откройте результат</span></label>
+        <p>В разделе «Итоговые артефакты» выберите нужную редакцию и нажмите «Скачать ZIP». Распакуйте всю папку. Откройте index.html. Сопоставьте A-02 и A-04 с обеими SVG, затем с A-06.json и решением A-07.</p>
+        <p class="expect"><strong>Проверка</strong><br>Открываются все семь артефактов. Вызовы и порты совпадают с выбранной редакцией. ZIP помечен как черновик. Публикация для проверки не нужна.</p>
+        <a class="shot" target="_blank" rel="noopener" href="screens/10-export.png">Состав ZIP (PNG)</a>
+      </li>
+    </ol>
+    <details open class="hint"><summary>Если результат отличается</summary><p>Если появилась ещё одна карточка, вернитесь к первой и добавьте версию через её историю. При расхождении оснований заново выберите анализ и действующую редакцию. Если команда уже отправлена, проверьте результат до повтора. Для показа без сети откройте готовый комплект.</p></details>
+    <div class="toolbar"><a href="slides.html#8">К слайду 8</a><a href="result/index.html">Комплект без сети</a><a href="#list">К маршрутам ↑</a></div>
+  </section>
+</main>
+</div>
+<script>
+(() => {
+  const routes = [...document.querySelectorAll('section.route')]
+  const links = [...document.querySelectorAll('nav a')]
+  const progress = new Map()
+  const key = 'saa.demo.routes.v1.'
+  function select(move) {
+    const route = routes.find(r=>r.id===location.hash.slice(1)) || routes[0]
+    routes.forEach(r=>r.classList.toggle('current',r===route))
+    links.forEach(a=>{
+      if (a.hash==='#'+route.id) a.setAttribute('aria-current','page')
+      else a.removeAttribute('aria-current')
+    })
+    if (move) {
+      route.querySelector('h2').focus({preventScroll:true})
+      route.scrollIntoView({block:'start'})
+    }
+  }
+  function refresh(section,save=true) {
+    const boxes = [...section.querySelectorAll('input')]
+    const n = boxes.filter(box=>box.checked).length
+    section.querySelector('progress').value=n
+    section.querySelector('.progress output').textContent='Готово '+n+' из '+boxes.length
+    section.querySelector('.reset').disabled = !n
+    if (!save) return
+    try { localStorage.setItem(key+section.id,boxes.map(box=>box.checked?'1':'0').join('')) }
+    catch { document.querySelector('#nostore').hidden=false }
+  }
+  function manual(quote,out) {
+    const range=document.createRange()
+    range.selectNodeContents(quote)
+    const selection=getSelection()
+    selection.removeAllRanges()
+    selection.addRange(range)
+    out.textContent='Текст выделен. Нажмите Ctrl+C или ⌘C.'
+  }
+  async function copy(event) {
+    const area=event.currentTarget.closest('.quote')
+    const phrase=area.querySelector('blockquote'), out=area.querySelector('output')
+    try {
+      await navigator.clipboard.writeText(phrase.textContent)
+      out.textContent='Скопировано'
+    } catch { manual(phrase,out) }
+  }
+  for (const route of routes) {
+    const boxes=[...route.querySelectorAll('input')]
+    let stored=''
+    try { stored=localStorage.getItem(key+route.id)||'' }
+    catch { document.querySelector('#nostore').hidden=false }
+    boxes.forEach((box,i)=>{ box.checked=stored[i]==='1' })
+    refresh(route,false)
+    route.addEventListener('change',()=>{
+      route.querySelector('.undo').hidden=true
+      refresh(route)
+    })
+    const undo=route.querySelector('.undo')
+    const reset=route.querySelector('.reset')
+    reset.onclick=()=>{
+      progress.set(route,boxes.map(box=>box.checked))
+      boxes.forEach(box=>{box.checked=false})
+      route.querySelectorAll('.copy output').forEach(out=>{out.textContent=''})
+      undo.hidden=false
+      refresh(route)
+      undo.focus({preventScroll:true})
+    }
+    undo.onclick=()=>{
+      boxes.forEach((box,i)=>{box.checked=progress.get(route)[i]})
+      undo.hidden=true
+      refresh(route)
+      reset.focus({preventScroll:true})
+    }
+    route.querySelectorAll('.copy button').forEach(btn=>btn.addEventListener('click',copy))
+  }
+  document.body.classList.add('live')
+  select(Boolean(location.hash))
+  addEventListener('hashchange',()=>{
+    if (location.hash==='#list') document.querySelector('nav a[aria-current]').focus()
+    else select(true)
+  })
+  addEventListener('pageshow',()=>routes.forEach(r=>refresh(r,false)))
+})()
+</script>
+</body>
+</html>

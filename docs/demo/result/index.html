@@ -1,0 +1,52 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Архитектурный черновик · Система отображения расписания музея</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fa;color:#172943;font:17px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:1480px;margin:auto;padding:28px 4vw 60px}
+nav,section,article,details{background:white;border:1px solid #d6e0ea;border-radius:12px;padding:18px 24px;margin:14px 0}
+nav{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+nav span{margin-left:auto}
+h1,h2,h3,p{margin:6px 0 12px}
+h1{font-size:2em;line-height:1.2}
+h2{font-size:1.3em;margin-top:22px}
+h3{font-size:1.1em}
+a{color:#095ba8;text-underline-offset:3px}
+a:hover{color:#073968}
+small,code,footer{color:#48607a;font-size:14px}
+code{display:block;font-size:12px;margin-top:4px}
+details.identity{padding:0;margin:4px 0;background:transparent;border:0;color:#48607a;font-size:13px}
+summary{cursor:pointer;font-weight:600}
+b,.eyebrow{color:#08625f}
+.eyebrow{font-size:14px;font-weight:700;letter-spacing:.06em}
+.warn{color:#843e0d;background:#fff2d8;padding:4px 12px;border-radius:6px;font-weight:600}
+.risks{border-left:5px solid #ca681f}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.grid article{margin:0}
+.grid a{display:inline-block;margin-right:12px}
+.scroll{overflow-x:auto;border-radius:10px;border:1px solid #d6e0ea}
+table{width:100%;border-collapse:collapse;background:white;font-size:16px}
+th,td{padding:14px 16px;vertical-align:top;text-align:left;min-width:138px;border-bottom:1px solid #dce5ed}
+th{background:#173855;color:white}
+tr:nth-child(even){background:#f9fbfd}
+:target{outline:3px solid #e59237;outline-offset:-3px;background:#fffaeb;scroll-margin:16px}
+img{display:block;max-width:100%;margin:24px auto;min-width:min(760px,100%)}
+@media print{nav{display:none}main{padding:0}.scroll{overflow:visible}td,th{min-width:0;font-size:10px;padding:4px}}
+</style>
+<main><div class="eyebrow">Система отображения расписания музея · Черновик №6</div>
+<h1>Архитектурный черновик</h1>
+<nav><a href="index.html">Оглавление</a> <a href="A-01.html">A-01</a><a href="A-02.html">A-02</a><a href="A-03.svg">A-03</a><a href="A-04.html">A-04</a><a href="A-05.svg">A-05</a><a href="A-06.json">A-06</a><a href="A-07.html">A-07</a><span class="warn">Черновик. Не согласовано</span></nav>
+<h2 id="contents">Состав комплекта · 7 артефактов</h2>
+<div class="grid"><article><b>A-01</b><h3>Требования и уточнения</h3><a href="A-01.html">HTML</a> </article><article><b>A-02</b><h3>Каталог данных и матрица потоков</h3><a href="A-02.html">HTML</a> </article><article><b>A-03</b><h3>Потоки данных</h3><a href="A-03.svg">SVG</a> <a href="A-03.puml">PlantUML</a> <a href="#A-03">Смотреть ↓</a></article><article><b>A-04</b><h3>Системы и матрица взаимодействий</h3><a href="A-04.html">HTML</a> </article><article><b>A-05</b><h3>Межсистемные вызовы</h3><a href="A-05.svg">SVG</a> <a href="A-05.puml">PlantUML</a> <a href="#A-05">Смотреть ↓</a></article><article><b>A-06</b><h3>Структурированная модель</h3><a href="A-06.json">JSON</a> </article><article><b>A-07</b><h3>Решения, проверки и риски</h3><a href="A-07.html">HTML</a> </article></div>
+<section class="risks"><b>Открытых вопросов · 0 &nbsp; / &nbsp;
+Открытых рисков · 0</b><ul></ul>
+<a href="A-07.html#checks">Что проверено и что осталось открытым</a></section>
+<h2>Как читать схемы</h2>
+<p>ArchiMate VIEW-01 · PlantUML light-v1. Пунктир показывает потоки, точки — доступ к данным, сплошные стрелки — вызовы.
+N — объект, E — связь. A-03 показывает движение данных от отправителя к получателю.
+A-05 показывает вызов от инициатора к получателю. При чтении данные могут идти обратно.</p>
+<p>Включены только выдержки и версии источников. <a href="manifest.json">Манифест и SHA-256 файлов</a></p>
+<section id="A-03"><h2>A-03 · Потоки данных</h2><p>Система отображения расписания музея · <a href="A-03.svg">SVG</a> · <a href="A-03.puml">PlantUML</a></p><img src="A-03.svg" alt="Потоки данных"><p><a href="A-02.html#3a2a6adc-b7a8-57b2-b99b-bb399c6b614a">Запрос расписания экраном</a> · <a href="A-02.html#b673a223-1a02-59b2-b652-444ac9e0b483">Запрос расписания сервисом</a></p><a href="#contents">Состав ↑</a></section><section id="A-05"><h2>A-05 · Межсистемные вызовы</h2><p>Система отображения расписания музея · <a href="A-05.svg">SVG</a> · <a href="A-05.puml">PlantUML</a></p><img src="A-05.svg" alt="Межсистемные вызовы"><p><a href="A-04.html#cef0047e-379d-5b5f-afa8-399e7aac9db5">Вызов расписания сервисом</a> · <a href="A-04.html#02ac5ba6-7b59-59a8-9020-1834942dfa27">Вызов расписания экраном</a></p><a href="#contents">Состав ↑</a></section>
+<footer><a href="index.html">Оглавление</a> · Переходы между файлами доступны в полном комплекте.
+<details><summary>Редакция и контрольная сумма</summary><p>Задача 3562bc03-d014-418d-8a7c-699fb1808927 · SHA-256 модели cbca52d691ab6748ba0763084a8ca9895abe996d93e83aac576aa57ea63e57f8</p><p>Черновик №6 · cbca52d691ab</p></details></footer></main></html>

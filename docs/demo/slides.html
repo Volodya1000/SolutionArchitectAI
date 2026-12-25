@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>От требований к схеме вызовов — SolutionArchitectAI</title>
+<style>
+* { box-sizing: border-box }
+:root { --ink:#191936; --violet:#4d37b6; --paper:#f2f3fc; --base:Arial,"Liberation Sans",sans-serif }
+body { margin:0; font:18px/1.35 var(--base); color:var(--ink); background:#121325 }
+body.ready { overflow:hidden }
+a { color:inherit; text-underline-offset:.2em }
+button { font:inherit; cursor:pointer }
+button:disabled { cursor:auto; opacity:.5 }
+:focus-visible { outline:4px solid #ffb942; outline-offset:3px }
+main { width:1280px; margin:auto; transform-origin:top left }
+.ready main { position:absolute; margin:0 }
+section { position:relative; background:var(--paper); width:1280px; height:720px; margin:0 0 12px }
+.ready section:not(.active) { display:none }
+h1,h2,p { position:absolute; margin:0; left:52px; width:1176px }
+h1,h2 { top:28px; font-size:44px; line-height:1.16; font-weight:700; color:var(--ink) }
+p { top:93px; font-size:24px; line-height:1.26; color:#353653 }
+section > button { position:absolute; inset:154px 52px 38px; display:flex; align-items:center; justify-content:center; cursor:zoom-in; background:none; padding:0; border:0 }
+section img { display:block; width:100%; height:100%; object-fit:contain }
+.cover, .closing { background:var(--ink) }
+.cover h1, .closing h2 { color:white }
+.cover p, .closing p { color:#e4e6fe }
+.cover h1 { top:61px; font-size:56px }
+.cover p { top:136px }
+.cover .brand { top:24px; color:#7fefd7; font-size:24px; font-weight:bold }
+.cover > button { top:196px; bottom:36px }
+.sketch { background:#e2f8f0 }
+.sketch > button { top:235px; height:366.21px; bottom:auto }
+.sketch img { object-fit:cover; object-position:50% 92.77% }
+nav { display:none }
+.ready nav { position:fixed; inset:auto 0 0; height:60px; display:flex; align-items:center;
+  justify-content:center; gap:20px; color:#fafaff; font-size:16px; background:#121325 }
+nav button,dialog button { padding:8px 14px; color:#fff; background:#343356; border:1px solid #777496; border-radius:6px }
+nav button:enabled:hover,dialog button:hover { background:#5f46cb }
+output { font-variant-numeric:tabular-nums; min-width:4em; text-align:center }
+nav span { color:#cdcaef }
+dialog { background:#fff; border:0; width:100vw; height:100dvh; max-width:none; max-height:none; padding:0; margin:0; overflow:auto }
+dialog::backdrop { background:#121325 }
+dialog header { background:var(--ink); color:#fff; display:flex; align-items:center; justify-content:space-between;
+  gap:16px; padding:10px 20px; position:sticky; top:0; left:0; font-size:18px }
+dialog img { display:block; width:max(100%,min(1430px, 209vw)); height:auto; margin:0 auto }
+:fullscreen nav { display:none }
+@media (max-width:900px),(max-height:530px) { nav span { display:none } }
+@media (max-width:680px) {
+  .ready nav { gap:10px; font-size:15px }
+  nav button { padding:9px }
+  nav button#full { display:none }
+}
+@media (max-width:425px) { nav a { display:none } }
+@page { size:1280px 720px; margin:0 }
+@media print {
+  html,body,body.ready { width:1280px; margin:0; padding:0; overflow:visible; background:white; print-color-adjust:exact; -webkit-print-color-adjust:exact }
+  .ready nav,dialog,dialog[open],noscript { display:none }
+  main, .ready main { position:static; transform:none !important; margin:0 }
+  section,.ready section:not(.active) { display:block; margin:0; break-after:page; break-inside:avoid }
+  section:last-child { break-after:auto }
+  section > button { pointer-events:none; outline:0 }
+}
+</style>
+</head>
+<body>
+<main aria-label="Презентация">
+<section class="cover" aria-labelledby="topic0">
+  <p class="brand">SolutionArchitectAI</p>
+  <h1 id="topic0">От требований к схеме вызовов</h1>
+  <p>В реестре R-01 стало короче, а для схемы сохранился исходный текст с двумя вызовами</p>
+  <button type="button" aria-label="Увеличить снимок. От требований к схеме вызовов"><img src="screens/01-brief.png" alt="Слева дословное требование BRD-05 о расписании зала 17, справа краткое описание двух синхронных вызовов GET по HTTPS без авторизации."></button>
+</section>
+<section aria-labelledby="topic1">
+  <h2 id="topic1">В источниках нет требования R-99</h2>
+  <p>Gemini дала ссылку на R-01, а R-99 приложение проверило без обращения к модели</p>
+  <button type="button" aria-label="Увеличить снимок. В источниках нет требования R-99"><img src="screens/02-sources.png" alt="На просьбу процитировать R-99 приложение показывает пометку «Без вызова модели» и предлагает открыть реестр требований."></button>
+</section>
+<section class="sketch" aria-labelledby="topic2">
+  <h2 id="topic2">Эскиз по неполному BRD остаётся гипотезой</h2>
+  <p>Gemini показала проверку мест до согласования срока брони и поведения при сбое каталога</p>
+  <button type="button" aria-label="Увеличить снимок. Эскиз по неполному BRD остаётся гипотезой"><img src="screens/03-sketch.png" alt="Предварительная архитектура по BRD-06. Экран обращается к сервису бронирования, а тот к каталогу. Под схемой перечислены допущения."></button>
+</section>
+<section aria-labelledby="topic3">
+  <h2 id="topic3">Сервис проверяет оба поля расписания</h2>
+  <p>По просьбе архитектора сервис применяет правило R-03, если нет opensAt или closesAt</p>
+  <button type="button" aria-label="Увеличить снимок. Сервис проверяет оба поля расписания"><img src="screens/04-objection.png" alt="Возражение архитектора и два варианта описания сервиса. В принятой редакции появилась проверка полноты данных каталога."></button>
+</section>
+<section aria-labelledby="topic4">
+  <h2 id="topic4">Во второй версии BRD изменилось только R-01</h2>
+  <p>Вызов с экрана перешёл на порт 8443, а запрос к каталогу остался на порту 443</p>
+  <button type="button" aria-label="Увеличить снимок. Во второй версии BRD изменилось только R-01"><img src="screens/05-requirements.png" alt="Сравнение требований v1 и v2. Одно изменение и две неизменные записи. В тексте R-01 появился отдельный порт 8443 для первого вызова."></button>
+</section>
+<section aria-labelledby="topic5">
+  <h2 id="topic5">Проверка остановила ошибочное обновление</h2>
+  <p>После тайм-аута ответы Gemini не прошли проверку вызова, и схема №4 сохранилась</p>
+  <button type="button" aria-label="Увеличить снимок. Проверка остановила ошибочное обновление"><img src="screens/06-retry.png" alt="Сообщение об ошибке missing_explicit_call. Можно сверить требования и повторить генерацию для той же редакции."></button>
+</section>
+<section aria-labelledby="topic6">
+  <h2 id="topic6">При обновлении исчезло указание TLS 1.3</h2>
+  <p>Перед принятием редакции №5 приложение предупредило о замене ручной настройки</p>
+  <button type="button" aria-label="Увеличить снимок. При обновлении исчезло указание TLS 1.3"><img src="screens/07-tls.png" alt="В сравнении редакций №4 и №5 зачёркнуто вручную добавленное условие TLS 1.3. Значение «Без авторизации» сохранилось."></button>
+</section>
+<section aria-labelledby="topic7">
+  <h2 id="topic7">Новый порт появился на первой стрелке</h2>
+  <p>В редакции №4 оба вызова шли через 443, а в №5 экран обращается к сервису через 8443</p>
+  <button type="button" aria-label="Увеличить снимок. Новый порт появился на первой стрелке"><img src="screens/08-diagrams.png" alt="Две схемы рядом. Слева HTTPS/443 на обеих стрелках. Справа сверху HTTPS/8443, снизу HTTPS/443. Ровно две связи на каждой схеме."></button>
+</section>
+<section aria-labelledby="topic8">
+  <h2 id="topic8">Архитектор вернул TLS 1.3 для каталога</h2>
+  <p>Матрица редакции №6 позволяет сверить оба порта и путь возвращаемых данных</p>
+  <button type="button" aria-label="Увеличить снимок. Архитектор вернул TLS 1.3 для каталога"><img src="screens/09-calls.png" alt="В матрице экран вызывает сервис по HTTPS на порту 8443, а сервис вызывает каталог на порту 443 с TLS 1.3. Обратно передаётся расписание."></button>
+</section>
+<section class="closing" aria-labelledby="topic9">
+  <h2 id="topic9">Семь артефактов готовы к проверке</h2>
+  <p>Черновик №6 открывается без сети, а публикацию архитектор запускает отдельно</p>
+  <button type="button" aria-label="Увеличить снимок. Семь артефактов готовы к проверке"><img src="screens/10-export.png" alt="Файлы комплекта редакции №6. Доступны все семь артефактов, в том числе HTML, SVG, PlantUML и JSON. Видна кнопка скачивания ZIP."></button>
+</section>
+</main>
+<nav aria-label="Показ слайдов">
+  <a href="guide.html">Инструкция</a>
+  <button type="button" id="prev" aria-label="Предыдущий слайд">← Назад</button>
+  <output aria-live="polite" aria-atomic="true"></output>
+  <button type="button" id="next" aria-label="Следующий слайд">Далее →</button>
+  <span>Щелчок по снимку увеличит его</span>
+  <button type="button" id="full">На весь экран</button>
+</nav>
+<dialog aria-labelledby="zoom-title">
+  <header><strong id="zoom-title"></strong><button type="button" id="close">Закрыть</button></header>
+  <img alt="">
+</dialog>
+<script>
+(() => {
+  const one = s => document.querySelector(s)
+  const main = one('main'), slides = [...main.querySelectorAll('section')]
+  const prev = one('#prev'), next = one('#next'), full = one('#full')
+  const view = one('dialog'), close = one('#close'), image = view.querySelector('img')
+  let current = 0
+  function fit() {
+    const h = innerHeight - (document.fullscreenElement ? 0 : 60)
+    const scale = Math.max(.01,Math.min(innerWidth/1280, h/720))
+    main.style.transform = 'scale('+scale+')'
+    main.style.top = ((h - 720*scale)/2)+'px'
+    main.style.left = ((innerWidth - 1280*scale)/2)+'px'
+    full.textContent = document.fullscreenElement ? 'Выйти из показа' : 'На весь экран'
+  }
+  function select(index) {
+    if (view.open) view.close()
+    current = Math.min(slides.length-1, Math.max(0, index))
+    slides.forEach((el,i) => el.classList.toggle('active',i===current))
+    prev.disabled = current===0
+    next.disabled = current===slides.length-1
+    one('output').textContent = (current+1)+' / '+slides.length
+    one('output').setAttribute('aria-label',slides[current].querySelector('h1,h2').textContent)
+    const fragment = '#' + (current+1)
+    if (location.hash !== fragment) {
+      try { history.replaceState(null,'',fragment) } catch { location.hash = fragment }
+    }
+  }
+  function fromLocation() {
+    const index = Number(location.hash.slice(1))
+    select(Number.isSafeInteger(index) ? index-1 : 0)
+  }
+  function zoom() {
+    const shot = slides[current].querySelector('img')
+    image.src = shot.src
+    image.alt = shot.alt
+    one('#zoom-title').textContent = slides[current].querySelector('h1,h2').textContent
+    view.showModal()
+    view.scrollTo(0,0)
+    close.focus()
+  }
+  async function screenMode() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await document.documentElement.requestFullscreen()
+    } catch { full.textContent = 'Используйте F11' }
+  }
+  if (!document.fullscreenEnabled) full.hidden=true
+  full.onclick = screenMode
+  close.onclick = () => view.close()
+  slides.forEach(slide=>slide.querySelector('button').addEventListener('click',event=>{
+    event.preventDefault()
+    zoom()
+  }))
+  next.onclick = () => select(current+1)
+  prev.onclick = () => select(current-1)
+  document.addEventListener('keydown', event => {
+    if (view.open || event.ctrlKey || event.altKey || event.metaKey || event.defaultPrevented) return
+    const key = event.key
+    if (key===' ' && event.target.closest('a,button')) return
+    if (['ArrowRight','ArrowDown','PageDown',' '].includes(key)) select(current+1)
+    else if (['ArrowLeft','ArrowUp','PageUp'].includes(key)) select(current-1)
+    else if (key==='Home') select(0)
+    else if (key==='End') select(slides.length-1)
+    else if (event.code==='KeyF' && document.fullscreenEnabled) screenMode()
+    else if (event.code==='KeyZ') zoom()
+    else return
+    event.preventDefault()
+  })
+  addEventListener('resize',fit)
+  addEventListener('hashchange',fromLocation)
+  document.addEventListener('fullscreenchange',fit)
+  fromLocation()
+  document.body.classList.add('ready')
+  fit()
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Решения, проверки и риски · Система отображения расписания музея</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fa;color:#172943;font:17px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:1480px;margin:auto;padding:28px 4vw 60px}
+nav,section,article,details{background:white;border:1px solid #d6e0ea;border-radius:12px;padding:18px 24px;margin:14px 0}
+nav{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+nav span{margin-left:auto}
+h1,h2,h3,p{margin:6px 0 12px}
+h1{font-size:2em;line-height:1.2}
+h2{font-size:1.3em;margin-top:22px}
+h3{font-size:1.1em}
+a{color:#095ba8;text-underline-offset:3px}
+a:hover{color:#073968}
+small,code,footer{color:#48607a;font-size:14px}
+code{display:block;font-size:12px;margin-top:4px}
+details.identity{padding:0;margin:4px 0;background:transparent;border:0;color:#48607a;font-size:13px}
+summary{cursor:pointer;font-weight:600}
+b,.eyebrow{color:#08625f}
+.eyebrow{font-size:14px;font-weight:700;letter-spacing:.06em}
+.warn{color:#843e0d;background:#fff2d8;padding:4px 12px;border-radius:6px;font-weight:600}
+.risks{border-left:5px solid #ca681f}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.grid article{margin:0}
+.grid a{display:inline-block;margin-right:12px}
+.scroll{overflow-x:auto;border-radius:10px;border:1px solid #d6e0ea}
+table{width:100%;border-collapse:collapse;background:white;font-size:16px}
+th,td{padding:14px 16px;vertical-align:top;text-align:left;min-width:138px;border-bottom:1px solid #dce5ed}
+th{background:#173855;color:white}
+tr:nth-child(even){background:#f9fbfd}
+:target{outline:3px solid #e59237;outline-offset:-3px;background:#fffaeb;scroll-margin:16px}
+img{display:block;max-width:100%;margin:24px auto;min-width:min(760px,100%)}
+@media print{nav{display:none}main{padding:0}.scroll{overflow:visible}td,th{min-width:0;font-size:10px;padding:4px}}
+</style>
+<main><div class="eyebrow">Система отображения расписания музея · Черновик №6</div>
+<h1>Решения, проверки и риски</h1>
+<nav><a href="index.html">Оглавление</a> <a href="A-01.html">A-01</a><a href="A-02.html">A-02</a><a href="A-03.svg">A-03</a><a href="A-04.html">A-04</a><a href="A-05.svg">A-05</a><a href="A-06.json">A-06</a><a href="A-07.html">A-07</a><span class="warn">Черновик. Не согласовано</span></nav>
+<p><a href="#checks">Проверки и замеры</a> · <a href="#decisions">Решения и альтернативы</a> · <a href="#model">Проверки модели</a></p><section id="risks"><h2>Открытых рисков нет</h2></section><h2 id="checks">Проверки и замеры · 0</h2><p>Проверки не запускались.</p><h2 id="decisions">Решения и альтернативы</h2><article id="2d9c1e4b-0536-5081-a518-675c20fc2a00"><b>Решение №1 · Принято в модель</b> · Требует перепроверки
+<h3>Изменить параметры вызова Сервис расписания → Каталог музея</h3><p>Основание — Изменить параметры вызова Сервис расписания → Каталог музея</p>
+<p>Альтернатива — Можно оставить текущие параметры. После принятия изменятся только параметры выбранного вызова.</p>
+<p><a href="A-01.html#e2111a3d-e6ea-48c1-b4af-61f87ea1e1ce">R-01</a></p><p>BRD-05-v2.md · <a href="A-01.html#c7dfe780-3873-542e-893b-60a65198bb04">Цитата 1</a></p><details class="identity"><summary>v1 · ID</summary><code>2d9c1e4b-0536-5081-a518-675c20fc2a00</code></details></article><article id="71ca147e-64fc-5cb9-9336-e2cee35926de"><b>Решение №2 · Принято в модель</b> · Требует перепроверки
+<h3>Архитектура реализует синхронный поток данных: Экран → Сервис расписания → Каталог музея. Сервис расписания выполняет валидацию JSON на наличие полей opensAt и closesAt согласно R-02. При ошибке любого вызова или отсутствии полей экран отображает «Расписание недоступно» согласно R-03. Разделение на два вызова обеспечивает корректную обработку промежуточного звена.</h3><p>Основание — Обеспечение отображения времени работы зала 17 по запросу посетителя с проверкой полноты данных.</p>
+<p>Альтернатива — Валидация на стороне сервиса расписания перед передачей данных экрану. — Текущий выбор обеспечивает централизацию логики проверки. Переключение на валидацию на стороне экрана возможно при необходимости снижения нагрузки на сервис. Посетитель получает актуальное время работы или сообщение об ошибке. Данные не сохраняются в системе.</p>
+<p><a href="A-01.html#10db51ec-c2b6-4ec6-870d-b6be39f1649c">R-03</a> · <a href="A-01.html#9ba7b3ed-e9d7-4951-a30d-a05dbd2ea14f">R-02</a> · <a href="A-01.html#e2111a3d-e6ea-48c1-b4af-61f87ea1e1ce">R-01</a></p><p>BRD-05-v2.md · <a href="A-01.html#281a3375-1733-56d1-a845-a81464be8fc5">Цитата 1</a>, <a href="A-01.html#8fdf3d0e-d630-5c11-a605-a3670d5a6a1f">Цитата 2</a>, <a href="A-01.html#c7dfe780-3873-542e-893b-60a65198bb04">Цитата 3</a></p><details class="identity"><summary>v1 · ID</summary><code>71ca147e-64fc-5cb9-9336-e2cee35926de</code></details></article><details id="model"><summary>Записи модели · успешно — 6 · пропущено — 2</summary><p>Проверка цитаты не подтверждает выполнение требования. После изменения модели прежние результаты требуют перепроверки.</p><div class="scroll"><table><thead><tr><th scope="col">Условие</th><th scope="col">Результат</th><th scope="col">Основание</th><th scope="col">Пояснение</th></tr></thead><tbody><tr id="262c35e6-724e-5dee-87a0-41bb6b6b70f4"><td>Проверка цитаты<br><a href="A-01.html#281a3375-1733-56d1-a845-a81464be8fc5">Цитата №2</a></td><td>успешно · Актуально</td><td>Исходный файл, версия документа и сохранённый текст</td><td>Цитата совпала. Файл, версия и фрагмент проверены.</td></tr><tr id="60b5c389-c8bf-5ef3-97c7-b096da555b33"><td>Проверка цитаты<br><a href="A-01.html#c52bcab1-2046-5848-9e72-af66f804a00b">Цитата №5</a></td><td>успешно · Актуально</td><td>Исходный файл, версия документа и сохранённый текст</td><td>Цитата совпала. Файл, версия и фрагмент проверены.</td></tr><tr id="6beb9478-1ec0-5431-8eac-c926cc0312ac"><td>Проверка цитаты<br><a href="A-01.html#c7dfe780-3873-542e-893b-60a65198bb04">Цитата №6</a></td><td>успешно · Актуально</td><td>Исходный файл, версия документа и сохранённый текст</td><td>Цитата совпала. Файл, версия и фрагмент проверены.</td></tr><tr id="7256b54b-04f4-5788-85ff-3a884ae9890b"><td>Проверка цитаты<br><a href="A-01.html#8fdf3d0e-d630-5c11-a605-a3670d5a6a1f">Цитата №3</a></td><td>успешно · Актуально</td><td>Исходный файл, версия документа и сохранённый текст</td><td>Цитата совпала. Файл, версия и фрагмент проверены.</td></tr><tr id="88fd1e15-227d-58d1-b30d-c6f95d181b6f"><td>Правила архитектуры</td><td>пропущено · Требует перепроверки</td><td>Проверка архитектурных правил ещё не запускалась</td><td>—</td></tr><tr id="baa9238b-2748-56b7-9e47-2748f7962c64"><td>Правила архитектуры</td><td>пропущено · Требует перепроверки</td><td>Проверка архитектурных правил ещё не запускалась</td><td>—</td></tr><tr id="e6485907-5234-5387-9dd3-54700bebc093"><td>Проверка цитаты<br><a href="A-01.html#1c016e86-684f-5ef1-a161-cc155139da6c">Цитата №1</a></td><td>успешно · Актуально</td><td>Исходный файл, версия документа и сохранённый текст</td><td>Цитата совпала. Файл, версия и фрагмент проверены.</td></tr><tr id="f84c9b5d-28d8-5d89-a69e-f621ea19c31c"><td>Проверка цитаты<br><a href="A-01.html#b0b8424f-264f-5ad3-a42d-02f31307b00a">Цитата №4</a></td><td>успешно · Актуально</td><td>Исходный файл, версия документа и сохранённый текст</td><td>Цитата совпала. Файл, версия и фрагмент проверены.</td></tr></tbody></table></div></details>
+<footer><a href="index.html">Оглавление</a> · Переходы между файлами доступны в полном комплекте.
+<details><summary>Редакция и контрольная сумма</summary><p>Задача 3562bc03-d014-418d-8a7c-699fb1808927 · SHA-256 модели cbca52d691ab6748ba0763084a8ca9895abe996d93e83aac576aa57ea63e57f8</p><p>Черновик №6 · cbca52d691ab</p></details></footer></main></html>

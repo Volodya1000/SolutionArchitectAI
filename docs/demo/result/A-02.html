@@ -1,0 +1,42 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Каталог данных и матрица потоков · Архитектура</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fa;color:#172943;font:17px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:1480px;margin:auto;padding:28px 4vw 60px}
+nav,section,article,details{background:white;border:1px solid #d6e0ea;border-radius:12px;padding:18px 24px;margin:14px 0}
+nav{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+nav span{margin-left:auto}
+h1,h2,h3,p{margin:6px 0 12px}
+h1{font-size:2em;line-height:1.2}
+h2{font-size:1.3em;margin-top:22px}
+h3{font-size:1.1em}
+a{color:#095ba8;text-underline-offset:3px}
+a:hover{color:#073968}
+small,code,footer{color:#48607a;font-size:14px}
+code{display:block;font-size:12px;margin-top:4px}
+details.identity{padding:0;margin:4px 0;background:transparent;border:0;color:#48607a;font-size:13px}
+summary{cursor:pointer;font-weight:600}
+b,.eyebrow{color:#08625f}
+.eyebrow{font-size:14px;font-weight:700;letter-spacing:.06em}
+.warn{color:#843e0d;background:#fff2d8;padding:4px 12px;border-radius:6px;font-weight:600}
+.risks{border-left:5px solid #ca681f}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.grid article{margin:0}
+.grid a{display:inline-block;margin-right:12px}
+.scroll{overflow-x:auto;border-radius:10px;border:1px solid #d6e0ea}
+table{width:100%;border-collapse:collapse;background:white;font-size:16px}
+th,td{padding:14px 16px;vertical-align:top;text-align:left;min-width:138px;border-bottom:1px solid #dce5ed}
+th{background:#173855;color:white}
+tr:nth-child(even){background:#f9fbfd}
+:target{outline:3px solid #e59237;outline-offset:-3px;background:#fffaeb;scroll-margin:16px}
+img{display:block;max-width:100%;margin:24px auto;min-width:min(760px,100%)}
+@media print{nav{display:none}main{padding:0}.scroll{overflow:visible}td,th{min-width:0;font-size:10px;padding:4px}}
+</style>
+<main><div class="eyebrow">Архитектура · Черновик №6</div>
+<h1>Каталог данных и матрица потоков</h1>
+<nav><a href="index.html">Оглавление</a> <a href="A-01.html">A-01</a><a href="A-02.html">A-02</a><a href="A-03.svg">A-03</a><a href="A-04.html">A-04</a><a href="A-05.svg">A-05</a><a href="A-06.json">A-06</a><a href="A-07.html">A-07</a><span class="warn">Черновик. Не согласовано</span></nav>
+<h2>Наборы данных</h2><div class="scroll"><table><thead><tr><th scope="col">Данные</th><th scope="col">Состав</th><th scope="col">Владелец</th><th scope="col">Хранение</th><th scope="col">Классификация</th><th scope="col">Срок хранения</th><th scope="col">Частота / готовность</th></tr></thead><tbody><tr id="91635f61-865a-5d10-a659-6a9bbd6316f9"><td><strong>Расписание зала</strong><details class="identity"><summary>v1 · ID</summary><code>91635f61-865a-5d10-a659-6a9bbd6316f9</code></details></td><td>Данные о времени открытия и закрытия зала. (opensAt, closesAt)</td><td><a href="A-04.html#25ab7aaf-afcc-58f8-b1de-84da0220bbce">Каталог музея</a></td><td>—</td><td>—</td><td>—</td><td>— / —</td></tr></tbody></table></div><h2>Матрица потоков</h2><div class="scroll"><table><thead><tr><th scope="col">Поток</th><th scope="col">Откуда → куда</th><th scope="col">Данные</th><th scope="col">Доступ и цель</th><th scope="col">Частота / окно</th><th scope="col">Готовность</th><th scope="col">Вызов / интерфейс</th></tr></thead><tbody><tr id="3a2a6adc-b7a8-57b2-b99b-bb399c6b614a" data-relation-id="3a2a6adc-b7a8-57b2-b99b-bb399c6b614a" data-source-id="2732dd31-b763-5ea0-9d0d-ad47b4521013" data-target-id="e0d7dcc2-1a4b-53c5-bcd8-020f6aa21918"><td><strong>Запрос расписания экраном</strong><details class="identity"><summary>v1 · ID</summary><code>3a2a6adc-b7a8-57b2-b99b-bb399c6b614a</code></details></td><td><a href="A-04.html#2732dd31-b763-5ea0-9d0d-ad47b4521013">Сервис расписания</a> → <a href="A-04.html#e0d7dcc2-1a4b-53c5-bcd8-020f6aa21918">Экран</a></td><td><a href="A-02.html#91635f61-865a-5d10-a659-6a9bbd6316f9">Расписание зала</a></td><td>Чтение<br>Синхронный запрос расписания от экрана к сервису.</td><td>— / —</td><td>—</td><td><a href="A-04.html#02ac5ba6-7b59-59a8-9020-1834942dfa27">Связанный вызов</a><br><a href="A-04.html#bbfc2037-fce1-5034-a04e-b1c279adf2c6">GET /halls/17/hours</a></td></tr><tr id="b673a223-1a02-59b2-b652-444ac9e0b483" data-relation-id="b673a223-1a02-59b2-b652-444ac9e0b483" data-source-id="25ab7aaf-afcc-58f8-b1de-84da0220bbce" data-target-id="2732dd31-b763-5ea0-9d0d-ad47b4521013"><td><strong>Запрос расписания сервисом</strong><details class="identity"><summary>v1 · ID</summary><code>b673a223-1a02-59b2-b652-444ac9e0b483</code></details></td><td><a href="A-04.html#25ab7aaf-afcc-58f8-b1de-84da0220bbce">Каталог музея</a> → <a href="A-04.html#2732dd31-b763-5ea0-9d0d-ad47b4521013">Сервис расписания</a></td><td><a href="A-02.html#91635f61-865a-5d10-a659-6a9bbd6316f9">Расписание зала</a></td><td>Чтение<br>Синхронный запрос расписания от сервиса к каталогу.</td><td>— / —</td><td>—</td><td><a href="A-04.html#cef0047e-379d-5b5f-afa8-399e7aac9db5">Связанный вызов</a><br><a href="A-04.html#3ab9694e-7a31-5e74-bbbc-81bffc6a9771">GET /halls/17/hours</a></td></tr></tbody></table></div><p><a href="index.html#A-03">Открыть схему потоков →</a></p><p>Прочерк означает, что значение не указано.</p>
+<footer><a href="index.html">Оглавление</a> · Переходы между файлами доступны в полном комплекте.
+<details><summary>Редакция и контрольная сумма</summary><p>Задача 3562bc03-d014-418d-8a7c-699fb1808927 · SHA-256 модели cbca52d691ab6748ba0763084a8ca9895abe996d93e83aac576aa57ea63e57f8</p><p>Черновик №6 · cbca52d691ab</p></details></footer></main></html>

@@ -1,0 +1,29 @@
+@startuml
+' task=3562bc03-d014-418d-8a7c-699fb1808927 view=63a26fe9-cc2b-5574-b2c0-ad7071ea52f2 model_digest=cbca52d691ab6748ba0763084a8ca9895abe996d93e83aac576aa57ea63e57f8
+' Черновик №6 · cbca52d691ab
+' saa-projector light-v1 / ArchiMate VIEW-01; automatic layout
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName SansSerif
+skinparam defaultFontColor #172033
+skinparam hyperlinkColor #172033
+skinparam hyperlinkUnderline false
+skinparam shadowing false
+skinparam nodesep 34
+skinparam ranksep 48
+skinparam ArrowColor #334155
+skinparam defaultTextAlignment center
+skinparam wrapWidth 180
+title Система отображения расписания музея
+rectangle "Система отображения расписания музея" as scope_6d0c131c07945eecb2c76bc2af4b8828 {
+archimate #C5F1FF "Экран" as n_0acb60cf93b55408a155de8d55757102 <<application-component>>
+' N1 instance=0acb60cf-93b5-5408-a155-de8d55757102 object=e0d7dcc2-1a4b-53c5-bcd8-020f6aa21918
+archimate #C5F1FF "Сервис расписания" as n_aa42dbb150c85133ab54bd9bcb6911c6 <<application-component>>
+' N2 instance=aa42dbb1-50c8-5133-ab54-bd9bcb6911c6 object=2732dd31-b763-5ea0-9d0d-ad47b4521013
+}
+archimate #C5F1FF "Каталог музея" as n_caf704174af0527e83b2d491bbc489c6 <<application-component>>
+' N3 instance=caf70417-4af0-527e-83b2-d491bbc489c6 object=25ab7aaf-afcc-58f8-b1de-84da0220bbce
+n_aa42dbb150c85133ab54bd9bcb6911c6 --> n_caf704174af0527e83b2d491bbc489c6 : [[saa:edge:076ec6ecd3e054c1aa5b69adfe22b33e Вызов расписания сервисом <U+00B7> GET <U+002F>halls<U+002F>17<U+002F>hours <U+00B7> HTTPS<U+002F>443 <U+00B7> TLS 1<U+002E>3<U+002C> без авторизации]]
+' E1 instance=076ec6ec-d3e0-54c1-aa5b-69adfe22b33e relationship=cef0047e-379d-5b5f-afa8-399e7aac9db5 source=2732dd31-b763-5ea0-9d0d-ad47b4521013 target=25ab7aaf-afcc-58f8-b1de-84da0220bbce
+n_0acb60cf93b55408a155de8d55757102 --> n_aa42dbb150c85133ab54bd9bcb6911c6 : [[saa:edge:a42df323d1ae5fba851a429077c79b92 Вызов расписания экраном <U+00B7> GET <U+002F>halls<U+002F>17<U+002F>hours <U+00B7> HTTPS<U+002F>8443 <U+00B7> Без авторизации]]
+' E2 instance=a42df323-d1ae-5fba-851a-429077c79b92 relationship=02ac5ba6-7b59-59a8-9020-1834942dfa27 source=e0d7dcc2-1a4b-53c5-bcd8-020f6aa21918 target=2732dd31-b763-5ea0-9d0d-ad47b4521013
+@enduml
