@@ -36,7 +36,7 @@ packages = ["src/solution_architect_ai"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = [".."]
-addopts = "-ra --strict-markers"
+addopts = "-ra --strict-markers --import-mode=importlib"
 markers = ["integration: requires real PostgreSQL, Git or FileStorage"]
 
 [tool.coverage.run]

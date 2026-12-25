@@ -304,3 +304,31 @@ def test_import_contract_allows_helpers_and_pytest_fixture_discovery(
     )
     assert collection.returncode == 0, collection.stdout + collection.stderr
     assert "1 passed" in collection.stdout
+
+
+def test_pytest_keeps_same_named_modules_and_local_fixtures_independent(tmp_path: Path) -> None:
+    config: Path = Path(__file__).parents[2] / "pyproject.toml"
+    (tmp_path / "pyproject.toml").write_bytes(config.read_bytes())
+    suite: str
+    for suite in ("unit", "integration"):
+        directory: Path = tmp_path / suite
+        directory.mkdir()
+        (directory / "conftest.py").write_text(
+            f"import pytest\n@pytest.fixture\ndef suite() -> str:\n    return '{suite}'\n",
+            encoding="utf-8",
+        )
+        (directory / "test_chat_titles.py").write_text(
+            f"def test_{suite}(suite: str) -> None:\n    assert suite == '{suite}'\n",
+            encoding="utf-8",
+        )
+
+    result: subprocess.CompletedProcess[str] = subprocess.run(  # nosec B603
+        [sys.executable, "-m", "pytest", "-q", "unit", "integration"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "2 passed" in result.stdout
