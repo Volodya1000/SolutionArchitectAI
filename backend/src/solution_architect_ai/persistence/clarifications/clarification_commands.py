@@ -182,6 +182,7 @@ class ClarificationCommands:
         revision.status, revision.snapshot_json = question.status, question.model_dump_json()
         state.resume_pending = True
         state.resume_version += 1
+        related: ExtractionRow
         for related in extractions:
             if related.id != run_id:
                 state = await self.clarification_queries.run(related.id, lock=True)
@@ -399,6 +400,7 @@ class ClarificationCommands:
         result: DecisionResult = await replace_assumption(
             self.clarification_queries, decision_id, command, extractions, residual_id
         )
+        extraction: ExtractionRow
         for extraction in extractions:
             state: ClarificationRunRow = await self.clarification_queries.run(
                 extraction.id, lock=True

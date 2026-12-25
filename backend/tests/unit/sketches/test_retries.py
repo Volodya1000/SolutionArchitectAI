@@ -84,6 +84,7 @@ async def test_disabled_validation_retries_stop_after_one_invalid_response() -> 
     invalid: str = response_fixture().model_dump_json().replace(SOURCE_TEXT, "Invented quotation")
     model: ScriptedModel = ScriptedModel([invalid])
     limits: SketchGenerationPolicy = SketchGenerationPolicy(3, 10, 1, 2, 0)
+    raised: pytest.ExceptionInfo[StructuredGenerationFailure]
     with pytest.raises(StructuredGenerationFailure) as raised:
         await agent_fixture(model, limits=limits).generate_sketch(
             context_fixture(), SketchKind.DATA_FLOW, "Покажи данные"
@@ -100,6 +101,7 @@ async def test_validation_retries_cannot_retry_network_failure() -> None:
         ]
     )
     limits: SketchGenerationPolicy = SketchGenerationPolicy(3, 10, 1, 0, 2)
+    raised: pytest.ExceptionInfo[StructuredGenerationFailure]
     with pytest.raises(StructuredGenerationFailure) as raised:
         await agent_fixture(model, limits=limits).generate_sketch(
             context_fixture(), SketchKind.DATA_FLOW, "Покажи данные"
@@ -112,6 +114,7 @@ async def test_validation_retries_cannot_retry_network_failure() -> None:
 async def test_request_timeout_is_independent_of_total_deadline() -> None:
     model: WaitingModel = WaitingModel([])
     limits: SketchGenerationPolicy = SketchGenerationPolicy(3, 0.2, 0.02, 0, 2)
+    raised: pytest.ExceptionInfo[StructuredGenerationFailure]
     with pytest.raises(StructuredGenerationFailure) as raised:
         await agent_fixture(model, limits=limits).generate_sketch(
             context_fixture(), SketchKind.DATA_FLOW, "Покажи данные"
@@ -125,6 +128,7 @@ async def test_total_deadline_covers_the_whole_validation_retry_sequence() -> No
     invalid: str = response_fixture().model_dump_json().replace(SOURCE_TEXT, "Invented quotation")
     model: SlowInvalidModel = SlowInvalidModel([invalid, invalid, invalid])
     limits: SketchGenerationPolicy = SketchGenerationPolicy(3, 0.25, 0.2, 0, 2)
+    raised: pytest.ExceptionInfo[StructuredGenerationFailure]
     with pytest.raises(StructuredGenerationFailure) as raised:
         await agent_fixture(model, limits=limits).generate_sketch(
             context_fixture(), SketchKind.DATA_FLOW, "Покажи данные"

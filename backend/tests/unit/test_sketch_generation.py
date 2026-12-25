@@ -95,6 +95,7 @@ async def test_invalid_citation_is_corrected_within_bounded_requests() -> None:
 @pytest.mark.parametrize(("window", "text"), [(2300, SOURCE_TEXT), (50000, "x" * 20001)])
 async def test_oversized_input_is_rejected_before_provider_call(window: int, text: str) -> None:
     model: ScriptedModel = ScriptedModel([])
+    raised: pytest.ExceptionInfo[StructuredGenerationFailure]
     with pytest.raises(StructuredGenerationFailure) as raised:
         await agent_fixture(model, window).generate_sketch(
             context_fixture(text), SketchKind.DATA_FLOW, "Покажи данные"
@@ -139,6 +140,7 @@ async def test_revision_preserves_prior_immutable_graph_and_sends_change_as_data
 
 def test_valid_data_flow_cannot_replace_a_requested_intersystem_call_diagram() -> None:
     context: SketchGenerationContext = context_fixture()
+    raised: pytest.ExceptionInfo[EvidenceValidationFailure]
     with pytest.raises(EvidenceValidationFailure) as raised:
         validated_sketch(
             response_fixture(), context, SketchKind.INTERSYSTEM, sketch_sources(context), None

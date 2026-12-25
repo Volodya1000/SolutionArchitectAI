@@ -5,7 +5,7 @@ from uuid import uuid4
 import httpx
 import pytest
 
-from backend.test_helpers.architecture_resources import publication_resources
+from backend.test_helpers.architecture_resources import PublicationResources, publication_resources
 from backend.test_helpers.proposal_http import ProposalHttpCase
 from solution_architect_ai.application.models.inbound.architecture_dto import DraftView
 from solution_architect_ai.application.models.inbound.chat_dto import ChatView
@@ -24,6 +24,8 @@ async def proposal_api_fixture(
     monkeypatch.setenv("SAA_LLM__MODEL", "fake-chat")
     monkeypatch.setenv("SAA_LLM__CONTEXT_WINDOW", "65536")
     monkeypatch.setenv("SAA_LLM__OUTPUT_LIMIT", "4096")
+    resources: PublicationResources
+    client: httpx.AsyncClient
     async with (
         publication_resources(tmp_path, monkeypatch) as resources,
         httpx.AsyncClient(

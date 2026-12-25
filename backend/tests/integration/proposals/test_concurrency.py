@@ -27,6 +27,7 @@ async def test_concurrent_decisions_share_workspace_operation_namespace(
         ready_record(proposal_record(proposal_api.chat_id)),
         ready_record(proposal_record(proposal_api.chat_id)),
     )
+    record: ProposalRecord
     for record in records:
         await proposal_api.save(record)
     operation_id: UUID = uuid4()

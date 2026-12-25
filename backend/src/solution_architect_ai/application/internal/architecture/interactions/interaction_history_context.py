@@ -25,6 +25,7 @@ def prompt_history(
         return payload
     records: dict[str, str] = model_records(model_payload(model))
     compact_changes: list[JsonValue] = []
+    change: JsonValue
     for change in changes:
         if isinstance(change, dict):
             compacted: dict[str, JsonValue] | None = prompt_change(change, identities, records)
@@ -52,6 +53,8 @@ def prompt_change(
 
 
 def _history_alias_path(path: str, identities: dict[str, str]) -> str:
+    identifier: str
+    alias: str
     for identifier, alias in identities.items():
         path = path.replace(identifier, alias)
     return path
@@ -62,6 +65,7 @@ def _changed_history_values(before: JsonValue, after: JsonValue) -> tuple[JsonVa
         return before, after
     old: dict[str, JsonValue] = {}
     new: dict[str, JsonValue] = {}
+    key: str
     for key in before.keys() | after.keys():
         if before.get(key) != after.get(key):
             old[key], new[key] = _changed_history_values(before.get(key), after.get(key))
@@ -100,6 +104,7 @@ def _decode_history_fields(
     change: dict[str, JsonValue], identities: dict[str, str]
 ) -> dict[str, JsonValue]:
     change = dict(change)
+    field: str
     for field in ("before", "after"):
         value: JsonValue = change.get(field)
         if isinstance(value, str):

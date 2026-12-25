@@ -138,7 +138,10 @@ def main() -> None:
     records: tuple[ProposalRecord, ...] = tuple(
         review_envelope(case, archived_run(case.case_id, repetition)) for repetition in range(1, 4)
     )
+    archive: ZipFile
     with ZipFile(arguments.output, "w", compression=ZIP_DEFLATED) as archive:
+        repetition: int
+        record: ProposalRecord
         for repetition, record in enumerate(records, 1):
             archive.writestr(f"DR-06-{repetition}.json", RECORD.dump_json(record))
     print(

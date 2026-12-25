@@ -124,6 +124,7 @@ async def rename(client: httpx.AsyncClient) -> None:
 async def run(action: str) -> None:
     app: FastAPI = create_app()
     try:
+        client: httpx.AsyncClient
         async with httpx.AsyncClient(
             transport=httpx.ASGITransport(app=app), base_url="http://demo"
         ) as client:

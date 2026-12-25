@@ -159,6 +159,7 @@ def test_unsubstantiated_transport_still_requires_indexed_correction(
     context: SketchGenerationContext
     response: SketchResponse
     context, response = transport_context_response(quote, owner)
+    raised: pytest.ExceptionInfo[EvidenceValidationFailure]
     with pytest.raises(EvidenceValidationFailure) as raised:
         validated_sketch(response, context, response.kind, sketch_sources(context), None)
     assert raised.value.field_path == (
@@ -180,6 +181,7 @@ def test_canonicalization_never_infers_missing_or_conflicting_transport(
         **{**response.edges[0].model_dump(), "protocol": protocol, "security": security}
     )
     response = SketchResponse(**{**response.model_dump(), "edges": (edge,)})
+    raised: pytest.ExceptionInfo[EvidenceValidationFailure]
     with pytest.raises(EvidenceValidationFailure) as raised:
         validated_sketch(response, context, response.kind, sketch_sources(context), None)
     assert raised.value.field_path == "edges.0.security"
@@ -200,6 +202,7 @@ def test_protocol_and_port_in_different_quotes_cannot_be_combined() -> None:
         }
     )
     response = SketchResponse(**{**response.model_dump(), "nodes": (node, response.nodes[1])})
+    raised: pytest.ExceptionInfo[EvidenceValidationFailure]
     with pytest.raises(EvidenceValidationFailure) as raised:
         validated_sketch(response, context, response.kind, sketch_sources(context), None)
     assert raised.value.field_path == "edges.0.security"
@@ -211,6 +214,7 @@ def test_competing_protocol_pairs_cannot_supply_another_protocols_port() -> None
     context, response = transport_context_response("Interfaces HTTPS/8443 and AMQP/443.", "edge")
     edge: SketchEdge = SketchEdge(**{**response.edges[0].model_dump(), "security": "443"})
     response = SketchResponse(**{**response.model_dump(), "edges": (edge,)})
+    raised: pytest.ExceptionInfo[EvidenceValidationFailure]
     with pytest.raises(EvidenceValidationFailure) as raised:
         validated_sketch(response, context, response.kind, sketch_sources(context), None)
     assert raised.value.field_path == "edges.0.security"
@@ -223,6 +227,7 @@ def test_uncited_part_of_source_cannot_corroborate_transport_pair() -> None:
     evidence: tuple[SketchEvidence, ...] = (SketchEvidence(ref="S2", quote="Interface HTTPS"),)
     edge: SketchEdge = SketchEdge(**{**response.edges[0].model_dump(), "evidence": evidence})
     response = SketchResponse(**{**response.model_dump(), "edges": (edge,)})
+    raised: pytest.ExceptionInfo[EvidenceValidationFailure]
     with pytest.raises(EvidenceValidationFailure) as raised:
         validated_sketch(response, context, response.kind, sketch_sources(context), None)
     assert raised.value.field_path == "edges.0.security"

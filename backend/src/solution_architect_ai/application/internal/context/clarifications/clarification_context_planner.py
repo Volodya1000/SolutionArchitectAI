@@ -31,6 +31,7 @@ from solution_architect_ai.application.internal.models.clarification_agent_model
 )
 from solution_architect_ai.application.internal.models.clarification_context_models import (
     ClarificationContext,
+    ContextSource,
 )
 from solution_architect_ai.application.internal.prompts.correction import (
     reserved_corrections,
@@ -127,6 +128,7 @@ class ClarificationContextPlanner:
             pipeline_versions=original.pipeline_versions,
         )
         history_ids = {question.id for question in context.payload.history}
+        source: ContextSource
         for source in context.payload.fragments:
             source.context_only = (
                 primary_ids is not None
@@ -403,6 +405,8 @@ class ClarificationContextPlanner:
     ) -> list[ClarificationContext]:
         seen: set[ContextFragment] = set()
         owned: list[ClarificationContext] = []
+        window: ClarificationContext
+        source: ContextSource
         for window in result:
             primary_ids: frozenset[str] = frozenset(
                 str(item.fragment_id)
