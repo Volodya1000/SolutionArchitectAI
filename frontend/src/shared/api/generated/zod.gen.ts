@@ -363,7 +363,7 @@ export const zConnectionText = z
   .string()
   .min(1)
   .max(160)
-  .regex(/^[^\x00-\x1F\x7F]+$/);
+  .regex(/^[\x20-\x7E-￿]+$/);
 
 /**
  * ConnectionDetails

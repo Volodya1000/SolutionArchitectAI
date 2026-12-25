@@ -257,6 +257,16 @@ def test_invalid_manual_settings(values: dict[str, object]) -> None:
         ConnectionDetails.model_validate(values)
 
 
+@pytest.mark.parametrize("code", [*range(32), 127])
+def test_connection_rejects_embedded_control_characters(code: int) -> None:
+    with pytest.raises(ValidationError, match="security"):
+        ConnectionDetails(security=f"TLS{chr(code)}1.3")
+
+
+def test_connection_accepts_international_method_names() -> None:
+    assert ConnectionDetails(endpoint="GET /залы/🗺 ~").endpoint == "GET /залы/🗺 ~"
+
+
 def test_connection_edit_cannot_target_an_object_or_explanation() -> None:
     context: DialogueContext = editable_call()
     with pytest.raises(ProposalBaseChanged):

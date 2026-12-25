@@ -3960,7 +3960,7 @@
       "ConnectionText": {
         "maxLength": 160,
         "minLength": 1,
-        "pattern": "^[^\\x00-\\x1F\\x7F]+$",
+        "pattern": "^[\\x20-\\x7E\\u0080-\\uFFFF]+$",
         "type": "string"
       },
       "CoverageView": {

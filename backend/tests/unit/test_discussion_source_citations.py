@@ -49,7 +49,9 @@ def prepare_sources(version: UUID, run: UUID, fragments: list[SourceRef]) -> Pre
     return DiscussionInputBuilder(context).prepare()
 
 
-def source(version: UUID, quote: str, status: EvidenceStatus = EvidenceStatus.VERIFIED) -> SourceRef:
+def source(
+    version: UUID, quote: str, status: EvidenceStatus = EvidenceStatus.VERIFIED
+) -> SourceRef:
     return SourceRef(
         version_id=version,
         file_id=uuid4(),

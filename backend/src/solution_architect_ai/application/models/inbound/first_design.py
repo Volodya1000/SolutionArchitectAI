@@ -217,6 +217,10 @@ type ConnectionText = Annotated[
     StringConstraints(
         strip_whitespace=True, min_length=1, max_length=160, pattern=r"^[^\x00-\x1F\x7F]+$"
     ),
+    # JavaScript RegExp without the u flag works on UTF-16 code units. Both
+    # halves of a surrogate pair are in the upper range. Exclude C0 and DEL
+    # without emitting control characters in the generated client regex.
+    Field(json_schema_extra={"pattern": r"^[\x20-\x7E\u0080-\uFFFF]+$"}),
 ]
 
 
