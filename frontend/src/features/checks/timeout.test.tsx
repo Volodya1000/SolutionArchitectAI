@@ -170,6 +170,44 @@ it('показывает направление вызова отдельно о
   expect(send).toHaveBeenCalledExactlyOnceWith(declaration);
 });
 
+it('отделяет старую версию того же документа при выборе цитаты для нового замера', async () => {
+  const user = userEvent.setup();
+  const model = catalogue();
+  const requirement = model.requirements[0]!;
+  const current = { ...source, original_name: 'BRD-v2.md' };
+  const old = {
+    ...current,
+    id: fixtureId('old-source'),
+    version_id: fixtureId('old-version'),
+    original_name: 'BRD-v1.md',
+    quote: 'Сервис → Каталог: тайм-аут запроса не более 5 секунд.',
+  };
+  const combined = zArchitectureModel.parse({
+    ...model,
+    analysis: {
+      history_id: null,
+      run_id: fixtureId('run'),
+      completed_at: null,
+      cycle: 0,
+      resume_version: 0,
+      digest: fixtureHash('analysis'),
+      requirement_refs: [{ id: requirement.id, revision: requirement.revision }],
+      sources: [current],
+    },
+    requirements: [
+      { ...requirement, id: fixtureId('old-rule'), evidence: [old] },
+      { ...requirement, evidence: [old, current] },
+    ],
+  });
+  render(<CheckForm model={combined} send={vi.fn()} busy={false} />);
+  await user.selectOptions(screen.getByLabelText('Способ проверки'), 'timeout');
+  expect(screen.queryByRole('button', { name: /BRD-v1/ })).toBeNull();
+  expect(screen.getByText(/Цитаты прежних версий/)).toBeVisible();
+  await user.click(screen.getByRole('button', { name: /N-01.*BRD-v2/ }));
+  expect(screen.queryByRole('button', { name: /BRD-v1/ })).toBeNull();
+  expect(screen.getByRole('button', { name: /BRD-v2/ })).toBeEnabled();
+});
+
 it('показывает пустой план и отправляет замер только после сверки файла', async () => {
   const user = userEvent.setup();
   const send = vi.fn();

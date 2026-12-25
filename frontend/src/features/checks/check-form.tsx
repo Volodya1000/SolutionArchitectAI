@@ -3,6 +3,7 @@ import type { DraftView } from '../../shared/api/resources/architecture-entry';
 import { checkSchema, type CheckCommand, type Report } from '../../shared/api/resources/checks';
 import { Button } from '../../shared/ui/button';
 import { RequirementFields } from './check-requirements';
+import { timeoutSources } from './timeout-sources';
 
 export type Model = NonNullable<DraftView['model']>;
 type CheckKind = CheckCommand['declaration']['kind'];
@@ -33,10 +34,19 @@ const unavailable: Record<CheckKind, string> = {
   timeout: 'В этой редакции нет потоков с указанным вызовом.',
 };
 
+function useCheckSources(model: Model, previous?: Report) {
+  const [kind, setKind] = useState<CheckKind>(
+    previous?.command.declaration.kind === 'timeout' ? 'timeout' : 'deadline',
+  );
+  const sources =
+    kind === 'timeout' ? timeoutSources(model) : { items: model.requirements, omitted: false };
+  return { kind, setKind, ...sources };
+}
+
 export function CheckForm({ model, previous, send, busy }: Props) {
-  const state = useSelection(model, previous);
+  const { kind, setKind, items, omitted } = useCheckSources(model, previous);
+  const state = useSelection(items, previous);
   const { preset, req, pin, flow, choose, select, pick } = state;
-  const [kind, setKind] = useState<CheckKind>(preset?.kind === 'timeout' ? 'timeout' : 'deadline');
   const options = flowOptions(model, kind, flow);
   const hint = useId();
   const mismatch = timeoutAsClock(kind, state);
@@ -87,19 +97,19 @@ export function CheckForm({ model, previous, send, busy }: Props) {
         </select>
       </label>
       <CheckHelp kind={kind} />
+      {omitted && (
+        <p className="notice">
+          Цитаты прежних версий доступны в истории. Для нового замера выберите источник текущего
+          анализа.
+        </p>
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           submit(new FormData(e.currentTarget));
         }}
       >
-        <RequirementFields
-          items={model.requirements}
-          req={req}
-          pin={pin}
-          choose={choose}
-          select={select}
-        />
+        <RequirementFields items={items} req={req} pin={pin} choose={choose} select={select} />
         <FlowField options={options} enabled={Boolean(pin)} kind={kind} pick={pick} />
         {mismatch ? (
           <Button type="button" variant="outline" onClick={() => setKind('timeout')}>
@@ -126,11 +136,11 @@ export function CheckForm({ model, previous, send, busy }: Props) {
   );
 }
 
-function useSelection(model: Model, previous?: Report) {
+function useSelection(items: Model['requirements'], previous?: Report) {
   const [preset, reset] = useState(() => {
     const rule = previous?.command.declaration;
     return rule &&
-      model.requirements.some(
+      items.some(
         (item) =>
           item.id === rule.requirement_id &&
           item.revision === rule.revision &&
@@ -140,7 +150,7 @@ function useSelection(model: Model, previous?: Report) {
       : undefined;
   });
   const [id, setId] = useState(preset?.requirement_id ?? '');
-  const req = model.requirements.find((r) => r.id === id);
+  const req = items.find((r) => r.id === id);
   const pins = req?.evidence ?? [];
   const [source, setSource] = useState(preset?.source_id ?? '');
   const pin = pins.find((p) => p.id === source && p.quote?.trim());
