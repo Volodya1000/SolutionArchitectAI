@@ -1,5 +1,7 @@
 import asyncio
 import logging
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from functools import partial
@@ -114,6 +116,10 @@ from solution_architect_ai.application.internal.models.first_design_models impor
     FirstDesignQuestion,
 )
 from solution_architect_ai.application.internal.models.proposal_state import ProposalState
+from solution_architect_ai.application.internal.workflows.design_diagnostics import (
+    ProposalStage,
+    ProposalTiming,
+)
 from solution_architect_ai.application.models.inbound.discussion_basis import DiscussionBasis
 from solution_architect_ai.application.models.inbound.first_design import (
     FirstDesign,
@@ -525,12 +531,14 @@ class ProposalGenerationWorkflow:
             self.runtime.correction_retries,
             proposal_id=record.view.proposal_id,
         )
+        timing: ProposalTiming = ProposalTiming(budget, self.runtime.deadline_seconds)
         status: ProposalStatus = ProposalStatus.FAILED
         diagnostic: str
         try:
-            await self.runtime.execution.run(
-                partial(self._run_generation, record, context, budget), deadline=budget.deadline
+            saved: ProposalStatus | None = await self.runtime.execution.run(
+                partial(self._run_generation, record, context, timing), deadline=budget.deadline
             )
+            timing.finish(saved)
             return
         except StructuredGenerationFailure as error:
             diagnostic = error.safe_reason
@@ -543,6 +551,7 @@ class ProposalGenerationWorkflow:
         except Exception as error:  # noqa: BLE001 - terminalize unexpected background errors.
             log_proposal_failure(logger, error, record.view.proposal_id)
             diagnostic = "proposal_execution_failed"
+        timing.finish(reason=diagnostic)
         await self.runtime.execution.run(
             partial(
                 self.runtime.executor.retry_persistence,
@@ -551,23 +560,30 @@ class ProposalGenerationWorkflow:
             timeout=5,
         )
 
+    @asynccontextmanager
+    async def _generation_slot(self, timing: ProposalTiming) -> AsyncGenerator[None]:
+        async with self.runtime.capacity.hold():
+            timing.budget.check()
+            timing.advance(ProposalStage.GENERATOR)
+            yield
+        timing.advance(ProposalStage.PREVIEW)
+
     async def _run_generation(
         self,
         record: ProposalRecord,
         context: DesignContext | FirstDesignContext,
-        budget: ExecutionBudget,
-    ) -> None:
+        timing: ProposalTiming,
+    ) -> ProposalStatus | None:
+        budget: ExecutionBudget = timing.budget
         result: ProposalRecord
         if isinstance(context, DialogueContext):
-            async with self.runtime.capacity.hold():
-                budget.check()
+            async with self._generation_slot(timing):
                 reply: DialogueResponse = await self.runtime.agent.dialogue(
                     context, self.runtime.profile, budget
                 )
             result = await self._first_result(record, context, reply)
         elif isinstance(context, FirstDesignContext):
-            async with self.runtime.capacity.hold():
-                budget.check()
+            async with self._generation_slot(timing):
                 response: RoutedResponse = await self.runtime.agent.first_design(
                     context, self.runtime.profile, budget
                 )
@@ -586,7 +602,12 @@ class ProposalGenerationWorkflow:
                 else parsed,
             )
         else:
-            result = await self._generate_result(record, context, budget)
+            async with self._generation_slot(timing):
+                design: DesignResponse = await self.runtime.agent.design(
+                    context, self.runtime.profile, budget
+                )
+            result = await self._generate_result(record, context, design)
+        timing.advance(ProposalStage.VALIDATION)
         try:
             await self.runtime.executor.retry_persistence(
                 partial(self.preflight.current_base, record)
@@ -599,12 +620,16 @@ class ProposalGenerationWorkflow:
                     )
                 )
         budget.check()
-        await self.runtime.executor.retry_persistence(partial(self._persist_result, result))
+        timing.advance(ProposalStage.PERSISTENCE)
+        written: bool = await self.runtime.executor.retry_persistence(
+            partial(self._persist_result, result)
+        )
+        return result.view.status if written else None
 
-    async def _persist_result(self, result: ProposalRecord) -> None:
+    async def _persist_result(self, result: ProposalRecord) -> bool:
         store: ProposalStore
         async with self.context.open() as store:
-            await store.finish(result)
+            return await store.finish(result)
 
     async def _persist_failure(
         self, proposal_id: UUID, status: ProposalStatus, diagnostic: str
@@ -638,9 +663,8 @@ class ProposalGenerationWorkflow:
         )
 
     async def _generate_result(
-        self, record: ProposalRecord, context: DesignContext, budget: ExecutionBudget
+        self, record: ProposalRecord, context: DesignContext, response: DesignResponse
     ) -> ProposalRecord:
-        response: DesignResponse = await self._generate_with_capacity(context, budget)
         candidate: DesignPreview = preview(
             context,
             response,
@@ -661,13 +685,6 @@ class ProposalGenerationWorkflow:
             else None,
             response_json=response.model_dump_json(),
         )
-
-    async def _generate_with_capacity(
-        self, context: DesignContext, budget: ExecutionBudget
-    ) -> DesignResponse:
-        async with self.runtime.capacity.hold():
-            budget.check()
-            return await self.runtime.agent.design(context, self.runtime.profile, budget)
 
     async def _validate_preview(self, candidate: DesignPreview) -> DesignPreview:
         if candidate.candidate is None:

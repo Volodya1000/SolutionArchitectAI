@@ -5,6 +5,7 @@ import logging
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from enum import StrEnum
 from time import monotonic
 from typing import Final
 
@@ -15,8 +16,68 @@ from solution_architect_ai.application.errors.structured_errors import (
     StructuredGenerationFailure,
 )
 from solution_architect_ai.application.internal.models.execution_budget import ExecutionBudget
+from solution_architect_ai.application.models.inbound.proposal_models import ProposalStatus
 
 logger: Final[logging.Logger] = logging.getLogger(__name__)
+
+
+class ProposalStage(StrEnum):
+    QUEUE = "queue"
+    GENERATOR = "generator"
+    PREVIEW = "preview"
+    VALIDATION = "validation"
+    PERSISTENCE = "persistence"
+
+
+@dataclass(slots=True)
+class ProposalTiming:
+    budget: ExecutionBudget
+    deadline_seconds: float
+    started: float = field(default_factory=monotonic, init=False)
+    stage: ProposalStage = field(default=ProposalStage.QUEUE, init=False)
+    stage_started: float = field(init=False)
+    durations_ms: dict[ProposalStage, int] = field(default_factory=dict, init=False)
+
+    def __post_init__(self) -> None:
+        self.stage_started = self.started
+
+    def advance(self, stage: ProposalStage) -> None:
+        now: float = monotonic()
+        self.durations_ms[self.stage] = round((now - self.stage_started) * 1000)
+        self.stage_started = now
+        self.stage = stage
+
+    def finish(self, result: ProposalStatus | None = None, *, reason: str | None = None) -> None:
+        now: float = monotonic()
+        self.durations_ms[self.stage] = round((now - self.stage_started) * 1000)
+        if result is None and reason is None:
+            # A late write may have lost to cancellation, expiry or a previous commit.
+            reason = "not_running_or_expired"
+        logger.log(
+            logging.WARNING if reason else logging.INFO,
+            "proposal_generation id=%s stage=%s attempt=%d elapsed_ms=%d queue_ms=%d "
+            "generator_ms=%d preview_ms=%d validation_ms=%d persistence_ms=%d "
+            "request_timeout_ms=%d deadline_ms=%d max_requests=%d network_retries=%d/%d "
+            "corrections=%d/%d result=%s reason=%s",
+            self.budget.proposal_id,
+            self.stage,
+            self.budget.requests,
+            (now - self.started) * 1000,
+            self.durations_ms.get(ProposalStage.QUEUE, 0),
+            self.durations_ms.get(ProposalStage.GENERATOR, 0),
+            self.durations_ms.get(ProposalStage.PREVIEW, 0),
+            self.durations_ms.get(ProposalStage.VALIDATION, 0),
+            self.durations_ms.get(ProposalStage.PERSISTENCE, 0),
+            self.budget.request_timeout * 1000,
+            self.deadline_seconds * 1000,
+            self.budget.max_total_requests,
+            self.budget.network_failures,
+            self.budget.network_retries,
+            self.budget.corrections,
+            self.budget.correction_retries,
+            result or "-",
+            reason or "-",
+        )
 
 
 @dataclass(slots=True)
