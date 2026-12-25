@@ -1,7 +1,9 @@
-import { type Run, type Snapshot } from '../../shared/api/contracts/chat-contracts';
+import { snapshotSchema, type Run, type Snapshot } from '../../shared/api/contracts/chat-contracts';
 import { mergeChatMetadata } from '../../shared/api/contracts/chat-metadata';
 
-export function reconcileHistory(current: Snapshot | undefined, incoming: Snapshot): Snapshot {
+export function reconcileHistory(cached: unknown, next: unknown): Snapshot {
+  const incoming = snapshotSchema.parse(next);
+  const current = cached === undefined ? undefined : snapshotSchema.safeParse(cached).data;
   if (!current || current.chat.id !== incoming.chat.id) return incoming;
   const incomingRuns = new Map(incoming.runs.map((run) => [run.id, run]));
   for (const run of current.runs) {

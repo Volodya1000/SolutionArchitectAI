@@ -1,7 +1,7 @@
 """Configurable allowlist for direct dependencies on selected package trees."""
 
 from dataclasses import dataclass
-from typing import Final, cast
+from typing import Final, Literal, cast
 
 from grimp import ImportGraph
 from importlinter.application import output
@@ -39,12 +39,15 @@ class DisallowedImport:
 
 class AllowedImportsContract(Contract):
     type_name: Final[str] = "allowed_imports"
-    source_modules = ModuleNamesField()
-    target_modules = ModuleNamesField()
-    allowed_modules = ModuleNamesField()
+    source_modules: ModuleNamesField = ModuleNamesField()
+    target_modules: ModuleNamesField = ModuleNamesField()
+    allowed_modules: ModuleNamesField = ModuleNamesField()
     violations: list[DisallowedImport]
 
-    def module_names(self, field_name: str) -> tuple[str, ...]:
+    def module_names(
+        self, field_name: Literal["source_modules", "target_modules", "allowed_modules"]
+    ) -> tuple[str, ...]:
+        # Import Linter replaces the descriptors with values validated by ModuleNamesField.parse.
         return tuple(cast(tuple[str, ...], getattr(self, field_name)))
 
     def validate(self) -> None:

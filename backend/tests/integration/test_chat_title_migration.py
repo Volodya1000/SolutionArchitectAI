@@ -7,7 +7,7 @@ from uuid import UUID, uuid4
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import text
+from sqlalchemy import Row, text
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
 
@@ -59,18 +59,14 @@ async def test_title_status_migration_preserves_existing_names_and_generation_pr
             await connection.run_sync(migrate_title_status, upgrade=True)
 
         async with engine.connect() as connection:
-            migrated: Sequence[tuple[UUID, str, bool, str | None, int, datetime | None]] = (
-                (
-                    await connection.execute(
-                        text("""
+            migrated: Sequence[Row[UUID, str, bool, str | None, int, datetime | None]] = (
+                await connection.execute(
+                    text("""
                             SELECT id, title, pinned, title_generation_status,
                                 title_revision, title_claimed_at FROM chats ORDER BY title_revision
                         """)
-                    )
                 )
-                .tuples()
-                .all()
-            )
+            ).all()
             assert migrated == [
                 (chat_ids[0], "manual", True, None, 1, None),
                 (chat_ids[1], "pending", False, "queued", 2, None),
@@ -82,15 +78,11 @@ async def test_title_status_migration_preserves_existing_names_and_generation_pr
         async with engine.begin() as connection:
             await connection.run_sync(migrate_title_status, upgrade=False)
         async with engine.connect() as connection:
-            restored: Sequence[tuple[str, str]] = (
-                (
-                    await connection.execute(
-                        text("SELECT title, title_state FROM chats ORDER BY title_revision")
-                    )
+            restored: Sequence[Row[str, str]] = (
+                await connection.execute(
+                    text("SELECT title, title_state FROM chats ORDER BY title_revision")
                 )
-                .tuples()
-                .all()
-            )
+            ).all()
             assert restored == [
                 ("manual", "manual"),
                 ("pending", "pending"),

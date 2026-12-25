@@ -24,6 +24,7 @@ from solution_architect_ai.application.internal.architecture.serialization impor
     digest_text,
 )
 from solution_architect_ai.application.internal.models.design_agent_models import (
+    ComponentChoice,
     CreateInternalComponent,
     DesignProposal,
     DesignResponse,
@@ -40,6 +41,7 @@ from solution_architect_ai.application.internal.models.design_context_models imp
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAction,
     ProposalStatus,
+    ProposalView,
     StartProposal,
 )
 from solution_architect_ai.application.models.outbound.proposal_models import ProposalRecord
@@ -112,7 +114,7 @@ def _previous_reference(
 def _previous_choice(
     result: DesignProposal, historical: dict[str, DesignAlias], current: DesignContext
 ) -> PreviousChoice:
-    choice = result.choice
+    choice: ComponentChoice = result.choice
     if isinstance(choice, CreateInternalComponent):
         owner: PreviousReference = _previous_reference(choice.owner_ref, historical, current)
         return PreviousChoice(
@@ -128,7 +130,7 @@ def _previous_choice(
 def previous_proposal(
     parent: ProposalRecord, current: DesignContext, feedback: str
 ) -> PreviousProposal:
-    view = parent.view
+    view: ProposalView = parent.view
     if parent.response_json is None:
         return PreviousProposal(view.status, feedback, None, None, None, None, (), ())
     try:

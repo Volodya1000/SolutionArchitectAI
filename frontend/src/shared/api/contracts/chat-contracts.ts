@@ -15,6 +15,7 @@ export {
 export const chatSchema = zChatView.extend({
   discussion_kind: zChatView.shape.discussion_kind.default(null),
 });
+export const chatListSchema = chatSchema.array();
 export const chatTitleSchema = zChatTitleEvent.extend({ payload: chatSchema });
 export const snapshotSchema = zChatSnapshot.extend({ chat: chatSchema });
 export type Run = z.infer<typeof zRunView>;

@@ -18,6 +18,7 @@ from solution_architect_ai.application.internal.models.extraction_output import 
 from solution_architect_ai.application.models.outbound.evidence_models import Evidence
 from solution_architect_ai.application.models.outbound.extraction_models import PartResult
 from solution_architect_ai.domain.documents import DocumentFragment, ParsedDocument
+from solution_architect_ai.domain.requirements import RequirementCategory
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
 from solution_architect_ai.infrastructure.parsers.document_parser import DocumentParser
 
@@ -49,7 +50,7 @@ def extracted_rows(context: ContextPack, part_index: int = 0) -> PartResult:
     candidates: RequirementsExtraction = RequirementsExtraction(
         requirements=[
             ExtractedRequirement(
-                category="functional",
+                category=RequirementCategory.FUNCTIONAL,
                 original_text=fragment.text,
                 normalized_text=fragment.text,
                 evidence=[Evidence(fragment_id=str(fragment.fragment_id), quote=fragment.text)],
@@ -116,7 +117,7 @@ def test_requirement_supported_by_data_row_and_header_is_retained() -> None:
         LangChainTokenCounter(2, chat_prompt=False), ContextPolicy(12288, 6912, 256)
     ).build((document,), "")
     candidate: ExtractedRequirement = ExtractedRequirement(
-        category="functional",
+        category=RequirementCategory.FUNCTIONAL,
         original_text=REQUIREMENT_ROW,
         normalized_text="The service shall keep audit entries.",
         evidence=[

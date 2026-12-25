@@ -1,4 +1,4 @@
-import type { ExtractionSummary } from '../../api/resources/extractions';
+import { extractionSummarySchema, type ExtractionSummary } from '../../api/resources/extractions';
 
 type Versions = NonNullable<ExtractionSummary['pipeline_versions']>;
 const labels: Record<keyof Versions, string> = {
@@ -12,12 +12,16 @@ const labels: Record<keyof Versions, string> = {
   extraction_context_contract_version: 'Подготовка источников',
 };
 
+const versionKeys = extractionSummarySchema.shape.pipeline_versions
+  .unwrap()
+  .keyof()
+  .array()
+  .parse(Object.keys(labels));
+
 export function PipelineChanges({ run }: { run: ExtractionSummary }) {
   if (run.configuration_current || !run.current_pipeline_versions) return null;
   const current = run.current_pipeline_versions;
-  const changes = (Object.keys(labels) as (keyof Versions)[]).filter(
-    (key) => run.pipeline_versions?.[key] !== current[key],
-  );
+  const changes = versionKeys.filter((key) => run.pipeline_versions?.[key] !== current[key]);
   if (changes.length === 0) return null;
   return (
     <details className="notice">

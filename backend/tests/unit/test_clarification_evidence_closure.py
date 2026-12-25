@@ -170,7 +170,7 @@ async def test_background_splitting_keeps_complete_small_evidence_and_history_de
             author_id=uuid4(),
             author="Test user",
             created_at=datetime(2026, 1, 1, tzinfo=UTC),
-            requirement_ids=[requirement.id],
+            requirement_ids=(requirement.id,),
         )
         for index, question in enumerate(history)
     ]

@@ -105,12 +105,20 @@ test('manual reference catalog and flow rows keep one snapshot and open the matc
         .toBeGreaterThan(0);
       const selectedArrow = await image.evaluate(readSelectedArrows);
       const edge = view.projection.edges.find((item) => item.entity_id === directory.id);
-      expect(selectedArrow).toHaveLength(1);
-      expect(selectedArrow[0]?.id).toBe(directory.id);
-      expect(selectedArrow[0]?.labels).toContain(`${edge!.marker}:`);
-      expect(selectedArrow[0]?.labels?.replaceAll(' ', '')).toContain(
-        edge!.label.replaceAll(' ', ''),
+      if (!edge) throw new Error('The selected directory flow must belong to this projection');
+      expect(view.projection.puml).toContain(
+        `' ${edge.marker} instance=${edge.instance_id} relationship=${directory.id} source=${directory.source.id} target=${directory.target.id}`,
       );
+      expect(selectedArrow).toEqual([
+        {
+          id: directory.id,
+          instance: `e_${edge.instance_id.replaceAll('-', '')}`,
+          source: `n_${edge.source_node_id.replaceAll('-', '')}`,
+          target: `n_${edge.target_node_id.replaceAll('-', '')}`,
+          labels: edge.label.replace(/\s+/gu, ' '),
+        },
+      ]);
+      await checkViewport(page, width);
       await expect(page.getByRole('link', { name: 'Скачать SVG', exact: true })).toHaveAttribute(
         'href',
         `data:image/svg+xml;charset=utf-8,${encodeURIComponent(view.svg)}`,
@@ -149,11 +157,7 @@ async function checkViewport(page: Page, width: number) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
     width,
   );
-  const visibleText = await page.locator('.model-workspace').evaluate((element) => {
-    const clone = element.cloneNode(true) as HTMLElement;
-    clone.querySelectorAll('details:not([open])').forEach((details) => details.remove());
-    return clone.textContent;
-  });
+  const visibleText = await page.locator('.model-workspace').innerText();
   expect(visibleText).not.toMatch(/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9-]{23}/i);
   expect(visibleText).not.toMatch(/[a-f0-9]{40,64}/i);
 }
@@ -234,9 +238,9 @@ async function verifyInteractionView(
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${taskRoot}/model?${query.toString()}`);
   await page.getByRole('combobox', { name: 'Тема', exact: true }).selectOption('light');
-  await expect(
-    page.getByRole('region', { name: 'Матрица связей', exact: true }).getByRole('row'),
-  ).toHaveCount(12);
+  const matrix = page.getByRole('region', { name: 'Матрица вызовов', exact: true });
+  await expect(matrix.getByRole('row')).toHaveCount(12);
+  await expect(matrix.getByRole('button', { name: /^На схеме:/ })).toHaveCount(11);
   await expect(
     page.getByRole('region', { name: 'Матрица потоков данных', exact: true }),
   ).toHaveCount(0);
@@ -250,6 +254,12 @@ function readSelectedArrows(element: HTMLImageElement) {
   );
   return [...svg.querySelectorAll('[data-selected-flow]')].map((group) => ({
     id: group.attributes.getNamedItem('data-selected-flow')?.value,
-    labels: [...group.querySelectorAll('text')].map((text) => text.textContent).join(' '),
+    instance: group.id,
+    source: group.attributes.getNamedItem('data-entity-1')?.value,
+    target: group.attributes.getNamedItem('data-entity-2')?.value,
+    labels: [...group.querySelectorAll('text')]
+      .map((text) => text.textContent)
+      .join(' ')
+      .replace(/\s+/gu, ' '),
   }));
 }

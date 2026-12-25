@@ -2,6 +2,7 @@
 
 import argparse
 import asyncio
+from typing import Final
 from uuid import UUID, uuid4
 
 import httpx
@@ -25,8 +26,8 @@ from solution_architect_ai.application.services.workspace_publication_service im
 from solution_architect_ai.di.main import create_app
 from tools.diagram_demo_model import demo_id, demo_model
 
-TASK_ID: UUID = UUID("10000000-0000-4000-8000-000000000002")
-PROJECT_ID: UUID = UUID("10000000-0000-4000-8000-000000000001")
+TASK_ID: Final[UUID] = UUID("10000000-0000-4000-8000-000000000002")
+PROJECT_ID: Final[UUID] = UUID("10000000-0000-4000-8000-000000000001")
 
 
 async def checked(
@@ -123,6 +124,7 @@ async def rename(client: httpx.AsyncClient) -> None:
 async def run(action: str) -> None:
     app: FastAPI = create_app()
     try:
+        client: httpx.AsyncClient
         async with httpx.AsyncClient(
             transport=httpx.ASGITransport(app=app), base_url="http://demo"
         ) as client:

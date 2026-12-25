@@ -20,6 +20,7 @@ from solution_architect_ai.application.models.inbound.publication_models import 
     PublicationResult,
     PublishDraft,
 )
+from solution_architect_ai.application.models.outbound.git_models import Revision
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.persistence.architecture.operation_models import ArchitectureOperationRow
 
@@ -46,7 +47,7 @@ async def test_publication_freezes_exact_bytes_and_replays_original_result_after
         reason="Record the selected architecture",
     )
     first: PublicationResult = await resources.publish(command)
-    revision = await resources.repository.read_revision(resources.scope, first.commit_sha)
+    revision: Revision = await resources.repository.read_revision(resources.scope, first.commit_sha)
     assert revision.parent_shas == (command.expected_head,)
     assert revision.model.name == "First selected model"
     assert revision.model.check_report.method == "not_run"

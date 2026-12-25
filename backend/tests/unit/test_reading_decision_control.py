@@ -29,6 +29,7 @@ from solution_architect_ai.application.models.inbound.clarification_models impor
     ResumeRun,
     SourceVersion,
 )
+from solution_architect_ai.application.models.inbound.extraction_models import SourceRef
 from solution_architect_ai.application.models.outbound.structured_models import (
     StructuredRequest,
     StructuredResponse,
@@ -47,6 +48,12 @@ class Responses:
         return StructuredResponse(self.answers.pop(0), "stop")
 
 
+def pinned_source(source: SourceRef) -> SourceVersion:
+    assert source.version_id is not None
+    assert source.sha256 is not None
+    return SourceVersion(version_id=source.version_id, sha256=source.sha256)
+
+
 def resume_result(result: ClarificationReviewResult) -> None:
     view: ClarificationView = ClarificationView(
         run_id=uuid4(),
@@ -61,9 +68,7 @@ def resume_result(result: ClarificationReviewResult) -> None:
             question_revisions={q.id: q.revision for q in view.questions},
             source_versions=list(
                 {
-                    (s.version_id, s.sha256): SourceVersion(
-                        version_id=s.version_id, sha256=s.sha256
-                    )
+                    (s.version_id, s.sha256): pinned_source(s)
                     for q in view.questions
                     for s in q.sources
                 }.values()

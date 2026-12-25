@@ -1,3 +1,4 @@
+import { mockEmptyRefinements } from '../../shared/api/resources/refinement-test-fixtures';
 import { defaultTaskHandlers } from '../../shared/api/resources/task-test-fixtures';
 import {
   fixtureHash,
@@ -8,7 +9,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { setupServer } from 'msw/node';
+import { setupCheckedServer } from '../../shared/api/transport/http-test-fixtures';
 import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import {
@@ -68,7 +69,8 @@ const run = {
     },
   ],
 };
-const server = setupServer(
+const server = setupCheckedServer(
+  mockEmptyRefinements(),
   ...defaultTaskHandlers(),
   ...pinnedVersionHandlers(),
   http.get('/api/chats', () => HttpResponse.json([])),

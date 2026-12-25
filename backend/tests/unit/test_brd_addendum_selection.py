@@ -79,8 +79,8 @@ def answer_basis(version: DocumentVersionView, *, source_sha: str = SHA) -> Adde
             author_id=uuid4(),
             author="Архитектор",
             created_at=datetime.now(UTC),
-            requirement_ids=[uuid4()],
-            source_versions=[SourceVersion(version_id=version.version_id, sha256=SHA)],
+            requirement_ids=(uuid4(),),
+            source_versions=(SourceVersion(version_id=version.version_id, sha256=SHA),),
         ),
     )
 

@@ -1,6 +1,6 @@
 import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
 import { describe, expect, it } from 'vitest';
-import { applyRunSnapshot } from './stream';
+import { applyRunSnapshot, reconcileHistory } from './stream';
 
 const initial = {
   config_digest: 'test-config',
@@ -55,4 +55,8 @@ describe('run snapshots', () => {
       ).content,
     ).toBe('Полный ответ');
   });
+});
+
+it('rejects an incomplete incoming snapshot even before the first history is loaded', () => {
+  expect(() => reconcileHistory(undefined, { messages: [], runs: [] })).toThrow(/chat/);
 });

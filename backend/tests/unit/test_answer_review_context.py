@@ -93,7 +93,7 @@ async def test_answer_review_contains_current_decision_without_unrelated_open_hi
         author_id=uuid4(),
         author="Owner",
         created_at=datetime.now(UTC),
-        requirement_ids=[requirement.id],
+        requirement_ids=(requirement.id,),
     )
     original: ClarificationContext = ClarificationContextBuilder().build(
         (source,),

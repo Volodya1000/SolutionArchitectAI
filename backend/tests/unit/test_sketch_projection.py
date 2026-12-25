@@ -14,22 +14,37 @@ PURPOSE: Final[str] = "Обеспечить доступ к актуальной
 CONDITION: Final[str] = "Справочник должен быть полностью готов до начала обработки продаж"
 
 
-def projection_graph(**changes: str) -> SketchGraph:
+def projection_graph(
+    *,
+    data: str = "Полный справочник подразделений",
+    purpose: str = PURPOSE,
+    condition: str = CONDITION,
+    security: str = "TLS",
+) -> SketchGraph:
     graph: SketchGraph = sketch_graph(SketchKind.DATA_FLOW)
+    original: SketchEdge = graph.edges[0]
     edge: SketchEdge = SketchEdge(
-        **{
-            **graph.edges[0].model_dump(),
-            "label": "Передача полного справочника подразделений",
-            "data": "Полный справочник подразделений",
-            "purpose": PURPOSE,
-            "frequency": "Ежедневно 06:00-06:15",
-            "protocol": "HTTPS",
-            "security": "TLS",
-            "condition": CONDITION,
-            **changes,
-        }
+        id=original.id,
+        source=original.source,
+        target=original.target,
+        kind=original.kind,
+        evidence=original.evidence,
+        label="Передача полного справочника подразделений",
+        data=data,
+        purpose=purpose,
+        frequency="Ежедневно 06:00-06:15",
+        protocol="HTTPS",
+        security=security,
+        condition=condition,
     )
-    return SketchGraph(**{**graph.model_dump(), "edges": (edge,)})
+    return SketchGraph(
+        kind=graph.kind,
+        title=graph.title,
+        nodes=graph.nodes,
+        edges=(edge,),
+        sources=graph.sources,
+        notes=graph.notes,
+    )
 
 
 def test_projection_keeps_arrow_compact_and_separates_the_documented_condition() -> None:

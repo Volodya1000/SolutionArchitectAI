@@ -43,6 +43,23 @@ from tools.check_resource_construction import resource_construction_violations
             "def complex_case(a):\n    for b in a:\n        for c in b:\n            for d in c:\n                if d:\n                    if d > 1:\n                        return d\n",
             "WPS231",
         ),
+        (
+            "ruff",
+            ["check", "--config", str(Path(__file__).parents[2] / "pyproject.toml")],
+            "def leaf(path: str) -> str:\n    return path.split('/')[-1]\n",
+            "PLC0207",
+        ),
+        (
+            "mypy",
+            ["--config-file", str(Path(__file__).parents[2] / "pyproject.toml")],
+            (
+                "from uuid import UUID\nfrom pydantic import BaseModel\n"
+                "class SourcePin(BaseModel):\n    version_id: UUID\n"
+                "def pin(version: UUID | None) -> SourcePin:\n"
+                "    return SourcePin(version_id=version)\n"
+            ),
+            "[arg-type]",
+        ),
     ],
 )
 def test_tools_reject_the_intended_defect(

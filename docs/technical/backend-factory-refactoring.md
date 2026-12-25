@@ -115,7 +115,7 @@ Coverage получен локально на быстрых и интеграц
 | Clean Architecture, простота и зависимости | Выполнено. Шесть import-linter контрактов, строгий Mypy, Ruff, Pylint, Bandit и WPS231 прошли штатный backend-static. |
 | SQL, авторизация и изоляция | Выполнено. [Store contexts](../../backend/tests/integration/test_store_contexts.py), [retry](../../backend/tests/unit/test_transaction_runner.py), [task scope](../../backend/tests/integration/test_architecture_scope.py), [parallel base review](../../backend/tests/integration/test_architecture_dependencies.py) и [recovery](../../backend/tests/integration/test_architecture_publication_recovery.py) пройдены. |
 | HTTP/OpenAPI | Выполнено. Автономные экспорты 6A совпали побайтно. Typed Depends сохранили порядок валидации и авторизации. |
-| Этап 6A и профильные регрессии | Выполнено локально. 908 быстрых тестов, один Windows-only skip и 454 интеграционных теста с PostgreSQL, Git, PlantUML и fake LLM. Среди них [proposal API](../../backend/tests/integration/test_proposals_api.py), [proposal store](../../backend/tests/integration/test_proposals_store.py) и [диаграммы](../../backend/tests/integration/test_diagrams_api.py). |
+| Этап 6A и профильные регрессии | Выполнено локально. 908 быстрых тестов, один Windows-only skip и 454 интеграционных теста с PostgreSQL, Git, PlantUML и fake LLM. Среди них [proposal API](../../backend/tests/integration/proposals/test_generation.py), [proposal store](../../backend/tests/integration/test_proposals_store.py) и [диаграммы](../../backend/tests/integration/test_diagrams_api.py). |
 | Синхронизация и повторная проверка 6B | Сохранены все 15 коммитов. 36 адресных тестов проверили scope, приёмку и Git ref guard. Fake LLM завершила предложение после HTTP 202, версия и HEAD остались исходными. Replay принятия вернул прежнюю квитанцию с digest одной новой версии. Отдельная публикация продвинула HEAD. [PR 34](https://github.com/Volodya1000/SolutionArchitectAI/pull/34). |
 | Итоговый CI 6A и 6B | [Проверки 6A](https://github.com/Volodya1000/SolutionArchitectAI/pull/33/checks) · [Проверки 6B](https://github.com/Volodya1000/SolutionArchitectAI/pull/34/checks). |
 | Документация и история Git | Выполнено. Обновлены архитектура, DI и changelog. Синхронизация 6B использует rebase поверх 6A. |
@@ -297,11 +297,11 @@ frontend, coverage, security и browser gates относятся к оконча
 
 | Сквозное требование | Проверка в итоговом дереве |
 | --- | --- |
-| 1–4: HTTP 202, preview без записи, исторические источники, reject/cancel/revise | `test_proposal_execution.py`, `test_proposals_api.py`, `proposals.spec.ts` |
+| 1–4: HTTP 202, preview без записи, исторические источники, reject/cancel/revise | `test_proposal_execution.py`, `integration/proposals/`, `proposals.spec.ts` |
 | 5–8: точный review, одна версия, атомарные audit/receipt и потерянный ответ | `test_proposal_acceptance_transactions.py`, `test_proposal_acceptance.py`, `proposal-acceptance.spec.ts` |
 | 9–11: ref guard, принятие без Git commit, отдельная публикация | `test_git_ref_guard.py`, `test_proposal_acceptance_transactions.py`, `proposal-acceptance.spec.ts` |
 | 12–13: исторические digest/identity и pinned diagrams | `test_diagrams_api.py`, `proposal-acceptance.spec.ts` — original Git SHA / accepted draft V+digest / published SHA |
-| 14–15: actor/task/workspace/repository, typed Depends | `test_proposals_store.py`, `test_proposals_api.py`, `test_publication_dependency_resolution.py`, acceptance scope tests |
+| 14–15: actor/task/workspace/repository, typed Depends | `test_proposals_store.py`, `integration/proposals/`, `test_publication_dependency_resolution.py`, acceptance scope tests |
 | 16: согласованные backend/frontend контракты | offline `api:check`, strict Mypy, frontend typecheck и CI contracts |
 
 Финальные SHA и ссылки на завершённые CI runs фиксируются в описаниях PR,

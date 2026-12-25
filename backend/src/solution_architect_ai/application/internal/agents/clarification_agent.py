@@ -128,7 +128,7 @@ def map_clarification_questions(
     matcher: ClarificationHistoryMatcher = ClarificationHistoryMatcher(
         context.all_fragments or context.part.fragments, context.requirements
     )
-    questions = [
+    questions: list[ClarificationQuestion] = [
         build_question(candidate, context, existing, matcher) for candidate in payload.questions
     ]
     emitted: set[UUID] = {question.id for question in questions}

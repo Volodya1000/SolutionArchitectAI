@@ -28,6 +28,16 @@ async function lint(relative, source, expected) {
 }
 try {
   await lint(
+    'src/shared/api/command-probe.ts',
+    'export const read = (body: unknown) => body as { operation_id: string };',
+    '@typescript-eslint/no-unsafe-type-assertion',
+  );
+  await lint(
+    'src/shared/ui/labels-probe.ts',
+    "export const labels = { read: 'Read' } as Record<string, string>;",
+    '@typescript-eslint/consistent-type-assertions',
+  );
+  await lint(
     'src/shared/ui/test-import-probe.ts',
     "export { fixtureId } from '../api/resources/test-network-fixtures';",
     'no-restricted-imports',

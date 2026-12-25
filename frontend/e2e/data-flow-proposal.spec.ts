@@ -7,6 +7,7 @@ import {
   zDraftView,
   zProjectSummary,
   zTaskBinding,
+  zTaskArchitectureStatus,
   zProposalView,
   zProposalReceipt,
   zStartProposal,
@@ -93,10 +94,9 @@ test('synthetic fake-LLM workflow creates the first dataset and flow, preserves 
   await mkdir(output, { recursive: true });
   await page.getByText('Аргументы и альтернатива').press('Enter');
   await captureProposal(page, proposal);
-  const beforeStatus = (await (await page.request.get(api + '/architecture')).json()) as Record<
-    string,
-    unknown
-  >;
+  const beforeStatus = zTaskArchitectureStatus.parse(
+    await (await page.request.get(api + '/architecture')).json(),
+  );
   await page.getByRole('button', { name: 'Принять в черновик', exact: true }).click();
   await expect(page.getByText('Принято в черновик', { exact: true })).toBeVisible();
   const accepted = zDraftView.parse(
@@ -113,11 +113,12 @@ test('synthetic fake-LLM workflow creates the first dataset and flow, preserves 
   );
   expect(flows).toHaveLength(1);
   expect(flows[0]).toMatchObject({ source_id: sourceId, target_id: targetId });
-  const afterStatus = (await (await page.request.get(api + '/architecture')).json()) as Record<
-    string,
-    unknown
-  >;
-  expect(afterStatus['observed_head']).toBe(beforeStatus['observed_head']);
+  const afterStatus = zTaskArchitectureStatus.parse(
+    await (await page.request.get(api + '/architecture')).json(),
+  );
+  expect(beforeStatus.binding.task_id).toBe(taskId);
+  expect(afterStatus.binding.task_id).toBe(taskId);
+  expect(afterStatus.observed_head).toBe(beforeStatus.observed_head);
   const choices = z
     .array(zDiagramChoice)
     .parse(await (await page.request.get(api + '/diagram-sources')).json());

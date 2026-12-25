@@ -1,3 +1,5 @@
+import { mockRequirementDiscussion } from '../../../shared/api/resources/refinement-test-fixtures';
+import { clarificationSchema } from '../../../shared/api/resources/clarifications';
 import { pinnedVersionHandlers } from '../../../shared/api/resources/extraction-test-fixtures';
 import {
   emptyChecks,
@@ -8,7 +10,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { setupServer } from 'msw/node';
+import { setupCheckedServer } from '../../../shared/api/transport/http-test-fixtures';
 import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { sessionStore } from '../../../shared/storage/session-storage';
@@ -67,7 +69,7 @@ const clarification = {
   requirements: [requirement],
   completed_cycles: [],
 };
-const server = setupServer(
+const server = setupCheckedServer(
   http.get('/api/tasks/:task/architecture-checks/runs', () => HttpResponse.json(emptyChecks)),
   ...pinnedVersionHandlers(),
   http.get('/api/tasks/:task/architecture-draft', () => new HttpResponse(null, { status: 404 })),
@@ -76,9 +78,7 @@ const server = setupServer(
   http.get('/api/tasks/:task/chats/:chat/proposals', () => HttpResponse.json([])),
   http.get('/api/tasks/:task/chats/:chat/sketches', () => HttpResponse.json([])),
   http.get(`/api/chats/${fixtureId('chat')}/discussion`, () => HttpResponse.json(discussion)),
-  http.get(`/api/chats/${fixtureId('chat')}/discussion/clarifications`, () =>
-    HttpResponse.json(clarification),
-  ),
+  ...mockRequirementDiscussion(discussion.chat_id, clarificationSchema.parse(clarification)),
   http.get(`/api/chats/${fixtureId('chat')}`, () =>
     HttpResponse.json({
       chat: {
@@ -111,9 +111,10 @@ function show(content = <DiscussionHeader chatId={fixtureId('chat')} />) {
 
 it('shows the full effective requirement and original pinned quote even without a question', async () => {
   show();
-  expect(await screen.findByText(requirement.normalized_text)).not.toBeVisible();
+  const subject = await screen.findByLabelText('Требование обсуждения');
+  expect(within(subject).getByText(requirement.normalized_text)).not.toBeVisible();
   await userEvent.click(screen.getByText('Предмет, источники и уточнения'));
-  expect(screen.getByText(requirement.normalized_text)).toBeVisible();
+  expect(within(subject).getByText(requirement.normalized_text)).toBeVisible();
   const panel = screen.getByRole('complementary', { name: 'Предмет и источники обсуждения' });
   expect(within(panel).getByText(source.quote, { selector: '.readable-content p' })).toBeVisible();
   expect(within(panel).getByRole('link', { name: 'Источник · Строки 2–3' })).toHaveAttribute(
@@ -165,8 +166,9 @@ it('shows a pinned architecture discussion with a readable historical backlink a
 it('preserves the visible conversation and composer draft when the subject panel collapses', async () => {
   const risk = fixtureId('risk');
   server.use(
-    http.get(`/api/chats/${discussion.chat_id}/discussion/clarifications`, () =>
-      HttpResponse.json({
+    ...mockRequirementDiscussion(
+      discussion.chat_id,
+      clarificationSchema.parse({
         ...clarification,
         risks: [
           {
@@ -191,7 +193,7 @@ it('preserves the visible conversation and composer draft when the subject panel
     'href',
     '/questions?run=' + discussion.analysis_id + '&questions=all',
   );
-  await screen.findByText(requirement.normalized_text);
+  const subject = await screen.findByLabelText('Требование обсуждения');
   await userEvent.click(screen.getByText('Предмет, источники и уточнения'));
   const input = screen.getByRole('textbox', { name: 'Сообщение' });
   await userEvent.type(input, 'Черновик обсуждения');
@@ -199,14 +201,14 @@ it('preserves the visible conversation and composer draft when the subject panel
     screen.getByRole('complementary', { name: 'Предмет и источники обсуждения' }),
   ).toBeVisible();
   await userEvent.click(screen.getByText('Предмет, источники и уточнения'));
-  expect(screen.getByText(requirement.normalized_text)).not.toBeVisible();
+  expect(within(subject).getByText(requirement.normalized_text)).not.toBeVisible();
   expect(screen.getByText('Обсуждение требования')).toBeVisible();
   expect(screen.getByRole('link', { name: 'Вернуться к требованию' })).toBeVisible();
   expect(input).toHaveValue('Черновик обсуждения');
   expect(input).toBeVisible();
   expect(input).toBeEnabled();
   await userEvent.click(screen.getByText('Предмет, источники и уточнения'));
-  expect(screen.getByText(requirement.normalized_text)).toBeVisible();
+  expect(within(subject).getByText(requirement.normalized_text)).toBeVisible();
   expect(input).toHaveValue('Черновик обсуждения');
 });
 

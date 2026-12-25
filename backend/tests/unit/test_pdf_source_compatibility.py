@@ -6,6 +6,7 @@ from solution_architect_ai.application.internal.context.context_models import (
     ContextFragment,
     ContextPart,
 )
+from solution_architect_ai.application.internal.documents.document_identity import parse_digest
 from solution_architect_ai.application.internal.validation.evidence import verify_evidence
 from solution_architect_ai.application.models.inbound.extraction_models import SourceRef
 from solution_architect_ai.application.models.outbound.evidence_models import Evidence
@@ -15,6 +16,27 @@ from solution_architect_ai.infrastructure.parsers.document_parser import Documen
 
 FILE_ID: Final[UUID] = UUID("30000000-0000-4000-8000-000000000001")
 VERSION_ID: Final[UUID] = UUID("30000000-0000-4000-8000-000000000002")
+
+
+def test_pdf_v1_reproduces_the_complete_saved_layout_for_the_p08_source() -> None:
+    source: Path = (
+        Path(__file__).parents[3] / "docs/technical/evidence/example-live-audit/parts-i-ii.pdf"
+    )
+    document: ParsedDocument = DocumentParser().parse(
+        FILE_ID,
+        VERSION_ID,
+        source.read_bytes(),
+        source.name,
+        "application/pdf",
+        parser_version="documents-v1",
+    )
+    # Captured with pypdf 6.21.4 before the dependency change. A single different
+    # space invalidates verification of every source pin for this saved parse.
+    assert document.sha256 == "2ec79753ddb9d49ad2db504a1a7d126f7b65e5458a8d3e7ef94bd44ebe6a62e6"
+    assert len(document.fragments) == 189
+    assert (
+        parse_digest(document) == "856c03c118d8ccc58a661a37ea7c23e0309cd9213c54ea997c1026fe70bc957b"
+    )
 
 
 def test_pdf_r04_saved_page_references_keep_exact_quotes_and_stable_ids() -> None:

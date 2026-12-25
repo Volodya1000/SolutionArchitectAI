@@ -43,6 +43,7 @@ from solution_architect_ai.application.protocols.outbound.structured_protocols i
     StructuredModel,
 )
 from solution_architect_ai.domain.documents import ParsedDocument
+from solution_architect_ai.domain.requirements import RequirementCategory
 from solution_architect_ai.infrastructure.concurrency.execution import AsyncioTechnicalExecution
 from solution_architect_ai.infrastructure.context import LangChainTokenCounter
 from solution_architect_ai.infrastructure.llm.response_decoder import PydanticResponseDecoder
@@ -80,7 +81,7 @@ def saved_candidate(context: ClarificationContext, aliases: list[str]) -> Requir
     sources: list[SourceRef] = [verify_evidence(item, context.part) for item in evidence]
     return RequirementView(
         id=context.requirements[0].id,
-        category="contradiction",
+        category=RequirementCategory.CONTRADICTION,
         original_text="\n".join(source.quote for source in sources),
         normalized_text="\n".join(source.quote for source in sources),
         sources=sources,

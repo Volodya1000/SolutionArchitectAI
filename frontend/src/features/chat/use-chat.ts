@@ -65,8 +65,7 @@ export function useChat(chatId: string) {
   const query = useQuery({
     queryKey: key,
     queryFn: () => request(`/chats/${chatId}`, snapshotSchema),
-    structuralSharing: (current, incoming) =>
-      reconcileHistory(current as Snapshot | undefined, incoming as Snapshot),
+    structuralSharing: reconcileHistory,
   });
   useHistoryTitle(query.data);
   const [failedRunId, setFailedRunId] = useState<string>();

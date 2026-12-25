@@ -186,7 +186,7 @@ def reviewed_record(
         chat_id=chat_id,
         parent_proposal_id=None,
         request_text=command.request_text,
-        status="running",
+        status=ProposalStatus.RUNNING,
         base_version=1,
         base_digest=command.expected_digest,
         base_head=head,

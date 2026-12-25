@@ -144,7 +144,7 @@ class PublicationExecutor:
             frozen.planned_sha,
         )
         await self.runtime.events.reached("after_ref_cas", frozen.operation_id)
-        evidence = await self.runtime.repository.inspect_operation(
+        evidence: PublicationEvidence = await self.runtime.repository.inspect_operation(
             self.task.scope, self.task.binding.branch_ref or "", frozen
         )
         if evidence.published:

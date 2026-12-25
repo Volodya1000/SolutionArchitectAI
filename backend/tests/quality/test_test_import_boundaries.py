@@ -273,6 +273,18 @@ def test_import_contract_fails_without_a_checkout_root(
     assert "Cannot locate a repository containing backend/tests" in result.stdout
 
 
+def run_fixture_tests(checkout: Path) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(  # nosec B603
+        [sys.executable, "-m", "pytest", "backend/tests", "-q"],
+        cwd=checkout,
+        env={**os.environ, "PYTHONPATH": str(checkout)},
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=30,
+    )
+
+
 @pytest.mark.parametrize("packaged", [True, False])
 def test_import_contract_allows_helpers_and_pytest_fixture_discovery(
     import_checkout: Path, *, packaged: bool
@@ -293,14 +305,27 @@ def test_import_contract_allows_helpers_and_pytest_fixture_discovery(
         (import_checkout / "backend/tests/unit/__init__.py").unlink()
     result: subprocess.CompletedProcess[str] = lint_imports(import_checkout)
     assert result.returncode == 0, result.stdout + result.stderr
-    collection: subprocess.CompletedProcess[str] = subprocess.run(  # nosec B603
-        [sys.executable, "-m", "pytest", "backend/tests", "-q"],
-        cwd=import_checkout,
-        env={**os.environ, "PYTHONPATH": str(import_checkout)},
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=30,
-    )
+    collection: subprocess.CompletedProcess[str] = run_fixture_tests(import_checkout)
     assert collection.returncode == 0, collection.stdout + collection.stderr
     assert "1 passed" in collection.stdout
+
+
+def test_pytest_keeps_same_named_modules_and_local_fixtures_independent(tmp_path: Path) -> None:
+    config: Path = Path(__file__).parents[2] / "pyproject.toml"
+    (tmp_path / "pyproject.toml").write_bytes(config.read_bytes())
+    suite: str
+    for suite in ("unit", "integration"):
+        directory: Path = tmp_path / "backend/tests" / suite
+        directory.mkdir(parents=True)
+        (directory / "conftest.py").write_text(
+            f"import pytest\n@pytest.fixture\ndef suite() -> str:\n    return '{suite}'\n",
+            encoding="utf-8",
+        )
+        (directory / "test_chat_titles.py").write_text(
+            f"def test_{suite}(suite: str) -> None:\n    assert suite == '{suite}'\n",
+            encoding="utf-8",
+        )
+
+    result: subprocess.CompletedProcess[str] = run_fixture_tests(tmp_path)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "2 passed" in result.stdout

@@ -1,5 +1,8 @@
 import { ApiError } from '../../shared/api/errors/api-error';
-import type { ExtractionRetryAvailability } from '../../shared/api/resources/extraction-retry';
+import {
+  extractionRetryReason,
+  type ExtractionRetryAvailability,
+} from '../../shared/api/resources/extraction-retry';
 import type { ExtractionSummary } from '../../shared/api/resources/extractions';
 import { errorText } from '../../shared/api/transport/resource-client';
 import { useTaskScope } from '../../shared/api/scope/task-context';
@@ -206,7 +209,8 @@ function retryFailure(error: unknown): string {
 function apiFailure(error: unknown, fallback: string): string {
   if (!(error instanceof ApiError)) return fallback;
   const code = error.code ?? '';
-  if (Object.hasOwn(reasons, code)) return reasons[code as RetryReason];
+  const reason = extractionRetryReason(code);
+  if (reason) return reasons[reason];
   if (code === 'expected_requests_changed')
     return 'Число запросов анализа изменилось после проверки. Обновите условия повтора.';
   return errorText(code, fallback);

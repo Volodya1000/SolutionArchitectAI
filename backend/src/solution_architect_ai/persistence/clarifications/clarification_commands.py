@@ -160,8 +160,8 @@ class ClarificationCommands:
             author_id=self.clarification_queries.actor.id,
             author=self.clarification_queries.actor.name,
             created_at=datetime.now(UTC),
-            requirement_ids=bound_question.requirement_ids,
-            source_versions=command.source_versions,
+            requirement_ids=tuple(bound_question.requirement_ids),
+            source_versions=tuple(command.source_versions),
             assumption=command.assumption,
             scope=command.scope,
             residual_question_id=residual_id,
@@ -182,6 +182,7 @@ class ClarificationCommands:
         revision.status, revision.snapshot_json = question.status, question.model_dump_json()
         state.resume_pending = True
         state.resume_version += 1
+        related: ExtractionRow
         for related in extractions:
             if related.id != run_id:
                 state = await self.clarification_queries.run(related.id, lock=True)
@@ -399,6 +400,7 @@ class ClarificationCommands:
         result: DecisionResult = await replace_assumption(
             self.clarification_queries, decision_id, command, extractions, residual_id
         )
+        extraction: ExtractionRow
         for extraction in extractions:
             state: ClarificationRunRow = await self.clarification_queries.run(
                 extraction.id, lock=True

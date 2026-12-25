@@ -153,7 +153,7 @@ async def test_growing_answer_history_is_windowed_and_accounted_for() -> None:
             author_id=uuid4(),
             author="Автор",
             created_at=datetime.now(UTC),
-            requirement_ids=[requirement.id],
+            requirement_ids=(requirement.id,),
         )
         for question in history
     ]

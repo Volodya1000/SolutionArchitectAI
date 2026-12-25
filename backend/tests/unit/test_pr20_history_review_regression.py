@@ -156,7 +156,7 @@ async def test_saved_answer_on_another_history_page_removes_false_blocker() -> N
             author_id=uuid4(),
             author="Автор",
             created_at=datetime.now(UTC),
-            requirement_ids=[requirement.id],
+            requirement_ids=(requirement.id,),
         )
         for index, question in enumerate(history)
     ]
@@ -216,7 +216,7 @@ def test_history_review_rejects_superseded_answer_revision() -> None:
         author_id=uuid4(),
         author="Архитектор",
         created_at=datetime.now(UTC),
-        requirement_ids=[requirement.id],
+        requirement_ids=(requirement.id,),
     )
     context: ClarificationContext = ClarificationContextBuilder().build(
         (source,),

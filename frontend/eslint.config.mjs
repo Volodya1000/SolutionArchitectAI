@@ -83,6 +83,11 @@ export default ts.config(
       ...a11y.configs.recommended.rules,
       'react-refresh/only-export-components': ['error', { allowConstantExport: true }],
       'import-x/no-cycle': 'error',
+      '@typescript-eslint/no-unsafe-type-assertion': 'error',
+      '@typescript-eslint/consistent-type-assertions': [
+        'error',
+        { assertionStyle: 'as', objectLiteralTypeAssertions: 'never' },
+      ],
       complexity: ['error', { max: 10 }],
       'max-depth': ['error', { max: 3 }],
       'max-nested-callbacks': ['error', { max: 3 }],

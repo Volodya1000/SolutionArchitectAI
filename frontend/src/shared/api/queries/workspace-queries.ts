@@ -1,7 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
-import { z } from 'zod';
 import { architectureDraft, proposalIndex } from '../resources/architecture-entry';
-import { chatSchema } from '../contracts/chat-contracts';
+import { chatListSchema } from '../contracts/chat-contracts';
 import { reconcileChats } from '../contracts/chat-metadata';
 import { architectureStatus } from '../resources/publications';
 import { taskKeys } from './query-keys';
@@ -11,12 +10,8 @@ import type { TaskScope } from '../scope/task-context';
 export function chatListOptions(scope: TaskScope) {
   return queryOptions({
     queryKey: taskKeys(scope.key).chats(),
-    queryFn: () => scope.request('/chats', z.array(chatSchema)),
-    structuralSharing: (current, incoming) =>
-      reconcileChats(
-        current as z.infer<typeof chatSchema>[] | undefined,
-        incoming as z.infer<typeof chatSchema>[],
-      ),
+    queryFn: () => scope.request('/chats', chatListSchema),
+    structuralSharing: reconcileChats,
   });
 }
 

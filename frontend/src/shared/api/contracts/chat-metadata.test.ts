@@ -55,3 +55,13 @@ it('merges topic state independently from a delayed or newer title', () => {
   const resumed = { ...initial, state: 'open' as const, state_revision: 2 };
   expect(mergeChatMetadata(closed, resumed)).toEqual({ ...manual, state_revision: 2 });
 });
+
+it('recovers a valid chat list when older cached data cannot be read', () => {
+  expect(reconcileChats({ chats: [manual] }, [generated])).toEqual([generated]);
+});
+
+it('rejects an invalid incoming title revision before it can replace a manual title', () => {
+  expect(() => reconcileChats([manual], [{ ...generated, title_revision: 'wrong' }])).toThrow(
+    /title_revision/,
+  );
+});

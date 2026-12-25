@@ -116,7 +116,7 @@ class DiscussionService:
                 requirement_id=None,
                 version_id=None,
                 fragment_id=None,
-                version_ids=list(
+                version_ids=tuple(
                     dict.fromkeys(
                         source.version_id for source in sources if source.version_id is not None
                     )
@@ -169,7 +169,7 @@ class DiscussionService:
                 requirement_id=None,
                 version_id=None,
                 fragment_id=None,
-                version_ids=[],
+                version_ids=(),
                 history_id=None,
                 backlink=f"/decisions/{subject.decision_id}?version={detail.version}",
                 decision_id=subject.decision_id,
@@ -281,7 +281,7 @@ class DiscussionService:
                 requirement_id=subject.requirement_id,
                 version_id=sources[0].version_id,
                 fragment_id=UUID(sources[0].fragment_id),
-                version_ids=list(
+                version_ids=tuple(
                     dict.fromkeys(
                         source.version_id for source in sources if source.version_id is not None
                     )
@@ -316,7 +316,7 @@ class DiscussionService:
                 requirement_id=None,
                 version_id=subject.version_id,
                 fragment_id=subject.fragment_id,
-                version_ids=[subject.version_id],
+                version_ids=(subject.version_id,),
                 history_id=history_id,
                 backlink=f"/documents?version={subject.version_id}&fragment={subject.fragment_id}"
                 + analysis_query,

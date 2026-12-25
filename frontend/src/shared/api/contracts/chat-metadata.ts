@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { chatSchema, Snapshot } from './chat-contracts';
+import { chatListSchema, type chatSchema, type Snapshot } from './chat-contracts';
 
 type Chat = z.infer<typeof chatSchema>;
 
@@ -21,7 +21,9 @@ export function mergeChatMetadata(current: Chat | undefined, incoming: Chat): Ch
   };
 }
 
-export function reconcileChats(current: Chat[] | undefined, incoming: Chat[]): Chat[] {
+export function reconcileChats(cached: unknown, next: unknown): Chat[] {
+  const incoming = chatListSchema.parse(next);
+  const current = cached === undefined ? undefined : chatListSchema.safeParse(cached).data;
   return incoming.map((chat) =>
     mergeChatMetadata(
       current?.find((saved) => saved.id === chat.id),
