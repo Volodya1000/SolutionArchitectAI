@@ -6,12 +6,14 @@ export function LatestVersionChoice({
   selected,
   toggle,
   name,
+  hasArchive,
 }: {
   latest: DocumentVersion | null;
   versions: DocumentVersion[] | undefined;
   selected: ReadonlySet<string>;
   toggle: (id: string) => void;
   name: string;
+  hasArchive: boolean;
 }) {
   if (!latest) return <p className="notice">У документа пока нет сохранённых версий.</p>;
   const olderSelected = versions?.some(
@@ -28,7 +30,10 @@ export function LatestVersionChoice({
         />
         <span>
           Выбрать для анализа
-          <small>Последняя версия · {new Date(latest.uploaded_at).toLocaleString('ru-RU')}</small>
+          <small>
+            {hasArchive ? 'Последняя доступная версия' : 'Последняя версия'} ·{' '}
+            {new Date(latest.uploaded_at).toLocaleString('ru-RU')}
+          </small>
         </span>
       </label>
       {olderSelected && <p className="notice">Выбраны предыдущие версии — доступны в истории.</p>}

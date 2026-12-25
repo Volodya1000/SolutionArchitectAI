@@ -11,10 +11,11 @@ import { changedPassages } from './text-diff';
 import { Words, type TextChange } from '../../../shared/ui/content/word-diff';
 import '../../../shared/ui/content/comparison.css';
 
-type Props = { versions: DocumentVersion[]; choose: (id: string) => void };
+type Props = { versions: DocumentVersion[]; archivedIds: string[]; choose: (id: string) => void };
 
 export function VersionComparison({
   versions,
+  archivedIds,
   choose,
   initialOpen,
 }: Props & { initialOpen: boolean }) {
@@ -49,6 +50,7 @@ export function VersionComparison({
           <Comparison
             key={versions[0]?.version_id}
             versions={versions}
+            archivedIds={archivedIds}
             choose={(id) => {
               choose(id);
               close();
@@ -67,7 +69,7 @@ export function VersionComparison({
   }
 }
 
-function Comparison({ versions, choose }: Props) {
+function Comparison({ versions, archivedIds, choose }: Props) {
   const [left, setLeft] = useState(1);
   const [right, setRight] = useState(0);
   const oldVersion = versions[left]!;
@@ -78,8 +80,10 @@ function Comparison({ versions, choose }: Props) {
   const options = versions.map((v, i) => (
     <option key={v.version_id} value={i}>
       {documentVersionLabel(v, versions)}
+      {archivedIds.includes(v.version_id) && ' · в архиве'}
     </option>
   ));
+  const archived = archivedIds.includes(newVersion.version_id);
   const warnings = [before.data, after.data].some((entry) => entry?.warnings.length);
   return (
     <>
@@ -136,9 +140,11 @@ function Comparison({ versions, choose }: Props) {
           )}
           <footer>
             <small>
-              Заменит выбранные версии этого документа. Другие документы останутся выбраны.
+              {archived
+                ? 'Версия в архиве. Чтобы выбрать её для анализа, восстановите документ или версию в истории.'
+                : 'Заменит выбранные версии этого документа. Другие документы останутся выбраны.'}
             </small>
-            <Button onClick={() => choose(newVersion.version_id)}>
+            <Button disabled={archived} onClick={() => choose(newVersion.version_id)}>
               Выбрать v{versions.length - right} для анализа
             </Button>
           </footer>
