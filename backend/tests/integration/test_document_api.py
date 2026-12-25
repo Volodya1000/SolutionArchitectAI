@@ -101,6 +101,77 @@ async def new_document(http: httpx.AsyncClient) -> DocumentVersionView:
     return DocumentVersionView.model_validate_json(response.content, strict=True)
 
 
+async def archive_card(http: httpx.AsyncClient, file_id: UUID) -> DocumentView:
+    response: httpx.Response = await http.get("/api/documents?include_archived=true")
+    cards: list[DocumentView] = DOCUMENTS.validate_json(response.content, strict=True)
+    return next(card for card in cards if card.file_id == file_id)
+
+
+async def upload_same_contents(http: httpx.AsyncClient, file_id: UUID) -> httpx.Response:
+    return await http.post(
+        f"/api/documents/{file_id}/versions",
+        params={"operation_id": str(uuid4()), "filename": "brd-v2.md"},
+        content=b"# BRD\nThe system shall retain data.",
+        headers={"Content-Type": "text/markdown"},
+    )
+
+
+async def test_archive_restores_a_document_without_overwriting_its_individual_version_choices(
+    client: tuple[httpx.AsyncClient, AsyncEngine],
+) -> None:
+    http: httpx.AsyncClient = client[0]
+    first: DocumentVersionView = await new_document(http)
+    second: DocumentVersionView = DocumentVersionView.model_validate_json(
+        (await upload_same_contents(http, first.file_id)).content, strict=True
+    )
+    root: str = f"/api/documents/{first.file_id}"
+    specific: str = f"{root}/versions/{second.version_id}/archive"
+    assert (await http.put(specific, json={"archived": True})).status_code == 200
+    active: DocumentView = await archive_card(http, first.file_id)
+    assert active.latest_version == first
+    assert active.archived_at is None
+    assert active.archived_version_ids == [second.version_id]
+    assert (await http.put(f"{root}/archive", json={"archived": True})).status_code == 200
+    archived: DocumentView = await archive_card(http, first.file_id)
+    assert archived.archived_at is not None
+    assert archived.latest_version is None
+    assert set(archived.archived_version_ids) == {first.version_id, second.version_id}
+    assert (await http.get("/api/documents")).json() == []
+    assert (await http.put(f"{root}/archive", json={"archived": True})).status_code == 200
+    assert await archive_card(http, first.file_id) == archived
+    assert (await upload_same_contents(http, first.file_id)).status_code == 409
+    assert (await http.put(specific, json={"archived": False})).status_code == 409
+    history: httpx.Response = await http.get(f"{root}/versions")
+    assert VERSIONS.validate_json(history.content, strict=True) == [second, first]
+    assert (await http.put(f"{root}/archive", json={"archived": False})).status_code == 200
+    assert await archive_card(http, first.file_id) == active
+    assert (await http.put(specific, json={"archived": False})).status_code == 200
+    assert (await archive_card(http, first.file_id)).latest_version == second
+    assert (await upload_same_contents(http, first.file_id)).status_code == 201
+    assert len((await http.get(f"{root}/versions")).json()) == 3
+
+
+async def test_version_archive_rejects_a_different_document_and_preserves_last_source(
+    client: tuple[httpx.AsyncClient, AsyncEngine],
+) -> None:
+    http: httpx.AsyncClient = client[0]
+    version: DocumentVersionView = await new_document(http)
+    other: DocumentVersionView = await new_document(http)
+    path: str = f"/api/documents/{version.file_id}/versions"
+    bad_path: str = f"{path}/{other.version_id}/archive"
+    assert (await http.put(bad_path, json={"archived": True})).status_code == 404
+    assert (await archive_card(http, other.file_id)).latest_version == other
+    specific: str = f"{path}/{version.version_id}/archive"
+    assert (await http.put(specific, json={"archived": "true"})).status_code == 422
+    assert (await http.put(specific, json={"archived": True})).status_code == 200
+    card: DocumentView = await archive_card(http, version.file_id)
+    assert card.archived_at is None
+    assert card.latest_version is None
+    assert card.archived_version_ids == [version.version_id]
+    assert (await http.put(specific, json={"archived": False})).status_code == 200
+    assert (await archive_card(http, version.file_id)).latest_version == version
+
+
 async def test_document_browser_contract_includes_versioned_parse_and_download(
     client: tuple[httpx.AsyncClient, AsyncEngine],
 ) -> None:

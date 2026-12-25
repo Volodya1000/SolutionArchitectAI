@@ -587,6 +587,13 @@ export const zDiscussionStateView = z.object({
 });
 
 /**
+ * DocumentArchiveState
+ */
+export const zDocumentArchiveState = z.object({
+  archived: z.boolean(),
+});
+
+/**
  * DocumentVersionView
  */
 export const zDocumentVersionView = z.object({
@@ -605,6 +612,8 @@ export const zDocumentVersionView = z.object({
  * DocumentView
  */
 export const zDocumentView = z.object({
+  archived_at: z.iso.datetime({ offset: true }).nullable(),
+  archived_version_ids: z.array(z.uuid()),
   created_at: z.iso.datetime({ offset: true }),
   file_id: z.uuid(),
   latest_version: zDocumentVersionView.nullable(),
@@ -4889,6 +4898,10 @@ export const zGetParsedDocumentApiDocumentVersionsVersionIdParsedGetPath = z.obj
  */
 export const zGetParsedDocumentApiDocumentVersionsVersionIdParsedGetResponse = zParsedDocument;
 
+export const zDocumentsApiDocumentsGetQuery = z.object({
+  include_archived: z.boolean().optional().default(false),
+});
+
 /**
  * Response Documents Api Documents Get
  *
@@ -4907,6 +4920,17 @@ export const zUploadApiDocumentsPostQuery = z.object({
  * Successful Response
  */
 export const zUploadApiDocumentsPostResponse = zDocumentVersionView;
+
+export const zDocumentArchiveApiDocumentsFileIdArchivePutBody = zDocumentArchiveState;
+
+export const zDocumentArchiveApiDocumentsFileIdArchivePutPath = z.object({
+  file_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zDocumentArchiveApiDocumentsFileIdArchivePutResponse = zDocumentArchiveState;
 
 export const zListVersionsApiDocumentsFileIdVersionsGetPath = z.object({
   file_id: z.uuid(),
@@ -4934,6 +4958,20 @@ export const zUploadVersionApiDocumentsFileIdVersionsPostQuery = z.object({
  * Successful Response
  */
 export const zUploadVersionApiDocumentsFileIdVersionsPostResponse = zDocumentVersionView;
+
+export const zVersionArchiveApiDocumentsFileIdVersionsVersionIdArchivePutBody =
+  zDocumentArchiveState;
+
+export const zVersionArchiveApiDocumentsFileIdVersionsVersionIdArchivePutPath = z.object({
+  file_id: z.uuid(),
+  version_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zVersionArchiveApiDocumentsFileIdVersionsVersionIdArchivePutResponse =
+  zDocumentArchiveState;
 
 export const zGetOperationApiExtractionOperationsOperationIdGetPath = z.object({
   operation_id: z.uuid(),
@@ -6128,6 +6166,10 @@ export const zDocumentsApiTasksTaskIdDocumentsGetPath = z.object({
   task_id: z.uuid(),
 });
 
+export const zDocumentsApiTasksTaskIdDocumentsGetQuery = z.object({
+  include_archived: z.boolean().optional().default(false),
+});
+
 /**
  * Response Documents Api Tasks  Task Id  Documents Get
  *
@@ -6150,6 +6192,19 @@ export const zUploadApiTasksTaskIdDocumentsPostQuery = z.object({
  * Successful Response
  */
 export const zUploadApiTasksTaskIdDocumentsPostResponse = zDocumentVersionView;
+
+export const zDocumentArchiveApiTasksTaskIdDocumentsFileIdArchivePutBody = zDocumentArchiveState;
+
+export const zDocumentArchiveApiTasksTaskIdDocumentsFileIdArchivePutPath = z.object({
+  file_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Successful Response
+ */
+export const zDocumentArchiveApiTasksTaskIdDocumentsFileIdArchivePutResponse =
+  zDocumentArchiveState;
 
 export const zListVersionsApiTasksTaskIdDocumentsFileIdVersionsGetPath = z.object({
   file_id: z.uuid(),
@@ -6180,6 +6235,23 @@ export const zUploadVersionApiTasksTaskIdDocumentsFileIdVersionsPostQuery = z.ob
  * Successful Response
  */
 export const zUploadVersionApiTasksTaskIdDocumentsFileIdVersionsPostResponse = zDocumentVersionView;
+
+export const zVersionArchiveApiTasksTaskIdDocumentsFileIdVersionsVersionIdArchivePutBody =
+  zDocumentArchiveState;
+
+export const zVersionArchiveApiTasksTaskIdDocumentsFileIdVersionsVersionIdArchivePutPath = z.object(
+  {
+    file_id: z.uuid(),
+    version_id: z.uuid(),
+    task_id: z.uuid(),
+  },
+);
+
+/**
+ * Successful Response
+ */
+export const zVersionArchiveApiTasksTaskIdDocumentsFileIdVersionsVersionIdArchivePutResponse =
+  zDocumentArchiveState;
 
 export const zPreviewExportApiTasksTaskIdDraftExportPreviewPostBody = zDraftDiagramSourceInput;
 

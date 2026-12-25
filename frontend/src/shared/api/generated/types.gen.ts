@@ -3291,6 +3291,16 @@ export type DiscussionView = {
 };
 
 /**
+ * DocumentArchiveState
+ */
+export type DocumentArchiveState = {
+  /**
+   * Archived
+   */
+  archived: boolean;
+};
+
+/**
  * DocumentFragment
  */
 export type DocumentFragment = {
@@ -3384,6 +3394,14 @@ export type DocumentVersionView = {
  * DocumentView
  */
 export type DocumentView = {
+  /**
+   * Archived At
+   */
+  archived_at: string | null;
+  /**
+   * Archived Version Ids
+   */
+  archived_version_ids: Array<string>;
   /**
    * Created At
    */
@@ -11733,7 +11751,12 @@ export type GetParsedDocumentApiDocumentVersionsVersionIdParsedGetResponse =
 export type DocumentsApiDocumentsGetData = {
   body?: never;
   path?: never;
-  query?: never;
+  query?: {
+    /**
+     * Include Archived
+     */
+    include_archived?: boolean;
+  };
   url: '/api/documents';
 };
 
@@ -11902,6 +11925,92 @@ export type UploadApiDocumentsPostResponses = {
 
 export type UploadApiDocumentsPostResponse =
   UploadApiDocumentsPostResponses[keyof UploadApiDocumentsPostResponses];
+
+export type DocumentArchiveApiDocumentsFileIdArchivePutData = {
+  body: DocumentArchiveState;
+  path: {
+    /**
+     * File Id
+     */
+    file_id: string;
+  };
+  query?: never;
+  url: '/api/documents/{file_id}/archive';
+};
+
+export type DocumentArchiveApiDocumentsFileIdArchivePutErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Document Archive Api Documents  File Id  Archive Put
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type DocumentArchiveApiDocumentsFileIdArchivePutError =
+  DocumentArchiveApiDocumentsFileIdArchivePutErrors[keyof DocumentArchiveApiDocumentsFileIdArchivePutErrors];
+
+export type DocumentArchiveApiDocumentsFileIdArchivePutResponses = {
+  /**
+   * Successful Response
+   */
+  200: DocumentArchiveState;
+};
+
+export type DocumentArchiveApiDocumentsFileIdArchivePutResponse =
+  DocumentArchiveApiDocumentsFileIdArchivePutResponses[keyof DocumentArchiveApiDocumentsFileIdArchivePutResponses];
 
 export type ListVersionsApiDocumentsFileIdVersionsGetData = {
   body?: never;
@@ -12085,6 +12194,96 @@ export type UploadVersionApiDocumentsFileIdVersionsPostResponses = {
 
 export type UploadVersionApiDocumentsFileIdVersionsPostResponse =
   UploadVersionApiDocumentsFileIdVersionsPostResponses[keyof UploadVersionApiDocumentsFileIdVersionsPostResponses];
+
+export type VersionArchiveApiDocumentsFileIdVersionsVersionIdArchivePutData = {
+  body: DocumentArchiveState;
+  path: {
+    /**
+     * File Id
+     */
+    file_id: string;
+    /**
+     * Version Id
+     */
+    version_id: string;
+  };
+  query?: never;
+  url: '/api/documents/{file_id}/versions/{version_id}/archive';
+};
+
+export type VersionArchiveApiDocumentsFileIdVersionsVersionIdArchivePutErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Version Archive Api Documents  File Id  Versions  Version Id  Archive Put
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type VersionArchiveApiDocumentsFileIdVersionsVersionIdArchivePutError =
+  VersionArchiveApiDocumentsFileIdVersionsVersionIdArchivePutErrors[keyof VersionArchiveApiDocumentsFileIdVersionsVersionIdArchivePutErrors];
+
+export type VersionArchiveApiDocumentsFileIdVersionsVersionIdArchivePutResponses = {
+  /**
+   * Successful Response
+   */
+  200: DocumentArchiveState;
+};
+
+export type VersionArchiveApiDocumentsFileIdVersionsVersionIdArchivePutResponse =
+  VersionArchiveApiDocumentsFileIdVersionsVersionIdArchivePutResponses[keyof VersionArchiveApiDocumentsFileIdVersionsVersionIdArchivePutResponses];
 
 export type GetOperationApiExtractionOperationsOperationIdGetData = {
   body?: never;
@@ -21441,7 +21640,12 @@ export type DocumentsApiTasksTaskIdDocumentsGetData = {
      */
     task_id: string;
   };
-  query?: never;
+  query?: {
+    /**
+     * Include Archived
+     */
+    include_archived?: boolean;
+  };
   url: '/api/tasks/{task_id}/documents';
 };
 
@@ -21615,6 +21819,96 @@ export type UploadApiTasksTaskIdDocumentsPostResponses = {
 
 export type UploadApiTasksTaskIdDocumentsPostResponse =
   UploadApiTasksTaskIdDocumentsPostResponses[keyof UploadApiTasksTaskIdDocumentsPostResponses];
+
+export type DocumentArchiveApiTasksTaskIdDocumentsFileIdArchivePutData = {
+  body: DocumentArchiveState;
+  path: {
+    /**
+     * File Id
+     */
+    file_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/documents/{file_id}/archive';
+};
+
+export type DocumentArchiveApiTasksTaskIdDocumentsFileIdArchivePutErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Document Archive Api Tasks  Task Id  Documents  File Id  Archive Put
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type DocumentArchiveApiTasksTaskIdDocumentsFileIdArchivePutError =
+  DocumentArchiveApiTasksTaskIdDocumentsFileIdArchivePutErrors[keyof DocumentArchiveApiTasksTaskIdDocumentsFileIdArchivePutErrors];
+
+export type DocumentArchiveApiTasksTaskIdDocumentsFileIdArchivePutResponses = {
+  /**
+   * Successful Response
+   */
+  200: DocumentArchiveState;
+};
+
+export type DocumentArchiveApiTasksTaskIdDocumentsFileIdArchivePutResponse =
+  DocumentArchiveApiTasksTaskIdDocumentsFileIdArchivePutResponses[keyof DocumentArchiveApiTasksTaskIdDocumentsFileIdArchivePutResponses];
 
 export type ListVersionsApiTasksTaskIdDocumentsFileIdVersionsGetData = {
   body?: never;
@@ -21806,6 +22100,100 @@ export type UploadVersionApiTasksTaskIdDocumentsFileIdVersionsPostResponses = {
 
 export type UploadVersionApiTasksTaskIdDocumentsFileIdVersionsPostResponse =
   UploadVersionApiTasksTaskIdDocumentsFileIdVersionsPostResponses[keyof UploadVersionApiTasksTaskIdDocumentsFileIdVersionsPostResponses];
+
+export type VersionArchiveApiTasksTaskIdDocumentsFileIdVersionsVersionIdArchivePutData = {
+  body: DocumentArchiveState;
+  path: {
+    /**
+     * File Id
+     */
+    file_id: string;
+    /**
+     * Version Id
+     */
+    version_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/documents/{file_id}/versions/{version_id}/archive';
+};
+
+export type VersionArchiveApiTasksTaskIdDocumentsFileIdVersionsVersionIdArchivePutErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Version Archive Api Tasks  Task Id  Documents  File Id  Versions  Version Id  Archive Put
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type VersionArchiveApiTasksTaskIdDocumentsFileIdVersionsVersionIdArchivePutError =
+  VersionArchiveApiTasksTaskIdDocumentsFileIdVersionsVersionIdArchivePutErrors[keyof VersionArchiveApiTasksTaskIdDocumentsFileIdVersionsVersionIdArchivePutErrors];
+
+export type VersionArchiveApiTasksTaskIdDocumentsFileIdVersionsVersionIdArchivePutResponses = {
+  /**
+   * Successful Response
+   */
+  200: DocumentArchiveState;
+};
+
+export type VersionArchiveApiTasksTaskIdDocumentsFileIdVersionsVersionIdArchivePutResponse =
+  VersionArchiveApiTasksTaskIdDocumentsFileIdVersionsVersionIdArchivePutResponses[keyof VersionArchiveApiTasksTaskIdDocumentsFileIdVersionsVersionIdArchivePutResponses];
 
 export type PreviewExportApiTasksTaskIdDraftExportPreviewPostData = {
   body: DraftDiagramSourceInput;

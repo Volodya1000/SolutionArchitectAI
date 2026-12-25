@@ -57,6 +57,8 @@ const server = setupServer(
         task_id: fixtureId('task'),
         name: 'BRD.md',
         created_at: version.uploaded_at,
+        archived_at: null,
+        archived_version_ids: [],
         latest_version: version,
       },
     ]),

@@ -1,4 +1,6 @@
 export const documentErrors: Readonly<Record<string, string>> = {
+  document_archived:
+    'Документ или версия в архиве. Восстановите источник или выберите другую версию.',
   addendum_refinement_changed:
     'Согласованная редакция требования изменилась. Рассмотрите дополнение заново.',
   addendum_basis_changed: 'Основания дополнения изменились. Требуется новое рассмотрение текста.',

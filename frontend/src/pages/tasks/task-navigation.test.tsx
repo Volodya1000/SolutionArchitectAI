@@ -104,6 +104,8 @@ const server = setupServer(
         task_id: params.id,
         name: params.id === a ? 'BRD отчётности.md' : 'BRD каталога.md',
         created_at: '2026-12-09T00:00:00Z',
+        archived_at: null,
+        archived_version_ids: [],
         latest_version: null,
       },
     ]),

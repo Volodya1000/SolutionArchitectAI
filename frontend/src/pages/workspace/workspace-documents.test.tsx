@@ -17,6 +17,8 @@ import { ThemeProvider } from '../../shared/ui/theme/theme-provider';
 import { WorkspaceRoutes } from './workspace-routes';
 
 const document = {
+  archived_at: null,
+  archived_version_ids: [],
   latest_version: null,
 
   file_id: fixtureId('file-1'),

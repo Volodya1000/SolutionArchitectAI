@@ -3,7 +3,7 @@ from enum import StrEnum
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import StringConstraints
+from pydantic import Field, StrictBool, StringConstraints
 
 from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.domain.documents import ParsedDocument
@@ -39,6 +39,14 @@ class DocumentView(DTO):
     name: str
     created_at: datetime
     latest_version: DocumentVersionView | None = None
+    archived_at: datetime | None = None
+    # Effective exclusions. Restoring a document reveals the independent
+    # version choices again, without altering the original version DTO.
+    archived_version_ids: list[UUID] = Field(default_factory=list)
+
+
+class DocumentArchiveState(DTO):
+    archived: StrictBool
 
 
 class UploadOperationView(DTO):

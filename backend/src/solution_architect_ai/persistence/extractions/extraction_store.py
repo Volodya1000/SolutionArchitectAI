@@ -10,7 +10,10 @@ from sqlalchemy import ScalarResult, Select, and_, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from solution_architect_ai.application.errors.chat_errors import Conflict, Missing
-from solution_architect_ai.application.errors.document_errors import DocumentErrorCode
+from solution_architect_ai.application.errors.document_errors import (
+    DocumentErrorCode,
+    DocumentFailure,
+)
 from solution_architect_ai.application.errors.extraction_errors import StoredExtractionCorrupt
 from solution_architect_ai.application.internal.policies.extraction_results import (
     completed_extraction,
@@ -50,7 +53,10 @@ from solution_architect_ai.persistence.clarifications.clarification_execution im
 from solution_architect_ai.persistence.clarifications.clarification_models import (
     ClarificationRunRow,
 )
-from solution_architect_ai.persistence.documents.document_models import DocumentVersionRow
+from solution_architect_ai.persistence.documents.document_models import (
+    DocumentRow,
+    DocumentVersionRow,
+)
 from solution_architect_ai.persistence.extractions.extraction_models import (
     ExtractionRow,
     ExtractionSourceRow,
@@ -130,6 +136,7 @@ class SqlAlchemyExtractionStore:
                 ExtractionRow.task_id != self.task_id,
             ),
         )
+        await self._ensure_selectable(command.version_ids)
         await self._validate_answer_history(command)
         created: datetime = datetime.now(UTC)
         view: ExtractionView = ExtractionView(
@@ -168,6 +175,28 @@ class SqlAlchemyExtractionStore:
             for version in command.version_ids
         )
         return view
+
+    async def _ensure_selectable(self, versions: list[UUID]) -> None:
+        # Already registered operations must remain replayable after archiving.
+        # Lock only for a new selection, without changing historical reads.
+        flags: ScalarResult[bool] = await self.session.scalars(
+            select(
+                or_(
+                    DocumentRow.archived_at.is_not(None),
+                    DocumentVersionRow.archived_at.is_not(None),
+                )
+            )
+            .select_from(DocumentVersionRow)
+            .join(DocumentRow, DocumentRow.file_id == DocumentVersionRow.file_id)
+            .where(
+                DocumentRow.task_id == self.task_id,
+                DocumentVersionRow.task_id == self.task_id,
+                DocumentVersionRow.version_id.in_(versions),
+            )
+            .with_for_update(read=True)
+        )
+        if any(flags):
+            raise DocumentFailure(DocumentErrorCode.ARCHIVED)
 
     async def _validate_answer_history(self, command: ExtractionStart) -> None:
         if command.answer_history_id is None:

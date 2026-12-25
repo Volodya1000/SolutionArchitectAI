@@ -65,10 +65,15 @@ class DocumentService:
         finally:
             await self.files_storage.discard(staged_file)
 
-    async def list_documents(self) -> list[DocumentView]:
+    async def list_documents(self, *, include_archived: bool = False) -> list[DocumentView]:
         store: DocumentStore
         async with self.document_store_context.open() as store:
-            return await store.list_documents()
+            return await store.list_documents(include_archived=include_archived)
+
+    async def set_archive(self, file_id: UUID, version_id: UUID | None, *, archived: bool) -> None:
+        store: DocumentStore
+        async with self.document_store_context.open() as store:
+            await store.set_archive(file_id, version_id, archived=archived)
 
     async def list_versions(self, file_id: UUID) -> list[DocumentVersionView]:
         store: DocumentStore
