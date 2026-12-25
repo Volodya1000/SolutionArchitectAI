@@ -21,10 +21,12 @@ export function SketchCard({
   taskId,
   sketchId,
   readOnly = false,
+  position,
 }: {
   taskId: string;
   sketchId: string;
   readOnly?: boolean;
+  position?: number | undefined;
 }) {
   const sketch = useSavedSketch(taskId, sketchId);
   if (sketch.isPending) return <p role="status">Открываем сохранённый эскиз…</p>;
@@ -42,10 +44,18 @@ export function SketchCard({
         </Button>
       </div>
     );
-  return <SavedSketch sketch={sketch.data} readOnly={readOnly} />;
+  return <SavedSketch sketch={sketch.data} readOnly={readOnly} position={position} />;
 }
 
-function SavedSketch({ sketch, readOnly }: { sketch: SketchView; readOnly: boolean }) {
+function SavedSketch({
+  sketch,
+  readOnly,
+  position,
+}: {
+  sketch: SketchView;
+  readOnly: boolean;
+  position: number | undefined;
+}) {
   const [editing, setEditing] = useState(() =>
     Boolean(
       readStoredCommand(
@@ -73,7 +83,10 @@ function SavedSketch({ sketch, readOnly }: { sketch: SketchView; readOnly: boole
       <DiagramViewer
         compact
         toolsInDialog
-        readablePreview
+        previewLabel={{
+          title: `Прокрутка эскиза: ${sketch.graph.title} · вариант ${sketch.version}`,
+          position,
+        }}
         title={sketch.graph.title}
         src={src}
         puml={sketch.puml}

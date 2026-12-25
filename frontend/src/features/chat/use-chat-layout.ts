@@ -11,25 +11,30 @@ function subscribe(listener: () => void) {
 
 export function useChatLayout() {
   const narrow = useSyncExternalStore(subscribe, () => window.matchMedia(query).matches);
-  const [override, setOverride] = useState<boolean>();
+  const [desktopPanel, setDesktopPanel] = useState(true);
+  // Keep the pane the user is working in when the two columns collapse.
+  // An open picker must not hide a focused message or its modal dialog.
+  const [activePane, setActivePane] = useState<'messages' | 'context'>('messages');
   const [current, select] = useState<ChatAction | null>(null);
-  const visible = current !== null || (override ?? !narrow);
+  const visible = narrow ? activePane === 'context' : desktopPanel || current !== null;
   const controller = useMemo(() => ({ current, select }), [current]);
 
   function backToMessage() {
     select(null);
-    if (narrow) setOverride(false);
+    setActivePane('messages');
   }
 
   return {
     controller,
     visible,
     panelOnly: narrow && visible,
-    composing: !current,
+    composing: !current || !visible,
+    focusMessages: () => setActivePane('messages'),
+    focusContext: () => setActivePane('context'),
     backToMessage,
     toggle: () => {
-      select(null);
-      setOverride(!visible);
+      setActivePane(visible ? 'messages' : 'context');
+      if (!narrow) setDesktopPanel(!visible);
     },
   };
 }

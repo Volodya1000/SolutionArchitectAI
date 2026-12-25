@@ -44,11 +44,15 @@ async function checkViewer(page: Page, card: Locator) {
   await expect(scale).toHaveText('300%');
   const viewport = page.viewportSize();
   await page.setViewportSize({ width: 360, height: 844 });
+  await expect(dialog).toBeVisible();
+  await expect(scale).toHaveText('300%');
   const canvas = dialog.getByRole('region', { name: 'Прокрутка увеличенной схемы' });
   await expect
     .poll(() => canvas.evaluate((el) => el.scrollWidth - el.clientWidth))
     .toBeGreaterThan(0);
+  await expect.poll(() => dialog.evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0);
   await canvas.focus();
+  await expect(canvas).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await expect.poll(() => canvas.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
   await dialog.getByRole('button', { name: 'Сбросить масштаб' }).focus();
@@ -69,6 +73,7 @@ async function checkViewer(page: Page, card: Locator) {
   await page.keyboard.press('Escape');
   await expect(dialog).not.toBeVisible();
   await expect(expand).toBeFocused();
+  await expect(expand).toBeInViewport();
   if (viewport) await page.setViewportSize(viewport);
 }
 
@@ -242,6 +247,16 @@ test('real model diagrams retain old and newly published names across reload', a
   await cards.last().getByText('Диагностика для разработчика', { exact: true }).click();
   await expect(cards.last().getByText(component, { exact: true })).toBeVisible();
   await cards.last().getByText('Диагностика для разработчика', { exact: true }).click();
+  await expect(
+    cards
+      .first()
+      .getByRole('region', { name: /Прокрутка схемы.*Публикация черновика №1.*Сообщение №1/ }),
+  ).toBeVisible();
+  await expect(
+    cards
+      .last()
+      .getByRole('region', { name: /Прокрутка схемы.*Публикация черновика №2.*Сообщение №3/ }),
+  ).toBeVisible();
   await checkThemes(page, cards);
   const old = zDiagramView.parse(
     await (await page.request.get(`${root}/diagrams/${first.message_id}`)).json(),

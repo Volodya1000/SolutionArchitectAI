@@ -276,7 +276,9 @@ it('keeps completed discussions readable while hiding sketch edit and proposal a
   expect(screen.getByRole('button', { name: 'Рассмотреть схему' })).toHaveFocus();
   await userEvent.tab();
   expect(
-    screen.getByRole('region', { name: `Прокрутка эскиза: ${sketchFixture.graph.title}` }),
+    screen.getByRole('region', {
+      name: `Прокрутка эскиза: ${sketchFixture.graph.title} · вариант ${sketchFixture.version}`,
+    }),
   ).toHaveFocus();
   expect(screen.getByRole('link', { name: 'Скачать SVG', hidden: true })).not.toBeVisible();
   expect(screen.getByRole('button', { name: 'Рассмотреть схему' })).toBeVisible();

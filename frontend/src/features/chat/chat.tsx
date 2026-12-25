@@ -84,6 +84,7 @@ export function Chat({ chatId }: { chatId: string }) {
           readOnly: state.query.data?.chat.state === 'closed',
           taskId,
           messageId: message.id,
+          position: message.position,
         },
       },
     }),
@@ -180,14 +181,23 @@ function Conversation({
         data-panel-only={layout.panelOnly}
         data-editing={!layout.composing}
       >
-        <div className="chat-panel" id="chat-panel" hidden={!layout.visible}>
+        <div
+          className="chat-panel"
+          id="chat-panel"
+          hidden={!layout.visible}
+          onFocusCapture={layout.focusContext}
+        >
           <ChatActionContext.Provider value={layout.controller}>
             <ChatContext chatId={chatId} proposalId={proposalId}>
               <ChatTools data={data} chatId={chatId} withViews={withViews} />
             </ChatContext>
           </ChatActionContext.Provider>
         </div>
-        <div className="chat-column" hidden={layout.panelOnly}>
+        <div
+          className="chat-column"
+          hidden={layout.panelOnly}
+          onFocusCapture={layout.focusMessages}
+        >
           <QueryStatus
             query={diagramIndex}
             failure="Не удалось открыть сохранённые схемы."

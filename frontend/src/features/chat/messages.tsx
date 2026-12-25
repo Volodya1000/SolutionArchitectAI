@@ -111,11 +111,13 @@ function AssistantAuthor() {
 
 function AssistantContent() {
   const metadata = useAuiState((s) => s.message.metadata.custom);
+  const position = typeof metadata['position'] === 'number' ? metadata['position'] : undefined;
   if (typeof metadata['sketchId'] === 'string' && typeof metadata['taskId'] === 'string')
     return (
       <SketchCard
         taskId={metadata['taskId']}
         sketchId={metadata['sketchId']}
+        position={position}
         readOnly={metadata['readOnly'] === true}
       />
     );
@@ -132,7 +134,13 @@ function AssistantContent() {
         <MessageStatus />
       </>
     );
-  return <DiagramCard taskId={metadata['taskId']} messageId={metadata['messageId']} />;
+  return (
+    <DiagramCard
+      taskId={metadata['taskId']}
+      messageId={metadata['messageId']}
+      position={position}
+    />
+  );
 }
 
 function MessageStatus() {

@@ -14,7 +14,15 @@ import { DiagramDiagnostics } from '../../shared/ui/diagrams/diagram-diagnostics
 import { DiagramViewer } from '../../shared/ui/diagrams/diagram-viewer';
 import { revisionLabel } from '../../shared/ui/labels/revision-label';
 
-export function DiagramCard({ taskId, messageId }: { taskId: string; messageId: string }) {
+export function DiagramCard({
+  taskId,
+  messageId,
+  position,
+}: {
+  taskId: string;
+  messageId: string;
+  position?: number | undefined;
+}) {
   const { key: scopeKey } = useTaskScope();
   const diagram = useQuery({
     queryKey: [...scopeKey, 'diagram', taskId, messageId],
@@ -36,10 +44,16 @@ export function DiagramCard({ taskId, messageId }: { taskId: string; messageId: 
         </Button>
       </div>
     );
-  return <SavedDiagram diagram={diagram.data} />;
+  return <SavedDiagram diagram={diagram.data} position={position} />;
 }
 
-function SavedDiagram({ diagram }: { diagram: DiagramView }) {
+function SavedDiagram({
+  diagram,
+  position,
+}: {
+  diagram: DiagramView;
+  position: number | undefined;
+}) {
   const projection = diagram.projection;
   const src = diagramFile(diagram.task_id, diagram.message_id, 'svg');
   const revision =
@@ -66,7 +80,12 @@ function SavedDiagram({ diagram }: { diagram: DiagramView }) {
       </figcaption>
       <DiagramViewer
         compact
-        readablePreview
+        previewLabel={{
+          title: ['Прокрутка схемы «' + projection.view_name + '»', revision, detail]
+            .filter(Boolean)
+            .join(' · '),
+          position,
+        }}
         title={projection.view_name}
         src={src}
         puml={projection.puml}

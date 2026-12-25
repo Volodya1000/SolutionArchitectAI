@@ -43,6 +43,17 @@
   border: 1px solid var(--border);
   border-radius: 12px;
 }
+.diagram-message-dialog[open],
+.diagram-message-dialog .diagram-surface {
+  display: flex;
+  flex-direction: column;
+}
+.diagram-message-dialog .diagram-surface {
+  min-height: 0;
+}
+.diagram-message-dialog .diagram-zoom-canvas {
+  min-height: min(120px, 25dvh);
+}
 .diagram-dialog-heading {
   display: flex;
   gap: 12px;
