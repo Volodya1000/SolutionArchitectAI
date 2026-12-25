@@ -255,8 +255,8 @@ function readSelectedArrows(element: HTMLImageElement) {
   return [...svg.querySelectorAll('[data-selected-flow]')].map((group) => ({
     id: group.attributes.getNamedItem('data-selected-flow')?.value,
     instance: group.id,
-    source: group.getAttribute('data-entity-1'),
-    target: group.getAttribute('data-entity-2'),
+    source: group.attributes.getNamedItem('data-entity-1')?.value,
+    target: group.attributes.getNamedItem('data-entity-2')?.value,
     labels: [...group.querySelectorAll('text')]
       .map((text) => text.textContent)
       .join(' ')
