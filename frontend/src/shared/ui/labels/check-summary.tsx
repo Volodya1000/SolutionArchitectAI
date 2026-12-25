@@ -1,5 +1,5 @@
 import type { Journal } from '../../api/resources/checks';
-import { summary, useChecks, latestChecks } from '../../api/queries/checks';
+import { summary, useChecks, priorityCheck } from '../../api/queries/checks';
 import { TaskLink } from '../navigation/task-link';
 import { displayText } from '../content/display-text';
 import './checks.css';
@@ -18,18 +18,14 @@ export function CheckSummary({ base }: { base?: number }) {
   if (!query.data?.version) return null;
   const journal = query.data;
   const risk = journal.risks.length > 0;
-  const first = latestChecks(journal).find((r) => r.outcome === 'violation');
+  const first = priorityCheck(journal);
   return (
     <section className="check-summary" aria-label="Сводка проверок">
       <div>
         <strong>
           Черновик №{journal.version} · {summary(journal)}
         </strong>
-        {first && (
-          <p>
-            {first.flow} · {first.actual ?? 'Срок не задан'}
-          </p>
-        )}
+        {first?.outcome === 'violation' && <p>{violationDescription(first)}</p>}
         {base !== undefined && base !== journal.version && (
           <p>Предложение основано на другой редакции.</p>
         )}
@@ -40,20 +36,23 @@ export function CheckSummary({ base }: { base?: number }) {
           </p>
         )}
         <small>
-          Сверьте срок в модели с требованием к потоку данных. Фактическое время работы измеряют
-          отдельно.
+          Срок готовности и время ответа проверяются отдельно. Замер относится к одному запросу.
         </small>
       </div>
-      <TaskLink className="text-link" to={checkLink(journal)}>
+      <TaskLink className="text-link" to={checkLink(journal, first)}>
         Открыть проверки
       </TaskLink>
     </section>
   );
 }
 
-function checkLink(journal: Journal) {
-  const records = latestChecks(journal);
-  const entry = records.find((r) => r.outcome === 'violation') ?? records[0];
+function violationDescription(report: Journal['history'][number]) {
+  return report.command.declaration.kind === 'deadline'
+    ? report.flow + ' · ' + (report.actual ?? 'Срок не задан')
+    : report.flow;
+}
+
+function checkLink(journal: Journal, entry: Journal['history'][number] | undefined) {
   const path = '/checks?version=' + journal.version;
   return entry ? path + '&record=' + entry.command.operation_id : path;
 }

@@ -1,7 +1,16 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
-import { useChecks, latestChecks, labels, summary } from '../../shared/api/queries/checks';
+import {
+  useChecks,
+  latestChecks,
+  measurementEnvironment,
+  labels,
+  priorityCheck,
+  resultLabel,
+  summary,
+} from '../../shared/api/queries/checks';
+import { ApiError } from '../../shared/api/errors/api-error';
 import { taskKeys } from '../../shared/api/queries/query-keys';
 import { repositoryDraft } from '../../shared/api/resources/repository';
 import {
@@ -17,7 +26,7 @@ import { commandOutcomeUnknown } from '../../shared/api/errors/command-errors';
 import { Button } from '../../shared/ui/button';
 import { QueryError } from '../../shared/ui/feedback/query-error';
 import { displayText } from '../../shared/ui/content/display-text';
-import { CheckForm } from './check-form';
+import { CheckForm, type CheckActions } from './check-form';
 import { ReportCard } from './report';
 import './styles.css';
 
@@ -27,8 +36,8 @@ export function Checks() {
     <div className="workspace-content check-page">
       <h1 tabIndex={-1}>Проверки архитектуры</h1>
       <p>
-        Здесь можно сравнить срок готовности данных с требованием или вручную подтвердить чтение
-        данных на схеме. Для оценки производительности нужен отдельный замер.
+        Сравните срок готовности данных, загрузите замер времени ответа или вручную подтвердите
+        чтение данных на схеме.
       </p>
       {query.isPending && <p role="status">Загружаем журнал…</p>}
       {query.isError && <QueryError error={query.error} retry={() => void query.refetch()} />}
@@ -50,19 +59,11 @@ function useDraft(version: number | null) {
 function JournalPage({ journal }: { journal: Journal }) {
   const [params, select] = useSearchParams();
   const requested = params.get('record');
-  const latest = latestChecks(journal);
-  const entry = selectedRecord(journal, requested, latest);
+  const entry = selectedRecord(journal, requested);
+  const { actions, mutation, pending } = useRunCheck(journal);
   return (
     <>
-      <div className="check-heading">
-        <h2>
-          {journal.version && 'Черновик №' + journal.version + ' · '}
-          {summary(journal)}
-        </h2>
-        <span>
-          Проверок срока · {latest.length} · Открытых рисков · {journal.risks.length}
-        </span>
-      </div>
+      <JournalHeading journal={journal} entry={entry} />
       {params.has('version') && Number(params.get('version')) !== journal.version && (
         <p role="alert">Редакция сменилась. Сверьте историю проверок.</p>
       )}
@@ -71,9 +72,15 @@ function JournalPage({ journal }: { journal: Journal }) {
           Структура блокирует проверку и публикацию · {issue.field} · {issue.message}
         </p>
       ))}
+      {mutation.isError && <p role="alert">{checkFailure(mutation.error)}</p>}
+      {pending && (
+        <Button disabled={mutation.isPending} onClick={() => mutation.mutate(pending)}>
+          Повторить команду
+        </Button>
+      )}
       <div className="check-columns">
         <div className="check-stack">
-          <Selected journal={journal} entry={entry} requested={requested} />
+          <Selected journal={journal} entry={entry} requested={requested} {...actions} />
           <History
             journal={journal}
             pick={(record) => {
@@ -94,9 +101,28 @@ function JournalPage({ journal }: { journal: Journal }) {
             </section>
           )}
         </div>
-        <RunPanel journal={journal} />
+        <RunPanel journal={journal} selected={entry} {...actions} />
       </div>
     </>
+  );
+}
+
+function JournalHeading({ journal, entry }: { journal: Journal; entry: Report | undefined }) {
+  const timeouts = latestChecks(journal, 'timeout');
+  const plans = timeouts.filter((row) => !measurementEnvironment(row.command.declaration)).length;
+  const status = summary(journal);
+  const version = journal.version ? 'Черновик №' + journal.version : '';
+  return (
+    <div className="check-heading">
+      <h2>
+        {version}
+        {(!entry || status !== resultLabel(entry)) && (version ? ' · ' + status : status)}
+      </h2>
+      <span>
+        Проверок срока · {latestChecks(journal).length} · Замеров · {timeouts.length - plans}
+        {plans > 0 && ' · Планов без замера · ' + plans} · Открытых рисков · {journal.risks.length}
+      </span>
+    </div>
   );
 }
 
@@ -142,8 +168,7 @@ function Row({
   return (
     <button className="check-row" onClick={() => pick(r.command.operation_id)}>
       <strong>
-        №{r.command.draft.version} ·{' '}
-        {r.outcome ? labels[r.outcome] : 'Частично подтверждено человеком'}
+        №{r.command.draft.version} · {resultLabel(r)}
       </strong>
       <span>
         {r.flow} · {new Date(r.created_at).toLocaleString('ru-RU')}
@@ -153,10 +178,8 @@ function Row({
   );
 }
 
-function RunPanel({ journal }: { journal: Journal }) {
+function useRunCheck(journal: Journal) {
   const [, select] = useSearchParams();
-  const draft = useDraft(journal.draft?.version ?? null);
-  const previous = journal.history.find((r) => r.command.declaration.kind === 'deadline');
   const { taskId, key } = useTaskScope();
   const client = useQueryClient();
   const { mutation, pending } = useCommandMutation({
@@ -168,44 +191,76 @@ function RunPanel({ journal }: { journal: Journal }) {
       await client.invalidateQueries({ queryKey: taskKeys(key).checks() });
       select({ record: receipt.command.operation_id });
     },
+    onError: async (error) => {
+      if (error instanceof ApiError && error.status === 409) {
+        await client.invalidateQueries({ queryKey: taskKeys(key).checks() });
+      }
+    },
   });
   const send = (declaration: CheckCommand['declaration']) => {
     if (journal.draft)
       mutation.mutate({
-        operation_id: crypto.randomUUID(),
+        operation_id:
+          (declaration.kind === 'timeout' && declaration.measurement?.run_id) ||
+          crypto.randomUUID(),
         task_id: taskId,
         draft: journal.draft,
         declaration,
       });
   };
+  return { actions: { send, busy: mutation.isPending || !!pending }, mutation, pending };
+}
+
+function checkFailure(error: Error) {
+  const reasons: Record<string, string> = {
+    check_timeout_required:
+      'Для тайм-аута выберите «Измерить тайм-аут вызова». Срок готовности измеряет время суток.',
+    check_call_missing: 'Выберите поток с вызовом между теми же участниками.',
+    check_timeout_ambiguous:
+      'Сверьте направление вызова с цитатой. В ней должен быть один явный тайм-аут в секундах или миллисекундах.',
+    check_source_changed:
+      'Загружена новая версия BRD. Обновите архитектуру и подготовьте новый план замера.',
+    check_timeout_changed:
+      'Документ, поток или условия вызова изменились. Подготовьте новый план замера.',
+    check_measurement_invalid: 'Проверьте дату и идентификатор замера.',
+    draft_version_conflict: 'Черновик изменился. Сверьте требование и поток в новой редакции.',
+    operation_conflict:
+      'Идентификатор уже использован. Для нового замера нужен новый файл результата.',
+  };
+  const reason = error instanceof ApiError && error.code ? reasons[error.code] : undefined;
+  return reason ?? 'Запись не подтверждена. Сверьте редакцию, связь и доступность цитаты.';
+}
+
+function RunPanel({
+  journal,
+  selected,
+  ...actions
+}: CheckActions & { journal: Journal; selected: Report | undefined }) {
+  const draft = useDraft(journal.draft?.version ?? null);
+  const previous =
+    selected?.command.declaration.kind === 'timeout' &&
+    journal.current_ids.includes(selected.command.operation_id)
+      ? selected
+      : journal.history.find((r) => r.command.declaration.kind === 'deadline');
   return (
     <div className="check-stack">
-      {mutation.isError && (
-        <p role="alert">Запись не подтверждена. Сверьте редакцию, связь и доступность цитаты.</p>
-      )}
-      {pending && (
-        <Button disabled={mutation.isPending} onClick={() => mutation.mutate(pending)}>
-          Повторить команду
-        </Button>
-      )}
       {draft.isError && <p role="alert">Не удалось открыть модель этой редакции.</p>}
       {draft.data?.model && (
         <CheckForm
           key={draft.data.version}
           model={draft.data.model}
           previous={previous}
-          send={send}
-          busy={mutation.isPending || !!pending}
+          {...actions}
         />
       )}
     </div>
   );
 }
 
-function selectedRecord(journal: Journal, requested: string | null, latest: Report[]) {
+function selectedRecord(journal: Journal, requested: string | null) {
   const entry = requested
     ? journal.history.find((r) => r.command.operation_id === requested)
-    : (latest.find((r) => r.outcome === 'violation') ?? latest[0]);
+    : priorityCheck(journal);
   return entry;
 }
 
@@ -213,7 +268,8 @@ function Selected({
   entry,
   journal,
   requested,
-}: {
+  ...actions
+}: CheckActions & {
   entry: Report | undefined;
   journal: Journal;
   requested: string | null;
@@ -225,7 +281,12 @@ function Selected({
       {' '}
       {selected.isError && <p role="alert">Модель исходной редакции недоступна.</p>}
       {entry ? (
-        <ReportCard entry={entry} current={!!current} model={selected.data?.model ?? null} />
+        <ReportCard
+          entry={entry}
+          current={!!current}
+          model={selected.data?.model ?? null}
+          {...actions}
+        />
       ) : (
         <p className="surface-card">
           {requested

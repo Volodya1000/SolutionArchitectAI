@@ -5,11 +5,14 @@ import { Button } from '../../shared/ui/button';
 import { RequirementFields } from './check-requirements';
 
 export type Model = NonNullable<DraftView['model']>;
-type Props = {
-  model: Model;
-  previous?: Report | undefined;
+type CheckKind = CheckCommand['declaration']['kind'];
+export type CheckActions = {
   send: (value: CheckCommand['declaration']) => void;
   busy: boolean;
+};
+type Props = CheckActions & {
+  model: Model;
+  previous?: Report | undefined;
 };
 
 const modes = {
@@ -18,14 +21,26 @@ const modes = {
   read_write: 'чтение и запись',
   not_applicable: 'режим не указан',
 };
+const actions: Record<CheckKind, string> = {
+  deadline: 'Подтвердить привязку и проверить',
+  reading: 'Подтвердить проверенную часть',
+  timeout: 'Подготовить план замера',
+};
+
+const unavailable: Record<CheckKind, string> = {
+  deadline: 'В этой редакции нет потоков данных.',
+  reading: 'В этой редакции нет потоков с чтением данных.',
+  timeout: 'В этой редакции нет потоков с указанным вызовом.',
+};
 
 export function CheckForm({ model, previous, send, busy }: Props) {
-  const [manual, setManual] = useState(false);
   const state = useSelection(model, previous);
   const { preset, req, pin, flow, choose, select, pick } = state;
-  const options = flowOptions(model, manual, flow);
+  const [kind, setKind] = useState<CheckKind>(preset?.kind === 'timeout' ? 'timeout' : 'deadline');
+  const options = flowOptions(model, kind, flow);
   const hint = useId();
-  const missing = missingSelection(state, Boolean(options.subject), busy);
+  const mismatch = timeoutAsClock(kind, state);
+  const missing = missingSelection(state, Boolean(options.subject), busy, mismatch);
 
   const [invalid, showError] = useState(false);
   const submit = (data: FormData) => {
@@ -38,8 +53,8 @@ export function CheckForm({ model, previous, send, busy }: Props) {
     );
     const result = checkSchema.shape.declaration.safeParse({
       ...values,
-      ...(!manual && !values['applies_to'] ? { applies_to: null } : {}),
-      kind: manual ? 'reading' : 'deadline',
+      ...(kind === 'deadline' && !values['applies_to'] ? { applies_to: null } : {}),
+      kind,
       requirement_id: req?.id,
       revision: req?.revision,
       source_id: pin?.id,
@@ -58,18 +73,20 @@ export function CheckForm({ model, previous, send, busy }: Props) {
       <label>
         Способ проверки
         <select
-          value={manual ? 'reading' : 'deadline'}
+          value={kind}
           onChange={(e) => {
-            setManual(e.target.value === 'reading');
+            const value = e.target.value;
+            if (value === 'deadline' || value === 'reading' || value === 'timeout') setKind(value);
             choose('');
             showError(false);
           }}
         >
           <option value="deadline">Сравнить срок готовности</option>
+          <option value="timeout">Измерить тайм-аут вызова</option>
           <option value="reading">Подтвердить чтение данных вручную</option>
         </select>
       </label>
-      <CheckHelp manual={manual} />
+      <CheckHelp kind={kind} />
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -83,10 +100,18 @@ export function CheckForm({ model, previous, send, busy }: Props) {
           choose={choose}
           select={select}
         />
-        <FlowField options={options} enabled={Boolean(pin)} manual={manual} pick={pick} />
-        <fieldset className="check-fields" disabled={!pin}>
-          <Fields key={pin?.id ?? 'empty'} manual={manual} preset={preset} />
-        </fieldset>
+        <FlowField options={options} enabled={Boolean(pin)} kind={kind} pick={pick} />
+        {mismatch ? (
+          <Button type="button" variant="outline" onClick={() => setKind('timeout')}>
+            Перейти к замеру вызова
+          </Button>
+        ) : (
+          kind !== 'timeout' && (
+            <fieldset className="check-fields" disabled={!pin}>
+              <Fields key={pin?.id ?? 'empty'} manual={kind === 'reading'} preset={preset} />
+            </fieldset>
+          )
+        )}
         {invalid && <p role="alert">Заполните поля без пустых значений.</p>}
         {missing && (
           <p className="check-blocker" id={hint}>
@@ -94,7 +119,7 @@ export function CheckForm({ model, previous, send, busy }: Props) {
           </p>
         )}
         <Button disabled={Boolean(missing)} aria-describedby={missing ? hint : undefined}>
-          {manual ? 'Подтвердить проверенную часть' : 'Подтвердить привязку и проверить'}
+          {actions[kind]}
         </Button>
       </form>
     </section>
@@ -132,37 +157,52 @@ function useSelection(model: Model, previous?: Report) {
   return { preset, req, pin, flow, choose, select, pick };
 }
 
-function missingSelection(state: ReturnType<typeof useSelection>, ready: boolean, busy: boolean) {
+function timeoutAsClock(kind: CheckKind, { req, pin }: ReturnType<typeof useSelection>) {
+  const text = [req?.original_text, pin?.quote].join(' ');
+  return kind === 'deadline' && Boolean(pin) && /тайм[-\u2010\u2011 ]?аут|\btimeout\b/iu.test(text);
+}
+
+function missingSelection(
+  state: ReturnType<typeof useSelection>,
+  ready: boolean,
+  busy: boolean,
+  mismatch: boolean,
+) {
   if (busy) return 'Дождитесь результата предыдущей проверки или повторите сохранённую команду.';
   if (!state.req) return 'Выберите требование.';
   if (!state.pin) return 'Выберите точную цитату из документа.';
+  if (mismatch) return 'В требовании указан тайм-аут вызова. Для его проверки нужен замер запроса.';
   if (!ready) return 'Выберите проверяемый поток.';
   return '';
 }
 
-function flowOptions(model: Model, manual: boolean, flow: string) {
+function flowOptions(model: Model, kind: CheckKind, flow: string) {
   const names = new Map(model.objects.map((o) => [o.id, o.name]));
-  const links = model.relationships.filter(
-    (f) =>
-      f.kind === 'data_flow' &&
-      (!manual || ['read', 'read_write'].includes(f.semantics.access_mode)),
+  const calls = new Map(
+    model.relationships.filter((r) => r.kind === 'interaction').map((r) => [r.id, r]),
   );
+  const links = model.relationships.filter((f) => {
+    if (f.kind !== 'data_flow') return false;
+    if (kind === 'timeout') return calls.has(f.semantics.interaction_id ?? '');
+    return kind !== 'reading' || ['read', 'read_write'].includes(f.semantics.access_mode);
+  });
   const subject = links.find((f) => f.id === flow);
-  return { names, links, subject };
+  const call = kind === 'timeout' ? calls.get(subject?.semantics.interaction_id ?? '') : undefined;
+  return { names, links, subject, call };
 }
 
 function FlowField({
   options,
   enabled,
-  manual,
+  kind,
   pick,
 }: {
   options: ReturnType<typeof flowOptions>;
   enabled: boolean;
-  manual: boolean;
+  kind: CheckKind;
   pick: (id: string) => void;
 }) {
-  const { names, links, subject } = options;
+  const { names, links, subject, call } = options;
   return (
     <>
       {' '}
@@ -190,12 +230,7 @@ function FlowField({
         </select>
       </label>
       {links.length === 0 && (
-        <p>
-          {manual
-            ? 'В этой редакции нет потоков с чтением данных.'
-            : 'В этой редакции нет потоков данных.'}{' '}
-          Проверьте состав схемы в разделе «Модель и схемы».
-        </p>
+        <p>{unavailable[kind]} Проверьте состав схемы в разделе «Модель и схемы».</p>
       )}
       {subject && (
         <p>
@@ -204,14 +239,27 @@ function FlowField({
           {subject.semantics.data_ids.map((k) => names.get(k)).join(', ')}
         </p>
       )}
+      {call && (
+        <strong>
+          Вызов · {names.get(call.source_id)} → {names.get(call.target_id)}
+        </strong>
+      )}
     </>
   );
 }
 
-function CheckHelp({ manual }: { manual: boolean }) {
+function CheckHelp({ kind }: { kind: CheckKind }) {
+  if (kind === 'timeout')
+    return (
+      <div className="check-help">
+        Выберите цитату с направлением вызова и пределом в секундах или миллисекундах. Например,
+        «Сервис → Каталог: тайм-аут запроса не более 3 секунд». Сначала сохранится план. Заключение
+        появится после загрузки результата запроса.
+      </div>
+    );
   return (
     <div className="check-help">
-      {manual ? (
+      {kind === 'reading' ? (
         <>
           Например, архитектор видит на схеме, что сервис читает расписание из каталога. Укажите,
           что именно проверили и на основании чего. В журнал попадёт ваше подтверждение только этой

@@ -2,6 +2,8 @@
 
 [Промпты, версионирование и выпуск редакции](prompt-architecture.md) · [Замеры и ограничения Gemini](evidence/prompt-architecture/experiments.md)
 
+[Замер времени одного запроса и история результатов](request-timeout.md)
+
 Реализованные границы backend: [публичный Application, workflows и адаптеры](backend-architecture.md).
 
 Принятое решение по документам: [ADR 0001 — сохранить парсеры и адаптивные бюджеты](adr/0001-document-context.md).
