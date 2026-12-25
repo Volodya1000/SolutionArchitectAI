@@ -46,6 +46,28 @@
   color: var(--accent);
   border-color: var(--accent);
 }
+.sketch-result h3,
+.sketch-result h4 {
+  margin-block: 1rem 0.35rem;
+  font-weight: 650;
+}
+.sketch-result > ul {
+  padding-inline-start: 1.3rem;
+  margin-block: 0.35rem 1rem;
+  list-style: disc;
+}
+.sketch-result > ul li {
+  margin-block: 0.3rem;
+  line-height: 1.5;
+}
+.sketch-result > ul li::marker {
+  color: var(--accent);
+}
+.sketch-result > details > summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 600;
+}
 .sketch-result blockquote {
   border-inline-start: 3px solid var(--accent);
   padding-inline: 12px;

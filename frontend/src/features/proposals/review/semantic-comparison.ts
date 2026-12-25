@@ -8,7 +8,7 @@ type Change = { before?: string; after?: string };
 type Contract = {
   endpoint?: string | null;
   protocol?: string | null;
-  port?: number | null;
+  port?: number | string | null;
   security?: string | null;
   mode?: string | null;
 };
@@ -16,12 +16,28 @@ type Contract = {
 export function parameters(contract?: Contract) {
   if (!contract) return [];
   return [
-    contract.endpoint,
-    contract.protocol,
-    contract.port?.toString(),
-    contract.security,
-    contract.mode,
+    contract.endpoint && 'Метод — ' + contract.endpoint,
+    contract.protocol && 'Протокол — ' + contract.protocol,
+    contract.port && 'Порт — ' + String(contract.port),
+    contract.security && 'Защита и доступ — ' + contract.security,
+    contract.mode && 'Режим вызова — ' + contract.mode,
   ].filter((s): s is string => Boolean(s));
+}
+
+function previousParameters(item: Prior['links'][number]) {
+  if (item.transport) return parameters(item.transport);
+  // Older comparisons discarded empty slots, so only complete records are unambiguous.
+  if (item.contract.length === 5) {
+    const [endpoint, protocol, port, security, mode] = item.contract;
+    return parameters({
+      endpoint: endpoint!,
+      protocol: protocol!,
+      port: port!,
+      security: security!,
+      mode: mode!,
+    });
+  }
+  return item.contract;
 }
 
 function objectLine(kind: string, name: string, purpose: string): Line {
@@ -105,7 +121,7 @@ export function compareDesign(prior: Prior, review: Review): Change[] {
     ...prior.links.map((r) =>
       edgeLine(r.kind, r.source ?? '', r.target ?? '', r.name, r.purpose, [
         ...r.data,
-        ...r.contract,
+        ...previousParameters(r),
         ...linkage(r.call, r.access),
       ]),
     ),

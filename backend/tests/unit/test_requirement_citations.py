@@ -35,6 +35,12 @@ def render(chunks: list[str]) -> str:
         "ref:r35",
         "R-09,R-100",
         "r88",
+        "_R-99_",
+        "__R-99__",
+        "R - 99",
+        "R-\u00a099",
+        "[условие](ref:r\u201199)",
+        "[_R-99_](ref:r0)",
     ],
 )
 def test_unknown_or_misattributed_requirement_never_becomes_a_fact_or_link(answer: str) -> None:
@@ -57,9 +63,30 @@ def test_aliases_resolve_only_to_actual_codes_in_the_current_call() -> None:
 
 
 def test_valid_codes_and_non_requirement_identifiers_stay_readable_at_any_stream_split() -> None:
-    answer: str = "R-17/R09, FR-44, XR99, SKU-R-07. Обычный текст."
+    answer: str = "R-17/R09, FR-44, XR99, SKU-R-07, SKU_R-99, _R-09_. Обычный текст."
     for split in range(len(answer) + 1):
         assert render([answer[:split], answer[split:]]) == answer
+
+
+def test_authorized_direct_links_are_validated_against_their_own_codes() -> None:
+    allowed: str = f"[R-17]({_FIRST})"
+    assert render(list(allowed)) == allowed
+    mismatch: str = render([f"[R-17]({_SECOND})"])
+    assert "ссылка не подтверждена" in mismatch
+    assert "requirement=" not in mismatch
+
+
+def test_url_path_is_not_a_requirement_mention_or_an_alias() -> None:
+    url: str = "https://example.org/R-99/r1"
+    assert render(list(url)) == f"`{url}`"
+
+
+def test_a_second_opening_bracket_keeps_the_inner_reference_independent_of_the_chunk() -> None:
+    answer: str = "[R-99[R-17](ref:r0)]"
+    result: str = render([answer])
+    assert "R-99" not in result
+    assert f"[R-17]({_FIRST})" in result
+    assert render(list(answer)) == result
 
 
 def test_no_requirements_in_context_works_for_plain_chat_and_preserves_normal_links() -> None:

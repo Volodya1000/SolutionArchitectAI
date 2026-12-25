@@ -17,7 +17,7 @@ from solution_architect_ai.application.internal.architecture.initial.mitigations
     current_mitigations,
 )
 from solution_architect_ai.application.internal.architecture.proposals.design_revision import (
-    require_replaceable,
+    require_design_target,
 )
 from solution_architect_ai.application.internal.architecture.proposals.discussion_review import (
     DiscussionReview,
@@ -259,10 +259,7 @@ class ProposalPreflight:
         if snapshot is None or snapshot.digest != command.analysis_digest:
             raise ProposalBaseChanged()
         if isinstance(command, StartFirstDesign):
-            if command.replace_existing:
-                require_replaceable(model)
-            elif any((model.objects, model.views, model.relationships, model.folders)):
-                raise ProposalBaseChanged()
+            require_design_target(model, replace_existing=command.replace_existing)
         current: AnalysisSnapshotInput = await store.analysis_input(
             self._task.binding.task_id,
             model.workspace_id,

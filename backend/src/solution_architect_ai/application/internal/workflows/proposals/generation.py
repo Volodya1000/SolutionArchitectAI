@@ -280,27 +280,9 @@ class ProposalGenerationWorkflow:
         selected: ProposalRecord | None = None
         record: ProposalRecord
         store: ProposalStore
-        if isinstance(command, StartDialogue) and command.adjustment:
-            record, context = first_record(
-                DesignDiscussion(self.actor, chat_id, "Состав и обоснование уточнил автор запроса"),
-                command,
-                base,
-                self.runtime,
-                codec=self.codec,
-            )
-            selected = await self._amend(command, record, context, base)
-        elif isinstance(command, StartDialogue):
-            feedback: str | None = await self._feedback(command, chat_id, base)
-            record, context = first_record(
-                DesignDiscussion(self.actor, chat_id, feedback),
-                command,
-                base,
-                self.runtime,
-                codec=self.codec,
-            )
-            if command.connection_edit is not None:
-                selected = await self._connection_edit(record, context)
-        elif command.selection is None:
+        if isinstance(command, StartDialogue):
+            return await self._prepare_dialogue(chat_id, command, base)
+        if command.selection is None:
             record, context = first_record(
                 DesignDiscussion(
                     self.actor,
@@ -324,6 +306,30 @@ class ProposalGenerationWorkflow:
             context = first_context(base.model, base.mitigations, parent.view.requirement.previous)
             record = child_record(parent, self.actor, command, self.runtime.deadline_seconds)
             selected = await self._select(parent, record, chat_id, base, context, command.selection)
+        return record, context, selected
+
+    async def _prepare_dialogue(
+        self, chat_id: UUID, command: StartDialogue, base: VerifiedProposalBase
+    ) -> tuple[ProposalRecord, FirstDesignContext, ProposalRecord | None]:
+        feedback: str | None = (
+            "Состав и обоснование уточнил автор запроса"
+            if command.adjustment
+            else await self._feedback(command, chat_id, base)
+        )
+        record: ProposalRecord
+        context: FirstDesignContext
+        record, context = first_record(
+            DesignDiscussion(self.actor, chat_id, feedback),
+            command,
+            base,
+            self.runtime,
+            codec=self.codec,
+        )
+        selected: ProposalRecord | None = None
+        if command.adjustment:
+            selected = await self._amend(command, record, context, base)
+        elif command.connection_edit is not None:
+            selected = await self._connection_edit(record, context)
         return record, context, selected
 
     async def _previous_design(

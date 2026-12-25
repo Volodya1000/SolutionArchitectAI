@@ -4,7 +4,10 @@ import re
 from collections.abc import Mapping
 from typing import Final
 
-from solution_architect_ai.application.internal.validation.requirement_mentions import MENTION
+from solution_architect_ai.application.internal.validation.requirement_mentions import (
+    MENTION,
+    NUMBER_DASH,
+)
 
 _ALIAS: Final[re.Pattern[str]] = re.compile(r"r[0-9]+", re.IGNORECASE)
 _VISIBLE: Final[re.Pattern[str]] = re.compile(
@@ -13,7 +16,8 @@ _VISIBLE: Final[re.Pattern[str]] = re.compile(
 # No part of a possible number may reach durable chat history until its
 # delimiter arrives. Keep short alias prefixes too, including a split 'ref:'.
 _UNFINISHED: Final[re.Pattern[str]] = re.compile(
-    r"(?<!\w)(?:re(?:f:?)?|(?:ref:)?r[-\u2010-\u2014\u2212]?[0-9]*)\Z",
+    r"(?<!\w)(?:_{1,2}|re(?:f:?)?|(?:ref:)?_{0,2}r"
+    rf"(?:[^\S\r\n]*|(?:{NUMBER_DASH})?[0-9]*_{{0,2}}))\Z",
     re.IGNORECASE,
 )
 
@@ -24,7 +28,7 @@ def mention_boundary(text: str) -> int:
 
 
 def _technical(match: re.Match[str]) -> bool:
-    return bool(match["ref"] or (not match["dash"] and match[0].lstrip("[").startswith("r")))
+    return bool(match["ref"] or (not match["dash"] and match["code"].startswith("r")))
 
 
 class RequirementCitations:
@@ -35,6 +39,7 @@ class RequirementCitations:
         self.codes: dict[str, str] = {
             alias: code for alias, code in codes.items() if alias in self.targets
         }
+        self.alias_by_url: dict[str, str] = {url: alias for alias, url in self.targets.items()}
         self.known: set[str] = set(self.codes.values())
         self.unconfirmed: bool = False
 
@@ -61,10 +66,13 @@ class RequirementCitations:
 
     def label(self, text: str, target: str) -> str | None:
         """Reject a forged or mismatched label even when the target itself exists."""
-        alias: str = target.removeprefix("ref:")
-        if re.match(r"ref:r[-\d]", target, re.IGNORECASE) and alias not in self.targets:
+        alias: str = self.alias_by_url.get(target, target.removeprefix("ref:"))
+        if (
+            re.match(rf"ref:r(?:{NUMBER_DASH}|\d)", target, re.IGNORECASE)
+            and alias not in self.targets
+        ):
             return None
-        if target.startswith("/requirements?") and target not in self.targets.values():
+        if target.startswith("/requirements?") and target not in self.alias_by_url:
             return None
         if not all(self._matches(token, alias) for token in _VISIBLE.finditer(text)):
             return None

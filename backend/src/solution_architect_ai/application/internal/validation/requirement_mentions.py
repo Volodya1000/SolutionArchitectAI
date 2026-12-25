@@ -4,14 +4,16 @@ import re
 from collections.abc import Iterable
 from typing import Final
 
-_DASH: Final[str] = r"[-\u2010-\u2014\u2212]"
+NUMBER_DASH: Final[str] = r"[^\S\r\n]*[-\u2010-\u2014\u2212][^\S\r\n]*"
 _DECLARATION: Final[re.Pattern[str]] = re.compile(
-    rf"^\s*(?:\|\s*)?(?:\*\*)?R{_DASH}([0-9]{{1,5}})(?:\*\*)?(?=$|\s|[|:.)])",
+    rf"^\s*(?:\|\s*)?(?:\*\*)?R{NUMBER_DASH}([0-9]{{1,5}})(?:\*\*)?(?=$|\s|[|:.)])",
     re.IGNORECASE,
 )
 # A run can contain R-01 and R-1 as distinct items. Preserve leading zeroes.
 MENTION: Final[re.Pattern[str]] = re.compile(
-    rf"(?<!\w)(?<![A-Za-z]-)R(?P<dash>{_DASH})?(?P<number>[0-9]+)(?!\w)",
+    r"(?<!\w)(?<![A-Za-z]-)(?P<emphasis>_{1,2})?"
+    rf"(?P<code>R(?P<dash>{NUMBER_DASH})?(?P<number>[0-9]+))"
+    r"(?(emphasis)(?P=emphasis))(?!\w)",
     re.IGNORECASE,
 )
 
@@ -37,5 +39,5 @@ def unknown_requirement_codes(
             continue
         key: str = "R-" + match["number"]
         if key not in declared:
-            unknown.setdefault(key, match[0])
+            unknown.setdefault(key, match["code"])
     return list(unknown.values())

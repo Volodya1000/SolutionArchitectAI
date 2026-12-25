@@ -142,7 +142,10 @@ it('previews returned data in the opposite direction to the call without accepti
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(screen.getByRole('listitem')).toHaveTextContent(/Архив.*Продажи.*Отчёты/);
   await user.click(screen.getByRole('button', { name: 'Системы и вызовы' }));
-  expect(screen.getByRole('button', { name: 'Системы и вызовы' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: 'Системы и вызовы' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   expect(screen.getByRole('img', { name: 'Предварительная схема вызовов' })).toBeVisible();
   expect(screen.getByRole('listitem')).toHaveTextContent(/Отчёты.*Чтение.*Архив/);
 });

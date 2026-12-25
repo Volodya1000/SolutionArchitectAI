@@ -260,7 +260,12 @@ def initial_preview(
         if context.model.objects
         else (*context.model.decisions, *assembly.decisions()),
         selected_object_ids=selected,
-        scope=TaskArchitectureScope(view.task_id, design.system.name, selected_object_ids=selected),
+        scope=TaskArchitectureScope(
+            view.task_id,
+            design.system.name,
+            context=context.model.scope.context if context.model.scope else (),
+            selected_object_ids=selected,
+        ),
         views=(projection,),
         folders=(folder,),
         tree_order=(folder.id, projection.id),

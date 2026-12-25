@@ -46,3 +46,8 @@ def test_extract_only_leading_declared_code(text: str, expected: str | None) -> 
 def test_recognise_nonbreaking_hyphens_and_leave_identifiers_intact() -> None:
     text: str = "R\u201101 · R01, R\u201107, R-07, R-0001. SKU-R-77 / ERR-45 / R11A"
     assert unknown_requirement_codes(text, ORIGINALS) == ["R\u201107", "R-0001"]
+
+
+def test_emphasized_and_spaced_numbers_are_checked_without_matching_sku_components() -> None:
+    text: str = "_R-01_, __R-54__, R - 54, R - 66, SKU_R-66_B."
+    assert unknown_requirement_codes(text, ORIGINALS) == ["R-54", "R - 66"]

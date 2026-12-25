@@ -86,7 +86,9 @@ def test_general_chat_prepares_task_evidence_as_untrusted_data_and_links_to_its_
     assert prepared.requirement_codes == {"r0": "R-01"}
 
 
-@pytest.mark.parametrize("case", ["foreign", "obsolete", "changed", "unverified", "missing"])
+@pytest.mark.parametrize(
+    "case", ["foreign", "obsolete", "changed", "unverified", "missing", "forged_code"]
+)
 def test_unsafe_evidence_is_not_attached_to_a_general_chat(case: str) -> None:
     task: UUID = uuid4()
     doc: DocumentVersionView = document(uuid4() if case == "foreign" else task)
@@ -99,6 +101,9 @@ def test_unsafe_evidence_is_not_attached_to_a_general_chat(case: str) -> None:
         req.sources[0].status = EvidenceStatus.UNVERIFIED
     if case == "missing":
         req.sources.clear()
+    if case == "forged_code":
+        req.original_text = "R-99. Unrelated text"
+        req.sources[0].quote = "R-12. Unrelated text, see also R-99."
     assert task_requirements(task, uuid4(), RunStatus.COMPLETED, [doc], [req]) is None
 
 

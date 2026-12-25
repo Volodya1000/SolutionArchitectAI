@@ -4,38 +4,42 @@ import re
 from collections import Counter
 from typing import Final
 
-_CODE: Final[re.Pattern[str]] = re.compile(
-    r"^[A-Z\u0410-ЯЁ][A-Z\u0410-ЯЁ0-9]{0,11}-[0-9]{1,5}[.:)]?\s+"
-)
-_LITERAL: Final[str] = r'«[^«»]*»|"[^"]*"|\x60[^\x60]*\x60|“[^”]*”'
+_CODE: Final[re.Pattern[str]] = re.compile(r"^R-[0-9]{1,5}[.:)]?\s+")
+_LITERAL: Final[str] = r"""«[^«»]*»|"[^"]*"|'[^']*'|\x60[^\x60]*\x60|“[^”]*”|„[^“]*“"""
 _QUOTED: Final[re.Pattern[str]] = re.compile(f"({_LITERAL})")
 # This is a lexical veto, never a claim of semantic equivalence. Counts matter:
 # two "once" constraints must not become one, even if the number remains present.
 _CONDITION: Final[re.Pattern[str]] = re.compile(
     _LITERAL
+    + r"|…|\.{3,}"
     + r"|(?:/[\w.~{}%-]+)+(?<!\.)"
     + r"|[a-zA-Z][a-zA-Z\d_.:-]*\b"
     + r"|\b(?:по \w+скому времени)\b"
     + r"|(?:[<>!=≤≥]=?\s*)?[+-]?\d+(?:[.,:/-]\d+)*\s*%?"
     + r"|\b(?:или|либо|если|когда|кроме|только|не|нет|без|ни|нельзя|никогда|никак\w*"
-    + r"|запрещ\w*|заново|\u043e\u0431[\u0430е]|обои[хм]|кажд\w*|один|одну|одна|одно|два|две|двух|двумя"
+    + r"|запрещ\w*|заново|\u043e\u0431[\u0430е]|обои[хм]|кажд\w*|один|одн(?:у|а|о|ого|ому|им|ом|ой|ою)"
+    + r"|два|две|двух|двумя"
     + r"|ошибк\w*|пуст\w*|нажатие|повтор\w*|изменени\w*|сохраня\w*"
+    + r"|ответ\w*|запуска\w*|показыва\w*|отменя\w*|заверши\w*|любо[йеямуг]\w*|хотя бы"
+    + r"|авторизаци\w*|аутентификаци\w*|шифровани\w*|подпис[ьи]\w*|парол\w*"
+    + r"|четыр\w*|пять|пяти|шесть|шести|семь|семи|восемь|восьми|девять|девяти|десять|десяти"
+    + r"|рабоч\w*|календарн\w*|миллисекунд\w*|мс|[кмгт]\u0431|(?:кило|мега|гига|тера)?байт\w*"
     + r"|три|тре[хм]|трё[хм]|раза?|ровно|синхрон\w*|асинхрон\w*|автоматическ\w*"
     + r"|менее|более|позже|раньше|до|после|сразу|одновременно|долж\w*|обязан\w*"
     + r"|секунд\w*|минут\w*|час|часа|часов|часы|дней|дня|дням|день|сут\w*|месяц\w*|лет|год\w*)\b",
     re.IGNORECASE,
 )
 _ARROW: Final[str] = r"(?:→|⇒|←|⇐|->|<-)"
-_TRANSFER: Final[re.Pattern[str]] = re.compile(
-    r"\b(?:получа|вызыва|переда|отправля|запраши|принима|возвраща)\w*\b|" + _ARROW,
-    re.IGNORECASE,
-)
+_ACTION: Final[str] = r"\b(?:получа|вызыва|переда|отправля|запраши|принима|возвраща|верну)\w*\b"
+_TRANSFER: Final[re.Pattern[str]] = re.compile(_ACTION + "|" + _ARROW, re.IGNORECASE)
 # A response can retain the payload, numbers and verbs yet silently skip a hop.
 # Preserve explicit endpoint names and their order in transfers. A paraphrase
 # using other roles needs a human to restore the original wording.
 _ENDPOINT: Final[str] = (
     r"\b(?:сервис|клиент|экран|каталог|шлюз|портал|отправител|получател|оператор|"
-    r"пользовател|сервер|поставщик|потребител|посредник|модул|систем)\w*\b"
+    r"пользовател|посетител|сервер|поставщик|потребител|посредник|модул|систем)\w*\b"
+    # Keep a following name in the genitive, e.g. "сервис оплаты".
+    r"(?: [\u0430-яё-]{3,}(?:и|ы|я|ов|ев|ей|ок|ек)\b)?"
 )
 # In an explicit route heading keep both complete names. Matching just the role
 # "service" cannot distinguish two services with different contracts.
@@ -45,7 +49,7 @@ _ROUTE: Final[str] = (
     + r"[^:,;.!?\n]{1,120})(?=[:,;.!?\n]|$)"
 )
 _TRANSFER_TERMS: Final[re.Pattern[str]] = re.compile(
-    "|".join((_ROUTE, _CONDITION.pattern, _ENDPOINT, _ARROW)),
+    "|".join((_ROUTE, _CONDITION.pattern, _ENDPOINT, _ACTION, _ARROW)),
     re.IGNORECASE,
 )
 _PREFIX: Final[re.Pattern[str]] = re.compile(
@@ -71,6 +75,9 @@ _TIME_PAIR: Final[re.Pattern[str]] = re.compile(
     r"(?P<zone>по (?P=place)(?:ов)?скому времени)(?=[.!?]|$)",
     re.IGNORECASE,
 )
+_HANDOFF: Final[re.Pattern[str]] = re.compile(
+    r"\b(?:осуществляет передачу данных)\b", re.IGNORECASE
+)
 # Rewrite only bounded phrases. Quoted labels, code, table cells and line breaks
 # can have exact contractual meaning even when they look like conversational prose.
 _REPLACEMENTS: Final[tuple[tuple[re.Pattern[str], str], ...]] = tuple(
@@ -85,7 +92,6 @@ _REPLACEMENTS: Final[tuple[tuple[re.Pattern[str], str], ...]] = tuple(
         (r"\b(?:по истечении срока длительностью)\b", "через"),
         (r"\bв целях обеспечения\b", "для обеспечения"),
         (r"\bдля того, чтобы\b", "чтобы"),
-        (r"\b(?:осуществляет передачу данных)\b", "передаёт данные"),
         (r"\b(?:осуществляет проверку)\b", "проверяет"),
         (r"\b(?:производит загрузку)\b", "загружает"),
         (r"\b(?:должна обеспечивать возможность)\b", "должна позволять"),
@@ -102,8 +108,10 @@ def source_wording(text: str) -> str:
 
 
 def _normalize_term(value: str) -> str:
-    if value.startswith(("«", '"', "“", "\x60", "/")) or value.isascii():
+    if value.startswith(("«", '"', "'", "“", "„", "\x60", "/")) or value.isascii():
         return value
+    if re.fullmatch(r"одн(?:у|а|о|ого|ому|им|ом|ой|ою)", value, re.IGNORECASE):
+        return "один"
     return value.casefold()
 
 
@@ -111,7 +119,7 @@ def _terms(text: str, *, transfer: bool) -> list[str]:
     # Collapse a restated ban only outside verbatim labels. Keep labels inline:
     # extracting them first would lose their association with quantities.
     canonical: str = "".join(
-        part if index % 2 else _REDUNDANT_BAN.sub(r"\g<ban>", part)
+        part if index % 2 else _canonical_phrases(part)
         for index, part in enumerate(_QUOTED.split(text))
     )
     pattern: re.Pattern[str] = _TRANSFER_TERMS if transfer else _CONDITION
@@ -123,6 +131,11 @@ def _terms(text: str, *, transfer: bool) -> list[str]:
     ]
 
 
+def _canonical_phrases(text: str) -> str:
+    handoff: str = _HANDOFF.sub("передаёт данные", text)
+    return _REDUNDANT_BAN.sub(r"\g<ban>", handoff)
+
+
 def protected_terms(text: str) -> list[str]:
     return _terms(text, transfer=bool(_TRANSFER.search(text)))
 
@@ -131,6 +144,10 @@ def changed_conditions(original: str, edited: str) -> list[str]:
     transfer: bool = bool(_TRANSFER.search(original) or _TRANSFER.search(edited))
     before: list[str] = _terms(original, transfer=transfer)
     after: list[str] = _terms(edited, transfer=transfer)
+    return _differences(before, after)
+
+
+def _differences(before: list[str], after: list[str]) -> list[str]:
     if before == after:
         return []
     source: Counter[str] = Counter(before)
@@ -144,7 +161,7 @@ def changed_conditions(original: str, edited: str) -> list[str]:
 
 def _shorten_clause(sentence: str) -> str:
     text: str = _PREFIX.sub("", sentence)
-    text = _REDUNDANT_BAN.sub(r"\g<ban>", text)
+    text = _canonical_phrases(text)
     text = _TIME_PAIR.sub("время \\1 и \\2. \u041e\u0431\u0430 значения — \\g<zone>", text)
     topic: re.Match[str] | None = _TOPIC.match(text)
     if topic:
@@ -168,19 +185,43 @@ def _shorten_clause(sentence: str) -> str:
     return text
 
 
-def concise_wording(original: str) -> str | None:
+def _reduce_wording(original: str) -> str:
     if "\n" in original or "|" in original or "\ue000" in original:
-        return None
+        return original
     quoted: list[str] = _QUOTED.findall(original)
     plain: str = _QUOTED.sub("\ue000", original)
     compressed: str = " ".join(
         _shorten_clause(sentence) for sentence in re.split(r"(?<=[.!?]) ", plain)
     )
     literals: list[str] = [*quoted, ""]
-    candidate: str = "".join(
+    return "".join(
         clause + literal
         for clause, literal in zip(compressed.split("\ue000"), literals, strict=True)
     ).strip()
+
+
+def concise_wording(original: str) -> str | None:
+    candidate: str = _reduce_wording(original)
     if not candidate or len(candidate) >= len(original) or changed_conditions(original, candidate):
         return None
     return candidate
+
+
+def _proposal_words(text: str) -> list[str]:
+    # A quantity can be written with a dash, e.g. "Срок — 5 дней".
+    # Keep the action in statements like "Оператор составляет 5 отчётов".
+    reduced: str = re.sub(
+        r"\b((?:срок|размер|время|период|объём|объем|количество)(?: \w+){0,4})"
+        r" составляет (?=\d)",
+        r"\1 ",
+        _reduce_wording(text).casefold(),
+    )
+    # A moved comma can attach the same prohibition to a different action.
+    return re.findall(r"\w+|[,;.!?](?=\s+\w)", reduced)
+
+
+def changed_proposal_words(original: str, proposed: str) -> list[str]:
+    # A language model can retain all technical anchors while replacing an
+    # action or dropping an entire unnumbered sentence. Allow only explainable
+    # reductions here. An architect may deliberately rephrase a manual edit.
+    return _differences(_proposal_words(original), _proposal_words(proposed))

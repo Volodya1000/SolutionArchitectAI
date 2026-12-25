@@ -14,7 +14,21 @@ import { TaskLink } from '../../../shared/ui/navigation/task-link';
 import { ApiError } from '../../../shared/api/errors/api-error';
 import './quick-sketch.css';
 
-const kinds = { intersystem: 'Вызовы систем', data_flow: 'Потоки данных' } as const;
+const kinds = { intersystem: 'Системы и вызовы', data_flow: 'Данные и потоки' } as const;
+
+function failureReason(error: Error) {
+  if (error instanceof ApiError) {
+    if (error.status === 413)
+      return 'Документ превышает доступный объём контекста. Выберите более короткий документ.';
+    if (error.code === 'sketch_timeout' || error.code === 'sketch_deadline_exceeded')
+      return 'Модель не ответила вовремя. Повторите построение эскиза.';
+    if (error.code === 'sketch_rate_limited')
+      return 'Провайдер ограничил частоту запросов. Повторите позже.';
+    if (error.code === 'sketch_evidence_invalid')
+      return 'Связи или цитаты в эскизе не прошли проверку. Повторите построение или уточните участников и связи в BRD.';
+  }
+  return 'Не удалось построить эскиз. Проверьте подключение к модели и повторите запрос.';
+}
 
 export function QuickSketch({ version }: { version: DocumentVersion }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -88,13 +102,7 @@ export function QuickSketch({ version }: { version: DocumentVersion }) {
             <span className="quick-spinner" aria-hidden="true" /> ИИ строит эскиз и сверяет цитаты…
           </p>
         )}
-        {mutation.isError && (
-          <p role="alert">
-            {mutation.error instanceof ApiError && mutation.error.status === 413
-              ? 'Документ превышает доступный объём контекста. Выберите более короткий документ.'
-              : 'Не удалось получить эскиз с проверяемыми источниками. Повторите запрос или уточните участников и связи в BRD.'}
-          </p>
-        )}
+        {mutation.isError && <p role="alert">{failureReason(mutation.error)}</p>}
         {result && <SketchResult result={result} />}
       </dialog>
     </>

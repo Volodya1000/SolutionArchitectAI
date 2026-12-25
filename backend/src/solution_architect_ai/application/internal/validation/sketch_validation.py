@@ -4,10 +4,7 @@ from uuid import UUID
 from pydantic import ValidationError
 from pydantic_core import ErrorDetails
 
-from solution_architect_ai.application.errors.sketch_errors import (
-    SketchGraphIssue,
-    SketchGraphViolation,
-)
+from solution_architect_ai.application.errors.sketch_errors import SketchGraphViolation
 from solution_architect_ai.application.internal.models.sketch_agent_models import SketchResponse
 from solution_architect_ai.application.internal.validation.requirement_mentions import (
     unknown_requirement_codes,
@@ -137,15 +134,6 @@ def _validate_stable_edges(graph: SketchGraph, previous: SketchGraph) -> None:
                 raise EvidenceValidationFailure("edges.id", "preserve_existing_relationship_id")
 
 
-def _edge_feedback(issue: SketchGraphIssue) -> str:
-    if issue in (SketchGraphIssue.READ_DIRECTION, SketchGraphIssue.WRITE_DIRECTION):
-        return (
-            "For edges between participants use flow for returned or transmitted data, call "
-            "for a request. read requires a data node as source, write as target. Fix all edges."
-        )
-    return issue.value
-
-
 def _validated_graph(
     response: SketchResponse | SketchGraph, sources: tuple[SketchSource, ...]
 ) -> SketchGraph:
@@ -160,7 +148,6 @@ def _validated_graph(
                     cause.field_path,
                     cause.reason.value,
                     rule=cause.reason.value,
-                    feedback=_edge_feedback(cause.reason),
                 ) from None
         raise EvidenceValidationFailure("$", "sketch_graph_schema_invalid") from None
 

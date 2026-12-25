@@ -19,8 +19,8 @@ INITIAL_GUIDANCE: Final = (
 )
 DESIGN_GUIDANCE: Final = "Preserve other correct fields and their types."
 SKETCH_GUIDANCE: Final = (
-    "Use short exact quotes from individual cited fragments. Cite each separately. "
-    "Correct invalid directions and preserve correct fields."
+    "Use short exact quotes from each fragment. For all participant pairs use flow for data "
+    "transfer or call for a request. Only use read FROM a data node and write TO a data node."
 )
 LEGACY_CORRECTION: Final = (
     "Previous response failed JSON, schema or evidence validation. Return only a complete JSON object "

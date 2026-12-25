@@ -68,7 +68,7 @@ from solution_architect_ai.application.models.inbound.proposal_models import (
 )
 from solution_architect_ai.domain.architecture.analysis import AnalysisAnswer, AnalysisQuestion
 from solution_architect_ai.domain.architecture.common import EntityRevision
-from solution_architect_ai.domain.architecture.model import ArchitectureModel
+from solution_architect_ai.domain.architecture.model import ArchitectureModel, Attribute
 from solution_architect_ai.domain.architecture.requirements import Requirement, SourcePin
 from solution_architect_ai.domain.documents import LocatorKind, SourceLocator
 from solution_architect_ai.persistence.architecture.codec import JsonArchitectureCodec
@@ -190,7 +190,11 @@ def test_rebuild_keeps_history_separate_without_orphan_decision_references() -> 
     before: DesignPreview
     _, view, review, before = transport_preview()
     assert before.candidate
-    original: ArchitectureModel = before.candidate
+    assert before.candidate.scope
+    task_context: tuple[Attribute, ...] = (Attribute("tenant", "Retail"),)
+    original: ArchitectureModel = replace(
+        before.candidate, scope=replace(before.candidate.scope, context=task_context)
+    )
     prior: PriorDesign = previous_design(original, "Проверить новую версию", "draft")
     updated: FirstDesignContext = first_context(original, previous=prior)
     assert isinstance(view.requirement, FirstDesignBasis)
@@ -212,6 +216,8 @@ def test_rebuild_keeps_history_separate_without_orphan_decision_references() -> 
     assert len(after.candidate.decisions) == len(original.decisions)
     assert {d.id for d in original.decisions}.isdisjoint(d.id for d in after.candidate.decisions)
     assert original.views[0].id != after.candidate.views[0].id
+    assert after.candidate.scope
+    assert after.candidate.scope.context == task_context
 
 
 def test_first_candidate_binds_accepted_brd_to_the_real_call_matrix() -> None:

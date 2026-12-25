@@ -20,6 +20,9 @@ from solution_architect_ai.application.internal.architecture.initial.context imp
     FirstDesignContext,
     first_context,
 )
+from solution_architect_ai.application.internal.architecture.proposals.design_revision import (
+    validate_review_basis,
+)
 from solution_architect_ai.application.internal.architecture.proposals.first_design_review import (
     first_view,
 )
@@ -100,6 +103,7 @@ def reproduce_first(
         or review != record.view.first_design
     ):
         raise ValueError("Invalid saved first design")
+    validate_review_basis(base.model, record.command, basis)
     context: FirstDesignContext = first_context(base.model, base.mitigations, basis.previous)
     reproduced: DesignPreview = initial_preview(context, record.view, review, codec)
     expected: ProposalView = first_view(record, context, review, reproduced)

@@ -11,6 +11,9 @@ it('distinguishes a local size estimate from a provider limit and keeps the tech
   expect(screen.getByText(/частоту запросов/)).toBeVisible();
   rerender(<ProposalDiagnostic diagnostic="evidence_invalid missing_decision A2" />);
   expect(screen.getByText(/принятые решения/)).toBeVisible();
+  rerender(<ProposalDiagnostic diagnostic="evidence_invalid missing_explicit_call" />);
+  expect(screen.getByText(/пропустил вызов из BRD/)).toBeVisible();
+  expect(screen.getByText('evidence_invalid missing_explicit_call')).not.toBeVisible();
 });
 
 it('explains a pending architect review without exposing raw identifiers by default', () => {

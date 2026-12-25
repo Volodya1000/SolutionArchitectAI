@@ -48,6 +48,46 @@ it('keeps local candidate labels stable through filtering and preserves source l
   expect(within(row).queryByText(candidates[1]!.id, { exact: false })).not.toBeInTheDocument();
 });
 
+it('filters one source version without losing the other document or shared evidence', async () => {
+  const version = fixtureId('doc-two-version');
+  function source(file: string, id: string) {
+    return {
+      file_id: fixtureId(file),
+      version_id: id,
+      fragment_id: fixtureId(file + '-fragment'),
+      sha256: null,
+      locator: null,
+      quote: 'Сверить',
+      status: 'verified' as const,
+      reason: null,
+    };
+  }
+  const fromA = source('doc-one', fixtureId('doc-one-version'));
+  const fromB = source('doc-two', version);
+  const candidates: Requirement[] = [[fromA], [fromB], [fromA, fromB]].map((sources, index) => ({
+    id: fixtureId('req-' + index),
+    category: 'functional',
+    status: 'needs_review',
+    original_text: 'Требование ' + (index + 1),
+    normalized_text: 'Требование ' + (index + 1),
+    sources,
+  }));
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>
+        <ExtractionResult candidates={candidates} runId={fixtureId('current-run')} />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  const filter = screen.getByRole('combobox', { name: 'Источник требований' });
+  await userEvent.selectOptions(filter, version);
+  expect(screen.queryByText('Требование 1')).not.toBeInTheDocument();
+  expect(screen.getByText('Требование 2')).toBeVisible();
+  expect(screen.getByText('Требование 3')).toBeVisible();
+  await userEvent.selectOptions(filter, '');
+  expect(screen.getByText('Требование 1')).toBeVisible();
+});
+
 it('finds a code retained in verified table evidence', async () => {
   const candidate: Requirement = {
     id: fixtureId('coded'),

@@ -160,6 +160,7 @@ function ResultPanel({
       <ExtractionResult
         runId={run.id}
         candidates={requirements}
+        createdAt={run.created_at}
         questions={query.data?.questions ?? []}
         decisions={query.data?.decisions ?? []}
       />

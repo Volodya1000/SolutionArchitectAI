@@ -6,6 +6,7 @@ from solution_architect_ai.application.internal.policies.requirement_briefs impo
     changed_conditions,
     concise_wording,
     protected_terms,
+    source_wording,
 )
 
 _REQUEST: Final[str] = (
@@ -81,6 +82,44 @@ def test_skip_unnecessary_or_unsafe_rewrites(original: str) -> None:
 )
 def test_changes_in_protected_values_require_correction(old: str, new: str, protected: str) -> None:
     assert protected in changed_conditions(_REQUEST, _REQUEST.replace(old, new, 1))
+
+
+@pytest.mark.parametrize(
+    ("source", "edited"),
+    [
+        ("Доступ без авторизации.", "Доступ без ограничений."),
+        ("Аутентификация не нужна.", "Подпись не нужна."),
+        ("Не менее четырёх запросов.", "Не менее пяти запросов."),
+        ("Размер до 10 МБ.", "Размер до 10 КБ."),
+        ("Хранить 10 рабочих дней.", "Хранить 10 дней."),
+        ("Если хотя бы один вызов завершился ошибкой.", "Если один вызов завершился ошибкой."),
+        ("Если сервер вернул пустой ответ.", "Если сервер вернул пустой код."),
+        ("Клиент вызывает сервис оплаты.", "Клиент вызывает сервис доставки."),
+        ("Клиент вызывает сервис.", "Клиент блокирует сервис."),
+        ("Сервис передаёт JSON клиенту.", "Сервис искажает JSON клиенту."),
+        ("Новое нажатие запускает процесс заново.", "Новое нажатие отменяет процесс заново."),
+        ("Срок до 5 дней. Уведомить клиента.", "Срок до 5 дней…"),
+        ("Показать 'Не удалось войти'.", "Показать 'Не удалось выйти'."),
+    ],
+)
+def test_security_quantifiers_actions_and_complete_messages_must_survive(
+    source: str, edited: str
+) -> None:
+    assert changed_conditions(source, edited)
+
+
+def test_only_a_requirement_label_can_be_omitted_before_shortening() -> None:
+    assert source_wording("R-12. Проверить ответ.") == "Проверить ответ."
+    assert source_wording("HTTP-403 означает отказ.") == "HTTP-403 означает отказ."
+
+
+def test_accept_a_manual_shorter_form_with_all_conditions_and_a_nominalized_action() -> None:
+    assert (
+        changed_conditions(
+            "Важно отметить, что система хранит данные 30 дней.", "Срок хранения данных — 30 дней."
+        )
+        == []
+    )
 
 
 def test_preserve_json_fields_negation_disjunction_and_manual_restart() -> None:
@@ -174,6 +213,14 @@ def test_constraints_are_checked_even_when_numbers_still_match(
     source: str, edited: str, term: str
 ) -> None:
     assert term in changed_conditions(source, edited)
+
+
+def test_manual_edit_can_inflect_a_count_without_changing_it_or_its_order() -> None:
+    original: str = "Для одного музея требуется показ только одной карточки."
+    assert not changed_conditions(original, "Для одного музея вывести только одну карточку.")
+    assert changed_conditions(original, "Для одного музея вывести только карточку.")
+    assert changed_conditions(original, "Для двух музеев вывести только одну карточку.")
+    assert changed_conditions(original, "Для двух музеев вывести только две карточки.")
 
 
 def test_repeated_prohibition_is_removed_only_for_same_action_and_manner() -> None:

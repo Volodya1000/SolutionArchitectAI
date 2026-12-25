@@ -5,6 +5,9 @@ from typing import Final
 from uuid import UUID
 
 from solution_architect_ai.application.internal.context.actor_context import ActorContext
+from solution_architect_ai.application.internal.validation.requirement_mentions import (
+    requirement_code,
+)
 from solution_architect_ai.application.models.dto import DTO
 from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
 from solution_architect_ai.application.models.inbound.extraction_models import (
@@ -56,6 +59,17 @@ def verified(source: SourceRef, current: dict[UUID, DocumentVersionView]) -> boo
     )
 
 
+def _verified_candidate(
+    requirement: RequirementView, current: dict[UUID, DocumentVersionView]
+) -> bool:
+    if not requirement.sources or not all(verified(s, current) for s in requirement.sources):
+        return False
+    # Verification applies to the quoted source. A candidate's own prose
+    # cannot turn a cross-reference or an invented number into a declaration.
+    code: str | None = requirement_code(requirement.original_text)
+    return code is None or code == requirement_code(requirement.sources[0].quote)
+
+
 def task_requirements(
     task_id: UUID,
     run_id: UUID,
@@ -73,7 +87,7 @@ def task_requirements(
     remaining: int = _MAX_CHARACTERS
     requirement: RequirementView
     for requirement in requirements:
-        if not requirement.sources or not all(verified(s, current) for s in requirement.sources):
+        if not _verified_candidate(requirement, current):
             continue
         label: str = f"r{len(context.items)}"
         item: Candidate = Candidate(

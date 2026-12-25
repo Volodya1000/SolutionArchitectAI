@@ -532,14 +532,22 @@
 .source-group {
   margin-bottom: 0.4rem;
 }
-.register-sources {
-  color: var(--muted);
-  font-size: 0.75rem;
-  max-width: 20rem;
+.register-sources,
+.register-sources label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
+  font-size: 0.875rem;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
-.register-sources summary {
-  cursor: pointer;
+.register-sources time {
+  color: var(--muted);
+}
+.register-sources select {
+  width: min(28rem, 100%);
+  min-width: 0;
 }
 @container requirement-register (max-width: 50rem) {
   .register-toolbar {
@@ -562,10 +570,6 @@
   .register-toolbar .field-label select {
     min-width: 0;
     flex: 1;
-  }
-  .register-toolbar .register-sources {
-    margin: 0;
-    font-size: 11px;
   }
 }
 

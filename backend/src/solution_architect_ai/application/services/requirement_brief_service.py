@@ -8,6 +8,7 @@ from solution_architect_ai.application.internal.context.actor_context import (
 )
 from solution_architect_ai.application.internal.policies.requirement_briefs import (
     changed_conditions,
+    changed_proposal_words,
     concise_wording,
     protected_terms,
     source_wording,
@@ -66,10 +67,12 @@ def _project(item: RequirementView, saved: BriefSelection | None) -> Requirement
     )
 
 
-def _mismatch(source: str, text: str) -> BriefMismatch | None:
+def _mismatch(source: str, text: str, *, generated: bool = False) -> BriefMismatch | None:
     if len(text) >= len(source):
         return BriefMismatch(reason="not_shorter", terms=[])
     changed: list[str] = changed_conditions(source, text)
+    if generated and not changed:
+        changed = changed_proposal_words(source, text)
     if changed:
         return BriefMismatch(reason="conditions_changed", terms=changed)
     return None
@@ -119,7 +122,7 @@ class RequirementBriefService:
         proposal: ProposedBrief = await self._generation.generate(
             BRIEF_INSTRUCTIONS, request.model_dump_json(), ProposedBrief
         )
-        return _mismatch(source, proposal.text) or proposal
+        return _mismatch(source, proposal.text, generated=True) or proposal
 
     async def choose(
         self, run_id: UUID, item_id: UUID, command: ChooseBrief

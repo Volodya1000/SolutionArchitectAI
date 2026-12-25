@@ -98,6 +98,7 @@ class DiscussionInputBuilder:
         if (
             code
             and requirement.sources
+            and requirement_code(requirement.sources[0].quote) == code
             and all(source.status == EvidenceStatus.VERIFIED for source in requirement.sources)
         ):
             self.requirement_codes[label] = code

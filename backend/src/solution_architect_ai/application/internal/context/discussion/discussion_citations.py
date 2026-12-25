@@ -7,11 +7,12 @@ from solution_architect_ai.application.internal.context.discussion.requirement_c
     mention_boundary,
 )
 
-_REFERENCE: Final[re.Pattern[str]] = re.compile(r"\[([^\]\n]*)\]\(([^)]*)\)")
+_REFERENCE: Final[re.Pattern[str]] = re.compile(r"\[([^\[\]\n]*)\]\(([^)]*)\)")
 _URL: Final[re.Pattern[str]] = re.compile(
     r"https?://[^\s<>()`]+|/(?:documents|requirements)\?[^\s<>()`]+"
 )
 _URL_PREFIXES: Final[tuple[str, ...]] = ("http://", "https://", "/documents?", "/requirements?")
+_LINK_OR_URL: Final[re.Pattern[str]] = re.compile(rf"{_REFERENCE.pattern}|(?P<url>{_URL.pattern})")
 _MAX_PENDING: Final[int] = 8192
 
 
@@ -47,6 +48,8 @@ class DiscussionCitationStream:
             return self._requirements.reject()
         if self.references is None:
             return match[0]
+        if match[2] in self._requirements.alias_by_url:
+            return f"[{label}]({match[2]})"
         target: str | None = (
             self.references.get(match[2][4:]) if match[2].startswith("ref:") else None
         )
@@ -57,9 +60,11 @@ class DiscussionCitationStream:
         cursor: int = 0
         prefix: str = self._prefix
         link: re.Match[str]
-        for link in _REFERENCE.finditer(text):
+        # A URL may legitimately contain a path like /r1. Resolve aliases in
+        # prose and link labels only. The URL policy runs on the result below.
+        for link in _LINK_OR_URL.finditer(text):
             segments.append(self._requirements.plain(text[cursor : link.start()], prefix))
-            segments.append(self.replace(link))
+            segments.append(link[0] if link["url"] else self.replace(link))
             prefix = ""
             cursor = link.end()
         segments.append(self._requirements.plain(text[cursor:], prefix))

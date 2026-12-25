@@ -136,9 +136,11 @@ function SketchFormFields(props: SketchFormProps & { command: SketchCommandState
         disabled={blocked}
         legend={parent ? `Правка эскиза · вариант ${parent.version}` : sketchKinds[kind]}
       >
-        <p className="sketch-hint">
-          ИИ создаст новый эскиз по вашему описанию. Сохранённая модель останется без изменений.
-        </p>
+        {parent && (
+          <p className="sketch-hint">
+            Новая версия эскиза появится в обсуждении. Сохранённая модель останется без изменений.
+          </p>
+        )}
         {!parent && (
           <SketchSourceChoice sources={sources.data} source={source} select={draft.setSourceKey} />
         )}

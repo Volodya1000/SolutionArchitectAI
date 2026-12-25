@@ -1,4 +1,5 @@
 import { DiscussionReview } from '../discussion/discussion-review';
+import { TaskLink } from '../../../shared/ui/navigation/task-link';
 import { ProposalDiagnostic } from './proposal-diagnostic';
 import { CheckSummary } from '../../../shared/ui/labels/check-summary';
 import { type ProposalView } from '../../../shared/api/resources/proposals';
@@ -17,6 +18,32 @@ import { DialogueFollowup } from '../architecture-dialogue';
 import { ProposalDiff, ProposalStaleComparison } from './proposal-diff';
 import { rationaleText } from './proposal-format';
 import { ProposalPublication } from './proposal-publication';
+function RetryFirstDesign({ proposal }: { proposal: ProposalView }) {
+  const basis = proposal.requirement;
+  if (
+    proposal.design_scope !== 'initial_architecture' ||
+    !['failed', 'interrupted', 'cancelled'].includes(proposal.status) ||
+    !('digest' in basis)
+  )
+    return null;
+  const query = new URLSearchParams({
+    run: basis.run_id,
+    cycle: String(basis.cycle),
+    resume: String(basis.resume_version),
+  });
+  if (proposal.parent_proposal_id)
+    return (
+      <TaskLink className="text-link" to={'/proposals/' + proposal.parent_proposal_id}>
+        Вернуться к предыдущему варианту и уточнить замечание
+      </TaskLink>
+    );
+  return (
+    <TaskLink className="text-link" to={'/proposals?' + query.toString()}>
+      Вернуться к требованиям и повторить проектирование
+    </TaskLink>
+  );
+}
+
 export function ProposalReview({
   proposal,
   taskId,
@@ -65,6 +92,7 @@ export function ProposalReview({
           </ul>
         </section>
       )}
+      <RetryFirstDesign proposal={proposal} />
       <ProposalDecisionAudit proposal={proposal} />
       <ProposalTechnical proposal={proposal} />
       <ProposalPublication proposal={proposal} taskId={taskId} />
