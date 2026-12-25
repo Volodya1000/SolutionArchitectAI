@@ -11,7 +11,7 @@ import type {
   TaskSummary,
 } from '../../shared/api/generated/types.gen';
 import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
-import { zCreateTask } from '../../shared/api/generated/zod.gen';
+import { zClarificationView, zCreateTask } from '../../shared/api/generated/zod.gen';
 import { sessionStore } from '../../shared/storage/session-storage';
 import { ThemeProvider } from '../../shared/ui/theme/theme-provider';
 import { WorkspaceRoutes } from '../workspace/workspace-routes';
@@ -189,7 +189,23 @@ it('selects a real project and task, opens its overview, and restores the prior 
 });
 
 it('goes both ways within the app, abandoning forward entries after visiting a new page', async () => {
-  show('/tasks/' + a + '?run=' + fixtureId('prior-run'));
+  const prior = zClarificationView.parse({
+    run_id: fixtureId('prior-run'),
+    history_id: fixtureId('prior-history'),
+    metadata: null,
+    completed_cycles: [],
+    conflict_assessments: [],
+    questions: [],
+    decisions: [],
+    risks: [],
+    requirements: [],
+  });
+  server.use(
+    http.get(`/api/tasks/${a}/extractions/${prior.run_id}/clarifications`, () =>
+      HttpResponse.json(prior),
+    ),
+  );
+  show(`/tasks/${a}?run=${prior.run_id}`);
   await screen.findByRole('heading', { name: taskA.title });
   const back = () => screen.getByRole('button', { name: 'Назад по истории' });
   const forward = () => screen.getByRole('button', { name: 'Вперёд по истории' });
@@ -198,15 +214,19 @@ it('goes both ways within the app, abandoning forward entries after visiting a n
   const origin = screen.getByLabelText('Адрес').textContent;
   await userEvent.click(screen.getByRole('link', { name: 'Документы' }));
   expect(await screen.findByRole('heading', { name: 'BRD отчётности.md' })).toBeVisible();
+  const history = /Используется история выбранного анализа/;
+  expect(await screen.findByText(history)).toBeVisible();
   await userEvent.click(back());
   expect(screen.getByLabelText('Адрес').textContent).toBe(origin);
   expect(back()).toBeDisabled();
   await userEvent.click(forward());
   expect(screen.getByLabelText('Адрес')).toHaveTextContent('/tasks/' + a + '/documents');
+  expect(await screen.findByText(history)).toBeVisible();
   await userEvent.click(screen.getByRole('button', { name: 'Назад' }));
   expect(forward()).toBeEnabled();
   await userEvent.click(screen.getByRole('link', { name: 'Документы' }));
   expect(forward()).toBeDisabled();
+  expect(await screen.findByText(history)).toBeVisible();
 });
 
 it('starts fresh at upload while keeping the original task accessible with Back', async () => {
