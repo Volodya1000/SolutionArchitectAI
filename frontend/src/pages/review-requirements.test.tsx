@@ -1,3 +1,4 @@
+import { mockEmptyRefinements } from '../shared/api/resources/refinement-test-fixtures';
 import {
   clarificationModelProfileFixture,
   fixtureHash,
@@ -8,7 +9,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { setupServer } from 'msw/node';
+import { setupCheckedServer } from '../shared/api/transport/http-test-fixtures';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { Documents } from '../features/documents';
@@ -113,7 +114,8 @@ const version = {
 };
 const commands: unknown[] = [];
 const matching: URLSearchParams[] = [];
-const server = setupServer(
+const server = setupCheckedServer(
+  mockEmptyRefinements(),
   ...pinnedVersionHandlers(),
   http.get(`/api/extractions/${fixtureId('selected-run')}/clarifications`, () =>
     HttpResponse.json(view),

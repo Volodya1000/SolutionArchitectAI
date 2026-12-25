@@ -1,5 +1,5 @@
+import { mockEmptyRefinements } from '../../shared/api/resources/refinement-test-fixtures';
 import { defaultTaskHandlers } from '../../shared/api/resources/task-test-fixtures';
-import type { Refinement } from '../../shared/api/resources/requirement-refinements';
 import {
   fixtureHash,
   fixtureId,
@@ -9,9 +9,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { setupServer } from 'msw/node';
+import { setupCheckedServer } from '../../shared/api/transport/http-test-fixtures';
 import { MemoryRouter } from 'react-router';
-import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import {
   mockExtractions,
   pinnedVersionHandlers,
@@ -69,7 +69,8 @@ const run = {
     },
   ],
 };
-const server = setupServer(
+const server = setupCheckedServer(
+  mockEmptyRefinements(),
   ...defaultTaskHandlers(),
   ...pinnedVersionHandlers(),
   http.get('/api/chats', () => HttpResponse.json([])),
@@ -83,25 +84,11 @@ const server = setupServer(
     }),
   ),
   http.get('/api/preferences', () => HttpResponse.json({ theme: 'system' })),
-  http.get('/api/extractions/:id/requirement-refinements', () =>
-    HttpResponse.json<Refinement[]>([]),
-  ),
   ...mockExtractions([run]),
   http.get('/api/extractions/:id', () => HttpResponse.json(run)),
 );
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterAll(() => server.close());
-beforeEach(() => {
-  const unhandled: string[] = [];
-  const record = ({ request }: { request: Request }) => {
-    unhandled.push(`${request.method} ${new URL(request.url).pathname}`);
-  };
-  server.events.on('request:unhandled', record);
-  return () => {
-    server.events.removeListener('request:unhandled', record);
-    expect(unhandled).toEqual([]);
-  };
-});
 afterEach(() => {
   server.resetHandlers();
   localStorage.clear();

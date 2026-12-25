@@ -1,8 +1,9 @@
+import { mockEmptyRefinements } from '../../shared/api/resources/refinement-test-fixtures';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { setupServer } from 'msw/node';
+import { setupCheckedServer } from '../../shared/api/transport/http-test-fixtures';
 import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { clarificationSchema } from '../../shared/api/resources/clarifications';
@@ -84,7 +85,8 @@ const view = clarificationSchema.parse({
   conflict_assessments: [],
   metadata: null,
 });
-const server = setupServer(
+const server = setupCheckedServer(
+  mockEmptyRefinements(),
   http.get(`/api/extractions/${run.id}/clarifications`, () => HttpResponse.json(view)),
 );
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));

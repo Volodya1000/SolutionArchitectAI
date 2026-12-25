@@ -1,9 +1,11 @@
+import { mockRequirementDiscussion } from '../../../shared/api/resources/refinement-test-fixtures';
+import { clarificationSchema } from '../../../shared/api/resources/clarifications';
 import { pinnedVersionHandlers } from '../../../shared/api/resources/extraction-test-fixtures';
 import { fixtureId, fixtureHash } from '../../../shared/api/resources/test-network-fixtures';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
-import { setupServer } from 'msw/node';
+import { setupCheckedServer } from '../../../shared/api/transport/http-test-fixtures';
 import { MemoryRouter } from 'react-router';
 import userEvent from '@testing-library/user-event';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
@@ -71,7 +73,7 @@ const binding = {
   backlink: `/documents?version=${fixtureId('v1')}&fragment=${fixtureId('fragment')}&run=${fixtureId('run')}`,
 };
 let fullAnalysisReads = 0;
-const server = setupServer(
+const server = setupCheckedServer(
   ...pinnedVersionHandlers(),
   http.get(`/api/chats/${fixtureId('chat')}/discussion`, () => HttpResponse.json(binding)),
   http.get(`/api/chats/${fixtureId('chat')}/discussion/clarifications`, () =>
@@ -163,14 +165,15 @@ it('renders a scoped legacy requirement without fetching a whole extraction fall
     http.get(`/api/chats/${fixtureId('chat')}/discussion`, () =>
       HttpResponse.json({ ...binding, kind: 'requirement', requirement_id: fixtureId('r1') }),
     ),
-    http.get(`/api/chats/${fixtureId('chat')}/discussion/clarifications`, () =>
-      HttpResponse.json({ ...scoped, initialized: false, questions: [] }),
+    ...mockRequirementDiscussion(
+      binding.chat_id,
+      clarificationSchema.parse({ ...scoped, initialized: false, questions: [] }),
     ),
   );
   show();
-  await screen.findByText('Выбранное требование');
+  const subject = await screen.findByLabelText('Требование обсуждения');
   await userEvent.click(screen.getByText('Предмет, источники и уточнения'));
-  expect(screen.getByText('Выбранное требование')).toBeVisible();
+  expect(within(subject).getByText('Выбранное требование')).toBeVisible();
   expect(fullAnalysisReads).toBe(0);
 });
 

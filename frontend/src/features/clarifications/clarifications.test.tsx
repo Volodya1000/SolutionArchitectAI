@@ -1,10 +1,11 @@
+import { mockRequirementDiscussion } from '../../shared/api/resources/refinement-test-fixtures';
 import { pinnedVersionHandlers } from '../../shared/api/resources/extraction-test-fixtures';
 import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { setupServer } from 'msw/node';
+import { setupCheckedServer } from '../../shared/api/transport/http-test-fixtures';
 import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
 import { z } from 'zod';
@@ -69,7 +70,7 @@ it('keeps a serialized draft current when generated schemas reorder source prope
     draftIsCurrent(restored, selected, [{ ...sources[0]!, version_id: fixtureId('v2') }]),
   ).toBe(false);
 });
-const server = setupServer(
+const server = setupCheckedServer(
   ...pinnedVersionHandlers(),
   http.get('/api/clarification-operations/:id', () => new HttpResponse(null, { status: 404 })),
   http.get(`/api/extractions/${fixtureId('run')}/clarifications`, () => HttpResponse.json(current)),
@@ -426,10 +427,21 @@ it('keeps the new revision draft when recovering a committed answer to an older 
 });
 
 it('renders the pinned discussion subject and the same analysis question cards', async () => {
+  const analysis = clarificationSchema.parse({
+    ...current,
+    requirements: [
+      {
+        id: fixtureId('r1'),
+        category: 'functional',
+        original_text: 'Хранить отчёты.',
+        normalized_text: 'Система хранит отчёты.',
+        sources: [],
+        status: 'needs_review',
+      },
+    ],
+  });
   server.use(
-    http.get(`/api/chats/${fixtureId('chat')}/discussion/clarifications`, () =>
-      HttpResponse.json(current),
-    ),
+    ...mockRequirementDiscussion(fixtureId('chat'), analysis),
     http.get(`/api/chats/${fixtureId('chat')}/discussion`, () =>
       HttpResponse.json({
         chat_id: fixtureId('chat'),
@@ -459,6 +471,9 @@ it('renders the pinned discussion subject and the same analysis question cards',
     </QueryClientProvider>,
   );
   expect(await screen.findByText('Обсуждение требования')).toBeVisible();
+  expect(
+    await screen.findByRole('region', { name: 'Согласование редакции требования' }),
+  ).toBeVisible();
   await userEvent.click(screen.getByText('Предмет, источники и уточнения'));
   expect(await screen.findByRole('heading', { name: 'Каков срок?', level: 3 })).toBeVisible();
   expect(await screen.findByText('Каков срок?')).toBeVisible();

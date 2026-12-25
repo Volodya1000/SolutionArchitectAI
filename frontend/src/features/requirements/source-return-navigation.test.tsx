@@ -1,10 +1,11 @@
+import { mockEmptyRefinements } from '../../shared/api/resources/refinement-test-fixtures';
 import { http, HttpResponse } from 'msw';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterAll, afterEach, beforeAll, it, expect, vi } from 'vitest';
 import { MemoryRouter, Routes, Route } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { setupServer } from 'msw/node';
+import { setupCheckedServer } from '../../shared/api/transport/http-test-fixtures';
 import { Requirements } from './requirements';
 import { SourceReturnLink } from '../../shared/ui/navigation/source-return';
 import { mockExtractions } from '../../shared/api/resources/extraction-test-fixtures';
@@ -62,7 +63,8 @@ const latest = {
     },
   ],
 };
-const server = setupServer(
+const server = setupCheckedServer(
+  mockEmptyRefinements(),
   ...mockExtractions([run]),
   http.get(
     '/api/document-versions/' + fixtureId('version'),
