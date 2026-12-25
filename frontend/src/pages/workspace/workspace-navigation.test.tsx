@@ -1,8 +1,8 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, skipToken, useQuery } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Link, MemoryRouter } from 'react-router';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
 import { overviewKey } from '../../shared/api/resources/overview';
 import { WorkspaceNavigation } from './workspace-navigation';
@@ -147,6 +147,41 @@ it('uses the exact explicit or default cache regardless of query insertion order
     `/questions?run=${analysisC}&tab=clarifications&questions=open`,
   );
   expect(screen.getByText('Последний проект')).toBeVisible();
+});
+
+it('updates the menu after the task panel opens without updating it during render', async () => {
+  const client = new QueryClient();
+  const run = fixtureId('panel-analysis');
+  function TaskPanel() {
+    useQuery({
+      queryKey: [...overviewKey, null],
+      initialData: { project: { title: 'Проект панели' }, selected_analysis: { id: run } },
+      queryFn: skipToken,
+    });
+    return null;
+  }
+  const workspace = (open: boolean) => (
+    <QueryClientProvider client={client}>
+      <MemoryRouter>
+        <ConnectedNavigation section="overview" />
+        {open && <TaskPanel />}
+      </MemoryRouter>
+    </QueryClientProvider>
+  );
+  const errors = vi.spyOn(console, 'error');
+  try {
+    const { rerender } = render(workspace(false));
+    expect(screen.getByText('Локальный проект')).toBeVisible();
+    rerender(workspace(true));
+    expect(await screen.findByText('Проект панели')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Вопросы' })).toHaveAttribute(
+      'href',
+      `/questions?run=${run}&tab=clarifications&questions=open`,
+    );
+    expect(errors).not.toHaveBeenCalled();
+  } finally {
+    errors.mockRestore();
+  }
 });
 
 it('leaves an uncached default analysis to the requirements screen', () => {
