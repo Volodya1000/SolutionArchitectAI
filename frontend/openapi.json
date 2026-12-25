@@ -10230,10 +10230,83 @@
               }
             ],
             "title": "Target"
+          },
+          "transport": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PreviousTransport"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": ["name", "kind", "purpose", "source", "target", "data", "contract"],
         "title": "PreviousItem",
+        "type": "object"
+      },
+      "PreviousTransport": {
+        "additionalProperties": false,
+        "properties": {
+          "endpoint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endpoint"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode"
+          },
+          "port": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Port"
+          },
+          "protocol": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protocol"
+          },
+          "security": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Security"
+          }
+        },
+        "required": ["endpoint", "protocol", "port", "security", "mode"],
+        "title": "PreviousTransport",
         "type": "object"
       },
       "PriorDesign": {

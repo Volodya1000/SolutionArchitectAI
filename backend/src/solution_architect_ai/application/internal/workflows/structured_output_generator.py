@@ -157,7 +157,7 @@ class StructuredOutputGenerator:
             failure = error
             raise
         finally:
-            log_proposal_attempt(budget, schema, started, response, failure)
+            log_design_attempt(budget, schema, started, response, failure)
 
     async def _request[T: BaseModel](
         self, current: StructuredRequest, schema: type[T], request_timeout: float
@@ -202,22 +202,22 @@ class StructuredOutputGenerator:
         )
 
 
-def log_proposal_attempt[T: BaseModel](
+def log_design_attempt[T: BaseModel](
     budget: ExecutionBudget,
     schema: type[T],
     started: float,
     response: StructuredResponse[T] | None,
     failure: StructuredGenerationFailure | None,
 ) -> None:
-    if budget.proposal_id is None:
+    if budget.proposal_id is None and budget.sketch_id is None:
         return
     input_tokens: int = response.input_tokens if response else 0
     output_tokens: int = response.output_tokens if response else 0
     logger.log(
         logging.WARNING if failure else logging.INFO,
-        "proposal_attempt id=%s schema=%s attempt=%d elapsed_ms=%d "
-        "input_tokens=%s output_tokens=%s reason=%s",
-        budget.proposal_id,
+        "%s id=%s schema=%s attempt=%d elapsed_ms=%d input_tokens=%s output_tokens=%s reason=%s",
+        "proposal_attempt" if budget.proposal_id else "sketch_attempt",
+        budget.proposal_id or budget.sketch_id,
         schema.__name__,
         budget.requests,
         (monotonic() - started) * 1000,

@@ -863,6 +863,7 @@ export type {
   PreviewExportApiTasksTaskIdDraftExportPreviewPostResponse,
   PreviewExportApiTasksTaskIdDraftExportPreviewPostResponses,
   PreviousItem,
+  PreviousTransport,
   PriorDesign,
   ProgressApiTasksTaskIdProposalsProposalIdStatusGetData,
   ProgressApiTasksTaskIdProposalsProposalIdStatusGetError,

@@ -2,7 +2,7 @@
 
 import re
 from collections.abc import Iterator
-from typing import Final
+from typing import Final, NamedTuple
 
 from solution_architect_ai.application.internal.architecture.initial.context import (
     FirstDesignContext,
@@ -132,32 +132,60 @@ def _quotes(evidence: ProposalEvidence) -> Iterator[str]:
         yield pin.quote
 
 
-def _explicit_routes(text: str) -> Iterator[str]:
+class DirectedCall(NamedTuple):
+    ref: str
+    caller: str
+    receiver: str
+
+
+_DIRECTED: Final[re.Pattern[str]] = re.compile(
+    r"(?P<caller>[^→:!?\n]{1,95}?)\s*(?:→|->|⇒)\s*(?P<receiver>[^→:!?\n]{1,95}?)\s*:\s*"
+    r"(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+\S+.*",
+    re.I,
+)
+
+
+def _explicit_routes(ref: str, text: str) -> Iterator[DirectedCall]:
     # Only a standalone directed API contract is binding. A mention of a port in
     # a narrative, alternative, negative example or unrelated URL is not a call.
     for clause in re.split(r"\n|(?<=[.!?;])\s+", text):
         candidate: str = clause.strip()
-        if _UNCERTAIN.search(candidate) or not _METHOD.search(candidate):
+        if (
+            _UNCERTAIN.search(candidate)
+            or not _METHOD.search(candidate)
+            or not _PORT.search(candidate)
+        ):
             continue
-        if re.fullmatch(
-            r"[^→:!?\n]{1,95}\s*(?:→|->|⇒)\s*[^→:!?\n]{1,95}:\s*"
-            r"(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+\S+.*",
-            candidate,
-            re.I,
-        ) and _PORT.search(candidate):
-            yield candidate
+        contract: re.Match[str] | None = _DIRECTED.fullmatch(candidate)
+        if contract and len(re.findall(r"→|->|⇒", candidate)) == 1:
+            yield DirectedCall(
+                ref, contract["caller"].strip(" «»“”\"'"), contract["receiver"].strip(" «»“”\"'")
+            )
+
+
+def directed_calls(context: FirstDesignContext) -> tuple[DirectedCall, ...]:
+    return tuple(
+        dict.fromkeys(
+            route
+            for alias, ground in context.grounds.items()
+            for quote in _quotes(ground.evidence)
+            for route in _explicit_routes(alias, quote)
+        )
+    )
 
 
 def covers_directed_apis(context: FirstDesignContext, design: FirstDesign) -> bool:
-    """Report an omitted call or name mismatch without guessing the intended recipient."""
-    for alias, ground in context.grounds.items():
-        for quote in _quotes(ground.evidence):
-            for route in _explicit_routes(quote):
-                if not any(
-                    alias in call.refs and _applies(route, call, design) for call in design.calls
-                ):
-                    return False
-    return True
+    """Check the same nominal endpoints that were supplied as structured evidence."""
+    names: dict[str, str] = {p.key: p.name.casefold() for p in design.participants}
+    supplied: set[DirectedCall] = {
+        DirectedCall(ref, names[call.caller], names[call.target])
+        for call in design.calls
+        for ref in call.refs
+    }
+    return all(
+        DirectedCall(route.ref, route.caller.casefold(), route.receiver.casefold()) in supplied
+        for route in directed_calls(context)
+    )
 
 
 def _from_pin(

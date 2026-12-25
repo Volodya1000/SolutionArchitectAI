@@ -8,7 +8,11 @@ from solution_architect_ai.application.internal.architecture.proposals.interacti
     interaction_row,
 )
 from solution_architect_ai.application.models.inbound.data_models import InteractionRow
-from solution_architect_ai.application.models.inbound.first_design import PreviousItem, PriorDesign
+from solution_architect_ai.application.models.inbound.first_design import (
+    PreviousItem,
+    PreviousTransport,
+    PriorDesign,
+)
 from solution_architect_ai.domain.architecture.common import ApprovalStatus
 from solution_architect_ai.domain.architecture.model import (
     ArchitectureModel,
@@ -66,18 +70,38 @@ def _purpose(item: ArchitectureObject | Relationship) -> str:
     return item.provenance.basis[0] if item.provenance.basis else ""
 
 
-def _contract(item: Relationship, model: ArchitectureModel) -> tuple[str, ...]:
+def _transport(item: Relationship, model: ArchitectureModel) -> PreviousTransport | None:
     if item.kind != RelationshipKind.INTERACTION:
-        return ()
+        return None
     call: InteractionRow = interaction_row(item, model)
-    values: tuple[str | None, ...] = (
-        call.interface.name if call.interface else None,
-        call.protocol,
-        call.port,
-        call.security,
-        call.mode,
+    settings: PreviousTransport = PreviousTransport(
+        endpoint=call.interface.name if call.interface else None,
+        protocol=call.protocol,
+        port=call.port,
+        security=call.security,
+        mode=call.mode,
     )
-    return tuple(v for v in values if v)
+    return settings if settings.contract else None
+
+
+def _previous_link(
+    item: Relationship, model: ArchitectureModel, names: dict[UUID, str], calls: dict[UUID, str]
+) -> PreviousItem:
+    transport: PreviousTransport | None = _transport(item, model)
+    return PreviousItem(
+        name=item.name,
+        kind=item.kind.value,
+        purpose=_purpose(item),
+        source=names[item.source_id],
+        target=names[item.target_id],
+        data=tuple(names[d] for d in item.semantics.data_ids),
+        contract=transport.contract if transport else (),
+        transport=transport,
+        call=calls[item.semantics.interaction_id] if item.semantics.interaction_id else None,
+        access=item.semantics.access_mode.value
+        if item.kind == RelationshipKind.DATA_FLOW
+        else None,
+    )
 
 
 def previous_design(
@@ -110,22 +134,7 @@ def previous_design(
             for o in model.objects
             if o.kind != ObjectKind.INTERFACE
         ),
-        links=tuple(
-            PreviousItem(
-                name=r.name,
-                kind=r.kind.value,
-                purpose=_purpose(r),
-                source=names[r.source_id],
-                target=names[r.target_id],
-                data=tuple(names[d] for d in r.semantics.data_ids),
-                contract=_contract(r, model),
-                call=calls[r.semantics.interaction_id] if r.semantics.interaction_id else None,
-                access=r.semantics.access_mode.value
-                if r.kind == RelationshipKind.DATA_FLOW
-                else None,
-            )
-            for r in model.relationships
-        ),
+        links=tuple(_previous_link(r, model, names, calls) for r in model.relationships),
         decisions=tuple(d.proposal for d in model.decisions),
         alternatives=tuple(d.alternative for d in model.decisions),
     )

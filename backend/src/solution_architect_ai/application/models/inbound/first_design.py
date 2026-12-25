@@ -16,6 +16,25 @@ type Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1
 type Digest = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
 
 
+class PreviousTransport(ImmutableDTO):
+    endpoint: str | None = None
+    protocol: str | None = None
+    port: str | None = None
+    security: str | None = None
+    mode: str | None = None
+
+    @property
+    def contract(self) -> tuple[str, ...]:
+        values: tuple[str | None, ...] = (
+            self.endpoint,
+            self.protocol,
+            self.port,
+            self.security,
+            self.mode,
+        )
+        return tuple(value for value in values if value)
+
+
 class PreviousItem(ImmutableDTO):
     name: str
     kind: str
@@ -24,6 +43,9 @@ class PreviousItem(ImmutableDTO):
     target: str | None = None
     data: tuple[str, ...] = ()
     contract: tuple[str, ...] = ()
+    transport: PreviousTransport | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     owner: str | None = Field(default=None, exclude_if=lambda value: value is None)
     storage: str | None = Field(default=None, exclude_if=lambda value: value is None)
     call: str | None = Field(default=None, exclude_if=lambda value: value is None)

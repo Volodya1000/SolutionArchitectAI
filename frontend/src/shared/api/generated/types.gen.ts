@@ -5706,6 +5706,33 @@ export type PreviousItem = {
    * Target
    */
   target: string | null;
+  transport?: PreviousTransport | null;
+};
+
+/**
+ * PreviousTransport
+ */
+export type PreviousTransport = {
+  /**
+   * Endpoint
+   */
+  endpoint: string | null;
+  /**
+   * Mode
+   */
+  mode: string | null;
+  /**
+   * Port
+   */
+  port: string | null;
+  /**
+   * Protocol
+   */
+  protocol: string | null;
+  /**
+   * Security
+   */
+  security: string | null;
 };
 
 /**

@@ -270,6 +270,20 @@ def test_common_method_must_be_explicitly_shared() -> None:
     )
 
 
+def test_directed_contracts_in_model_context_keep_exact_endpoints_and_current_pin() -> None:
+    quote: str = (
+        "R-02. Экран → «База №2»: GET /state по HTTPS, порт 8443. "
+        "База №2 → Регистр: GET /status HTTPS, порт 443. "
+        "Возможно База №2 → Архив: GET /state HTTPS, порт 9443."
+    )
+    data: object = json.loads(first_messages(context(quote))[1].content)
+    assert isinstance(data, dict)
+    assert data["directed_calls"] == [
+        {"ref": "R1", "caller": "Экран", "receiver": "База №2"},
+        {"ref": "R1", "caller": "База №2", "receiver": "Регистр"},
+    ]
+
+
 def test_common_mode_does_not_spread_an_endpoint_specific_port_to_another_call() -> None:
     design: FirstDesign = two_calls()
     names: dict[str, str] = {

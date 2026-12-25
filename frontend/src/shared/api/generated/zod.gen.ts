@@ -1530,6 +1530,17 @@ export const zPrepareRefinement = z.object({
 });
 
 /**
+ * PreviousTransport
+ */
+export const zPreviousTransport = z.object({
+  endpoint: z.string().nullable(),
+  mode: z.string().nullable(),
+  port: z.string().nullable(),
+  protocol: z.string().nullable(),
+  security: z.string().nullable(),
+});
+
+/**
  * PreviousItem
  */
 export const zPreviousItem = z.object({
@@ -1544,6 +1555,7 @@ export const zPreviousItem = z.object({
   source: z.string().nullable(),
   storage: z.string().nullish(),
   target: z.string().nullable(),
+  transport: zPreviousTransport.nullish(),
 });
 
 /**

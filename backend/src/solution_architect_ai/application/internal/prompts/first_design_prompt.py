@@ -4,6 +4,9 @@ from typing import Final
 
 from pydantic import JsonValue
 
+from solution_architect_ai.application.internal.architecture.initial.connection_evidence import (
+    directed_calls,
+)
 from solution_architect_ai.application.internal.architecture.initial.context import (
     FirstDesignContext,
     active_requirements,
@@ -19,7 +22,7 @@ from solution_architect_ai.domain.architecture.requirements import Requirement, 
 from solution_architect_ai.domain.documents import SourceLocator
 from solution_architect_ai.domain.messages import MessageRole
 
-FIRST_PROMPT_VERSION: Final = "initial-design/22"
+FIRST_PROMPT_VERSION: Final = "initial-design/24"
 INSTRUCTIONS: Final = " ".join(
     (
         "Design a first logical draft from the accepted analysis. Return one result. "
@@ -110,7 +113,7 @@ INSTRUCTIONS: Final = " ".join(
         "exactly key, name, purpose and refs. Do not emit calls or flows. Use [] for absent query_inputs, "
         "specified_fields and assumptions. Check every alias in decisions occurs in at least one refs list. "
         "REQUIRED CONTENT of constraints: walk R1, R2, ... in order. For EACH obligation write a "
-        "separate complete rule with its R number, exact applicability, trigger, enforcing element "
+        "separate complete rule with exact applicability, trigger, enforcing element "
         "and observable_effect. Include ALL visible results for each affected party, including refreshed state "
         "after contention. Separate every exception from the general case with its own trigger "
         "and effect. A deferral leaves the action pending. Never add cancellation or fallback.  "
@@ -126,8 +129,10 @@ INSTRUCTIONS: Final = " ".join(
         "CITATION CHECK: for each documented_existing participant, copy the shortest phrase that "
         "clearly names that actor or system exactly as spelled in a single requirements[R].quotes entry. "
         "Match case, grammar, punctuation and spacing. Cite that exact R in participant.refs. "
-        "Do not use a title-cased name, analysis paraphrase or an answer as a quote. Audit all "
-        "participants again when repairing. If existence is not documented, use unconfirmed_external "
+        "Do not recase or paraphrase a quote. This restriction applies to existence_quote ONLY; "
+        "participant.name must use a natural title in the nominative. Audit all "
+        "participants again when repairing. Keep an inflected quote in existence_quote separate "
+        "from the participant name in nominative case. If existence is not documented, use unconfirmed_external "
         "and null. Do not change the origin of a documented system just to bypass the check.",
         "CHECK CONNECTIVITY before returning the complete proposal: enumerate every participant key "
         "except actors. Each must literally occur in at least one routes[].call_path, datasets[].owner "
@@ -167,6 +172,10 @@ INSTRUCTIONS: Final = " ".join(
         "common basis. Keep authorization, directory lookups and end-user results separate. "
         "When copying an existence_quote, take only the participant's exact name as spelled in "
         "the cited text including inflection. Do not rewrite it. Keep all these checks on every repair.",
+        "FINAL API CHECK. When directed_calls is present, treat these as current evidence. Each pair "
+        "must match participant names exactly. Replace conflicting old names everywhere. For each "
+        "pair put the caller key immediately before the receiver key in a route.call_path. Include "
+        "its ref in invocation.refs. These are hops of one route when data pass through unchanged.",
     )
 )
 
@@ -210,6 +219,10 @@ def reading_order(context: FirstDesignContext) -> str:
         if linked:
             by_requirement[f"R{index}"] = linked
     payload["decisions_by_requirement"] = by_requirement
+    if calls := directed_calls(context):
+        payload["directed_calls"] = [
+            {"ref": call.ref, "caller": call.caller, "receiver": call.receiver} for call in calls
+        ]
     return json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
 
 

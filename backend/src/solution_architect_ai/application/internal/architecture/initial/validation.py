@@ -321,9 +321,8 @@ def validate_response(
             "missing_explicit_call",
             rule="missing_explicit_call",
             feedback=(
-                "A supplied API contract has no matching directed call. For each "
-                "'Caller → Receiver: METHOD /path ... port' use those exact participant names, "
-                "including grammatical case, correct initiation direction and its R key in the call refs."
+                "Use EXACT directed_calls caller/receiver as participant names even if previous names differ. "
+                "Put their keys in call_path in that order and include ref in invocation.refs."
             ),
         )
         _validate_requested_data(design)

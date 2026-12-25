@@ -205,7 +205,9 @@ async def test_arbitrary_brd_generates_pinned_graph_through_real_structured_work
 
 
 @pytest.mark.anyio
-async def test_invalid_citation_is_corrected_within_bounded_requests() -> None:
+async def test_invalid_citation_is_corrected_within_bounded_requests(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     valid: str = response_fixture().model_dump_json()
     model: ScriptedModel = ScriptedModel([valid.replace(SOURCE_TEXT, "Invented quote"), valid])
     result: SketchGraph = await agent_fixture(model).generate_sketch(
@@ -215,6 +217,9 @@ async def test_invalid_citation_is_corrected_within_bounded_requests() -> None:
     )
     assert result.edges[0].evidence[0].quote == SOURCE_TEXT
     assert len(model.requests) == 2
+    assert "reason=evidence_invalid quote_not_in_referenced_source" in caplog.text
+    assert "Invented quote" not in caplog.text
+    assert SOURCE_TEXT not in caplog.text
 
 
 @pytest.mark.anyio
