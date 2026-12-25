@@ -40,13 +40,18 @@ function DecisionSubject({ proposal: p }: { proposal: ProposalView }) {
       <div>
         <h3>{subject}</h3>
         <p>
-          {author && <>{author} · </>}Запрос · {p.author_name} · Базовая редакция №{p.base_version}{' '}
-          · <time dateTime={p.created_at}>{new Date(p.created_at).toLocaleString('ru-RU')}</time>
+          {author && <>{author} · </>}
+          {p.author_name !== 'Локальный архитектор' && <>Запрос · {p.author_name} · </>}На основе
+          редакции №{p.base_version} ·{' '}
+          <time dateTime={p.created_at}>{new Date(p.created_at).toLocaleString('ru-RU')}</time>
         </p>
       </div>
       {p.decision_actor_name && <span>Решение · {p.decision_actor_name}</span>}
     </>
   );
+}
+function isFirstArchitecture(p: ProposalView) {
+  return p.first_design && 'digest' in p.requirement && !p.requirement.previous?.replaces_draft;
 }
 function DecisionOutcome({ proposal: p }: { proposal: ProposalView }) {
   const ready = p.status === 'ready';
@@ -64,7 +69,10 @@ function DecisionOutcome({ proposal: p }: { proposal: ProposalView }) {
               артефакты, нажмите «Принять в черновик».{' '}
             </>
           )}
-          Принятие создаст черновик №{p.base_version + 1} без публикации.{' '}
+          {isFirstArchitecture(p)
+            ? 'Это первая архитектура. В историю уже вошли подготовка требований и привязка к ветке Git. '
+            : ''}
+          Принятие создаст редакцию №{p.base_version + 1} без публикации.{' '}
           {p.actions.includes('reject') && (
             <>Отказ сохранит причину и оставит №{p.base_version} без изменений.</>
           )}

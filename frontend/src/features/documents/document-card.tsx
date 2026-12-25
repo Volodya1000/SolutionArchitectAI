@@ -9,22 +9,26 @@ import { QueryError } from '../../shared/ui/feedback/query-error';
 import { documentVersionLabel } from '../../shared/ui/labels/resource-labels';
 import { TaskLink as Link } from '../../shared/ui/navigation/task-link';
 import { UploadForm } from './upload/upload-form';
+import { QuickSketch } from './versions/quick-sketch';
 import { LatestVersionChoice } from './versions/latest-version-choice';
+import { VersionComparison } from './versions/version-comparison';
 
 export function DocumentCard({
   document,
   selected,
   toggle,
+  selectVersion,
 }: {
   document: Document;
   selected: ReadonlySet<string>;
   toggle: (id: string) => void;
+  selectVersion: (ids: string[], id: string) => void;
 }) {
   const scope = useTaskScope();
   const [expanded, setExpanded] = useState(false);
   const versions = useQuery({
     ...documentVersionsOptions(scope, document.file_id),
-    enabled: expanded,
+    enabled: expanded || selected.size > 1,
   });
   return (
     <article className="surface-card document-card">
@@ -39,18 +43,23 @@ export function DocumentCard({
           variant="outline"
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
-          aria-label={`История версий ${document.name}`}
+          aria-label={
+            expanded ? `Скрыть историю ${document.name}` : `История версий ${document.name}`
+          }
         >
-          История версий
+          {expanded ? 'Скрыть историю' : 'История версий и загрузка новой'}
         </Button>
       </div>
-      <LatestVersionChoice
-        latest={document.latest_version}
-        versions={versions.data}
-        selected={selected}
-        toggle={toggle}
-        name={document.name}
-      />
+      {!expanded && (
+        <LatestVersionChoice
+          latest={document.latest_version}
+          versions={versions.data}
+          selected={selected}
+          toggle={toggle}
+          name={document.name}
+        />
+      )}
+      <DocumentActions document={document} selected={selected} versions={versions.data} />
       {expanded && (
         <>
           {versions.isPending && <p role="status">Загружаем версии…</p>}
@@ -60,6 +69,23 @@ export function DocumentCard({
               retry={() => {
                 void versions.refetch();
               }}
+            />
+          )}
+          {versions.data && (
+            <p>
+              Отметьте версии, которые нужно передать ИИ. Флажок последней версии связан с выбором
+              на карточке.
+            </p>
+          )}
+          {versions.data && (
+            <VersionComparison
+              versions={versions.data}
+              choose={(id) =>
+                selectVersion(
+                  versions.data.map((v) => v.version_id),
+                  id,
+                )
+              }
             />
           )}
           {versions.data && (
@@ -95,6 +121,32 @@ export function DocumentCard({
   );
 }
 
+function DocumentActions({
+  document,
+  selected,
+  versions,
+}: {
+  document: Document;
+  selected: ReadonlySet<string>;
+  versions: DocumentVersion[] | undefined;
+}) {
+  return (
+    <>
+      {document.latest_version && (
+        <div className="sketch-shortcut">
+          <QuickSketch key={document.latest_version.version_id} version={document.latest_version} />
+          <small>По последней версии, без подготовки черновика</small>
+        </div>
+      )}
+      {versions && versions.filter((v) => selected.has(v.version_id)).length > 1 && (
+        <p className="notice" role="alert">
+          Выбрано несколько версий «{document.name}». ИИ прочтёт их вместе и может найти
+          противоречия. Для обновления выберите только новую версию.
+        </p>
+      )}
+    </>
+  );
+}
 function VersionRow({
   version,
   versions,

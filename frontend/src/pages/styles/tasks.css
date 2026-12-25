@@ -179,6 +179,49 @@
   border-radius: 6px;
 }
 
+.fresh-task-dialog {
+  width: min(27rem, calc(100% - 24px));
+  padding: 22px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.fresh-task-dialog::backdrop {
+  background: #10101a88;
+}
+
+.fresh-task-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fresh-task-dialog h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.fresh-task-dialog p {
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 12px 0 20px;
+}
+
+.fresh-task-dialog label {
+  font-size: 14px;
+}
+
+.fresh-task-dialog input {
+  min-height: 42px;
+  font-size: 16px;
+}
+
 .mobile-menu .task-picker {
   margin-bottom: 14px;
 }

@@ -98,6 +98,25 @@
   margin: 5px 0 10px;
 }
 
+.diff-filter {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-block: 12px;
+}
+.diff-filter input {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  width: min(100%, 420px);
+}
+.diff-filter span {
+  color: var(--muted);
+}
 .repository-diff-field h5 {
   margin: 10px 0 5px;
   font-size: 12px;

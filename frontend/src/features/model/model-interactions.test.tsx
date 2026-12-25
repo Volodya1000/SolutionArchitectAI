@@ -7,6 +7,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { TaskContext, createTaskScope } from '../../shared/api/scope/task-context';
 import { sessionStore } from '../../shared/storage/session-storage';
+import { dialogueSchema } from '../../shared/api/resources/proposals';
 import {
   proposalChoicesFixture,
   proposalReceiptFixture,
@@ -108,6 +109,7 @@ function mount(tab: string, extra: Record<string, string> = {}) {
           <Routes>
             <Route path="/model" element={<ModelWorkspace />} />
             <Route path="/tasks/:task/chats/:chat" element={<p>Обсуждение</p>} />
+            <Route path="/tasks/:task/proposals/:id" element={<p>Проверка предложения</p>} />
           </Routes>
           <Address />
         </MemoryRouter>
@@ -226,6 +228,110 @@ it('shows systems and interface properties with identifiers collapsed and pins a
       },
     }),
   ]);
+});
+
+function connectionRequests(digest: string) {
+  const commands: unknown[] = [];
+  const chatId = proposalReceiptFixture().chat_id;
+  server.use(
+    http.get('/api/tasks/:task/chats', () => HttpResponse.json([])),
+    http.post('/api/tasks/:task/chats', () =>
+      HttpResponse.json({
+        id: chatId,
+        task_id: modelData.task_id,
+        title: 'Параметры вызова',
+        created_at: '2026-12-11T00:00:00Z',
+        state: 'open',
+      }),
+    ),
+    http.get('/api/tasks/:task/chats/:chat/proposal-choices', () =>
+      HttpResponse.json({
+        ...proposalChoicesFixture,
+        base_version: modelSource.version,
+        base_digest: digest,
+        analysis_digest: 'b'.repeat(64),
+        views: modelViews,
+      }),
+    ),
+    http.post('/api/tasks/:task/chats/:chat/proposals', async ({ request }) => {
+      commands.push(await request.json());
+      return HttpResponse.json(proposalReceiptFixture());
+    }),
+  );
+  return commands;
+}
+
+async function editPort(port: string) {
+  const user = userEvent.setup();
+  server.use(
+    http.get('/api/tasks/:task/diagram-sources', () =>
+      HttpResponse.json([{ source: modelSource, label: 'Черновик №2' }]),
+    ),
+  );
+  mount('matrix');
+  await user.click(
+    await screen.findByRole('button', { name: /Изменить параметры вызова «Запрос справочника»/ }),
+  );
+  const editor = within(screen.getByRole('dialog', { name: 'Параметры вызова' }));
+  expect(editor.getByLabelText('Интерфейс или метод')).toHaveValue('API справочника подразделений');
+  expect(editor.getByLabelText('Протокол')).toHaveValue('HTTPS');
+  const input = editor.getByLabelText('Порт');
+  expect(input).toHaveValue('443');
+  await user.clear(input);
+  await user.type(input, port);
+  await user.click(editor.getByRole('button', { name: 'Проверить изменения' }));
+}
+
+it('keeps older matrices read-only and offers the current draft before starting a change', async () => {
+  mount('matrix');
+  const matrix = await screen.findByRole('region', { name: 'Матрица вызовов' });
+  expect(
+    within(matrix).queryByRole('button', { name: /Изменить параметры/ }),
+  ).not.toBeInTheDocument();
+  expect(within(matrix).getByRole('link', { name: 'откройте текущий черновик' })).toHaveAttribute(
+    'href',
+    '/tasks/' + modelData.task_id + '/model?section=interactions&tab=matrix',
+  );
+});
+
+it('prepares a proposal for just the changed port on the selected call', async () => {
+  const commands = connectionRequests(modelSource.digest);
+  await editPort('8443');
+  expect(await screen.findByText('Проверка предложения')).toBeVisible();
+  const command = dialogueSchema.parse(commands[0]);
+  expect(command.operation_id).toMatch(/^[\da-f-]{36}$/);
+  expect(commands).toEqual([
+    {
+      operation_id: command.operation_id,
+      expected_version: modelSource.version,
+      expected_digest: modelSource.digest,
+      expected_base_head: proposalChoicesFixture.base_head,
+      expected_observed_head: proposalChoicesFixture.observed_head,
+      analysis_digest: 'b'.repeat(64),
+      view_id: interactionViewId,
+      subject_id: interactionId,
+      intent: 'change',
+      design_scope: 'architecture_dialogue',
+      projection: 'interactions',
+      confirm_evidence: true,
+      request_text:
+        'Изменить параметры вызова Сервис загрузки данных → Система учёта подразделений',
+      connection_edit: { port: 8443 },
+    },
+  ]);
+});
+
+it('refuses to submit settings against a newer model while retaining the edit', async () => {
+  const commands = connectionRequests('d'.repeat(64));
+  await editPort('8443');
+  expect(await screen.findByRole('alert')).toHaveTextContent('Откройте текущий черновик');
+  expect(screen.getByLabelText('Порт')).toHaveValue('8443');
+  expect(commands).toEqual([]);
+});
+
+it('shows a port range correction without creating a discussion', async () => {
+  await editPort('65536');
+  expect(screen.getByRole('alert')).toHaveTextContent('от 1 до 65535');
 });
 
 it('sends an interaction proposal scope and target rather than a data-flow command', async () => {

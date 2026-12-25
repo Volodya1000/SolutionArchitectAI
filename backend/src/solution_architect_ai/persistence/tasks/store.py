@@ -21,6 +21,7 @@ from solution_architect_ai.application.models.outbound.publication_models import
     PublicationIntent,
 )
 from solution_architect_ai.application.models.outbound.task_models import ProjectScope, TaskIntent
+from solution_architect_ai.domain.task_branches import task_branch_ref
 from solution_architect_ai.persistence.architecture.models import AnalysisImportRow
 from solution_architect_ai.persistence.architecture.operation_models import ArchitectureOperationRow
 from solution_architect_ai.persistence.architecture.operation_store import (
@@ -142,7 +143,7 @@ class SqlAlchemyTaskStore:
             project_id=scope.project_id,
             title=command.title,
             repository_id=scope.repository_id,
-            branch_ref=f"refs/heads/task/{task_id}",
+            branch_ref=task_branch_ref(task_id, command.title),
             git_state=TaskGitState.INITIALIZING.value,
             creation_workspace_id=scope.workspace_id,
             creation_operation_id=command.operation_id,

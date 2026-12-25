@@ -15,6 +15,11 @@ function isCurrent(
 ) {
   return pins?.base_version === draft.version;
 }
+export function launchLabel(draft: DraftView) {
+  return draft.model?.objects.length
+    ? 'Обновить архитектуру по требованиям'
+    : 'Предложить архитектуру';
+}
 export function FirstLaunch({
   draft,
   chatId,
@@ -49,6 +54,7 @@ export function FirstLaunch({
       expected_observed_head: pins.observed_head,
       analysis_digest: analysis.digest,
       confirm_evidence: true,
+      replace_existing: Boolean(draft.model?.objects.length),
       selection: null,
     });
   };
@@ -88,7 +94,7 @@ export function FirstLaunch({
       )}
       {current && !command.pending && (
         <Button disabled={busy} onClick={start}>
-          Предложить архитектуру
+          {launchLabel(draft)}
         </Button>
       )}
       <FirstOutcome command={command} />

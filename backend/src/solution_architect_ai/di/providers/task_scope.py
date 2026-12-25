@@ -43,6 +43,9 @@ from solution_architect_ai.application.services.document_service import Document
 from solution_architect_ai.application.services.extraction_retry_service import (
     ExtractionRetryService,
 )
+from solution_architect_ai.application.services.requirement_brief_service import (
+    RequirementBriefService,
+)
 from solution_architect_ai.application.services.requirement_refinement_service import (
     RequirementRefinementService,
 )
@@ -217,6 +220,7 @@ class ScopedConversationFactory:
             await container.get(ExtractionRetryService),
             await container.get(RequirementRefinementService),
             await container.get(AnswerReviewService),
+            await container.get(RequirementBriefService),
         )
 
     async def workers_for_task(self, task_id: UUID) -> TaskWorkers:

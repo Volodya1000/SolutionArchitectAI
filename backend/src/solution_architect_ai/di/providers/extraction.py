@@ -52,12 +52,16 @@ from solution_architect_ai.application.internal.workflows.extraction.extraction_
 from solution_architect_ai.application.internal.workflows.generation_runtime import (
     GenerationRuntime,
 )
+from solution_architect_ai.application.internal.workflows.review_generation import ReviewGeneration
 from solution_architect_ai.application.internal.workflows.structured_output_generator import (
     StructuredOutputGenerator,
 )
 from solution_architect_ai.application.models.inbound.extraction_models import StoredModelProfile
 from solution_architect_ai.application.models.inbound.model_profile import (
     StructuredMode,
+)
+from solution_architect_ai.application.protocols.outbound.brief_protocols import (
+    RequirementBriefStore,
 )
 from solution_architect_ai.application.protocols.outbound.capacity_protocols import (
     HeartbeatScheduler,
@@ -91,6 +95,9 @@ from solution_architect_ai.application.services.extraction_retry_service import 
 from solution_architect_ai.application.services.model_connection_service import (
     ModelConnectionService,
 )
+from solution_architect_ai.application.services.requirement_brief_service import (
+    RequirementBriefService,
+)
 from solution_architect_ai.application.services.requirements_extraction_service import (
     RequirementsExtractionService,
 )
@@ -109,6 +116,9 @@ from solution_architect_ai.persistence.extractions.extraction_retry_store import
     SqlAlchemyExtractionRetryStore,
 )
 from solution_architect_ai.persistence.extractions.extraction_store import SqlAlchemyExtractionStore
+from solution_architect_ai.persistence.extractions.requirement_briefs import (
+    SqlAlchemyRequirementBriefStore,
+)
 from solution_architect_ai.persistence.queries import DEFAULT_TASK_ID
 from solution_architect_ai.persistence.store_context import SqlAlchemyStoreContext
 
@@ -147,6 +157,19 @@ class ExtractionProvider(ClarificationProvider):
 
     extraction_retry_service: CompositeDependencySource = provide(
         ExtractionRetryService, scope=Scope.APP
+    )
+
+    @provide(scope=Scope.APP)
+    def brief_store_context(
+        self, database_sessions: async_sessionmaker[AsyncSession], actor: ActorContext
+    ) -> StoreContext[RequirementBriefStore]:
+        return SqlAlchemyStoreContext(
+            database_sessions, partial(SqlAlchemyRequirementBriefStore, task_id=actor.task_id)
+        )
+
+    review_generation: CompositeDependencySource = provide(ReviewGeneration, scope=Scope.APP)
+    requirement_brief_service: CompositeDependencySource = provide(
+        RequirementBriefService, scope=Scope.APP
     )
     clarification_source_correction: CompositeDependencySource = provide(
         ClarificationSourceCorrection, scope=Scope.APP

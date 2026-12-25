@@ -1,17 +1,24 @@
 import json
 from dataclasses import replace
 from datetime import UTC, datetime
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
+from backend.test_helpers.architecture_pin_boundaries import pinned_boundary_model
 from pydantic import ValidationError
 
-from backend.test_helpers.architecture_pin_boundaries import pinned_boundary_model
 from solution_architect_ai.application.errors.proposal_errors import (
     ProposalBaseChanged,
     ProposalFailure,
 )
 from solution_architect_ai.application.errors.structured_errors import StructuredGenerationFailure
+from solution_architect_ai.application.internal.architecture.initial.candidate import (
+    allocate,
+    initial_preview,
+)
+from solution_architect_ai.application.internal.architecture.initial.connection_evidence import (
+    proven_connections,
+)
 from solution_architect_ai.application.internal.architecture.initial.context import (
     FirstDesignContext,
     first_context,
@@ -21,6 +28,14 @@ from solution_architect_ai.application.internal.architecture.initial.validation 
     validate_design,
     validate_response,
 )
+from solution_architect_ai.application.internal.architecture.proposals.design_revision import (
+    previous_design,
+    require_replaceable,
+)
+from solution_architect_ai.application.internal.architecture.proposals.interaction_projection import (
+    model_interactions,
+)
+from solution_architect_ai.application.internal.models.design_preview_models import DesignPreview
 from solution_architect_ai.application.internal.models.first_design_models import (
     DesignPacket,
     Exchange,
@@ -35,24 +50,36 @@ from solution_architect_ai.application.internal.validation.structured_response_v
 from solution_architect_ai.application.internal.validation.validation_errors import (
     EvidenceValidationFailure,
 )
+from solution_architect_ai.application.models.inbound.data_models import InteractionRow
+from solution_architect_ai.application.models.inbound.diagram_models import DraftDiagramSource
 from solution_architect_ai.application.models.inbound.first_design import (
     FirstDesign,
+    FirstDesignBasis,
+    FirstReview,
     FirstSelection,
     ItemEdit,
+    PriorDesign,
+    ProvenConnection,
+)
+from solution_architect_ai.application.models.inbound.proposal_models import (
+    ProposalBasis,
+    ProposalIdentity,
+    ProposalView,
 )
 from solution_architect_ai.domain.architecture.analysis import AnalysisAnswer, AnalysisQuestion
 from solution_architect_ai.domain.architecture.common import EntityRevision
 from solution_architect_ai.domain.architecture.model import ArchitectureModel
 from solution_architect_ai.domain.architecture.requirements import Requirement, SourcePin
 from solution_architect_ai.domain.documents import LocatorKind, SourceLocator
+from solution_architect_ai.persistence.architecture.codec import JsonArchitectureCodec
 from tools.fake_llm.initial import initial_answer
 
 
-def context() -> FirstDesignContext:
+def context(quote: str = "Retain sales") -> FirstDesignContext:
     model: ArchitectureModel = pinned_boundary_model(uuid4())
     assert model.analysis
     active: Requirement = model.requirements[0]
-    pin: SourcePin = replace(active.evidence[0], quote="Retain sales")
+    pin: SourcePin = replace(active.evidence[0], quote=quote)
     old: Requirement = replace(
         active,
         id=uuid4(),
@@ -62,6 +89,8 @@ def context() -> FirstDesignContext:
     return first_context(
         replace(
             model,
+            sources=(pin, *old.evidence),
+            rules=tuple(replace(rule, evidence=(pin,)) for rule in model.rules),
             requirements=(old, replace(active, evidence=(pin,))),
             analysis=replace(model.analysis, sources=(pin,), completed_at=datetime.now(UTC)),
         )
@@ -75,6 +104,262 @@ def proposal() -> FirstDesign:
     design: FirstDesign | FirstDesignQuestion = response.unpack()
     assert isinstance(design, FirstDesign)
     return design
+
+
+def two_calls() -> FirstDesign:
+    design: FirstDesign = proposal()
+    return design.model_copy(
+        update={
+            "calls": (
+                *design.calls,
+                design.calls[0].model_copy(
+                    update={"key": "audit", "caller": "operator", "target": "intake"}
+                ),
+            )
+        }
+    )
+
+
+def transport_preview() -> tuple[FirstDesignContext, ProposalView, FirstReview, DesignPreview]:
+    quote: str = (
+        "Приём документов → Архив поручений, синхронно, POST /contracts по HTTPS, "
+        "порт 8443, TLS 1.3."
+    )
+    basis: FirstDesignContext = context(quote)
+    design: FirstDesign = proposal()
+    review: FirstReview = FirstReview(
+        design=design,
+        author_id=uuid4(),
+        selection=None,
+        edited=(),
+        connections=proven_connections(basis, design),
+    )
+    identifier: UUID = uuid4()
+    identity: ProposalIdentity = ProposalIdentity(
+        proposal_id=identifier,
+        message_id=identifier,
+        task_id=uuid4(),
+        chat_id=uuid4(),
+        design_scope="initial_architecture",
+        parent_proposal_id=None,
+        request_text="Проект",
+        author_name="Пользователь",
+        created_at=datetime.now(UTC),
+    )
+    assert basis.model.analysis
+    current: FirstDesignBasis = FirstDesignBasis(
+        run_id=basis.model.analysis.run_id,
+        cycle=0,
+        resume_version=0,
+        digest=basis.model.analysis.digest,
+        namespace=identifier,
+        title="Проект",
+    )
+    view: ProposalView = ProposalView.started(
+        identity,
+        ProposalBasis(
+            base_version=1,
+            base_digest="a" * 64,
+            base_head="b" * 40,
+            observed_head="b" * 40,
+            requirement=current,
+            view_id=allocate(identifier, "view"),
+        ),
+        basis.coverage,
+        "test",
+    )
+    preview: DesignPreview = initial_preview(basis, view, review, JsonArchitectureCodec())
+    return basis, view, review, preview
+
+
+def test_rebuild_accepts_bound_interfaces_but_not_an_unrelated_catalogue() -> None:
+    first: DesignPreview
+    _, _, _, first = transport_preview()
+    assert first.candidate
+    require_replaceable(first.candidate)
+    current: PriorDesign = previous_design(first.candidate, "Пересмотреть вызовы", "draft")
+    assert any("8443" in link.contract for link in current.links)
+    assert current.replaces_draft
+    with pytest.raises(ProposalBaseChanged):
+        require_replaceable(replace(first.candidate, selected_object_ids=()))
+
+
+def test_rebuild_keeps_history_separate_without_orphan_decision_references() -> None:
+    view: ProposalView
+    review: FirstReview
+    before: DesignPreview
+    _, view, review, before = transport_preview()
+    assert before.candidate
+    original: ArchitectureModel = before.candidate
+    prior: PriorDesign = previous_design(original, "Проверить новую версию", "draft")
+    updated: FirstDesignContext = first_context(original, previous=prior)
+    assert isinstance(view.requirement, FirstDesignBasis)
+    namespace: UUID = uuid4()
+    new_basis: FirstDesignBasis = view.requirement.model_copy(
+        update={"namespace": namespace, "previous": prior}
+    )
+    new_view: ProposalView = view.model_copy(
+        update={
+            "requirement": new_basis,
+            "view_id": allocate(namespace, "view"),
+            "proposal_id": namespace,
+            "message_id": namespace,
+        }
+    )
+    after: DesignPreview = initial_preview(updated, new_view, review, JsonArchitectureCodec())
+    assert after.status == "ready", after.diagnostics
+    assert after.candidate
+    assert len(after.candidate.decisions) == len(original.decisions)
+    assert {d.id for d in original.decisions}.isdisjoint(d.id for d in after.candidate.decisions)
+    assert original.views[0].id != after.candidate.views[0].id
+
+
+def test_first_candidate_binds_accepted_brd_to_the_real_call_matrix() -> None:
+    basis: FirstDesignContext
+    view: ProposalView
+    preview: DesignPreview
+    basis, view, _, preview = transport_preview()
+    assert basis.model.analysis
+    assert preview.status == "ready", preview.diagnostics
+    assert preview.candidate
+    assert preview.candidate_digest
+    source: DraftDiagramSource = DraftDiagramSource(version=2, digest=preview.candidate_digest)
+    row: InteractionRow
+    (row,) = model_interactions(
+        preview.candidate, source, view.task_id, source.digest, "Проект"
+    ).interactions
+    assert row.interface
+    assert row.interface.name == "POST /contracts"
+    assert (row.protocol, row.port, row.security, row.mode) == (
+        "HTTPS",
+        "8443",
+        "TLS 1.3",
+        "Синхронный",
+    )
+    assert (row.initiator.name, row.receiver.name) == ("Приём документов", "Архив поручений")
+    assert row.interface.owner == row.receiver
+    assert row.provenance.source_ids == (basis.model.analysis.sources[0].id,)
+
+
+def test_common_method_must_be_explicitly_shared() -> None:
+    quote: str = (
+        "ОБА синхронных вызова используют один и тот же открытый метод "
+        "GET /orders/1 по HTTPS через порт 443 без параметров и авторизации."
+    )
+    assert proven_connections(context(quote), two_calls()) == (
+        ProvenConnection(
+            call_key="save",
+            ref="R1",
+            quote=quote,
+            endpoint="GET /orders/1",
+            protocol="HTTPS",
+            port=443,
+            mode="Синхронный",
+            security="Без авторизации",
+        ),
+        ProvenConnection(
+            call_key="audit",
+            ref="R1",
+            quote=quote,
+            endpoint="GET /orders/1",
+            protocol="HTTPS",
+            port=443,
+            mode="Синхронный",
+            security="Без авторизации",
+        ),
+    )
+
+
+def test_common_mode_does_not_spread_an_endpoint_specific_port_to_another_call() -> None:
+    design: FirstDesign = two_calls()
+    names: dict[str, str] = {
+        "operator": "Экран",
+        "intake": "Сервис расписания",
+        "archive": "Каталог музея",
+    }
+    design = design.model_copy(
+        update={
+            "participants": tuple(
+                p.model_copy(update={"name": names[p.key]}) for p in design.participants
+            )
+        }
+    )
+    quote: str = (
+        "ОБА вызова синхронные, без авторизации. "
+        "Экран → Сервис расписания: GET /halls/17/hours по HTTPS, порт 8443. "
+        "Сервис расписания → Каталог музея: GET /halls/17/hours по HTTPS, порт 443."
+    )
+    assert proven_connections(context(quote), design) == (
+        ProvenConnection(
+            call_key="save",
+            ref="R1",
+            quote=quote,
+            endpoint="GET /halls/17/hours",
+            protocol="HTTPS",
+            port=443,
+            mode="Синхронный",
+            security="Без авторизации",
+        ),
+        ProvenConnection(
+            call_key="audit",
+            ref="R1",
+            quote=quote,
+            endpoint="GET /halls/17/hours",
+            protocol="HTTPS",
+            port=8443,
+            mode="Синхронный",
+            security="Без авторизации",
+        ),
+    )
+
+
+def test_distinct_calls_in_one_quote_keep_their_own_transport() -> None:
+    save: str = (
+        "| Приём документов | Архив поручений | POST /orders | HTTPS | 8443 | TLS 1.3 | async |"
+    )
+    audit: str = "«Оператор сверки» → «Приём документов» — GET http://example.test:8080/v2/list"
+    assert proven_connections(context(f"{save}\n{audit}"), two_calls()) == (
+        ProvenConnection(
+            call_key="save",
+            ref="R1",
+            quote=save,
+            endpoint="POST /orders",
+            protocol="HTTPS",
+            port=8443,
+            mode="Асинхронный",
+            security="TLS 1.3",
+        ),
+        ProvenConnection(
+            call_key="audit",
+            ref="R1",
+            quote=audit,
+            endpoint="GET /v2/list",
+            protocol="HTTP",
+            port=8080,
+        ),
+    )
+
+
+@pytest.mark.parametrize(
+    "quote",
+    [
+        "GET /unrelated HTTPS порт 443",
+        "Архив поручений → Приём документов, POST /opposite через порт 8080.",
+        "Приём документов → Архив поручений — не использовать HTTP порт 8080.",
+        "Приём документов → Архив поручений — порт 65536.",
+        "Приём документов → Архив поручений — HTTP или HTTPS.",
+        "Приём документов → Архив поручений — порт 443. Приём документов → Архив поручений — порт 8443.",
+    ],
+)
+def test_inapplicable_or_conflicting_quote_cannot_supply_settings(quote: str) -> None:
+    assert not proven_connections(context(quote), two_calls())
+
+
+def test_no_implicit_default_port_or_security() -> None:
+    quote: str = "«Приём документов» вызывает «Архив поручений» по HTTPS."
+    assert proven_connections(context(quote), two_calls()) == (
+        ProvenConnection(call_key="save", ref="R1", quote=quote, protocol="HTTPS"),
+    )
 
 
 def test_first_design_excludes_historical_requirements() -> None:
@@ -364,6 +649,30 @@ def test_only_historical_reviews_allow_normalized_existence_quotes() -> None:
         validate_value(response, lambda value: validate_response(value, basis))
     assert failed.value.diagnostic is not None
     assert failed.value.diagnostic.isascii()
+
+
+@pytest.mark.parametrize("name", ["R-99", "R88", "R-3"])
+def test_free_text_cannot_invent_a_requirement_with_valid_structured_refs(name: str) -> None:
+    response: FirstDesignResponse = FirstDesignResponse.model_validate(
+        initial_answer(), strict=True
+    )
+    packet: DesignPacket | FirstDesignQuestion = response.result
+    assert isinstance(packet, DesignPacket)
+    updated: FirstDesignResponse = FirstDesignResponse(
+        result=packet.model_copy(update={"rationale": f"Следует из {name}."})
+    )
+    with pytest.raises(EvidenceValidationFailure, match="requirement_reference"):
+        validate_response(updated, context("R-03. See also R-99."))
+
+
+def test_free_text_can_name_the_requirement_declared_in_the_current_source() -> None:
+    question: FirstDesignQuestion = FirstDesignQuestion(
+        tag="needs_input",
+        question="Что означает R-03?",
+        gap="Уточнить срок",
+        dependent_decision="Срок жизни данных",
+    )
+    validate_response(FirstDesignResponse(result=question), context("R-03. Retain sales"))
 
 
 def test_requested_data_crosses_bridge_without_moving_ownership_or_reversing_writes() -> None:

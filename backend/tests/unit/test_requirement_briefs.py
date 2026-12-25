@@ -1,0 +1,143 @@
+from typing import Final
+
+import pytest
+
+from solution_architect_ai.application.internal.policies.requirement_briefs import (
+    changed_conditions,
+    concise_wording,
+)
+
+_REQUEST: Final[str] = (
+    "Когда клиент нажимает кнопку «Мой заказ», экран один раз вызывает сервис. "
+    "Сервис ровно один раз запрашивает заказ. Для обоих вызовов синхронный GET /orders/31 "
+    "по HTTPS, порт 443, без авторизации."
+)
+
+
+def test_remove_discourse_fillers_while_retaining_call_scope_and_multiplicity() -> None:
+    original: str = (
+        "Скажем так, в общем, когда клиент нажимает кнопку «Мой заказ», то в этот момент, "
+        "то есть именно по нажатию этой кнопки, экран один раз вызывает сервис. "
+        "Сервис, в свою очередь, ровно один раз запрашивает заказ. Для обоих вызовов синхронный "
+        "GET /orders/31 по HTTPS, порт 443, без авторизации."
+    )
+    assert concise_wording(original) == _REQUEST
+
+
+def test_condense_administrative_wording_without_dropping_data_path() -> None:
+    original: str = (
+        "Необходимо отметить, что склад осуществляет передачу данных в виде JSON "
+        "\u0441 двумя полями, \u0430 именно itemCode и name. Сервис передаёт этот JSON "
+        "клиенту без изменений."
+    )
+    assert concise_wording(original) == (
+        "Склад передаёт данные в JSON \u0441 двумя полями itemCode и name. "
+        "Сервис передаёт этот JSON клиенту без изменений."
+    )
+
+
+def test_keep_both_failures_verbatim_message_prohibitions_and_manual_retry() -> None:
+    original: str = (
+        "Если, скажем так, произошла ошибка или ответ пуст, то в этом случае экран показывает "
+        "«Ошибка, скажем так, данных нет». Повторять запрос автоматически нельзя. "
+        "Новое нажатие запускает весь процесс заново. Данные не сохраняются."
+    )
+    assert concise_wording(original) == (
+        "Если произошла ошибка или ответ пуст, экран показывает «Ошибка, скажем так, данных нет». "
+        "Повторять запрос автоматически нельзя. Новое нажатие запускает весь процесс заново. "
+        "Данные не сохраняются."
+    )
+
+
+@pytest.mark.parametrize(
+    "original",
+    [
+        "Данные хранятся не более 30 дней.",
+        "По истечении срока сотрудник вправе отказаться.",
+        "Кнопка «Теперь, в свою очередь, выполните вход» меняет состояние.",
+        "Кнопка «Редактор» запускает макрос `Если, скажем так, выполнено`.",
+        "Сейчас доступ ограничен.",
+        "Запустить дважды. Запустить дважды.",
+    ],
+)
+def test_skip_unnecessary_or_unsafe_rewrites(original: str) -> None:
+    assert concise_wording(original) is None
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "protected"),
+    [
+        ("один раз", "", "один"),
+        ("обоих", "последующих", "обоих"),
+        ("синхронный", "асинхронный", "синхронный"),
+        ("443", "80", "443"),
+        ("HTTPS", "HTTP", "HTTPS"),
+        ("GET", "POST", "GET"),
+        ("/orders/31", "/orders/32", "/orders/31"),
+        ("без", "после", "без"),
+        ("«Мой заказ»", "«Другое»", "«Мой заказ»"),
+    ],
+)
+def test_changes_in_protected_values_require_correction(old: str, new: str, protected: str) -> None:
+    assert protected in changed_conditions(_REQUEST, _REQUEST.replace(old, new, 1))
+
+
+def test_preserve_json_fields_negation_disjunction_and_manual_restart() -> None:
+    original: str = (
+        "Сервис передаёт JSON без изменений. Два поля opensAt и closesAt. "
+        "Если ошибка или ответ пуст, экран пишет «Нет». Автоповтор запрещён. "
+        "Новое нажатие запускает процесс заново. Данные не сохраняются."
+    )
+    candidate: str = "Если ошибка, экран пишет «Нет». Данные сохраняются."
+    changed: list[str] = changed_conditions(original, candidate)
+    assert {"opensAt", "closesAt", "или", "не", "без", "запрещён", "заново"} <= set(changed)
+
+
+@pytest.mark.parametrize(
+    "edited",
+    [
+        "JSON передают клиенту без изменений.",
+        "Клиенту передаёт JSON сервис без изменений.",
+    ],
+)
+def test_losing_or_reordering_the_intermediary_is_flagged(edited: str) -> None:
+    source: str = "Сервис передаёт исходный JSON клиенту без изменений."
+    assert "сервис" in changed_conditions(source, edited)
+
+
+@pytest.mark.parametrize(
+    ("source", "edited", "term"),
+    [
+        ("Срок 10 минут.", "Срок 10 дней.", "минут"),
+        ("Ошибка или пустой ответ.", "Ошибка или ответ.", "пустой"),
+        ("Новое нажатие начинает процесс заново.", "Начать заново.", "нажатие"),
+        ("Сохранять данные нельзя.", "Данные нельзя.", "сохранять"),
+    ],
+)
+def test_constraints_are_checked_even_when_numbers_still_match(
+    source: str, edited: str, term: str
+) -> None:
+    assert term in changed_conditions(source, edited)
+
+
+def test_repeated_prohibition_is_removed_only_for_same_action_and_manner() -> None:
+    ban: str = "Повторять операцию автоматически нельзя"
+    redundant: str = ban + ", то есть автоматических повторов быть не должно."
+    assert concise_wording(redundant) == ban + "."
+    assert concise_wording(redundant.replace("автоматических", "ручных")) is None
+    assert concise_wording(redundant.replace("повторов", "платежей")) is None
+
+
+def test_time_pair_retains_explicit_joint_timezone_and_skips_conflicting_zones() -> None:
+    text: str = (
+        "Диспетчер видит время отправления и время прибытия по Минску, то есть "
+        "\u043e\u0431\u0430 значения указаны по минскому времени."
+    )
+    assert concise_wording(text) == (
+        "Диспетчер видит время отправления и прибытия. \u041e\u0431\u0430 значения — по минскому времени."
+    )
+    conflict: str = text.replace("минскому", "самарскому")
+    retained: str | None = concise_wording(conflict)
+    assert retained is not None
+    assert "по Минску" in retained
+    assert "по самарскому времени" in retained

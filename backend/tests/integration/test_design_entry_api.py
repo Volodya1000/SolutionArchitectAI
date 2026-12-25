@@ -6,10 +6,10 @@ from uuid import UUID, uuid4
 
 import httpx
 import pytest
+from backend.test_helpers.architecture_analysis_http import complete_reporting_analysis
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from backend.test_helpers.architecture_analysis_http import complete_reporting_analysis
 from solution_architect_ai.application.models.inbound.architecture_dto import DraftView
 from solution_architect_ai.application.models.inbound.clarification_models import ClarificationView
 from solution_architect_ai.application.models.inbound.document_dto import DocumentVersionView
@@ -226,6 +226,42 @@ async def first_review(client: httpx.AsyncClient, basis: DraftView, task: str) -
     assert child.parent_proposal_id == parent.proposal_id
     assert child.view_id == parent.view_id
     return child
+
+
+async def test_generated_alternative_preserves_parent_and_pins_current_review(
+    analysis_client: httpx.AsyncClient,
+) -> None:
+    client: httpx.AsyncClient = analysis_client
+    task: str = await new_task(client)
+    basis: DraftView = await imported_basis(client, task)
+    assert basis.model
+    assert basis.model.analysis
+    parent: ProposalView = await first_review(client, basis, task)
+    path: str = f"{task}/chats/{parent.chat_id}/proposals"
+    command: dict[str, object] = {
+        "operation_id": str(uuid4()),
+        "expected_version": parent.base_version,
+        "expected_digest": parent.base_digest,
+        "expected_base_head": parent.base_head,
+        "expected_observed_head": parent.observed_head,
+        "design_scope": "initial_architecture",
+        "analysis_digest": basis.model.analysis.digest,
+        "confirm_evidence": True,
+        "change": {
+            "parent_id": str(parent.proposal_id),
+            "review_digest": parent.review_digest,
+            "instruction": "Сравните предыдущий вариант и новый проект.",
+        },
+    }
+    alternative: ProposalView = await dialogue_card(client, path, task, command)
+    assert alternative.status == "ready", alternative.diagnostics
+    assert alternative.parent_proposal_id == parent.proposal_id
+    assert alternative.view_id != parent.view_id
+    assert alternative.base_digest == parent.base_digest
+    assert alternative.requirement.model_dump()["previous"]["source"] == "proposal"
+    original: ProposalView = await reviewed_card(client, f"{task}/proposals/{parent.proposal_id}")
+    assert original.status == "ready"
+    assert original.review_digest == parent.review_digest
 
 
 def accept_payload(proposal: ProposalView) -> dict[str, object]:

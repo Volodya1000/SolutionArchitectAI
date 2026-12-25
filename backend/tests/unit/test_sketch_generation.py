@@ -229,6 +229,14 @@ async def test_oversized_input_is_rejected_before_provider_call(window: int, tex
     assert not model.requests
 
 
+@pytest.mark.parametrize("note", ["Уточнить данные (S42).", "Уточнить требование R-42."])
+def test_sketch_rejects_unverified_prose_even_with_valid_edge_evidence(note: str) -> None:
+    context: SketchGenerationContext = context_fixture()
+    response: SketchResponse = response_fixture().model_copy(update={"notes": (note,)})
+    with pytest.raises(EvidenceValidationFailure, match="prose"):
+        validated_sketch(response, context, response.kind, sketch_sources(context), None)
+
+
 def test_complete_small_document_can_have_more_than_160_fragments() -> None:
     context: SketchGenerationContext = context_fixture()
     fragment: ContextFragment = context.source_fragments[0]

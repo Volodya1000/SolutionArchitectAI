@@ -11,6 +11,7 @@ import type {
   TaskSummary,
 } from '../../shared/api/generated/types.gen';
 import { fixtureId } from '../../shared/api/resources/test-network-fixtures';
+import { zCreateTask } from '../../shared/api/generated/zod.gen';
 import { sessionStore } from '../../shared/storage/session-storage';
 import { ThemeProvider } from '../../shared/ui/theme/theme-provider';
 import { WorkspaceRoutes } from '../workspace/workspace-routes';
@@ -175,6 +176,7 @@ it('selects a real project and task, opens its overview, and restores the prior 
   expect(within(picker).queryByRole('button', { name: 'Новая задача' })).not.toBeInTheDocument();
   await userEvent.click(within(picker).getByRole('button', { name: taskB.title }));
   expect(await screen.findByRole('heading', { name: taskB.title })).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'С чистого листа' })).not.toBeInTheDocument();
   expect(screen.getByLabelText('Адрес')).toHaveTextContent(`/tasks/${b}`);
   expect(screen.getByRole('link', { name: 'Документы' })).toHaveAttribute(
     'href',
@@ -182,6 +184,65 @@ it('selects a real project and task, opens its overview, and restores the prior 
   );
   await userEvent.click(screen.getByRole('button', { name: 'Назад' }));
   expect(await screen.findByRole('heading', { name: taskA.title })).toBeVisible();
+});
+
+it('goes both ways within the app, abandoning forward entries after visiting a new page', async () => {
+  show('/tasks/' + a + '?run=' + fixtureId('prior-run'));
+  await screen.findByRole('heading', { name: taskA.title });
+  const back = () => screen.getByRole('button', { name: 'Назад по истории' });
+  const forward = () => screen.getByRole('button', { name: 'Вперёд по истории' });
+  expect(back()).toBeDisabled();
+  expect(forward()).toBeDisabled();
+  const origin = screen.getByLabelText('Адрес').textContent;
+  await userEvent.click(screen.getByRole('link', { name: 'Документы' }));
+  expect(await screen.findByRole('heading', { name: 'BRD отчётности.md' })).toBeVisible();
+  await userEvent.click(back());
+  expect(screen.getByLabelText('Адрес').textContent).toBe(origin);
+  expect(back()).toBeDisabled();
+  await userEvent.click(forward());
+  expect(screen.getByLabelText('Адрес')).toHaveTextContent('/tasks/' + a + '/documents');
+  await userEvent.click(screen.getByRole('button', { name: 'Назад' }));
+  expect(forward()).toBeEnabled();
+  await userEvent.click(screen.getByRole('link', { name: 'Документы' }));
+  expect(forward()).toBeDisabled();
+});
+
+it('starts fresh at upload while keeping the original task accessible with Back', async () => {
+  const created = task(fixtureId('fresh-task'), p, 'Карточка зала');
+  const commands: unknown[] = [];
+  server.use(
+    http.post('/api/projects/' + p + '/tasks', async ({ request }) => {
+      commands.push(await request.json());
+      tasks = [...tasks, created];
+      return HttpResponse.json(created.binding, { status: 201 });
+    }),
+    http.get('/api/tasks/' + created.binding.task_id + '/documents', () => HttpResponse.json([])),
+  );
+  show('/tasks/' + a + '/documents');
+  expect(await screen.findByRole('heading', { name: 'BRD отчётности.md' })).toBeVisible();
+  const start = await screen.findByRole('button', { name: 'С чистого листа' });
+  await userEvent.click(start);
+  await userEvent.keyboard('{Escape}');
+  expect(start).toHaveFocus();
+  expect(commands).toHaveLength(0);
+  await userEvent.click(start);
+  const dialog = within(screen.getByRole('dialog', { name: 'Начать с чистого листа' }));
+  const title = dialog.getByRole('textbox', { name: 'Название задачи' });
+  expect(title).toHaveValue('Новая архитектура');
+  await userEvent.clear(title);
+  await userEvent.type(title, created.title);
+  await userEvent.click(dialog.getByRole('button', { name: 'Создать задачу' }));
+  await waitFor(() =>
+    expect(screen.getByLabelText('Адрес')).toHaveTextContent(
+      '/tasks/' + created.binding.task_id + '/documents',
+    ),
+  );
+  expect(commands).toHaveLength(1);
+  expect(zCreateTask.parse(commands[0]).title).toBe(created.title);
+  expect(screen.queryByText('BRD отчётности.md')).not.toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Документы' })).toBeVisible();
+  await userEvent.click(screen.getByRole('button', { name: 'Назад по истории' }));
+  expect(await screen.findByRole('heading', { name: 'BRD отчётности.md' })).toBeVisible();
 });
 
 it('opens and closes the picker by keyboard and restores focus to its trigger', async () => {

@@ -12,7 +12,13 @@ import { QueryError } from '../../shared/ui/feedback/query-error';
 import { TaskLink } from '../../shared/ui/navigation/task-link';
 import { ProposalForm } from './creation/proposal-form';
 import type { DraftView } from '../../shared/api/resources/architecture-entry';
-import { FirstLaunch, FirstDesignContext } from './first-launch';
+import { FirstLaunch, FirstDesignContext, launchLabel } from './first-launch';
+function topic(draft: DraftView) {
+  return (
+    (draft.model?.objects.length ? 'Пересмотр схем · черновик №' : 'Первая схема · черновик №') +
+    draft.version
+  );
+}
 export function ProposalDiscussion({ initial }: { initial?: DraftView }) {
   const scope = useTaskScope();
   const [search, setSearch] = useSearchParams();
@@ -22,7 +28,7 @@ export function ProposalDiscussion({ initial }: { initial?: DraftView }) {
     retry: false,
   });
   const create = useCreateDiscussion(
-    initial ? 'Первая схема · черновик №' + initial.version : 'Проектирование архитектуры',
+    initial ? topic(initial) : 'Проектирование архитектуры',
     (id) => {
       setChatId(id);
       const next = new URLSearchParams(search);
@@ -88,6 +94,25 @@ function SelectedDiscussion({
 
   return <ProposalForm key={chatId} taskId={taskId} chatId={chatId} />;
 }
+function LaunchExplanation({ draft }: { draft: DraftView }) {
+  const updating = Boolean(draft.model?.objects.length);
+  return (
+    <>
+      <h2>{updating ? 'Пересмотр архитектуры' : 'Первая схема'}</h2>
+      {updating ? (
+        <p>
+          ИИ сопоставит текущую модель с выбранными требованиями и предложит новый вариант целиком.
+          Проверьте изменения до принятия. Предыдущие редакции и их схемы сохранятся.
+        </p>
+      ) : (
+        <p>
+          ИИ предложит компоненты, потоки данных и вызовы систем. Перед принятием вы сможете
+          посмотреть схемы и попросить ИИ исправить решение.
+        </p>
+      )}
+    </>
+  );
+}
 function InitialDiscussion({
   initial,
   chats,
@@ -101,21 +126,16 @@ function InitialDiscussion({
 }) {
   if (chats.isPending) return <p role="status">Проверяем историю задачи…</p>;
   if (chats.isError) return <QueryError error={chats.error} retry={() => void chats.refetch()} />;
+
   const available = chats.data.filter((chat) => chat.state === 'open' && !chat.discussion_kind);
   const selected =
     available.find((chat) => chat.id === chatId) ??
     available.find(
-      (chat) =>
-        chat.title === 'Первая схема · черновик №' + initial.version ||
-        chat.title === 'Проектирование архитектуры',
+      (chat) => chat.title === topic(initial) || chat.title === 'Проектирование архитектуры',
     );
   return (
     <section className="entry-panel">
-      <h2>Первая схема</h2>
-      <p>
-        ИИ предложит компоненты, потоки данных и вызовы систем. Вы сможете проверить связи до
-        принятия. Полные схемы появятся в черновике после вашего подтверждения.
-      </p>
+      <LaunchExplanation draft={initial} />
       {selected ? (
         <FirstLaunch
           draft={initial}
@@ -128,7 +148,7 @@ function InitialDiscussion({
           <FirstDesignContext draft={initial} />
           <p>Приложение создаст обсуждение для результата и отправит требования модели.</p>
           <Button disabled={create.isPending} onClick={() => create.mutate()}>
-            {create.isPending ? 'Создаём обсуждение…' : 'Предложить архитектуру'}
+            {create.isPending ? 'Создаём обсуждение…' : launchLabel(initial)}
           </Button>
         </>
       )}

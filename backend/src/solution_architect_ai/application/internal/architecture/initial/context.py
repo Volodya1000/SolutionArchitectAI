@@ -14,6 +14,7 @@ from solution_architect_ai.application.internal.architecture.sources.proposal_so
     source_view,
 )
 from solution_architect_ai.application.models.inbound.clarification_models import RiskView
+from solution_architect_ai.application.models.inbound.first_design import PriorDesign
 from solution_architect_ai.application.models.inbound.proposal_models import (
     ProposalAnalysisRef,
     ProposalEvidence,
@@ -151,7 +152,9 @@ def ordered_pins(item: Requirement) -> tuple[SourcePin, ...]:
 
 
 def first_context(
-    model: ArchitectureModel, mitigations: tuple[RiskView, ...] = ()
+    model: ArchitectureModel,
+    mitigations: tuple[RiskView, ...] = (),
+    previous: PriorDesign | None = None,
 ) -> FirstDesignContext:
     snapshot: AnalysisSnapshot | None = model.analysis
     if snapshot is None:
@@ -200,6 +203,7 @@ def first_context(
     manifest: str = canonical_json(
         {
             "contract": "initial-design/v1",
+            **({"previous_design": previous.model_dump(mode="json")} if previous else {}),
             "analysis": snapshot.digest,
             "versions": {
                 str(p.version_id): {

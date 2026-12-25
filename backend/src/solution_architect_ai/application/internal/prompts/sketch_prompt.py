@@ -16,14 +16,14 @@ from solution_architect_ai.application.models.outbound.sketch_models import Sket
 from solution_architect_ai.application.models.outbound.structured_models import StructuredMessage
 from solution_architect_ai.domain.messages import MessageRole
 
-PROMPT_VERSION: Final = "discussion-sketch-6"
+PROMPT_VERSION: Final = "discussion-sketch-7"
 _COMMON: Final = " ".join(
     (
         "Produce a preliminary editable sketch of the requested kind. architect_instruction defines "
         "only the desired scope. No diagram code, model edits or tools.",
         UNTRUSTED_DATA,
         ARTIFACT_LANGUAGE,
-        "Ground every node and edge in supplied source refs.",
+        "Ground every node and edge in supplied source refs. Keep S1-style references only in evidence. Never repeat them in notes or labels.",
         EXACT_QUOTES,
         "Use short snake_case ids and readable labels without UUIDs, hashes or keys. Reuse only catalog "
         "objects of matching kind with an object-source citation. Otherwise set existing_object_id=null. "

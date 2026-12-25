@@ -1,4 +1,5 @@
 import { sourceLocation } from '../../../shared/ui/labels/resource-labels';
+import { DesignComparison, RequestRevision } from './design-revision';
 import { DesignPreview } from './design-preview';
 import { useReviewDraft } from './use-review-draft';
 import { useState } from 'react';
@@ -274,12 +275,19 @@ export function FirstComposition({ proposal, review, editing, edit }: Props) {
       analysis_digest: proposal.requirement.digest,
       confirm_evidence: true,
       selection: selected,
+      replace_existing: proposal.requirement.previous?.replaces_draft ?? false,
     });
   };
   const blocked = command.mutation.isPending || !!command.pending;
   return (
     <div className="first-review">
       <FirstHeader {...{ proposal, review, editing, edit }} />
+      {!editing && proposal.status === 'ready' && proposal.actions.includes('revise') && (
+        <>
+          <RequestRevision proposal={proposal} command={command} />
+          <FirstOutcome command={command} />
+        </>
+      )}
       <form
         ref={formRef}
         key={key}
@@ -339,7 +347,7 @@ export function FirstComposition({ proposal, review, editing, edit }: Props) {
           </ul>
         </div>
       )}
-      <FirstOutcome command={command} />
+      {editing && <FirstOutcome command={command} />}
     </div>
   );
 }
@@ -350,6 +358,7 @@ function FirstHeader({ proposal, review, editing, edit }: Props) {
   return (
     <>
       <ExtractionWarnings warnings={proposal.coverage} />
+      <DesignComparison proposal={proposal} review={review} />
       <h4>Состав проекта</h4>
       <p>
         Участники и компоненты · {design.participants.length} · Данные · {design.datasets.length} ·
@@ -360,6 +369,8 @@ function FirstHeader({ proposal, review, editing, edit }: Props) {
           system={design.system.name}
           participants={design.participants}
           flows={design.flows}
+          datasets={design.datasets}
+          connections={review.connections}
           calls={design.calls}
           name={rows(design).name}
         />

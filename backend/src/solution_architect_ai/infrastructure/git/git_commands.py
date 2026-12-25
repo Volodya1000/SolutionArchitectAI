@@ -8,6 +8,7 @@ from typing import Final
 from uuid import UUID
 
 from solution_architect_ai.application.errors.architecture_errors import ArchitectureFailure
+from solution_architect_ai.domain.task_branches import task_branch_owner
 
 SHA: Final[re.Pattern[str]] = re.compile(r"[0-9a-f]{40}")
 
@@ -19,17 +20,8 @@ def require_sha(value: str) -> str:
 
 
 def require_branch(value: str) -> str:
-    prefix: str = "refs/heads/task/"
-    if value == "refs/heads/main":
-        return value
-    if not value.startswith(prefix):
+    if value != "refs/heads/main" and task_branch_owner(value) is None:
         raise ArchitectureFailure("invalid_git_ref", "Expected a server task ref")
-    try:
-        identifier: UUID = UUID(value[len(prefix) :])
-    except ValueError:
-        raise ArchitectureFailure("invalid_git_ref", "Expected a server task UUID") from None
-    if value != prefix + str(identifier):
-        raise ArchitectureFailure("invalid_git_ref", "Expected a canonical task UUID")
     return value
 
 

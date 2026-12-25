@@ -234,6 +234,24 @@ export const zAttribute = z.object({
   value: z.union([z.string(), z.number(), z.boolean(), z.array(z.string())]).nullable(),
 });
 
+/**
+ * BriefBasis
+ */
+export const zBriefBasis = z.object({
+  fingerprint: z.string().regex(/^[a-f0-9]{64}$/),
+  revision: z.int().gte(0),
+});
+
+/**
+ * BriefMismatch
+ */
+export const zBriefMismatch = z.object({
+  reason: z.enum(['not_shorter', 'conditions_changed']),
+  terms: z.array(z.string()),
+});
+
+export const zBriefText = z.string().min(1).max(8000);
+
 export const zCatalogDigest = z.string().regex(/^[0-9a-f]{64}$/);
 
 export const zCatalogName = z.string().min(1).max(240);
@@ -289,6 +307,15 @@ export const zCheckReport = z.object({
 });
 
 /**
+ * ChooseBrief
+ */
+export const zChooseBrief = z.object({
+  fingerprint: z.string().regex(/^[a-f0-9]{64}$/),
+  revision: z.int().gte(0),
+  text: zBriefText.nullable(),
+});
+
+/**
  * ClarificationReviewCoverage
  */
 export const zClarificationReviewCoverage = z.object({
@@ -322,6 +349,25 @@ export const zConfirmMitigation = z.object({
   expected_version: z.int().gte(0),
   operation_id: z.uuid(),
   proposal_id: z.uuid(),
+});
+
+export const zConnectionText = z
+  .string()
+  .min(1)
+  .max(160)
+  .regex(/^[^\x00-\x1F\x7F]+$/);
+
+/**
+ * ConnectionDetails
+ *
+ * Absent fields carry no assertion and leave existing settings unchanged.
+ */
+export const zConnectionDetails = z.object({
+  endpoint: zConnectionText.nullish(),
+  mode: zConnectionText.nullish(),
+  port: z.int().gte(1).lte(65535).nullish(),
+  protocol: zConnectionText.nullish(),
+  security: zConnectionText.nullish(),
 });
 
 /**
@@ -438,6 +484,15 @@ export const zDialogueOption = z.object({
 });
 
 export const zDigest = z.string().regex(/^[0-9a-f]{64}$/);
+
+/**
+ * DesignChange
+ */
+export const zDesignChange = z.object({
+  instruction: zDescription,
+  parent_id: z.uuid(),
+  review_digest: zDigest,
+});
 
 /**
  * DiscussionSelection
@@ -742,18 +797,6 @@ export const zFileDiff = z.object({
   before: z.string().nullable(),
   change: z.enum(['added', 'changed', 'deleted']),
   path: z.string(),
-});
-
-/**
- * FirstDesignBasis
- */
-export const zFirstDesignBasis = z.object({
-  cycle: z.int(),
-  digest: zDigest,
-  namespace: z.uuid(),
-  resume_version: z.int(),
-  run_id: z.uuid(),
-  title: z.string(),
 });
 
 /**
@@ -1478,6 +1521,44 @@ export const zPrepareRefinement = z.object({
 });
 
 /**
+ * PreviousItem
+ */
+export const zPreviousItem = z.object({
+  contract: z.array(z.string()).default([]),
+  data: z.array(z.string()).default([]),
+  kind: z.string(),
+  name: z.string(),
+  purpose: z.string(),
+  source: z.string().nullable(),
+  target: z.string().nullable(),
+});
+
+/**
+ * PriorDesign
+ */
+export const zPriorDesign = z.object({
+  decisions: z.array(z.string()),
+  instruction: zDescription,
+  links: z.array(zPreviousItem),
+  objects: z.array(zPreviousItem),
+  replaces_draft: z.boolean(),
+  source: z.enum(['proposal', 'draft']),
+});
+
+/**
+ * FirstDesignBasis
+ */
+export const zFirstDesignBasis = z.object({
+  cycle: z.int(),
+  digest: zDigest,
+  namespace: z.uuid(),
+  previous: zPriorDesign.nullish(),
+  resume_version: z.int(),
+  run_id: z.uuid(),
+  title: z.string(),
+});
+
+/**
  * ProjectAssumption
  */
 export const zProjectAssumption = z.object({
@@ -1506,16 +1587,6 @@ export const zFirstDesign = z.object({
   system: zDesignItem,
   tag: z.literal('propose_initial_architecture'),
   unknowns: z.array(zDescription).max(30),
-});
-
-/**
- * FirstReview
- */
-export const zFirstReview = z.object({
-  author_id: z.uuid(),
-  design: zFirstDesign,
-  edited: z.array(zLocalKey),
-  selection: zFirstSelection.nullable(),
 });
 
 /**
@@ -1736,6 +1807,38 @@ export const zProposalChoices = z.object({
   observed_head: z.string(),
   requirements: z.array(zProposalRequirement),
   views: z.array(zProposalViewChoice),
+});
+
+/**
+ * ProposedBrief
+ */
+export const zProposedBrief = z.object({
+  text: zBriefText,
+});
+
+/**
+ * ProvenConnection
+ */
+export const zProvenConnection = z.object({
+  call_key: zLocalKey,
+  endpoint: zConnectionText.nullable(),
+  mode: zConnectionText.nullable(),
+  port: z.int().gte(1).lte(65535).nullable(),
+  protocol: zConnectionText.nullable(),
+  quote: z.string(),
+  ref: z.string(),
+  security: zConnectionText.nullable(),
+});
+
+/**
+ * FirstReview
+ */
+export const zFirstReview = z.object({
+  author_id: z.uuid(),
+  connections: z.array(zProvenConnection).optional(),
+  design: zFirstDesign,
+  edited: z.array(zLocalKey),
+  selection: zFirstSelection.nullable(),
 });
 
 /**
@@ -2002,6 +2105,17 @@ export const zRendererProfileOutput = z.object({
   layout: z.string().nullable(),
   scale: z.number().default(1),
   source: z.string().nullable(),
+});
+
+/**
+ * RequirementBrief
+ */
+export const zRequirementBrief = z.object({
+  fingerprint: z.string().regex(/^[a-f0-9]{64}$/),
+  requirement_id: z.uuid(),
+  revision: z.int().gte(0),
+  selected_text: z.string().nullable(),
+  suggestion: z.string().nullable(),
 });
 
 /**
@@ -2727,6 +2841,7 @@ export const zStartDialogue = z.object({
   adjustment: zDialogueAdjustment.nullish(),
   analysis_digest: zDigest,
   confirm_evidence: z.literal(true),
+  connection_edit: zConnectionDetails.nullish(),
   design_scope: z.literal('architecture_dialogue'),
   expected_base_head: zGitSha,
   expected_digest: zDigest,
@@ -2746,6 +2861,7 @@ export const zStartDialogue = z.object({
  */
 export const zStartFirstDesign = z.object({
   analysis_digest: zDigest,
+  change: zDesignChange.nullish(),
   confirm_evidence: z.boolean(),
   design_scope: z.literal('initial_architecture'),
   expected_base_head: zGitSha,
@@ -2753,6 +2869,7 @@ export const zStartFirstDesign = z.object({
   expected_observed_head: zGitSha,
   expected_version: z.int().gte(1),
   operation_id: z.uuid(),
+  replace_existing: z.boolean().optional().default(false),
   selection: zFirstSelection.nullish(),
 });
 
@@ -3269,6 +3386,17 @@ export const zSketchGraph = z.object({
 });
 
 /**
+ * DocumentSketch
+ */
+export const zDocumentSketch = z.object({
+  graph: zSketchGraph,
+  puml: z.string(),
+  svg: z.string(),
+  version_id: z.uuid(),
+  warnings: z.array(z.string()),
+});
+
+/**
  * SketchView
  */
 export const zSketchView = z.object({
@@ -3327,7 +3455,11 @@ export const zTaskArchitectureScope = z.object({
   task_id: z.uuid(),
 });
 
-export const zTaskBranchRef = z.string().regex(/^refs\/heads\/task\/[0-9a-f-]{36}$/);
+export const zTaskBranchRef = z
+  .string()
+  .regex(
+    /^refs\/heads\/task\/(?:[a-z0-9](?:[a-z0-9-]{0,46}[a-z0-9])?-)?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+  );
 
 /**
  * TaskGitState
@@ -3362,6 +3494,7 @@ export const zTaskArchitectureStatus = z.object({
   draft_version: z.int().nullable(),
   observed_head: z.string().nullable(),
   pending_operations: z.array(z.uuid()),
+  planned_branch_ref: zTaskBranchRef.nullish(),
   published_draft_version: z.int().nullable(),
   published_head: z.string().nullable(),
 });
@@ -4828,6 +4961,51 @@ export const zGetApiExtractionsRunIdGetPath = z.object({
  */
 export const zGetApiExtractionsRunIdGetResponse = zExtractionView;
 
+export const zBriefListApiExtractionsRunIdBriefsGetPath = z.object({
+  run_id: z.uuid(),
+});
+
+/**
+ * Response Brief List Api Extractions  Run Id  Briefs Get
+ *
+ * Successful Response
+ */
+export const zBriefListApiExtractionsRunIdBriefsGetResponse = z.array(zRequirementBrief);
+
+export const zChooseBriefApiExtractionsRunIdBriefsItemIdPutBody = zChooseBrief;
+
+export const zChooseBriefApiExtractionsRunIdBriefsItemIdPutPath = z.object({
+  run_id: z.uuid(),
+  item_id: z.uuid(),
+});
+
+/**
+ * Response Choose Brief Api Extractions  Run Id  Briefs  Item Id  Put
+ *
+ * Successful Response
+ */
+export const zChooseBriefApiExtractionsRunIdBriefsItemIdPutResponse = z.union([
+  zRequirementBrief,
+  zBriefMismatch,
+]);
+
+export const zSuggestBriefApiExtractionsRunIdBriefsItemIdSuggestPostBody = zBriefBasis;
+
+export const zSuggestBriefApiExtractionsRunIdBriefsItemIdSuggestPostPath = z.object({
+  run_id: z.uuid(),
+  item_id: z.uuid(),
+});
+
+/**
+ * Response Suggest Brief Api Extractions  Run Id  Briefs  Item Id  Suggest Post
+ *
+ * Successful Response
+ */
+export const zSuggestBriefApiExtractionsRunIdBriefsItemIdSuggestPostResponse = z.union([
+  zProposedBrief,
+  zBriefMismatch,
+]);
+
 export const zCancelApiExtractionsRunIdCancelPostPath = z.object({
   run_id: z.uuid(),
 });
@@ -5900,6 +6078,24 @@ export const zGetParsedDocumentApiTasksTaskIdDocumentVersionsVersionIdParsedGetP
 export const zGetParsedDocumentApiTasksTaskIdDocumentVersionsVersionIdParsedGetResponse =
   zParsedDocument;
 
+export const zPrepareDocumentSketchApiTasksTaskIdDocumentVersionsVersionIdSketchPostPath = z.object(
+  {
+    version_id: z.uuid(),
+    task_id: z.uuid(),
+  },
+);
+
+export const zPrepareDocumentSketchApiTasksTaskIdDocumentVersionsVersionIdSketchPostQuery =
+  z.object({
+    kind: zSketchKind,
+  });
+
+/**
+ * Successful Response
+ */
+export const zPrepareDocumentSketchApiTasksTaskIdDocumentVersionsVersionIdSketchPostResponse =
+  zDocumentSketch;
+
 export const zDocumentsApiTasksTaskIdDocumentsGetPath = z.object({
   task_id: z.uuid(),
 });
@@ -6052,6 +6248,54 @@ export const zGetApiTasksTaskIdExtractionsRunIdGetPath = z.object({
  * Successful Response
  */
 export const zGetApiTasksTaskIdExtractionsRunIdGetResponse = zExtractionView;
+
+export const zBriefListApiTasksTaskIdExtractionsRunIdBriefsGetPath = z.object({
+  run_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Response Brief List Api Tasks  Task Id  Extractions  Run Id  Briefs Get
+ *
+ * Successful Response
+ */
+export const zBriefListApiTasksTaskIdExtractionsRunIdBriefsGetResponse = z.array(zRequirementBrief);
+
+export const zChooseBriefApiTasksTaskIdExtractionsRunIdBriefsItemIdPutBody = zChooseBrief;
+
+export const zChooseBriefApiTasksTaskIdExtractionsRunIdBriefsItemIdPutPath = z.object({
+  run_id: z.uuid(),
+  item_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Response Choose Brief Api Tasks  Task Id  Extractions  Run Id  Briefs  Item Id  Put
+ *
+ * Successful Response
+ */
+export const zChooseBriefApiTasksTaskIdExtractionsRunIdBriefsItemIdPutResponse = z.union([
+  zRequirementBrief,
+  zBriefMismatch,
+]);
+
+export const zSuggestBriefApiTasksTaskIdExtractionsRunIdBriefsItemIdSuggestPostBody = zBriefBasis;
+
+export const zSuggestBriefApiTasksTaskIdExtractionsRunIdBriefsItemIdSuggestPostPath = z.object({
+  run_id: z.uuid(),
+  item_id: z.uuid(),
+  task_id: z.uuid(),
+});
+
+/**
+ * Response Suggest Brief Api Tasks  Task Id  Extractions  Run Id  Briefs  Item Id  Suggest Post
+ *
+ * Successful Response
+ */
+export const zSuggestBriefApiTasksTaskIdExtractionsRunIdBriefsItemIdSuggestPostResponse = z.union([
+  zProposedBrief,
+  zBriefMismatch,
+]);
 
 export const zCancelApiTasksTaskIdExtractionsRunIdCancelPostPath = z.object({
   run_id: z.uuid(),

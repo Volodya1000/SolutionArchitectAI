@@ -37,16 +37,42 @@ def link_description(item: Relationship, names: dict[UUID, str]) -> list[str]:
     return lines
 
 
-def description(item: ArchitectureObject | Relationship, names: dict[UUID, str]) -> str:
+def transport_description(
+    item: ArchitectureObject | Relationship, names: dict[UUID, str]
+) -> list[str]:
+    lines: list[str] = []
+    if isinstance(item, Relationship) and item.semantics.interface_id:
+        lines.append("Интерфейс · " + names[item.semantics.interface_id])
+    for field, label in (
+        ("protocol", "Протокол"),
+        ("port", "Порт"),
+        ("security", "Защита и доступ"),
+        ("mode", "Режим вызова"),
+    ):
+        setting: str | None = attribute_text(item.attributes, field)
+        if setting:
+            lines.append(f"{label} · {setting}")
+    return lines
+
+
+def data_description(item: ArchitectureObject, names: dict[UUID, str]) -> list[str]:
+    lines: list[str] = []
+    if item.owner_id:
+        lines.append("Владелец · " + names[item.owner_id])
+    lines.append("Хранение · " + (names[item.storage_id] if item.storage_id else "без сохранения"))
+    return lines
+
+
+def description(
+    item: ArchitectureObject | Relationship, names: dict[UUID, str], *, transport: bool = False
+) -> str:
     lines: list[str] = [f"{item.name} · ред. {item.revision}"]
     if isinstance(item, Relationship):
         lines.extend(link_description(item, names))
     elif item.kind == ObjectKind.DATA:
-        if item.owner_id:
-            lines.append("Владелец · " + names[item.owner_id])
-        lines.append(
-            "Хранение · " + (names[item.storage_id] if item.storage_id else "без сохранения")
-        )
+        lines.extend(data_description(item, names))
+    if transport:
+        lines.extend(transport_description(item, names))
     for key in ("responsibility", "description", "purpose", "readiness"):
         value: str | None = attribute_text(item.attributes, key)
         if value:
@@ -60,7 +86,9 @@ def projection(item: ArchitectureObject | Relationship) -> Literal["data", "inte
     return "data" if item.kind == ObjectKind.DATA else "both"
 
 
-def reviewed_deltas(base: ArchitectureModel, preview: DesignPreview) -> tuple[ProposalDelta, ...]:
+def reviewed_deltas(
+    base: ArchitectureModel, preview: DesignPreview, *, transport: bool = False
+) -> tuple[ProposalDelta, ...]:
     if not preview.candidate:
         return ()
     previous: dict[UUID, ArchitectureObject | Relationship] = {
@@ -79,9 +107,11 @@ def reviewed_deltas(base: ArchitectureModel, preview: DesignPreview) -> tuple[Pr
         if delta.path.startswith(("objects/", "relationships/")):
             key: UUID = UUID(delta.path.split("/")[1].removesuffix(".json"))
             subject = SubjectChange(
-                projection=projection(current[key]),
-                before=description(previous[key], old_names) if key in previous else None,
-                after=description(current[key], new_names),
+                projection="interactions" if transport else projection(current[key]),
+                before=description(previous[key], old_names, transport=transport)
+                if key in previous
+                else None,
+                after=description(current[key], new_names, transport=transport),
             )
         changes.append(
             ProposalDelta(path=delta.path, before=delta.before, after=delta.after, subject=subject)

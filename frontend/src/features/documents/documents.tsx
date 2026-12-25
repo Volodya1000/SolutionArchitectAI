@@ -8,9 +8,44 @@ import { TaskLink } from '../../shared/ui/navigation/task-link';
 import { AnalysisForm } from './analysis/analysis-form';
 import { DocumentCard } from './document-card';
 import { useSavedWork } from './saved-work';
+import type { Document } from '../../shared/api/resources/documents';
 import { UploadForm } from './upload/upload-form';
 import { VersionViewer } from './versions/version-viewer';
 
+function UploadDestination({ documents }: { documents: Document[] }) {
+  const [destination, setDestination] = useState('');
+  const target = documents.find((d) => d.file_id === destination);
+  return (
+    <>
+      {documents.length > 0 && (
+        <label className="upload-destination">
+          Куда загрузить файл
+          <select
+            value={target?.file_id ?? ''}
+            onChange={(event) => setDestination(event.target.value)}
+          >
+            <option value="">Новый документ</option>
+            {documents.map((document) => (
+              <option key={document.file_id} value={document.file_id}>
+                Новая версия · {document.name}
+              </option>
+            ))}
+          </select>
+          <small>
+            {target
+              ? 'История сохранится. Сравните версии в карточке документа.'
+              : 'Если вы обновляете BRD, выберите его название в списке.'}
+          </small>
+        </label>
+      )}
+      {target ? (
+        <UploadForm key={target.file_id} fileId={target.file_id} name={target.name} />
+      ) : (
+        <UploadForm key="new" />
+      )}
+    </>
+  );
+}
 export function Documents() {
   const { analysisDraft } = useSavedWork();
   const scope = useTaskScope();
@@ -32,6 +67,13 @@ export function Documents() {
     analysisDraft.save(next);
     setDraft(next);
   }
+  function selectVersion(ids: string[], id: string) {
+    const versions = new Set(ids);
+    updateDraft({
+      ...draft,
+      versionIds: [...draft.versionIds.filter((v) => !versions.has(v)), id],
+    });
+  }
   if (versionId) {
     const listAddress = new URLSearchParams(search);
     listAddress.delete('version');
@@ -52,12 +94,11 @@ export function Documents() {
   return (
     <div className="workspace-content">
       <div className="page-intro">
-        {!versionId && <span className="eyebrow">ИСТОЧНИКИ ТРЕБОВАНИЙ</span>}
-        <h1>{versionId ? 'Источник BRD' : 'Документы'}</h1>
-        {!versionId && <p>Загрузите исходные требования или откройте сохранённую версию.</p>}
+        <h1>Документы</h1>
+        <p>Загрузите BRD, чтобы получить быстрый эскиз или извлечь требования.</p>
       </div>
       <section className="surface-card document-card" aria-label="Загрузка документа">
-        <UploadForm />
+        <UploadDestination documents={documents.data ?? []} />
         <p className="notice">Доступные расширения: .txt, .md, .markdown, .pdf, .docx.</p>
       </section>
       {documents.isPending && <p role="status">Загружаем документы…</p>}
@@ -79,6 +120,7 @@ export function Documents() {
             document={document}
             selected={selected}
             toggle={toggle}
+            selectVersion={selectVersion}
           />
         ))}
       </div>

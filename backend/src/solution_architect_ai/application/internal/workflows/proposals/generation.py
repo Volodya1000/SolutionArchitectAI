@@ -29,9 +29,15 @@ from solution_architect_ai.application.internal.architecture.dialogue.amend impo
 from solution_architect_ai.application.internal.architecture.dialogue.candidate import (
     dialogue_preview,
 )
+from solution_architect_ai.application.internal.architecture.dialogue.connection_edit import (
+    manual_connection_review,
+)
 from solution_architect_ai.application.internal.architecture.dialogue.context import DialogueContext
 from solution_architect_ai.application.internal.architecture.initial.candidate import (
     initial_preview,
+)
+from solution_architect_ai.application.internal.architecture.initial.connection_evidence import (
+    proven_connections,
 )
 from solution_architect_ai.application.internal.architecture.initial.context import (
     FirstDesignContext,
@@ -39,6 +45,9 @@ from solution_architect_ai.application.internal.architecture.initial.context imp
 )
 from solution_architect_ai.application.internal.architecture.initial.validation import (
     selected_design,
+)
+from solution_architect_ai.application.internal.architecture.proposals.design_revision import (
+    previous_design,
 )
 from solution_architect_ai.application.internal.architecture.proposals.discussion_review import (
     compare_discussion,
@@ -108,8 +117,10 @@ from solution_architect_ai.application.internal.models.proposal_state import Pro
 from solution_architect_ai.application.models.inbound.discussion_basis import DiscussionBasis
 from solution_architect_ai.application.models.inbound.first_design import (
     FirstDesign,
+    FirstDesignBasis,
     FirstReview,
     FirstSelection,
+    PriorDesign,
     StartDialogue,
     StartFirstDesign,
 )
@@ -287,17 +298,71 @@ class ProposalGenerationWorkflow:
                 self.runtime,
                 codec=self.codec,
             )
+            if command.connection_edit is not None:
+                selected = await self._connection_edit(record, context)
         elif command.selection is None:
             record, context = first_record(
-                DesignDiscussion(self.actor, chat_id), command, base, self.runtime, codec=self.codec
+                DesignDiscussion(
+                    self.actor,
+                    chat_id,
+                    previous=await self._previous_design(command, chat_id, base),
+                ),
+                command,
+                base,
+                self.runtime,
+                codec=self.codec,
             )
         else:
             async with self.context.open() as store:
                 parent: ProposalRecord = await store.get(command.selection.parent_id)
-            context = first_context(base.model, base.mitigations)
+            if (
+                not isinstance(parent.view.requirement, FirstDesignBasis)
+                or not isinstance(parent.command, StartFirstDesign)
+                or parent.command.replace_existing != command.replace_existing
+            ):
+                raise ProposalBaseChanged()
+            context = first_context(base.model, base.mitigations, parent.view.requirement.previous)
             record = child_record(parent, self.actor, command, self.runtime.deadline_seconds)
             selected = await self._select(parent, record, chat_id, base, context, command.selection)
         return record, context, selected
+
+    async def _previous_design(
+        self, command: StartFirstDesign, chat_id: UUID, base: VerifiedProposalBase
+    ) -> PriorDesign | None:
+        if not command.change:
+            if command.replace_existing:
+                return previous_design(base.model, command.request_text, "draft")
+            return None
+        store: ProposalStore
+        async with self.context.open() as store:
+            parent: ProposalRecord = await store.get(command.change.parent_id)
+        if (
+            not isinstance(parent.command, StartFirstDesign)
+            or parent.command.replace_existing != command.replace_existing
+            or parent.view.chat_id != chat_id
+            or parent.view.status != ProposalStatus.READY
+            or parent.view.review_digest != command.change.review_digest
+        ):
+            raise ProposalBaseChanged()
+        return previous_design(
+            validated_candidate(parent, base, self.codec),
+            command.change.instruction,
+            "proposal",
+            replaces_draft=command.replace_existing,
+        )
+
+    async def _connection_edit(
+        self, record: ProposalRecord, context: FirstDesignContext
+    ) -> ProposalRecord:
+        if not isinstance(context, DialogueContext):
+            raise ProposalBaseChanged()
+        review: DialogueReview = manual_connection_review(context, self.actor.id)
+        selected: ProposalRecord = await self._first_result(record, context, review)
+        if selected.view.status != ProposalStatus.READY:
+            raise invalid(
+                "Параметры не прошли проверку модели. " + " ".join(selected.view.diagnostics)
+            )
+        return selected
 
     async def _amend(
         self,
@@ -371,6 +436,7 @@ class ProposalGenerationWorkflow:
             selection=selection,
             author_id=self.actor.id,
             edited=tuple(sorted(edited.intersection(selection.keep))),
+            connections=tuple(c for c in previous.connections if c.call_key in selection.keep),
         )
         result: ProposalRecord = await self._first_result(record, context, review)
         if result.view.status != ProposalStatus.READY:
@@ -503,7 +569,13 @@ class ProposalGenerationWorkflow:
             result = await self._first_result(
                 record,
                 context,
-                FirstReview(design=parsed, selection=None, edited=(), author_id=self.actor.id)
+                FirstReview(
+                    design=parsed,
+                    selection=None,
+                    edited=(),
+                    author_id=self.actor.id,
+                    connections=proven_connections(context, parsed),
+                )
                 if isinstance(parsed, FirstDesign)
                 else parsed,
             )
@@ -615,6 +687,7 @@ class ProposalGenerationWorkflow:
 def validate_parent(parent: ProposalRecord, command: StartDialogue, chat_id: UUID) -> None:
     if (
         not isinstance(parent.command, StartDialogue)
+        or (command.adjustment is not None and parent.command.connection_edit is not None)
         or parent.view.chat_id != chat_id
         or parent.view.base_digest != command.expected_digest
     ):

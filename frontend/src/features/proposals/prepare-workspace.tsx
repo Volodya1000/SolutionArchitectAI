@@ -9,6 +9,22 @@ import { Button } from '../../shared/ui/button';
 import { TaskLink } from '../../shared/ui/navigation/task-link';
 import { DraftBaseReview } from '../repository';
 
+function BranchPlan({ status }: { status: RepositoryHistory['status'] }) {
+  const planned = status.planned_branch_ref?.replace(/^refs\/heads\//, '');
+  return (
+    <p>
+      Для истории архитектуры один раз создадим локальную ветку Git
+      {planned && (
+        <>
+          {' '}
+          <code>{planned}</code>
+        </>
+      )}
+      . Требования пока останутся в черновике.
+    </p>
+  );
+}
+
 function blocked(historyLoading: boolean, status: RepositoryHistory['status']) {
   return historyLoading || status.pending_operations.length > 0;
 }
@@ -69,10 +85,7 @@ export function PrepareWorkspace({ prepared }: { prepared: boolean }) {
       <h2>Проверка перед проектированием</h2>
       {empty ? (
         <>
-          <p>
-            Для истории архитектуры нужна локальная ветка Git <code>task/{scope.taskId}</code>. Она
-            создаётся один раз. Требования пока останутся в черновике.
-          </p>
+          <BranchPlan status={status} />
           {initialize.isPending ? (
             <p role="status">Готовим ветку Git…</p>
           ) : (

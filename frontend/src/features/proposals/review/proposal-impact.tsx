@@ -27,39 +27,42 @@ function changesIn(proposal: ProposalView, collection: string) {
 }
 
 const compareNames = new Intl.Collator('ru', { numeric: true }).compare;
-function groupTitle(path: string, content: string | null) {
-  if (path.startsWith('objects/')) return 'Объекты модели';
-  if (path.startsWith('views/')) return 'Представления';
-  try {
-    const parsed: unknown = JSON.parse(content ?? 'null');
-    const item = entity.safeParse(parsed).data;
-    if (!item || !('name' in item)) return 'Связи модели';
-    if (item.kind === 'data_flow') return 'Связи · Потоки данных';
-    if (item.kind === 'interaction') return 'Связи · Вызовы систем';
-  } catch {
-    return 'Связи модели';
-  }
-  return 'Связи модели';
-}
 function DesignChanges({ proposal }: { proposal: ProposalView }) {
-  const groups = new Map<string, string[]>();
-  for (const row of proposal.diff) {
-    if (!/^(objects|relationships|views)\//u.test(row.path)) continue;
-    const action =
-      row.after === null ? 'Удаление' : row.before === null ? 'Добавление' : 'Изменение';
-    const title = groupTitle(row.path, row.after ?? row.before) + ' · ' + action;
-    const group = groups.get(title) ?? [];
-    group.push(nameOf(row.after) ?? nameOf(row.before) ?? row.path);
-    groups.set(title, group);
-  }
-  return Array.from(groups)
-    .sort(([a], [b]) => compareNames(a, b))
-    .map(([title, names]) => (
+  const design = proposal.first_design?.design;
+  if (!design) return null;
+  const names = new Map(
+    [design.system, ...design.participants, ...design.datasets].map((item) => [
+      item.key,
+      item.name,
+    ]),
+  );
+  const groups: [string, string[]][] = [
+    ['Добавлены объекты модели', [...names.values()]],
+    ['Добавлено представление', [design.system.name]],
+    [
+      'Добавлены вызовы систем',
+      design.calls.map((c) => names.get(c.caller) + ' → ' + names.get(c.target) + ' · ' + c.name),
+    ],
+    [
+      'Добавлены потоки данных',
+      design.flows.map(
+        (f) =>
+          names.get(f.source) +
+          ' → ' +
+          names.get(f.target) +
+          ' · ' +
+          f.data.map((k) => names.get(k)).join(', '),
+      ),
+    ],
+  ];
+  return groups
+    .filter(([, items]) => items.length)
+    .map(([title, items]) => (
       <div key={title}>
         <strong>{title}</strong>
         <ul>
-          {names.sort(compareNames).map((name, i) => (
-            <li key={i}>{name}</li>
+          {items.sort(compareNames).map((item, i) => (
+            <li key={i}>{item}</li>
           ))}
         </ul>
       </div>
@@ -71,6 +74,9 @@ function DecisionChanges({ proposal }: { proposal: ProposalView }) {
   return decisions.length > 0 ? <p>Решения · {decisions.join(', ')}</p> : null;
 }
 
+function hasComparison(proposal: ProposalView) {
+  return 'previous' in proposal.requirement && proposal.requirement.previous;
+}
 export function ProposalImpact({ proposal }: { proposal: ProposalView }) {
   if (!proposal.diff.length) return null;
 
@@ -85,14 +91,12 @@ export function ProposalImpact({ proposal }: { proposal: ProposalView }) {
     <section className="dialogue-impact" aria-label="Последствия изменения">
       <DecisionChanges proposal={proposal} />
       {proposal.first_design ? (
-        <details
-          open={proposal.diff.some(
-            (row) => row.before !== null && /^(objects|relationships|views)\//u.test(row.path),
-          )}
-        >
-          <summary>Что изменится в черновике</summary>
-          <DesignChanges proposal={proposal} />
-        </details>
+        !hasComparison(proposal) && (
+          <details>
+            <summary>Что изменится в черновике</summary>
+            <DesignChanges proposal={proposal} />
+          </details>
+        )
       ) : (
         <>
           {objects.length > 0 && (

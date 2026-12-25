@@ -12,6 +12,14 @@ from solution_architect_ai.application.models.inbound.sketch_graph_models import
 )
 
 
+class DocumentSketch(DTO):
+    version_id: UUID
+    graph: SketchGraph
+    puml: str
+    svg: str
+    warnings: tuple[str, ...]
+
+
 class SketchCommand(DTO):
     operation_id: UUID
     source: DiagramSource

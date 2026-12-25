@@ -121,11 +121,32 @@ function PreparedArchitecture({
       ) : (
         <AvailableViews draft={draft} />
       )}
-      {model.views.length > 0 && <ProposalDiscussion />}
+      {model.views.length > 0 && <ModelActions draft={draft} />}
     </>
   );
 }
 
+function ModelActions({ draft }: { draft: DraftView }) {
+  return (
+    <>
+      {canRebuild(draft) && <ProposalDiscussion initial={draft} key={draft.version} />}
+      <details>
+        <summary>Изменить отдельный элемент модели</summary>
+        <ProposalDiscussion />
+      </details>
+    </>
+  );
+}
+function canRebuild(draft: DraftView) {
+  const model = draft.model;
+  return Boolean(
+    draft.base_head &&
+    model &&
+    model.views.length === 1 &&
+    model.objects.length &&
+    model.objects.every((item) => item.attributes.some((a) => a.name === 'design_origin')),
+  );
+}
 function AvailableViews({ draft }: { draft: DraftView }) {
   return (
     <section className="entry-panel">
@@ -136,7 +157,12 @@ function AvailableViews({ draft }: { draft: DraftView }) {
         </TaskLink>
       )}
       <p>
-        Черновик №{draft.version}. Каталог: {draft.model?.objects.length ?? 0} объектов.
+        Сохранённая редакция №{draft.version} · Объектов в модели —{' '}
+        {draft.model?.objects.length ?? 0}
+      </p>
+      <p>
+        Копия требований и связь с Git тоже получают номер редакции. Номер показывает историю
+        сохранений, а не количество вариантов схемы.
       </p>
       <ul>
         {draft.model?.views.map((view) => (

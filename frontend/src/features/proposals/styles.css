@@ -1,7 +1,9 @@
 .proposals-page {
   display: grid;
   gap: 20px;
-  max-width: 1180px;
+  width: 100%;
+  max-width: 1440px;
+  grid-template-columns: minmax(0, 1fr);
   margin-inline: auto;
 }
 .proposals-heading {

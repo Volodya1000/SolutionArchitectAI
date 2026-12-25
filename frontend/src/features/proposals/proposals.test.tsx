@@ -395,6 +395,7 @@ it('guides a legacy task to preparation before offering any chat or design comma
             head_sha: null,
             git_state: 'uninitialized',
           },
+          planned_branch_ref: 'refs/heads/task/catalog-' + taskId,
           observed_head: null,
           published_draft_version: null,
           published_head: null,
@@ -410,6 +411,6 @@ it('guides a legacy task to preparation before offering any chat or design comma
   );
   show();
   expect(await screen.findByRole('button', { name: 'Подготовить ветку Git' })).toBeEnabled();
-  expect(screen.getByText('task/' + taskId)).toBeVisible();
+  expect(screen.getByText('task/catalog-' + taskId)).toBeVisible();
   expect(screen.queryByLabelText('Обсуждение для предложения')).toBeNull();
 });

@@ -1,0 +1,100 @@
+.review-request,
+.review-request form,
+.review-request label,
+.design-comparison {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  min-width: 0;
+}
+.review-request form,
+.review-request label,
+.review-request textarea,
+.design-comparison-list {
+  width: 100%;
+}
+.review-request form,
+.design-comparison {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.review-request p,
+.design-comparison p,
+.design-comparison h4,
+.design-comparison blockquote {
+  margin: 0;
+}
+.design-comparison blockquote {
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--accent);
+}
+.review-request textarea {
+  font: inherit;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: inherit;
+  resize: vertical;
+}
+.design-comparison-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.design-comparison-row > * {
+  padding: 10px;
+  border-radius: 6px;
+}
+.design-comparison-row .was {
+  background: rgba(211, 62, 60, 0.1);
+}
+.design-comparison-row .now {
+  background: rgba(17, 156, 106, 0.12);
+}
+.preview-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block: 8px;
+}
+.preview-choices > span {
+  min-width: 8rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.preview-action {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+.preview-table {
+  overflow-x: auto;
+  padding: 8px 0;
+}
+.preview-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.preview-table th,
+.preview-table td {
+  text-align: left;
+  padding: 12px 10px;
+  border-block-end: 1px solid var(--border);
+  vertical-align: top;
+}
+.preview-table th {
+  background: var(--lilac);
+}
+.preview-table td {
+  min-width: 8rem;
+}
+.preview-table td small {
+  display: block;
+  color: var(--muted);
+}

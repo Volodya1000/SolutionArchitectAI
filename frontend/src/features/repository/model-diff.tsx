@@ -179,10 +179,8 @@ const fileTypes: Readonly<Record<string, string>> = {
 };
 
 function shortFilename(path: string) {
-  return path
-    .split('/')
-    .at(-1)
-    ?.replace(/^([\da-f]{8})[\da-f-]{24,}(?=\.json$)/iu, '$1…');
+  const filename = path.split('/').at(-1);
+  return filename && !/^[\da-f-]{24,}\.json$/iu.test(filename) ? filename : null;
 }
 
 function fileOrder(entity: EntityDiff | undefined) {
@@ -193,7 +191,8 @@ function fileOrder(entity: EntityDiff | undefined) {
 }
 
 function fileLabel(file: DiffFile, entity: EntityDiff | undefined) {
-  if (!entity) return fileTypes[file.path.split('/')[0]!] ?? file.path;
+  if (!entity)
+    return fileTypes[file.path.split('/')[0]!] ?? shortFilename(file.path) ?? 'Служебные данные';
   const data = record(file.after ?? file.before);
   if (entity.collection === 'checks')
     return displayField('subject', data['subject'] ?? data['status'] ?? '');
@@ -214,22 +213,52 @@ function fileLabel(file: DiffFile, entity: EntityDiff | undefined) {
 
 export function RepositoryModelDiff({ diff, label }: { diff: ModelDiff; label: string }) {
   const [path, select] = useState<string>();
+  const [search, setSearch] = useState('');
   const entities = new Map(
     diff.entities.map((entity) => [entity.collection + '/' + entity.id + '.json', entity]),
   );
   const files = diff.files
     .map((file) => ({ file, entity: entities.get(file.path) }))
     .sort((a, b) => fileOrder(a.entity) - fileOrder(b.entity));
-  const selected = files.find((item) => item.file.path === path) ?? files[0];
+  const visible = files.filter(({ file, entity }) =>
+    [
+      fileLabel(file, entity),
+      entity && collections[entity.collection],
+      changes[file.change],
+      file.path,
+    ]
+      .join(' ')
+      .toLocaleLowerCase('ru')
+      .includes(search.trim().toLocaleLowerCase('ru')),
+  );
+  const selected = visible.find((item) => item.file.path === path) ?? visible[0];
   return (
     <section className="repository-diff" aria-label={label}>
       <h3>{label}</h3>
+      {files.length > 1 && (
+        <label className="diff-filter">
+          Найти изменение
+          <input
+            type="search"
+            placeholder="Название, текст или категория"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <span role="status">
+            {visible.length} из {files.length}
+          </span>
+        </label>
+      )}
       {!selected ? (
-        <p>Предметных изменений относительно этой базы нет.</p>
+        <p>
+          {files.length
+            ? 'Совпадений нет. Измените запрос или очистите поиск.'
+            : 'Предметных изменений относительно этой базы нет.'}
+        </p>
       ) : (
         <div className="repository-comparison">
           <nav aria-label="Изменённые файлы">
-            {files.map(({ file, entity }, index) => (
+            {visible.map(({ file, entity }, index) => (
               <button
                 key={file.path}
                 type="button"
@@ -242,7 +271,10 @@ export function RepositoryModelDiff({ diff, label }: { diff: ModelDiff; label: s
                   {changes[file.change]}
                 </strong>
                 <span>{fileLabel(file, entity)}</span>
-                <small title={file.path}>{shortFilename(file.path)}</small>
+                {shortFilename(file.path) &&
+                  shortFilename(file.path) !== fileLabel(file, entity) && (
+                    <small>{shortFilename(file.path)}</small>
+                  )}
               </button>
             ))}
           </nav>
@@ -251,9 +283,7 @@ export function RepositoryModelDiff({ diff, label }: { diff: ModelDiff; label: s
             {!selected.entity && (
               <article className="repository-entity-change">
                 <h4>{fileLabel(selected.file, selected.entity)}</h4>
-                <p>
-                  {changes[selected.file.change]} · {selected.file.path.split('/').at(-1)}
-                </p>
+                <p>{changes[selected.file.change]}</p>
                 <p>Служебные данные модели. При необходимости раскройте файл для сравнения.</p>
               </article>
             )}

@@ -5,6 +5,7 @@ export function ProposalTechnical({ proposal }: { proposal: ProposalView }) {
   return (
     <details className="proposal-technical">
       <summary>Технические сведения предложения</summary>
+      <p>Автор запроса · {proposal.author_name}</p>
       <p>ID предложения: {proposal.proposal_id}</p>
       <p>Digest базы: {proposal.base_digest}</p>
       <p>Базовый Git HEAD: {proposal.base_head}</p>

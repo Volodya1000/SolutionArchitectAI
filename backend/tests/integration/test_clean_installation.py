@@ -227,7 +227,8 @@ async def test_startup_prepares_first_project_and_parallel_retries_preserve_hist
             projects[0].project_id, CreateTask(operation_id=uuid4(), title="Second")
         )
         assert first.task_id != second.task_id
-        assert first.branch_ref != second.branch_ref
+        assert first.branch_ref == f"refs/heads/task/first-{first.task_id}"
+        assert second.branch_ref == f"refs/heads/task/second-{second.task_id}"
         assert first.git_state == second.git_state == "ready"
         before: bytes = (await repository.commands.run(first.repository_id, ("show-ref",))).stdout
         heads: list[str] = await asyncio.gather(

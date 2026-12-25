@@ -1,3 +1,4 @@
+import re
 from uuid import UUID
 
 from pydantic import ValidationError
@@ -5,6 +6,9 @@ from pydantic_core import ErrorDetails
 
 from solution_architect_ai.application.errors.sketch_errors import SketchGraphViolation
 from solution_architect_ai.application.internal.models.sketch_agent_models import SketchResponse
+from solution_architect_ai.application.internal.validation.requirement_mentions import (
+    unknown_requirement_codes,
+)
 from solution_architect_ai.application.internal.validation.sketch_catalog_roles import (
     validate_catalog_roles,
 )
@@ -38,6 +42,7 @@ def validated_sketch(
     if response.kind != kind:
         raise EvidenceValidationFailure("kind", "different_requested_sketch_kind")
     graph: SketchGraph = canonicalize_transport(_validated_graph(response, sources))
+    _validate_prose(graph)
     _validate_transport_metadata(graph.edges)
     if kind == SketchKind.DATA_FLOW and any(
         edge.kind == SketchEdgeKind.CALL for edge in graph.edges
@@ -62,6 +67,26 @@ def validated_sketch(
     if previous_graph is not None:
         _validate_stable_edges(graph, previous_graph)
     return _validated_graph(graph, tuple(source for source in sources if source.ref in used))
+
+
+def _validate_prose(graph: SketchGraph) -> None:
+    text: str = "\n".join(
+        (
+            graph.title,
+            *graph.notes,
+            *(node.label + "\n" + node.description for node in graph.nodes),
+            *(edge.label + "\n" + edge.purpose + "\n" + edge.condition for edge in graph.edges),
+        )
+    )
+    if re.search(r"(?:\[|\()\s*S[0-9]+\b", text, re.I) or unknown_requirement_codes(
+        text, (source.text for source in graph.sources)
+    ):
+        raise EvidenceValidationFailure(
+            "prose",
+            "unverified_sketch_prose",
+            rule="unknown_reference",
+            feedback="Do not put source aliases or undeclared requirement numbers in visible text. Keep references in evidence only.",
+        )
 
 
 def _validate_existing(

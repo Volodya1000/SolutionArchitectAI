@@ -7,9 +7,14 @@ from solution_architect_ai.domain.architecture.model import ArchitectureModel
 
 
 @dataclass(frozen=True)
+class DocumentSketchSource:
+    version_id: UUID
+
+
+@dataclass(frozen=True)
 class SketchGenerationContext:
     task_id: UUID
-    source: DiagramSource
+    source: DiagramSource | DocumentSketchSource
     revision_label: str
     model_digest: str
     model: ArchitectureModel

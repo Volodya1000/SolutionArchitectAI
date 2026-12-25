@@ -1351,6 +1351,36 @@ export type BrdAddendumView = {
   text: string;
 };
 
+/**
+ * BriefBasis
+ */
+export type BriefBasis = {
+  /**
+   * Fingerprint
+   */
+  fingerprint: string;
+  /**
+   * Revision
+   */
+  revision: number;
+};
+
+/**
+ * BriefMismatch
+ */
+export type BriefMismatch = {
+  /**
+   * Reason
+   */
+  reason: 'not_shorter' | 'conditions_changed';
+  /**
+   * Terms
+   */
+  terms: Array<string>;
+};
+
+export type BriefText = string;
+
 export type CatalogDigest = string;
 
 export type CatalogName = string;
@@ -1729,6 +1759,21 @@ export type CheckResult = {
 };
 
 /**
+ * ChooseBrief
+ */
+export type ChooseBrief = {
+  /**
+   * Fingerprint
+   */
+  fingerprint: string;
+  /**
+   * Revision
+   */
+  revision: number;
+  text: BriefText | null;
+};
+
+/**
  * ClarificationMetadata
  */
 export type ClarificationMetadata = {
@@ -2041,6 +2086,24 @@ export type ConflictAssessment = {
    */
   status: 'candidate' | 'confirmed' | 'refuted';
 };
+
+/**
+ * ConnectionDetails
+ *
+ * Absent fields carry no assertion and leave existing settings unchanged.
+ */
+export type ConnectionDetails = {
+  endpoint?: ConnectionText | null;
+  mode?: ConnectionText | null;
+  /**
+   * Port
+   */
+  port?: number | null;
+  protocol?: ConnectionText | null;
+  security?: ConnectionText | null;
+};
+
+export type ConnectionText = string;
 
 /**
  * CoverageView
@@ -2670,6 +2733,18 @@ export type DesignCall = {
 };
 
 /**
+ * DesignChange
+ */
+export type DesignChange = {
+  instruction: Description;
+  /**
+   * Parent Id
+   */
+  parent_id: string;
+  review_digest: Digest;
+};
+
+/**
  * DesignData
  */
 export type DesignData = {
@@ -3213,6 +3288,29 @@ export type DocumentFragment = {
    * Text
    */
   text: string;
+};
+
+/**
+ * DocumentSketch
+ */
+export type DocumentSketch = {
+  graph: SketchGraph;
+  /**
+   * Puml
+   */
+  puml: string;
+  /**
+   * Svg
+   */
+  svg: string;
+  /**
+   * Version Id
+   */
+  version_id: string;
+  /**
+   * Warnings
+   */
+  warnings: Array<string>;
 };
 
 /**
@@ -4050,6 +4148,7 @@ export type FirstDesignBasis = {
    * Namespace
    */
   namespace: string;
+  previous?: PriorDesign | null;
   /**
    * Resume Version
    */
@@ -4072,6 +4171,10 @@ export type FirstReview = {
    * Author Id
    */
   author_id: string;
+  /**
+   * Connections
+   */
+  connections?: Array<ProvenConnection>;
   design: FirstDesign;
   /**
    * Edited
@@ -5540,6 +5643,67 @@ export type PreparedBrdAddendum = {
 };
 
 /**
+ * PreviousItem
+ */
+export type PreviousItem = {
+  /**
+   * Contract
+   */
+  contract: Array<string>;
+  /**
+   * Data
+   */
+  data: Array<string>;
+  /**
+   * Kind
+   */
+  kind: string;
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Purpose
+   */
+  purpose: string;
+  /**
+   * Source
+   */
+  source: string | null;
+  /**
+   * Target
+   */
+  target: string | null;
+};
+
+/**
+ * PriorDesign
+ */
+export type PriorDesign = {
+  /**
+   * Decisions
+   */
+  decisions: Array<string>;
+  instruction: Description;
+  /**
+   * Links
+   */
+  links: Array<PreviousItem>;
+  /**
+   * Objects
+   */
+  objects: Array<PreviousItem>;
+  /**
+   * Replaces Draft
+   */
+  replaces_draft: boolean;
+  /**
+   * Source
+   */
+  source: 'proposal' | 'draft';
+};
+
+/**
  * ProjectAssumption
  */
 export type ProjectAssumption = {
@@ -6208,6 +6372,36 @@ export type ProposeMitigation = {
    * Operation Id
    */
   operation_id: string;
+};
+
+/**
+ * ProposedBrief
+ */
+export type ProposedBrief = {
+  text: BriefText;
+};
+
+/**
+ * ProvenConnection
+ */
+export type ProvenConnection = {
+  call_key: LocalKey;
+  endpoint: ConnectionText | null;
+  mode: ConnectionText | null;
+  /**
+   * Port
+   */
+  port: number | null;
+  protocol: ConnectionText | null;
+  /**
+   * Quote
+   */
+  quote: string;
+  /**
+   * Ref
+   */
+  ref: string;
+  security: ConnectionText | null;
 };
 
 /**
@@ -7154,6 +7348,32 @@ export type Requirement = {
    * Status
    */
   status: string;
+};
+
+/**
+ * RequirementBrief
+ */
+export type RequirementBrief = {
+  /**
+   * Fingerprint
+   */
+  fingerprint: string;
+  /**
+   * Requirement Id
+   */
+  requirement_id: string;
+  /**
+   * Revision
+   */
+  revision: number;
+  /**
+   * Selected Text
+   */
+  selected_text: string | null;
+  /**
+   * Suggestion
+   */
+  suggestion: string | null;
 };
 
 /**
@@ -8244,6 +8464,7 @@ export type StartDialogue = {
    * Confirm Evidence
    */
   confirm_evidence: true;
+  connection_edit?: ConnectionDetails | null;
   /**
    * Design Scope
    */
@@ -8287,6 +8508,7 @@ export type StartDialogue = {
  */
 export type StartFirstDesign = {
   analysis_digest: Digest;
+  change?: DesignChange | null;
   /**
    * Confirm Evidence
    */
@@ -8306,6 +8528,10 @@ export type StartFirstDesign = {
    * Operation Id
    */
   operation_id: string;
+  /**
+   * Replace Existing
+   */
+  replace_existing?: boolean;
   selection?: FirstSelection | null;
 };
 
@@ -8602,6 +8828,7 @@ export type TaskArchitectureStatus = {
    * Pending Operations
    */
   pending_operations: Array<string>;
+  planned_branch_ref?: TaskBranchRef | null;
   /**
    * Published Draft Version
    */
@@ -12315,6 +12542,278 @@ export type GetApiExtractionsRunIdGetResponses = {
 
 export type GetApiExtractionsRunIdGetResponse =
   GetApiExtractionsRunIdGetResponses[keyof GetApiExtractionsRunIdGetResponses];
+
+export type BriefListApiExtractionsRunIdBriefsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+  };
+  query?: never;
+  url: '/api/extractions/{run_id}/briefs';
+};
+
+export type BriefListApiExtractionsRunIdBriefsGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Brief List Api Extractions  Run Id  Briefs Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type BriefListApiExtractionsRunIdBriefsGetError =
+  BriefListApiExtractionsRunIdBriefsGetErrors[keyof BriefListApiExtractionsRunIdBriefsGetErrors];
+
+export type BriefListApiExtractionsRunIdBriefsGetResponses = {
+  /**
+   * Response Brief List Api Extractions  Run Id  Briefs Get
+   *
+   * Successful Response
+   */
+  200: Array<RequirementBrief>;
+};
+
+export type BriefListApiExtractionsRunIdBriefsGetResponse =
+  BriefListApiExtractionsRunIdBriefsGetResponses[keyof BriefListApiExtractionsRunIdBriefsGetResponses];
+
+export type ChooseBriefApiExtractionsRunIdBriefsItemIdPutData = {
+  body: ChooseBrief;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Item Id
+     */
+    item_id: string;
+  };
+  query?: never;
+  url: '/api/extractions/{run_id}/briefs/{item_id}';
+};
+
+export type ChooseBriefApiExtractionsRunIdBriefsItemIdPutErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Choose Brief Api Extractions  Run Id  Briefs  Item Id  Put
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ChooseBriefApiExtractionsRunIdBriefsItemIdPutError =
+  ChooseBriefApiExtractionsRunIdBriefsItemIdPutErrors[keyof ChooseBriefApiExtractionsRunIdBriefsItemIdPutErrors];
+
+export type ChooseBriefApiExtractionsRunIdBriefsItemIdPutResponses = {
+  /**
+   * Response Choose Brief Api Extractions  Run Id  Briefs  Item Id  Put
+   *
+   * Successful Response
+   */
+  200: RequirementBrief | BriefMismatch;
+};
+
+export type ChooseBriefApiExtractionsRunIdBriefsItemIdPutResponse =
+  ChooseBriefApiExtractionsRunIdBriefsItemIdPutResponses[keyof ChooseBriefApiExtractionsRunIdBriefsItemIdPutResponses];
+
+export type SuggestBriefApiExtractionsRunIdBriefsItemIdSuggestPostData = {
+  body: BriefBasis;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Item Id
+     */
+    item_id: string;
+  };
+  query?: never;
+  url: '/api/extractions/{run_id}/briefs/{item_id}/suggest';
+};
+
+export type SuggestBriefApiExtractionsRunIdBriefsItemIdSuggestPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Suggest Brief Api Extractions  Run Id  Briefs  Item Id  Suggest Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type SuggestBriefApiExtractionsRunIdBriefsItemIdSuggestPostError =
+  SuggestBriefApiExtractionsRunIdBriefsItemIdSuggestPostErrors[keyof SuggestBriefApiExtractionsRunIdBriefsItemIdSuggestPostErrors];
+
+export type SuggestBriefApiExtractionsRunIdBriefsItemIdSuggestPostResponses = {
+  /**
+   * Response Suggest Brief Api Extractions  Run Id  Briefs  Item Id  Suggest Post
+   *
+   * Successful Response
+   */
+  200: ProposedBrief | BriefMismatch;
+};
+
+export type SuggestBriefApiExtractionsRunIdBriefsItemIdSuggestPostResponse =
+  SuggestBriefApiExtractionsRunIdBriefsItemIdSuggestPostResponses[keyof SuggestBriefApiExtractionsRunIdBriefsItemIdSuggestPostResponses];
 
 export type CancelApiExtractionsRunIdCancelPostData = {
   body?: never;
@@ -20775,6 +21274,98 @@ export type GetParsedDocumentApiTasksTaskIdDocumentVersionsVersionIdParsedGetRes
 export type GetParsedDocumentApiTasksTaskIdDocumentVersionsVersionIdParsedGetResponse =
   GetParsedDocumentApiTasksTaskIdDocumentVersionsVersionIdParsedGetResponses[keyof GetParsedDocumentApiTasksTaskIdDocumentVersionsVersionIdParsedGetResponses];
 
+export type PrepareDocumentSketchApiTasksTaskIdDocumentVersionsVersionIdSketchPostData = {
+  body?: never;
+  path: {
+    /**
+     * Version Id
+     */
+    version_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query: {
+    kind: SketchKind;
+  };
+  url: '/api/tasks/{task_id}/document-versions/{version_id}/sketch';
+};
+
+export type PrepareDocumentSketchApiTasksTaskIdDocumentVersionsVersionIdSketchPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Prepare Document Sketch Api Tasks  Task Id  Document Versions  Version Id  Sketch Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type PrepareDocumentSketchApiTasksTaskIdDocumentVersionsVersionIdSketchPostError =
+  PrepareDocumentSketchApiTasksTaskIdDocumentVersionsVersionIdSketchPostErrors[keyof PrepareDocumentSketchApiTasksTaskIdDocumentVersionsVersionIdSketchPostErrors];
+
+export type PrepareDocumentSketchApiTasksTaskIdDocumentVersionsVersionIdSketchPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: DocumentSketch;
+};
+
+export type PrepareDocumentSketchApiTasksTaskIdDocumentVersionsVersionIdSketchPostResponse =
+  PrepareDocumentSketchApiTasksTaskIdDocumentVersionsVersionIdSketchPostResponses[keyof PrepareDocumentSketchApiTasksTaskIdDocumentVersionsVersionIdSketchPostResponses];
+
 export type DocumentsApiTasksTaskIdDocumentsGetData = {
   body?: never;
   path: {
@@ -21873,6 +22464,290 @@ export type GetApiTasksTaskIdExtractionsRunIdGetResponses = {
 
 export type GetApiTasksTaskIdExtractionsRunIdGetResponse =
   GetApiTasksTaskIdExtractionsRunIdGetResponses[keyof GetApiTasksTaskIdExtractionsRunIdGetResponses];
+
+export type BriefListApiTasksTaskIdExtractionsRunIdBriefsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/extractions/{run_id}/briefs';
+};
+
+export type BriefListApiTasksTaskIdExtractionsRunIdBriefsGetErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Brief List Api Tasks  Task Id  Extractions  Run Id  Briefs Get
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type BriefListApiTasksTaskIdExtractionsRunIdBriefsGetError =
+  BriefListApiTasksTaskIdExtractionsRunIdBriefsGetErrors[keyof BriefListApiTasksTaskIdExtractionsRunIdBriefsGetErrors];
+
+export type BriefListApiTasksTaskIdExtractionsRunIdBriefsGetResponses = {
+  /**
+   * Response Brief List Api Tasks  Task Id  Extractions  Run Id  Briefs Get
+   *
+   * Successful Response
+   */
+  200: Array<RequirementBrief>;
+};
+
+export type BriefListApiTasksTaskIdExtractionsRunIdBriefsGetResponse =
+  BriefListApiTasksTaskIdExtractionsRunIdBriefsGetResponses[keyof BriefListApiTasksTaskIdExtractionsRunIdBriefsGetResponses];
+
+export type ChooseBriefApiTasksTaskIdExtractionsRunIdBriefsItemIdPutData = {
+  body: ChooseBrief;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Item Id
+     */
+    item_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/extractions/{run_id}/briefs/{item_id}';
+};
+
+export type ChooseBriefApiTasksTaskIdExtractionsRunIdBriefsItemIdPutErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Choose Brief Api Tasks  Task Id  Extractions  Run Id  Briefs  Item Id  Put
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type ChooseBriefApiTasksTaskIdExtractionsRunIdBriefsItemIdPutError =
+  ChooseBriefApiTasksTaskIdExtractionsRunIdBriefsItemIdPutErrors[keyof ChooseBriefApiTasksTaskIdExtractionsRunIdBriefsItemIdPutErrors];
+
+export type ChooseBriefApiTasksTaskIdExtractionsRunIdBriefsItemIdPutResponses = {
+  /**
+   * Response Choose Brief Api Tasks  Task Id  Extractions  Run Id  Briefs  Item Id  Put
+   *
+   * Successful Response
+   */
+  200: RequirementBrief | BriefMismatch;
+};
+
+export type ChooseBriefApiTasksTaskIdExtractionsRunIdBriefsItemIdPutResponse =
+  ChooseBriefApiTasksTaskIdExtractionsRunIdBriefsItemIdPutResponses[keyof ChooseBriefApiTasksTaskIdExtractionsRunIdBriefsItemIdPutResponses];
+
+export type SuggestBriefApiTasksTaskIdExtractionsRunIdBriefsItemIdSuggestPostData = {
+  body: BriefBasis;
+  path: {
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Item Id
+     */
+    item_id: string;
+    /**
+     * Task Id
+     */
+    task_id: string;
+  };
+  query?: never;
+  url: '/api/tasks/{task_id}/extractions/{run_id}/briefs/{item_id}/suggest';
+};
+
+export type SuggestBriefApiTasksTaskIdExtractionsRunIdBriefsItemIdSuggestPostErrors = {
+  /**
+   * Bad Request
+   */
+  400: ApiFailure;
+  /**
+   * Forbidden
+   */
+  403: ApiFailure;
+  /**
+   * Not Found
+   */
+  404: ApiFailure;
+  /**
+   * Request Timeout
+   */
+  408: ApiFailure;
+  /**
+   * Conflict
+   */
+  409: ApiFailure;
+  /**
+   * Content Too Large
+   */
+  413: ApiFailure;
+  /**
+   * URI Too Long
+   */
+  414: ApiFailure;
+  /**
+   * Unsupported Media Type
+   */
+  415: ApiFailure;
+  /**
+   * Response 422 Suggest Brief Api Tasks  Task Id  Extractions  Run Id  Briefs  Item Id  Suggest Post
+   *
+   * Unprocessable Content
+   */
+  422: ApiFailure | ApiValidationFailure;
+  /**
+   * Request Header Fields Too Large
+   */
+  431: ApiFailure;
+  /**
+   * Internal Server Error
+   */
+  500: ApiFailure;
+  /**
+   * Bad Gateway
+   */
+  502: ApiFailure;
+  /**
+   * Service Unavailable
+   */
+  503: ApiFailure;
+  /**
+   * Gateway Timeout
+   */
+  504: ApiFailure;
+};
+
+export type SuggestBriefApiTasksTaskIdExtractionsRunIdBriefsItemIdSuggestPostError =
+  SuggestBriefApiTasksTaskIdExtractionsRunIdBriefsItemIdSuggestPostErrors[keyof SuggestBriefApiTasksTaskIdExtractionsRunIdBriefsItemIdSuggestPostErrors];
+
+export type SuggestBriefApiTasksTaskIdExtractionsRunIdBriefsItemIdSuggestPostResponses = {
+  /**
+   * Response Suggest Brief Api Tasks  Task Id  Extractions  Run Id  Briefs  Item Id  Suggest Post
+   *
+   * Successful Response
+   */
+  200: ProposedBrief | BriefMismatch;
+};
+
+export type SuggestBriefApiTasksTaskIdExtractionsRunIdBriefsItemIdSuggestPostResponse =
+  SuggestBriefApiTasksTaskIdExtractionsRunIdBriefsItemIdSuggestPostResponses[keyof SuggestBriefApiTasksTaskIdExtractionsRunIdBriefsItemIdSuggestPostResponses];
 
 export type CancelApiTasksTaskIdExtractionsRunIdCancelPostData = {
   body?: never;

@@ -27,6 +27,7 @@ from solution_architect_ai.application.models.inbound.publication_models import 
 )
 from solution_architect_ai.application.models.inbound.task_models import (
     CreateTask,
+    TaskArchitectureStatus,
     TaskBinding,
     TaskGitState,
 )
@@ -87,7 +88,17 @@ class WorkspaceInitializer:
                         raise ArchitectureFailure(
                             "task_already_initialized", "Task already has a Git branch"
                         )
-                    binding = replace(binding, branch_ref=f"refs/heads/task/{binding.task_id}")
+                    if binding.branch_ref is None:
+                        status: TaskArchitectureStatus = (
+                            await store.publication.architecture_status(
+                                self.task.scope.workspace_id
+                            )
+                        )
+                        if status.planned_branch_ref is None:
+                            raise ArchitectureFailure(
+                                "invalid_git_ref", "A new task requires a server task ref"
+                            )
+                        binding = replace(binding, branch_ref=status.planned_branch_ref)
                     operation = await store.publication.prepare_operation(
                         PublicationIntent(
                             operation_id,

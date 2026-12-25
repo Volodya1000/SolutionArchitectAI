@@ -45,6 +45,17 @@ class RequirementRow(Base):
     review_status: Mapped[str]
 
 
+class RequirementBriefRow(Base):
+    __tablename__: str = "requirement_briefs"
+    run_id: Mapped[UUID] = mapped_column(
+        ForeignKey("requirements_extractions.id"), primary_key=True
+    )
+    requirement_id: Mapped[UUID] = mapped_column(ForeignKey("requirements.id"), primary_key=True)
+    fingerprint: Mapped[str]
+    revision: Mapped[int]
+    text: Mapped[str | None]
+
+
 class ExtractionSourceRow(Base):
     __tablename__: str = "requirements_extraction_sources"
     run_id: Mapped[UUID] = mapped_column(

@@ -10,6 +10,11 @@ import {
   type Requirement,
 } from '../../shared/api/resources/extractions';
 import { RequirementTable } from './requirement-table';
+import {
+  briefText,
+  useBriefs,
+  type RequirementBrief,
+} from '../../shared/api/resources/requirement-briefs';
 import type { Decision, Question } from '../../shared/api/resources/clarifications';
 import { resultLocation } from './result-location';
 
@@ -24,13 +29,24 @@ export function ExtractionResult({
   questions?: Question[];
   decisions?: Decision[];
 }) {
-  const { category, query, input, requirements, selected, requested, update } =
-    useRegisterFilter(candidates);
+  const available = candidates.some(
+    (item) =>
+      item.original_text === item.normalized_text &&
+      item.sources.length > 0 &&
+      item.sources.every(
+        (source) => source.status === 'verified' && source.sha256 && source.version_id,
+      ),
+  );
+  const { data: briefs, isError, refetch } = useBriefs(runId, available);
+  const { category, query, input, requirements, selected, requested, update } = useRegisterFilter(
+    candidates,
+    briefs,
+  );
   const count = (kind: string) =>
     candidates.filter((item) => kind === 'all' || item.category === kind).length;
   return (
     <section className="surface-card requirement-register" aria-label="Реестр требований">
-      <p className="notice">Формулировки модели требуют проверки по исходным цитатам.</p>
+      <RegisterNotice failed={isError} retry={() => void refetch()} />
       <div className="register-toolbar">
         <div className="register-kinds" aria-label="Вид требований">
           {(['all', 'functional', 'non_functional'] as const).map((kind) => (
@@ -97,6 +113,7 @@ export function ExtractionResult({
       ) : (
         <RequirementTable
           query={query.trim()}
+          briefs={briefs}
           requirements={requirements}
           allRequirements={candidates}
           runId={runId}
@@ -108,7 +125,22 @@ export function ExtractionResult({
   );
 }
 
-function useRegisterFilter(candidates: Requirement[]) {
+function RegisterNotice({ failed, retry }: { failed: boolean; retry: () => void }) {
+  if (!failed) return <p className="notice">Сверьте формулировки с исходными цитатами.</p>;
+  return (
+    <p className="notice" role="status">
+      Не удалось обновить краткие формулировки.{' '}
+      <button type="button" className="text-link" onClick={retry}>
+        Повторить
+      </button>
+    </p>
+  );
+}
+
+function useRegisterFilter(
+  candidates: Requirement[],
+  briefs?: ReadonlyMap<string, RequirementBrief>,
+) {
   const [search, setSearch] = useSearchParams();
   const location = useLocation();
   const { targetId } = resultLocation(search, location.hash);
@@ -126,9 +158,14 @@ function useRegisterFilter(candidates: Requirement[]) {
   const requirements = candidates.filter(
     (item, index) =>
       (category === 'all' || item.category === category) &&
-      [requirementLabel(item, index), item.normalized_text, item.original_text, item.id].some(
-        (value) =>
-          value.toLocaleLowerCase('ru-RU').includes(query.trim().toLocaleLowerCase('ru-RU')),
+      [
+        requirementLabel(item, index),
+        briefText(briefs?.get(item.id)) ?? '',
+        item.normalized_text,
+        item.original_text,
+        item.id,
+      ].some((value) =>
+        value.toLocaleLowerCase('ru-RU').includes(query.trim().toLocaleLowerCase('ru-RU')),
       ),
   );
   function update(name: string, value: string) {

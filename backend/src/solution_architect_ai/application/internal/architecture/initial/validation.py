@@ -17,7 +17,12 @@ from solution_architect_ai.application.internal.models.design_routes import (
     RoutedResponse,
 )
 from solution_architect_ai.application.internal.models.first_design_models import (
+    FirstDesignQuestion,
     FirstDesignResponse,
+)
+from solution_architect_ai.application.internal.validation.requirement_mentions import (
+    MENTION,
+    unknown_requirement_codes,
 )
 from solution_architect_ai.application.internal.validation.validation_errors import (
     EvidenceValidationFailure,
@@ -260,10 +265,52 @@ def _validate_requested_data(design: FirstDesign) -> None:
             )
 
 
+def _explanations(result: FirstDesign | FirstDesignQuestion) -> str:
+    if isinstance(result, FirstDesignQuestion):
+        return "\n".join((result.question, result.gap, result.dependent_decision))
+    lines: list[str] = [
+        result.exclusions,
+        result.rationale,
+        result.alternative,
+        result.consequences,
+        *result.constraints,
+        *result.unknowns,
+    ]
+    for item in result.items():
+        lines.extend((item.name, item.purpose))
+    for assumption in result.assumptions:
+        lines.extend((assumption.text, assumption.risk, assumption.verify, assumption.mitigation))
+    return "\n".join(lines)
+
+
+def _validate_mentions(
+    result: FirstDesign | FirstDesignQuestion, context: FirstDesignContext
+) -> None:
+    # Manifest aliases and public document numbers have separate namespaces.
+    # A generated sentence is not evidence for another requirement.
+    text: str = _explanations(result)
+    missing_alias: bool = any(
+        not match["dash"] and match[0].upper() not in context.grounds
+        for match in MENTION.finditer(text)
+    )
+    quotes: tuple[str, ...] = tuple(
+        pin.quote or "" for item in active_requirements(context.model) for pin in ordered_pins(item)
+    )
+    require(
+        not missing_alias and not unknown_requirement_codes(text, quotes, compact=False),
+        "result",
+        "unknown_requirement_reference",
+        rule="unknown_reference",
+        feedback="Remove unsupported requirement numbers from prose. Use only supplied keys in refs.",
+    )
+
+
 def validate_response(
     response: FirstDesignResponse | RoutedResponse, context: FirstDesignContext
 ) -> None:
-    if isinstance(design := response.unpack(), FirstDesign):
+    design: FirstDesign | FirstDesignQuestion = response.unpack()
+    _validate_mentions(design, context)
+    if isinstance(design, FirstDesign):
         validate_design(design, context, exact_quotes=True)
         _validate_requested_data(design)
         if isinstance(response.result, RoutedPacket):

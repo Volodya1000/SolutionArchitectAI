@@ -19,6 +19,9 @@ from solution_architect_ai.application.internal.architecture.evidence.provenance
 from solution_architect_ai.application.internal.architecture.evidence.references import (
     DesignReferenceResolver,
 )
+from solution_architect_ai.application.internal.architecture.interactions.connection_settings import (
+    merged_provenance,
+)
 from solution_architect_ai.application.internal.models.applicability_models import (
     ApplicabilityReview,
 )
@@ -73,7 +76,7 @@ def _proposed_interface(
     return replace(
         value,
         name=operation.name,
-        provenance=_merged_provenance(value.provenance, provenance),
+        provenance=merged_provenance(value.provenance, provenance),
         owner_id=DesignReferenceResolver(context).resolve_object(operation.owner_ref).id,
         attributes=merged_attributes(
             value.attributes,
@@ -117,7 +120,7 @@ def _proposed_interaction(
     return replace(
         value,
         name=operation.name,
-        provenance=_merged_provenance(value.provenance, provenance),
+        provenance=merged_provenance(value.provenance, provenance),
         source_id=DesignReferenceResolver(context).resolve_object(operation.initiator_ref).id,
         target_id=DesignReferenceResolver(context).resolve_object(operation.receiver_ref).id,
         semantics=replace(value.semantics, interface_id=interface_id),
@@ -239,20 +242,6 @@ def _call_view(
         renderer=RendererProfile(engine="PlantUML", layout="automatic"),
     )
     return apply_command(model, PutView(view)), identifier
-
-
-def _merged_provenance(previous: Provenance, current: Provenance) -> Provenance:
-    return replace(
-        current,
-        source_ids=tuple(dict.fromkeys((*previous.source_ids, *current.source_ids))),
-        basis=tuple(dict.fromkeys((*previous.basis, *current.basis))),
-        subject_refs=tuple(dict.fromkeys((*previous.subject_refs, *current.subject_refs))),
-        requirement_refs=tuple(
-            dict.fromkeys((*previous.requirement_refs, *current.requirement_refs))
-        ),
-        rule_refs=tuple(dict.fromkeys((*previous.rule_refs, *current.rule_refs))),
-        decision_refs=tuple(dict.fromkeys((*previous.decision_refs, *current.decision_refs))),
-    )
 
 
 def _candidate_interfaces(

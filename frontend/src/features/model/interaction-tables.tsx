@@ -7,7 +7,9 @@ import type {
 import type { DataFlowRow } from '../../shared/api/resources/model-data';
 import { Button } from '../../shared/ui/button';
 import { displayText } from '../../shared/ui/content/display-text';
+import { TaskLink } from '../../shared/ui/navigation/task-link';
 import { kindName, modelName } from './model-format';
+import { EditConnection } from './connection-editor';
 
 export type InteractionSelection = 'system' | 'interface' | 'interaction';
 export type InteractionTableProps = {
@@ -91,11 +93,12 @@ export function InteractionCatalog({ interactions, open }: InteractionTableProps
 }
 
 export function InteractionMatrix({
+  editable,
   interactions,
   open,
   showInteraction,
   showFlow,
-}: InteractionTableProps) {
+}: InteractionTableProps & { editable: boolean }) {
   return (
     <section aria-label="Матрица вызовов">
       <div className="data-table-heading">
@@ -105,6 +108,13 @@ export function InteractionMatrix({
         Направление вызова задаётся инициатором. Связанные данные могут передаваться в обратную
         сторону.
       </p>
+      {!editable && interactions.interactions.length > 0 && (
+        <p className="interaction-direction-note">
+          Здесь доступен только просмотр. Чтобы изменить параметры вызова,{' '}
+          <TaskLink to="/model?section=interactions&tab=matrix">откройте текущий черновик</TaskLink>
+          .
+        </p>
+      )}
       {interactions.interactions.length === 0 ? (
         <p>
           В этой редакции взаимодействия ещё не описаны. Подготовьте предложение по принятому
@@ -116,7 +126,7 @@ export function InteractionMatrix({
             <thead>
               <tr>
                 <th>Инициатор → получатель</th>
-                <th>Интерфейс и защита</th>
+                <th>Параметры вызова</th>
                 <th>Связанные потоки данных</th>
                 <th>
                   <span className="sr-only">Действия</span>
@@ -140,15 +150,14 @@ export function InteractionMatrix({
                       {modelName(row.name)}
                     </Button>
                   </td>
-                  <td data-label="Интерфейс и защита">
-                    {row.interface ? (
+                  <td data-label="Параметры вызова">
+                    {row.interface && (
                       <Button variant="ghost" onClick={() => open('interface', row.interface!.id)}>
                         {modelName(row.interface.name)}
                       </Button>
-                    ) : (
-                      <p className="data-muted">Интерфейс не задан</p>
                     )}
                     <InterfaceSummary row={row} />
+                    {editable && <EditConnection row={row} />}
                   </td>
                   <td data-label="Связанные потоки данных">
                     <InteractionFlows row={row} showFlow={showFlow} />
@@ -181,18 +190,32 @@ export function InterfaceSummary({
 }: {
   row: Pick<InterfaceRow, 'protocol' | 'port' | 'security'> & { mode?: string | null };
 }) {
+  if (!row.protocol && !row.port && !row.security && !row.mode)
+    return <p className="data-muted">В этой версии параметры подключения не указаны.</p>;
   return (
     <dl className="data-summary interaction-summary">
-      <dt>Протокол</dt>
-      <dd>{displayText(row.protocol ?? 'Не задан')}</dd>
-      <dt>Порт</dt>
-      <dd>{displayText(row.port ?? 'Не задан')}</dd>
-      <dt>Защита</dt>
-      <dd>{displayText(row.security ?? 'Не задана')}</dd>
-      {'mode' in row && (
+      {row.protocol && (
         <>
-          <dt>Режим</dt>
-          <dd>{displayText(row.mode ?? 'Не задан')}</dd>
+          <dt>Протокол</dt>
+          <dd>{displayText(row.protocol)}</dd>
+        </>
+      )}
+      {row.port && (
+        <>
+          <dt>Порт</dt>
+          <dd>{displayText(row.port)}</dd>
+        </>
+      )}
+      {row.security && (
+        <>
+          <dt>Защита и доступ</dt>
+          <dd>{displayText(row.security)}</dd>
+        </>
+      )}
+      {row.mode && (
+        <>
+          <dt>Режим вызова</dt>
+          <dd>{displayText(row.mode)}</dd>
         </>
       )}
     </dl>

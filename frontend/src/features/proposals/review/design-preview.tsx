@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Expand, X } from 'lucide-react';
 import type { ProposalView } from '../../../shared/api/resources/proposals';
+import { parameters } from './semantic-comparison';
 import { Button } from '../../../shared/ui/button';
 
 type Design = NonNullable<ProposalView['first_design']>['design'];
@@ -8,6 +9,8 @@ type Preview = Pick<Design, 'calls' | 'flows'> & {
   name: (key: string) => string;
   system?: string;
   participants?: Design['participants'];
+  datasets?: Design['datasets'];
+  connections?: NonNullable<ProposalView['first_design']>['connections'];
 };
 type Edge = { key: string; from: string; to: string; label: string };
 
@@ -92,22 +95,113 @@ function EnlargedPreview({ close, children }: { close: () => void; children: Rea
   );
 }
 
-export function DesignPreview(model: Preview) {
+type Presentation = 'Диаграмма' | 'Матрица связей' | 'Каталог объектов';
+const presentations: Presentation[] = ['Диаграмма', 'Матрица связей', 'Каталог объектов'];
+
+function previewEdges(model: Preview, showCalls: boolean): Edge[] {
   const { calls, flows, name } = model;
+  if (showCalls)
+    return calls.map((c) => ({ key: c.key, from: c.caller, to: c.target, label: c.name }));
+  return flows.map((f) => {
+    const payload = f.data.map(name).join(', ');
+    const label = !payload || f.name.includes(payload) ? f.name : f.name + ' · ' + payload;
+    return { key: f.key, from: f.source, to: f.target, label };
+  });
+}
+function PreviewMatrix({
+  model,
+  showCalls,
+  edges,
+}: {
+  model: Preview;
+  showCalls: boolean;
+  edges: Edge[];
+}) {
+  return (
+    <div className="preview-table">
+      <table>
+        <thead>
+          <tr>
+            <th>{showCalls ? 'Инициатор → получатель' : 'Откуда → куда'}</th>
+            <th>{showCalls ? 'Вызов' : 'Поток'}</th>
+            <th>{showCalls ? 'Параметры вызова' : 'Передаваемые данные'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {edges.map((edge) => {
+            const connection = model.connections?.find((c) => c.call_key === edge.key);
+            const flow = model.flows.find((f) => f.key === edge.key);
+            const item = showCalls ? model.calls.find((c) => c.key === edge.key) : flow;
+            return (
+              <tr key={edge.key}>
+                <td>
+                  {model.name(edge.from)} → {model.name(edge.to)}
+                </td>
+                <td>
+                  {item?.name}
+                  <small>{item?.purpose}</small>
+                </td>
+                <td>
+                  {showCalls
+                    ? parameters(connection).join(' · ') ||
+                      'В источнике не удалось подтвердить параметры'
+                    : flow?.data.map(model.name).join(', ')}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+function PreviewCatalog({ model, showCalls }: { model: Preview; showCalls: boolean }) {
+  const participants = (model.participants ?? []).map((p) => ({
+    key: p.key,
+    name: p.name,
+    purpose: p.purpose,
+    role: { external: 'Внешняя система', component: 'Компонент', actor: 'Участник' }[p.kind],
+  }));
+  const data = (model.datasets ?? []).map((item) => ({
+    key: item.key,
+    name: item.name,
+    purpose: item.purpose,
+    role: 'Владелец · ' + model.name(item.owner),
+  }));
+  return (
+    <div className="preview-table">
+      <table>
+        <thead>
+          <tr>
+            <th>{showCalls ? 'Система или участник' : 'Набор данных'}</th>
+            <th>{showCalls ? 'Роль' : 'Владелец'}</th>
+            <th>Назначение</th>
+          </tr>
+        </thead>
+        <tbody>
+          {(showCalls ? participants : data).map((item) => (
+            <tr key={item.key}>
+              <td>{item.name}</td>
+              <td>{item.role}</td>
+              <td>{item.purpose}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+export function DesignPreview(model: Preview) {
+  const { calls, flows } = model;
   const [showCalls, setShowCalls] = useState(!flows.length);
   const [expanded, setExpanded] = useState(false);
+  const [display, setDisplay] = useState<Presentation>('Диаграмма');
   if (!calls.length && !flows.length) return null;
-  const items = showCalls
-    ? calls.map((c) => ({ key: c.key, from: c.caller, to: c.target, label: c.name }))
-    : flows.map((f) => ({
-        key: f.key,
-        from: f.source,
-        to: f.target,
-        label: f.data.map(name).join(', ') || f.name,
-      }));
+  const edges = previewEdges(model, showCalls);
   const graph = (
     <>
-      <div className="proposal-action-buttons">
+      <div className="preview-choices" role="group" aria-label="Что показать">
+        <span>Что показать</span>
         {flows.length > 0 && (
           <Button
             type="button"
@@ -115,7 +209,7 @@ export function DesignPreview(model: Preview) {
             aria-pressed={!showCalls}
             onClick={() => setShowCalls(false)}
           >
-            Потоки данных · {flows.length}
+            Данные и потоки
           </Button>
         )}
         {calls.length > 0 && (
@@ -125,16 +219,49 @@ export function DesignPreview(model: Preview) {
             aria-pressed={showCalls}
             onClick={() => setShowCalls(true)}
           >
-            Вызовы систем · {calls.length}
-          </Button>
-        )}
-        {!expanded && (
-          <Button type="button" variant="outline" onClick={() => setExpanded(true)}>
-            <Expand size={16} aria-hidden="true" /> Развернуть схему
+            Системы и вызовы
           </Button>
         )}
       </div>
-      <ProposalGraph model={model} edges={items} calls={showCalls} />
+      <div className="preview-choices" role="group" aria-label="Как показать">
+        <span>Как показать</span>
+        {presentations
+          .filter(
+            (mode) => mode !== 'Каталог объектов' || Boolean(model.datasets && model.participants),
+          )
+          .map((mode) => (
+            <Button
+              type="button"
+              key={mode}
+              variant="outline"
+              aria-pressed={mode === display}
+              onClick={() => setDisplay(mode)}
+            >
+              {mode}
+            </Button>
+          ))}
+      </div>
+      {display === 'Диаграмма' && (
+        <>
+          <div className="preview-action">
+            {!expanded && (
+              <Button type="button" variant="outline" onClick={() => setExpanded(true)}>
+                <Expand size={16} aria-hidden="true" /> Развернуть схему
+              </Button>
+            )}
+          </div>
+          <ProposalGraph model={model} edges={edges} calls={showCalls} />
+          <p>
+            {showCalls
+              ? 'Стрелка ведёт от инициатора к получателю вызова.'
+              : 'Стрелка показывает направление передачи данных. Ответ может идти в обратную сторону относительно вызова.'}
+          </p>
+        </>
+      )}
+      {display === 'Матрица связей' && (
+        <PreviewMatrix model={model} showCalls={showCalls} edges={edges} />
+      )}
+      {display === 'Каталог объектов' && <PreviewCatalog model={model} showCalls={showCalls} />}
     </>
   );
   return (

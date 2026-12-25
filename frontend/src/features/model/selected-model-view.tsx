@@ -26,6 +26,7 @@ import { InteractionViewActions, SelectedInteraction } from './interaction-actio
 type Selection = (values: Record<string, string | undefined>) => void;
 type ViewProps = {
   view: ModelView;
+  editable: boolean;
   tab: string;
   select: Selection;
   changeView: (id: string, object?: string) => void;
@@ -181,7 +182,7 @@ function InteractionContent(props: ContentProps) {
     showInteraction: props.showInteraction,
   };
   return props.tab === 'matrix' ? (
-    <InteractionMatrix {...table} />
+    <InteractionMatrix {...table} editable={props.editable} />
   ) : (
     <InteractionCatalog {...table} />
   );

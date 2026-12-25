@@ -19,12 +19,17 @@ from solution_architect_ai.domain.architecture.requirements import Requirement, 
 from solution_architect_ai.domain.documents import SourceLocator
 from solution_architect_ai.domain.messages import MessageRole
 
-FIRST_PROMPT_VERSION: Final = "initial-design/20"
+FIRST_PROMPT_VERSION: Final = "initial-design/22"
 INSTRUCTIONS: Final = " ".join(
     (
         "Design a first logical draft from the accepted analysis. Return one result. "
         "If no safe design is possible even with explicit assumptions, return needs_input and a precise question.",
         UNTRUSTED_DATA,
+        "When previous_design is present it is a non-authoritative comparison baseline. "
+        "Re-evaluate the COMPLETE design against ONLY current requirements and effective decisions. "
+        "Address the architect's instruction in the rationale, retain compatible names, roles and paths, "
+        "and identify what changed. Never use a superseded requirement as evidence. "
+        "If the requested change conflicts with an obligation, state the conflict and return needs_input.",
         "Write names and all descriptive prose in the language of requirements.*.quotes from the "
         "primary document. Use the established project language if explicitly specified. JSON keys "
         "and examples do not determine that language. Keep identifiers and quotations unchanged.",
@@ -33,7 +38,7 @@ INSTRUCTIONS: Final = " ".join(
         "Check applicability against the project profile. A more capable catalog entry alone does not "
         "establish suitability. No ready-made catalog is implied. Show how each applicable rule is met "
         "in element purposes. Retain numbers and conditions. Include every distinct scheduling, protection, "
-        "failure and recovery obligation in constraints with R refs. Separate service availability, "
+        "failure and recovery obligation in constraints. Keep reference aliases in refs only, out of prose. Separate service availability, "
         "data readiness and backup deadlines.",
         "Audit every clause against the COMPLETE draft, including consequences and unknowns. "
         "A reference or a copied quote is not a design. Preserve weekdays, local time, separate start "
@@ -53,6 +58,9 @@ INSTRUCTIONS: Final = " ".join(
         "Preserve named internal services and their documented duties as separate components under "
         "their original names. For every component use origin=proposed_new and existence_quote=null "
         "even when mapping an existing service to the proposed logical design. "
+        "Use nominative names. If a screen initiates a technical request on a click, the click is a "
+        "trigger and the user is not an extra network hop. Keep the actor in the description of the "
+        "trigger unless a separate actor exchange is specified. "
         "Use external and actor for outside participants. Only documented_existing requires existence_quote, "
         "an exact short substring of ONE quote from its cited R proving existence. Otherwise use null. "
         "When unsure use unconfirmed_external. Describe external roles without implementation detail.",
