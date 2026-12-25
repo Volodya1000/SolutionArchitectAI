@@ -87,7 +87,7 @@ def test_general_chat_prepares_task_evidence_as_untrusted_data_and_links_to_its_
 
 
 @pytest.mark.parametrize(
-    "case", ["foreign", "obsolete", "changed", "unverified", "missing", "forged_code"]
+    "case", ["foreign", "obsolete", "changed", "unverified", "missing", "forged_code", "same_code"]
 )
 def test_unsafe_evidence_is_not_attached_to_a_general_chat(case: str) -> None:
     task: UUID = uuid4()
@@ -104,6 +104,9 @@ def test_unsafe_evidence_is_not_attached_to_a_general_chat(case: str) -> None:
     if case == "forged_code":
         req.original_text = "R-99. Unrelated text"
         req.sources[0].quote = "R-12. Unrelated text, see also R-99."
+    if case == "same_code":
+        req.original_text = "R-01. HTTPS, port 443."
+        req.sources[0].quote = "R-01. HTTPS, port 8443."
     assert task_requirements(task, uuid4(), RunStatus.COMPLETED, [doc], [req]) is None
 
 

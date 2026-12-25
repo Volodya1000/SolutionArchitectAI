@@ -95,6 +95,27 @@ async def test_two_chats_persist_independent_history_and_replay_start(
     assert conflict.status_code == 409
 
 
+async def test_unknown_lookup_persists_a_scoped_source_check_instead_of_a_model_claim(
+    client: httpx.AsyncClient,
+) -> None:
+    chat: UUID = await new_chat(client)
+    command: dict[str, str] = {
+        "command_id": str(uuid4()),
+        "content": "Что требует R-99? Приведи цитату и ссылку.",
+    }
+    started: httpx.Response = await client.post(f"/api/chats/{chat}/runs", json=command)
+    run_id: UUID = RunView.model_validate_json(started.content, strict=True).id
+    result: RunView = await wait_terminal(client, run_id)
+    assert result.status == RunStatus.COMPLETED
+    assert "R-99" in result.content
+    assert "не подтвержд" in result.content
+    assert "](/requirements)" in result.content
+    assert "requirement=" not in result.content
+    history: ChatSnapshot = await chat_history(client, chat)
+    assert len(history.messages) == 2
+    assert history.messages[-1].content == result.content
+
+
 async def create_source_discussion(
     client: httpx.AsyncClient,
 ) -> tuple[ChatView, DiscussionView]:

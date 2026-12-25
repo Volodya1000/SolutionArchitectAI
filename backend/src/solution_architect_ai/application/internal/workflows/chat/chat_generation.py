@@ -20,6 +20,9 @@ from solution_architect_ai.application.internal.context.discussion.decision_memo
 from solution_architect_ai.application.internal.context.discussion.discussion_citations import (
     DiscussionCitationStream,
 )
+from solution_architect_ai.application.internal.context.discussion.requirement_lookup import (
+    lookup_notice,
+)
 from solution_architect_ai.application.internal.policies.generation_policy import GenerationPolicy
 from solution_architect_ai.application.internal.workflows.generation_runtime import (
     GenerationRuntime,
@@ -205,6 +208,11 @@ class ChatGenerationWorkflow:
                 prefix,
             )
         )
+        notice: str | None = lookup_notice(messages[-1].content, discussion)
+        if notice is not None:
+            await self.flush(run_id, notice)
+            await self.finish(run_id, RunStatus.COMPLETED)
+            return
         await self.retry_executor.run(
             partial(
                 self.consume,
