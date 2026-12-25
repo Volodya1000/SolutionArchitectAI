@@ -1,82 +1,8 @@
 import type { ProposalView } from '../../../shared/api/resources/proposals';
-import type { FirstDesignBasis } from '../creation/first-design-command';
-import { manualConnections } from './proposal-authorship';
+import { comparedRows, type Candidate, type ComparisonRow } from './connection-changes';
 import { connectionFields, previousTransport, type Contract } from './semantic-comparison';
 
-type Link = NonNullable<FirstDesignBasis['previous']>['links'][number];
-type Review = NonNullable<ProposalView['first_design']>;
-type Call = { source: string | undefined; target: string | undefined; name: string };
-type Candidate = Call & { settings: Contract | undefined };
-
-function candidates(review: Review): Candidate[] {
-  const design = review.design;
-  const names = new Map(
-    [design.system, ...design.participants].map((item) => [item.key, item.name]),
-  );
-  return design.calls.map((call) => ({
-    source: names.get(call.caller),
-    target: names.get(call.target),
-    name: call.name,
-    settings: review.connections?.find((item) => item.call_key === call.key),
-  }));
-}
-
-function sameDirection(link: Link) {
-  return (call: Call | Link) => link.source === call.source && link.target === call.target;
-}
-
-// Each new proposal allocates fresh IDs. Never choose a parallel call by position.
-function matchingCall(link: Link, old: Link[], next: Candidate[]) {
-  const current = next.filter(sameDirection(link));
-  if (!current.length) return 'Нет вызова в этом направлении. Сверьте названия участников.';
-  if (current.length === 1 && old.length === 1) return current[0]!;
-  const sameName = (call: Call | Link) => call.name === link.name;
-  const named = current.filter(sameName);
-  if (named.length === 1 && old.filter(sameName).length === 1) return named[0]!;
-  return 'Несколько вызовов между участниками. Сопоставление неоднозначно.';
-}
-
-function fields(before: Contract, after: Contract | undefined, manual: boolean) {
-  return connectionFields.flatMap(([key, label]) => {
-    const was = String(before[key] ?? '');
-    const now = String(after?.[key] ?? '');
-    if (!was && !now) return [];
-    const changed = was !== now;
-    if (!changed && key !== 'port' && !manual) return [];
-    return [{ key, label, changed, was, now }];
-  });
-}
-function compare(link: Link, old: Link[], next: Candidate[], manual: Call[]) {
-  const parallel = old.filter(sameDirection(link));
-  const named = parallel.filter((call) => call.name === link.name);
-  const edited =
-    named.length === 1 &&
-    manual.filter(sameDirection(link)).some((call) => call.name === link.name);
-  const match = matchingCall(link, parallel, next);
-  const saved = previousTransport(link);
-  const issue =
-    !saved && link.contract.length
-      ? 'Прежние параметры сохранены без названий. Сверьте значения вручную.'
-      : typeof match === 'string'
-        ? match
-        : null;
-  const values = fields(
-    saved ?? {},
-    issue || typeof match === 'string' ? undefined : match.settings,
-    edited,
-  );
-  const direction = link.source + ' → ' + link.target;
-  return {
-    label: parallel.length > 1 ? direction + ' · ' + link.name : direction,
-    edited,
-    issue,
-    values,
-    original: link.contract,
-    changed: issue !== null || values.some((field) => field.changed),
-  };
-}
-
-function Connection({ row }: { row: ReturnType<typeof compare> }) {
+function Connection({ row }: { row: ComparisonRow }) {
   const stable = row.values.filter(
     (value) => !value.changed && value.key !== 'port' && value.key !== 'security',
   );
@@ -111,26 +37,84 @@ function Connection({ row }: { row: ReturnType<typeof compare> }) {
   );
 }
 
-function comparedRows(proposal: ProposalView) {
-  const basis = proposal.requirement;
-  const review = proposal.first_design;
-  if (!review || !('digest' in basis) || !basis.previous?.replaces_draft) return null;
-  const saved = basis.replaced_draft ?? basis.previous;
-  if (saved.source !== 'draft') return [];
-  const manual = manualConnections(proposal.diff);
-  const old = saved.links.filter(
-    (link) => link.kind === 'interaction' && link.source && link.target,
+function SeparateCall({
+  label,
+  heading,
+  settings,
+  manual = false,
+}: {
+  label: string;
+  heading: string;
+  settings: Contract | undefined;
+  manual?: boolean;
+}) {
+  const details = connectionFields.flatMap(([key, title]) => {
+    const value = settings?.[key];
+    return value ? [title + ' ' + String(value)] : [];
+  });
+  return (
+    <div role="group" aria-label={label}>
+      <strong>
+        {heading} · {label}
+      </strong>
+      {manual && <span className="manual-connection">Правили вручную</span>}
+      <span>{details.join(' · ') || 'Параметры не указаны'}</span>
+    </div>
   );
-  const next = candidates(review);
-  return old.map((link) => compare(link, old, next, manual));
+}
+
+function NewDirection({ call, accepted }: { call: Candidate; accepted: boolean }) {
+  const direction =
+    (call.source ?? 'Неизвестный инициатор') + ' → ' + (call.target ?? 'Неизвестный получатель');
+  return (
+    <SeparateCall
+      label={call.parallel ? direction + ' · ' + call.name : direction}
+      heading={accepted ? 'Стало' : 'Предлагается'}
+      settings={call.settings}
+    />
+  );
+}
+
+function Direction({
+  row,
+  suggestion,
+  accepted,
+}: {
+  row: ComparisonRow;
+  suggestion: Candidate | 'ambiguous' | null;
+  accepted: boolean;
+}) {
+  if (!suggestion) return <Connection row={row} />;
+  if (suggestion === 'ambiguous') {
+    return (
+      <Connection
+        row={{
+          ...row,
+          issue: 'Сопоставление неоднозначно. Сверьте все направления с тем же методом.',
+        }}
+      />
+    );
+  }
+  return (
+    <div className="direction-review">
+      <SeparateCall
+        label={row.label}
+        heading="Было"
+        settings={previousTransport(row.link)}
+        manual={row.edited}
+      />
+      <p>Другое имя участника. Сверьте направление.</p>
+      <NewDirection call={suggestion} accepted={accepted} />
+    </div>
+  );
 }
 
 export function ConnectionComparison({ proposal }: { proposal: ProposalView }) {
   if (!['ready', 'accepted'].includes(proposal.status)) return null;
   const rows = comparedRows(proposal);
   if (!rows) return null;
-  const affected = rows.some((row) => row.edited || row.changed);
-  if (!affected && proposal.accepted_version) return null;
+  const accepted = Boolean(proposal.accepted_version);
+  if (!rows.changed && accepted) return null;
   return (
     <section className="connection-comparison" aria-label="Настройки соединений">
       {proposal.accepted_version ? (
@@ -146,14 +130,17 @@ export function ConnectionComparison({ proposal }: { proposal: ProposalView }) {
           </p>
         </>
       )}
-      {affected && (
+      {rows.changed && (
         <div className="compared-connections">
-          {rows.map((row, index) => (
-            <Connection key={index} row={row} />
+          {rows.groups.map(({ row, suggestion }, index) => (
+            <Direction key={index} row={row} suggestion={suggestion} accepted={accepted} />
+          ))}
+          {rows.extra.map((call, index) => (
+            <NewDirection key={index} call={call} accepted={accepted} />
           ))}
         </div>
       )}
-      {!proposal.accepted_version && rows.some((row) => row.edited && row.changed) && (
+      {!accepted && rows.manualChange && (
         <p>
           Если нужно сохранить прежние настройки, отклоните вариант или повторите правку после
           принятия.

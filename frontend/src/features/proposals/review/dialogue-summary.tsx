@@ -62,8 +62,11 @@ function DecisionSubject({ proposal: p }: { proposal: ProposalView }) {
     </>
   );
 }
-function isFirstArchitecture(p: ProposalView) {
-  return p.first_design && 'digest' in p.requirement && !p.requirement.previous?.replaces_draft;
+function designOutcome(p: ProposalView) {
+  if (!p.first_design || !('digest' in p.requirement)) return null;
+  if (p.requirement.previous?.replaces_draft)
+    return 'До принятия схемы и каталоги черновика останутся прежними. ';
+  return 'Это первая архитектура. Номер редакции учитывает и сохранение требований. Связи пока видны только в предложении. Чтобы добавить схемы и каталоги в итоговые артефакты, нажмите «Принять в черновик». ';
 }
 function DecisionOutcome({ proposal: p }: { proposal: ProposalView }) {
   const ready = p.status === 'ready';
@@ -75,15 +78,7 @@ function DecisionOutcome({ proposal: p }: { proposal: ProposalView }) {
       <ProposalImpact proposal={p} />
       {ready && p.actions.includes('accept') && (
         <p>
-          {p.first_design && (
-            <>
-              Связи пока видны только в предложении. Чтобы добавить схемы и каталоги в итоговые
-              артефакты, нажмите «Принять в черновик».{' '}
-            </>
-          )}
-          {isFirstArchitecture(p)
-            ? 'Это первая архитектура. Номер редакции учитывает и сохранение требований. '
-            : ''}
+          {designOutcome(p)}
           Принятие создаст редакцию №{p.base_version + 1} без публикации.{' '}
           {p.actions.includes('reject') && (
             <>Отказ сохранит причину и оставит №{p.base_version} без изменений.</>

@@ -282,3 +282,64 @@ it('leaves an incomplete historical transport unlabelled instead of inferring se
   expect(manual).toHaveTextContent(tls);
   expect(manual).not.toHaveTextContent(/Протокол|Метод|Порт 443 без изменений/u);
 });
+
+const renamed = {
+  ...review,
+  design: {
+    ...review.design,
+    participants: review.design.participants.map((p) =>
+      p.key === 'display' ? { ...p, name: 'Экран' } : p,
+    ),
+    calls: [
+      { ...call, name: 'Вызов расписания экраном' },
+      { ...read, name: 'Вызов расписания сервисом' },
+    ],
+  },
+};
+it('shows a new direction next to a removed one with the same receiver and exact method without equating them', () => {
+  const section = renderSummary({ ...proposal, first_design: renamed });
+  const old = within(section).getByRole('group', { name: first });
+  const added = within(section).getByRole('group', { name: 'Экран → Сервис расписания' });
+  expect(old).toHaveTextContent(/Было.*Порт 443/u);
+  expect(added).toHaveTextContent(/Предлагается.*Порт 8443/u);
+  expect(added).not.toHaveTextContent(/Правили вручную/u);
+  expect(section).toHaveTextContent('Другое имя участника. Сверьте направление.');
+  expect(section).not.toHaveTextContent('Порт 443 → 8443');
+  expect(within(section).getByRole('group', { name: second })).toHaveTextContent(tls);
+  expect(
+    screen.queryByText(/Связи пока видны только|Это первая архитектура/u),
+  ).not.toBeInTheDocument();
+  expect(screen.queryByText(/Затронуто представлений/u)).not.toBeInTheDocument();
+});
+it('lists the new connection without inferring a rename from the endpoint path alone', () => {
+  const section = renderSummary({
+    ...proposal,
+    first_design: {
+      ...renamed,
+      connections: [{ ...connection, endpoint: 'POST /halls/17/hours' }, saved],
+    },
+  });
+  expect(
+    within(section).getByRole('group', { name: 'Экран → Сервис расписания' }),
+  ).toHaveTextContent('Порт 8443');
+  expect(section).not.toHaveTextContent(/Другое имя участника/u);
+});
+it('keeps all new directions separate when the same receiver and method have several possible callers', () => {
+  const changed = {
+    ...renamed,
+    connections: [connection, saved, { ...connection, call_key: 'extra', port: 9443 }],
+    design: {
+      ...renamed.design,
+      calls: [...renamed.design.calls, { ...call, key: 'extra', caller: 'catalog' }],
+    },
+  };
+  const section = renderSummary({ ...proposal, first_design: changed });
+  expect(section).not.toHaveTextContent(/Другое имя участника/u);
+  expect(section).toHaveTextContent(/неоднозначно/iu);
+  expect(
+    within(section).getByRole('group', { name: 'Экран → Сервис расписания' }),
+  ).toHaveTextContent('Порт 8443');
+  expect(
+    within(section).getByRole('group', { name: 'Каталог музея → Сервис расписания' }),
+  ).toHaveTextContent('Порт 9443');
+});

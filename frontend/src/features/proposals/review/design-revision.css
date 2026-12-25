@@ -156,6 +156,14 @@
   gap: 10px;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
 }
+.direction-review {
+  display: grid;
+  gap: 6px;
+}
+.direction-review p {
+  padding-inline: 12px;
+  font-weight: 600;
+}
 
 .proposal-card .connection-comparison :is(h3, p) {
   margin: 0;

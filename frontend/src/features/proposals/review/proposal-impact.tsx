@@ -75,6 +75,15 @@ function DecisionChanges({ proposal }: { proposal: ProposalView }) {
 }
 
 function ProjectionImpact({ proposal }: { proposal: ProposalView }) {
+  if (proposal.first_design) {
+    const design = proposal.first_design.design;
+    return (
+      <>
+        <span>Вызовы систем · {design.calls.length}</span>
+        <span>Потоки данных · {design.flows.length}</span>
+      </>
+    );
+  }
   const projections = new Set(proposal.diff.map((row) => row.subject?.projection));
   return (
     <>
