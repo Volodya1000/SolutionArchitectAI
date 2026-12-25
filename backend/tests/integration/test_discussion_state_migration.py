@@ -7,7 +7,7 @@ from uuid import UUID, uuid4
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import text
+from sqlalchemy import Row, text
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, create_async_engine
 
@@ -55,20 +55,16 @@ async def test_existing_chats_keep_ids_titles_pins_and_messages_and_start_open()
             )
             await connection.run_sync(migrate_discussions, upgrade=True)
         async with engine.connect() as connection:
-            rows: Sequence[tuple[UUID, str, bool, int, str, int, UUID, str, bool]] = (
-                (
-                    await connection.execute(
-                        text("""
+            rows: Sequence[Row[UUID, str, bool, int, str, int, UUID, str, bool]] = (
+                await connection.execute(
+                    text("""
                     SELECT c.id, c.title, c.pinned, c.title_revision, c.state, c.state_revision,
                         m.id, m.content, m.incomplete
                     FROM chats c JOIN messages m ON m.chat_id = c.id WHERE c.id = :id
                 """),
-                        {"id": chat_id},
-                    )
+                    {"id": chat_id},
                 )
-                .tuples()
-                .all()
-            )
+            ).all()
             assert rows == [
                 (
                     chat_id,
