@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { MessageSquareDiff } from 'lucide-react';
 import type { ProposalView } from '../../../shared/api/resources/proposals';
-import { TaskLink } from '../../../shared/ui/navigation/task-link';
+import { PreviousProposalLink } from './previous-proposal-link';
 import { Button } from '../../../shared/ui/button';
 import { firstDesignCommand } from '../creation/first-design-command';
 import type { useFirstCommand } from '../hooks/use-proposal-command';
@@ -75,6 +75,7 @@ export function DesignComparison({ proposal, review }: { proposal: ProposalView;
   const basis = proposal.requirement;
   if (!('previous' in basis) || !basis.previous) return null;
   const prior = basis.previous;
+  const after = proposal.accepted_version ? 'Стало' : 'Предлагается';
   const current = basis.replaced_draft ?? prior;
   return (
     <section className="design-comparison" aria-label="Сравнение вариантов архитектуры">
@@ -84,29 +85,35 @@ export function DesignComparison({ proposal, review }: { proposal: ProposalView;
           : 'Сравнение с сохранённой архитектурой'}
       </h4>
       {prior.source === 'proposal' && <blockquote>{prior.instruction}</blockquote>}
-      <DifferencesWith prior={current} review={review} />
+      <DifferencesWith after={after} prior={current} review={review} />
       {basis.replaced_draft && (
         <details>
           <summary>Сравнить с предыдущим предложением ИИ</summary>
-          <DifferencesWith prior={prior} review={review} />
+          <DifferencesWith after={after} prior={prior} review={review} />
         </details>
       )}
       {proposal.parent_proposal_id && (
-        <TaskLink className="text-link" to={'/proposals/' + proposal.parent_proposal_id}>
-          Посмотреть предыдущий вариант
-        </TaskLink>
+        <PreviousProposalLink source={proposal.proposal_id} parent={proposal.parent_proposal_id} />
       )}
     </section>
   );
 }
 
-function DifferencesWith({ prior, review }: { prior: ComparisonBase; review: Review }) {
+function DifferencesWith({
+  prior,
+  review,
+  after,
+}: {
+  prior: ComparisonBase;
+  review: Review;
+  after: string;
+}) {
   const changes = compareDesign(prior, review);
   const reasoning = compareDecisions(prior, review);
   return (
     <>
       {changes.length ? (
-        <DifferenceList changes={changes} />
+        <DifferenceList heading={after} changes={changes} />
       ) : (
         <p>
           В показанных свойствах объектов и связей различий нет. Проверьте обоснование и
@@ -116,19 +123,19 @@ function DifferencesWith({ prior, review }: { prior: ComparisonBase; review: Rev
       {reasoning.length > 0 && (
         <details>
           <summary>Что изменилось в решениях и допущениях</summary>
-          <DifferenceList changes={reasoning} />
+          <DifferenceList heading={after} changes={reasoning} />
         </details>
       )}
     </>
   );
 }
 
-function DifferenceList({ changes }: { changes: Differences }) {
+function DifferenceList({ changes, heading }: { changes: Differences; heading: string }) {
   return (
     <div className="design-comparison-list">
       <div className="design-comparison-row">
         <strong>Было</strong>
-        <strong>Предлагается</strong>
+        <strong>{heading}</strong>
       </div>
       {changes.map(({ before, after }, i) => {
         const change = before && after ? { before, after } : null;
@@ -137,7 +144,7 @@ function DifferenceList({ changes }: { changes: Differences }) {
             <div className={before ? 'was' : undefined}>
               {change ? <Words change={change} previous /> : (before ?? <small>Добавлено</small>)}
             </div>
-            <div className={after ? 'now' : undefined}>
+            <div className={after ? 'now' : undefined} data-heading={heading}>
               {change ? (
                 <Words change={change} previous={false} />
               ) : (

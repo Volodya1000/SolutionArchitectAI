@@ -1,3 +1,6 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import userEvent from '@testing-library/user-event';
+import { FirstComposition } from './first-composition';
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { expect, it } from 'vitest';
@@ -342,4 +345,70 @@ it('keeps all new directions separate when the same receiver and method have sev
   expect(
     within(section).getByRole('group', { name: 'Каталог музея → Сервис расписания' }),
   ).toHaveTextContent('Порт 9443');
+});
+
+function openComparison(p: ProposalView) {
+  render(
+    <MemoryRouter>
+      <QueryClientProvider client={new QueryClient()}>
+        <FirstComposition proposal={p} review={review} editing={false} edit={() => undefined} />
+      </QueryClientProvider>
+    </MemoryRouter>,
+  );
+}
+
+it('displays the saved and proposed graphs together, including the two independent ports', async () => {
+  const system = {
+    kind: 'system',
+    name: catalog,
+    purpose: 'Внешняя система',
+    source: null,
+    target: null,
+    contract: [],
+    data: [],
+  };
+  openComparison({
+    ...proposal,
+    requirement: {
+      ...requirement,
+      previous: {
+        ...previous,
+        objects: [system, { ...system, name: 'Расписание музея' }],
+      },
+    },
+  });
+  const before = screen.getByRole('img', { name: 'Схема вызовов · редакция №7' });
+  expect(within(before).getAllByText(catalog)).toHaveLength(1);
+  const next = screen.getByRole('img', { name: 'Предварительная схема вызовов' });
+  expect(before).toHaveTextContent(
+    /Экран посетителя.*HTTPS\/443.*Сервис расписания.*HTTPS\/443.*Каталог музея/u,
+  );
+  expect(next).toHaveTextContent(
+    /Экран посетителя.*HTTPS\/8443.*Сервис расписания.*HTTPS\/443.*Каталог музея/u,
+  );
+  const expand = screen.getByRole('button', { name: 'Развернуть схему' });
+  await userEvent.click(expand);
+  expect(within(screen.getByRole('dialog')).getAllByRole('img')).toHaveLength(2);
+  await userEvent.click(screen.getByRole('button', { name: 'Закрыть схему' }));
+  expect(screen.getByRole('button', { name: 'Развернуть схему' })).toHaveFocus();
+});
+
+it('keeps the exact old graph after acceptance and labels the result as a saved revision', () => {
+  openComparison({
+    ...proposal,
+    status: 'accepted',
+    actions: [],
+    accepted_version: 8,
+    accepted_digest: fixtureHash('accepted'),
+  });
+  expect(screen.getByRole('img', { name: 'Схема вызовов · редакция №7' })).not.toHaveTextContent(
+    '8443',
+  );
+  expect(screen.getByRole('img', { name: 'Схема вызовов · редакция №8' })).toHaveTextContent(
+    '8443',
+  );
+  const comparison = screen.getByRole('region', { name: 'Сравнение вариантов архитектуры' });
+  expect(comparison).toHaveTextContent('Стало');
+  expect(comparison).not.toHaveTextContent('Предлагается');
+  expect(screen.queryByText('Схемы до принятия')).not.toBeInTheDocument();
 });

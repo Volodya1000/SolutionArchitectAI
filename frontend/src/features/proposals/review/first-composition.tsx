@@ -345,6 +345,36 @@ export function FirstComposition({ proposal, review, editing, edit }: Props) {
   );
 }
 
+function comparison(proposal: ProposalView) {
+  const basis = proposal.requirement;
+  if (!('digest' in basis)) return null;
+  const previous = basis.replaced_draft ?? basis.previous;
+  if (!previous) return null;
+  return {
+    previous,
+    baseVersion: proposal.base_version,
+    acceptedVersion: proposal.accepted_version,
+  };
+}
+
+function ReviewPreview({ proposal, review }: Pick<Props, 'proposal' | 'review'>) {
+  const pair = comparison(proposal);
+  if (proposal.status !== 'ready' && !pair?.acceptedVersion) return null;
+  const { design } = review;
+  return (
+    <DesignPreview
+      comparison={pair}
+      system={design.system.name}
+      participants={design.participants}
+      flows={design.flows}
+      datasets={design.datasets}
+      connections={review.connections}
+      calls={design.calls}
+      name={rows(design).name}
+    />
+  );
+}
+
 function FirstHeader({ proposal, review, editing, edit }: Props) {
   const { design } = review;
   const links = design.calls.length + design.flows.length;
@@ -357,17 +387,7 @@ function FirstHeader({ proposal, review, editing, edit }: Props) {
         Участники и компоненты · {design.participants.length} · Данные · {design.datasets.length} ·
         Связи · {links}
       </p>
-      {!editing && proposal.status === 'ready' && (
-        <DesignPreview
-          system={design.system.name}
-          participants={design.participants}
-          flows={design.flows}
-          datasets={design.datasets}
-          connections={review.connections}
-          calls={design.calls}
-          name={rows(design).name}
-        />
-      )}
+      {!editing && <ReviewPreview proposal={proposal} review={review} />}
       {proposal.accepted_version && (
         <TaskLink
           to={

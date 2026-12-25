@@ -1,5 +1,5 @@
 import { DiscussionReview } from '../discussion/discussion-review';
-import { TaskLink } from '../../../shared/ui/navigation/task-link';
+import { PreviousProposalLink } from './previous-proposal-link';
 import { RetryFirstDesign } from './design-recovery';
 import { ProposalDiagnostic } from './proposal-diagnostic';
 import { CheckSummary } from '../../../shared/ui/labels/check-summary';
@@ -245,9 +245,5 @@ function PreviousProposal({ proposal }: { proposal: ProposalView }) {
   // The comparison already links to this proposal alongside the changes.
   if (proposal.first_design && 'previous' in proposal.requirement && proposal.requirement.previous)
     return null;
-  return (
-    <TaskLink className="text-link" to={'/proposals/' + parent}>
-      Открыть предыдущий вариант
-    </TaskLink>
-  );
+  return <PreviousProposalLink source={proposal.proposal_id} parent={parent} />;
 }

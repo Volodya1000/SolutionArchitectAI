@@ -1,4 +1,6 @@
 .design-preview {
+  /* Anchor the accessible reading order inside the scrollable review. */
+  position: relative;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface);

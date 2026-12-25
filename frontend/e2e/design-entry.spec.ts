@@ -414,6 +414,8 @@ async function checkDesignPreview(page: Page) {
     'Каталог объектов',
   ]);
   const expand = preview.getByRole('button', { name: 'Развернуть схему' });
+  await expect(expand).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(900);
   await expand.press('Enter');
   const dialog = page.getByRole('dialog', { name: 'Схема предложения' });
   const flows = dialog.getByRole('img', { name: 'Предварительная схема потоков' });
@@ -429,14 +431,34 @@ async function checkDesignPreview(page: Page) {
   await dialog.getByRole('button', { name: 'Матрица связей' }).press('Enter');
   const call = dialog.getByRole('row').filter({ hasText: 'Сохранение документа' });
   await expect(call).toContainText('Приём документов → Хранилище оригиналов');
+  await page.setViewportSize({ width: 360, height: 900 });
+  await expect(call.getByRole('cell').last()).toBeInViewport({ ratio: 0.95 });
   await dialog.getByRole('button', { name: 'Закрыть схему' }).press('Enter');
   await expect(display.getByRole('button', { name: 'Матрица связей' })).toBeFocused();
+  await expect(display.getByRole('button', { name: 'Матрица связей' })).toBeInViewport();
   await display.getByRole('button', { name: 'Каталог объектов' }).press('Enter');
   await expect(preview.getByRole('cell', { name: 'Хранилище оригиналов' })).toBeVisible();
   await expect(preview.getByRole('cell', { name: 'Оператор сверки' })).toHaveCount(0);
+  await page.setViewportSize({ width: 1440, height: 900 });
   await display.getByRole('button', { name: 'Диаграмма' }).press('Enter');
   await subject.getByRole('button', { name: 'Данные и потоки' }).press('Enter');
   await expect(preview.getByRole('img', { name: 'Предварительная схема потоков' })).toBeVisible();
+}
+
+async function previousDesignAndBack(page: Page, parent: Proposal, child: Proposal) {
+  const previous = page.getByRole('link', { name: 'Открыть предыдущий вариант', exact: true });
+  await previous.scrollIntoViewIfNeeded();
+  await previous.focus();
+  await expect(previous).toBeInViewport();
+  const top = () => previous.evaluate((item) => item.getBoundingClientRect().top);
+  const position = await top();
+  await previous.press('Enter');
+  await expect(page).toHaveURL(new RegExp('/proposals/' + parent.proposal_id + '$'));
+  await expect(page.getByRole('region', { name: 'Архив поручений' })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp('/proposals/' + child.proposal_id + '$'));
+  await expect(previous).toBeFocused();
+  await expect.poll(async () => Math.abs((await top()) - position)).toBeLessThan(2);
 }
 
 async function openAcceptedDiagrams(
@@ -501,6 +523,7 @@ test('P05 · свой BRD без каталога, отказ, выбор сос
   ]);
   await expect(page.getByRole('region', { name: 'Хранилище оригиналов' })).toBeVisible();
   await checkDesignPreview(page);
+  await previousDesignAndBack(page, parent, child);
   expect(await architectureState(page, root)).toEqual(baseline);
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
