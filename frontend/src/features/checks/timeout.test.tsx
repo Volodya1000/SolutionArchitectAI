@@ -11,6 +11,7 @@ import { fixtureHash, fixtureId } from '../../shared/api/resources/test-network-
 import { summary } from '../../shared/api/queries/checks';
 import type { Journal, Report } from '../../shared/api/resources/checks';
 import { CheckForm } from './check-form';
+import { CheckHistory } from './checks';
 import { ReportCard } from './report';
 
 const plan = zTimeoutPlan.parse({
@@ -208,10 +209,38 @@ it('отделяет старую версию того же документа 
   expect(screen.getByRole('button', { name: /BRD-v2/ })).toBeEnabled();
 });
 
+it('различает направление запроса и поток данных в истории замеров', async () => {
+  const user = userEvent.setup();
+  const measured = entry(true);
+  const journal: Journal = {
+    version: 3,
+    draft: measured.command.draft,
+    history: [measured, entry()],
+    current_ids: [measured.command.operation_id],
+    risks: [],
+    issues: [],
+  };
+  const pick = vi.fn();
+  render(<CheckHistory journal={journal} pick={pick} />);
+  const request = 'Вызов · Сервис → Каталог · тайм-аут 3000 мс';
+  const flow = 'Поток данных · Расписание · Каталог → Сервис';
+  const sampleRow = screen.getByRole('button', { name: /Учебный замер/ });
+  const planRow = screen.getByRole('button', { name: /План замера/ });
+  for (const row of [sampleRow, planRow]) {
+    expect(row).toHaveTextContent(request);
+    expect(row).toHaveTextContent(flow);
+  }
+  await user.click(sampleRow);
+  expect(pick).toHaveBeenCalledExactlyOnceWith(measured.command.operation_id);
+});
+
 it('показывает пустой план и отправляет замер только после сверки файла', async () => {
   const user = userEvent.setup();
   const send = vi.fn();
   render(<ReportCard entry={entry()} model={null} current send={send} busy={false} />);
+  expect(
+    screen.getByRole('heading', { name: 'Поток данных · Расписание · Каталог → Сервис' }),
+  ).toBeVisible();
   expect(screen.getByText(/Замер отсутствует/)).toBeVisible();
   expect(screen.getByRole('button', { name: 'Скачать план JSON' })).toBeEnabled();
   const save = screen.getByRole('button', { name: 'Сохранить замер' });

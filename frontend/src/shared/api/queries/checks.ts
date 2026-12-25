@@ -18,6 +18,10 @@ export function measurementEnvironment(rule: Report['command']['declaration']) {
   return rule.kind === 'timeout' ? rule.measurement?.environment : undefined;
 }
 
+export function flowLabel(entry: Report) {
+  return entry.command.declaration.kind === 'timeout' ? 'Поток данных · ' + entry.flow : entry.flow;
+}
+
 export function latestChecks(journal: Journal, kind: 'deadline' | 'timeout' = 'deadline') {
   const selected = new Map<string, Report>();
   const observed = new Set<string>();

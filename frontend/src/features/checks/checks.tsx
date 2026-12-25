@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import {
   useChecks,
+  flowLabel,
   latestChecks,
   measurementEnvironment,
   labels,
@@ -81,7 +82,7 @@ function JournalPage({ journal }: { journal: Journal }) {
       <div className="check-columns">
         <div className="check-stack">
           <Selected journal={journal} entry={entry} requested={requested} {...actions} />
-          <History
+          <CheckHistory
             journal={journal}
             pick={(record) => {
               select({ record });
@@ -126,7 +127,7 @@ function JournalHeading({ journal, entry }: { journal: Journal; entry: Report | 
   );
 }
 
-function History({ journal, pick }: { journal: Journal; pick: (id: string) => void }) {
+export function CheckHistory({ journal, pick }: { journal: Journal; pick: (id: string) => void }) {
   const [filter, set] = useState('');
   const entries = journal.history.filter((r) => !filter || (r.outcome ?? 'human') === filter);
   return (
@@ -165,15 +166,21 @@ function Row({
   current: boolean;
   pick: (id: string) => void;
 }) {
+  const plan = r.command.declaration.kind === 'timeout' && r.timeout_plan;
   return (
     <button className="check-row" onClick={() => pick(r.command.operation_id)}>
       <strong>
         №{r.command.draft.version} · {resultLabel(r)}
       </strong>
+      {plan && (
+        <span>
+          Вызов · {plan.caller} → {plan.receiver} · тайм-аут {plan.limit_ms} мс
+        </span>
+      )}
+      <span>{flowLabel(r)}</span>
       <span>
-        {r.flow} · {new Date(r.created_at).toLocaleString('ru-RU')}
+        {current ? 'Актуально' : 'Устарело'} · {new Date(r.created_at).toLocaleString('ru-RU')}
       </span>
-      <span>{current ? 'Актуально' : 'Устарело'}</span>
     </button>
   );
 }

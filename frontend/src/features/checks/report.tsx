@@ -2,7 +2,7 @@ import { TaskLink } from '../../shared/ui/navigation/task-link';
 import { Button } from '../../shared/ui/button';
 import { displayText, sameDisplayText } from '../../shared/ui/content/display-text';
 import { SourceGroupLabel } from '../../shared/ui/labels/source-group-label';
-import { resultLabel } from '../../shared/api/queries/checks';
+import { flowLabel, resultLabel } from '../../shared/api/queries/checks';
 import type { Report } from '../../shared/api/resources/checks';
 import type { CheckActions, Model } from './check-form';
 import { TimeoutReport } from './timeout-report';
@@ -63,7 +63,7 @@ export function ReportCard({
       {!current && (
         <p>Изменились редакция, документ, поток или условия вызова. Сохранён исходный результат.</p>
       )}
-      <h3>{entry.flow}</h3>
+      <h3>{flowLabel(entry)}</h3>
       <Result key={entry.command.operation_id} entry={entry} current={current} {...actions} />
       <div>
         <h3>Требование · ред. {rule.revision}</h3>
