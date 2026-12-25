@@ -164,33 +164,6 @@ def response_fixture() -> SketchResponse:
     )
 
 
-def test_only_document_previews_omit_detached_nodes_without_inventing_connections() -> None:
-    context: SketchGenerationContext = context_fixture()
-    preview: SketchGenerationContext = replace(
-        context, source=DocumentSketchSource(context.source_fragments[0].version_id)
-    )
-    original: SketchResponse = response_fixture()
-    bystander: SketchNode = SketchNode(
-        id="observer",
-        kind=SketchNodeKind.ACTOR,
-        label="Наблюдатель",
-        description="Внешний наблюдатель",
-        evidence=original.nodes[0].evidence,
-    )
-    response: SketchResponse = SketchResponse(
-        **original.model_dump(exclude={"nodes"}), nodes=(*original.nodes, bystander)
-    )
-    sources: tuple[SketchSource, ...] = sketch_sources(preview)
-
-    graph: SketchGraph = validated_sketch(response, preview, original.kind, sources, None)
-    normal: SketchGraph = validated_sketch(response, context, original.kind, sources, None)
-
-    assert graph.nodes == original.nodes
-    assert graph.edges == original.edges
-    assert graph.sources == sources
-    assert normal.nodes == (*original.nodes, bystander)
-
-
 def agent_fixture(
     model: ScriptedModel, window: int = 50000, limits: SketchGenerationPolicy | None = None
 ) -> SketchGenerationAgent:
@@ -280,6 +253,33 @@ def test_complete_small_document_can_have_more_than_160_fragments() -> None:
     sources: tuple[SketchSource, ...] = sketch_sources(replace(context, source_fragments=fragments))
     assert len(sources) == 189
     assert sources[-1].text == "Строка 188"
+
+
+def test_only_document_previews_omit_detached_nodes_without_inventing_connections() -> None:
+    context: SketchGenerationContext = context_fixture()
+    preview: SketchGenerationContext = replace(
+        context, source=DocumentSketchSource(context.source_fragments[0].version_id)
+    )
+    original: SketchResponse = response_fixture()
+    bystander: SketchNode = SketchNode(
+        id="observer",
+        kind=SketchNodeKind.ACTOR,
+        label="Наблюдатель",
+        description="Внешний наблюдатель",
+        evidence=original.nodes[0].evidence,
+    )
+    response: SketchResponse = SketchResponse(
+        **original.model_dump(exclude={"nodes"}), nodes=(*original.nodes, bystander)
+    )
+    sources: tuple[SketchSource, ...] = sketch_sources(preview)
+
+    graph: SketchGraph = validated_sketch(response, preview, original.kind, sources, None)
+    normal: SketchGraph = validated_sketch(response, context, original.kind, sources, None)
+
+    assert graph.nodes == original.nodes
+    assert graph.edges == original.edges
+    assert graph.sources == sources
+    assert normal.nodes == (*original.nodes, bystander)
 
 
 @pytest.mark.anyio
