@@ -74,9 +74,15 @@ test('a source panel uses the server scope and keeps another requirement assumpt
   await expect(panel.locator(`#question-${unrelated.id}`)).toHaveCount(0);
   await expect(panel.getByText('Допущение другого требования', { exact: true })).toHaveCount(0);
   await expect(panel.getByText('Риск другого требования', { exact: true })).toHaveCount(0);
-  await expect(panel.getByRole('textbox', { name: 'Ответ архитектора', exact: true })).toHaveCount(
-    1,
-  );
+  const answer = panel.getByRole('textbox', { name: 'Ответ архитектора', exact: true });
+  await expect(answer).toHaveCount(1);
+  await answer.focus();
+  await page.setViewportSize({ width: 440, height: 900 });
+  await expect(answer).toBeFocused();
+  await expect(answer).toBeVisible();
+  await expect(composer).toBeHidden();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(composer).toBeVisible();
   const pinned = panel.locator('.discussion-source').first();
   await pinned.getByText('Оригинал цитаты', { exact: true }).click();
   await expect(pinned.locator('pre')).toHaveText(firstCondition);
@@ -99,6 +105,7 @@ async function assertMobileDiscussionLayout(page: Page) {
   const composer = page.getByRole('textbox', { name: 'Сообщение', exact: true });
   for (const width of [440, 360]) {
     await page.setViewportSize({ width, height: 900 });
+    await expect(composer).toBeVisible();
     await composer.scrollIntoViewIfNeeded();
     await expect(composer).toBeInViewport();
     const history = page.getByRole('region', { name: 'История сообщений' });

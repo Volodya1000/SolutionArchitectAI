@@ -1,4 +1,4 @@
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useMemo, useState, useSyncExternalStore, type FocusEvent } from 'react';
 import type { ChatAction } from '../../shared/ui/navigation/chat-action';
 
 const query = '(max-width: 1100px)';
@@ -12,11 +12,13 @@ function subscribe(listener: () => void) {
 export function useChatLayout() {
   const narrow = useSyncExternalStore(subscribe, () => window.matchMedia(query).matches);
   const [desktopPanel, setDesktopPanel] = useState(true);
-  // Keep the pane the user is working in when the two columns collapse.
-  // An open picker must not hide a focused message or its modal dialog.
-  const [activePane, setActivePane] = useState<'messages' | 'context'>('messages');
+  // Keep active work when the columns collapse. A closed disclosure still
+  // holds focus, but a passive control alone must not hide the composer.
+  const [activePane, setActivePane] = useState<'messages' | 'context' | 'picker'>('messages');
   const [current, select] = useState<ChatAction | null>(null);
-  const visible = narrow ? activePane === 'context' : desktopPanel || current !== null;
+  const panelOnly =
+    narrow && (activePane === 'context' || (activePane === 'picker' && current !== null));
+  const visible = narrow ? panelOnly : desktopPanel || current !== null;
   const controller = useMemo(() => ({ current, select }), [current]);
 
   function backToMessage() {
@@ -27,10 +29,15 @@ export function useChatLayout() {
   return {
     controller,
     visible,
-    panelOnly: narrow && visible,
+    panelOnly,
     composing: !current || !visible,
     focusMessages: () => setActivePane('messages'),
-    focusContext: () => setActivePane('context'),
+    focusContext: ({ target }: FocusEvent<HTMLElement>) => {
+      if (narrow) return;
+      setActivePane(
+        target.matches('input, textarea, select, [contenteditable="true"]') ? 'context' : 'picker',
+      );
+    },
     backToMessage,
     toggle: () => {
       setActivePane(visible ? 'messages' : 'context');
